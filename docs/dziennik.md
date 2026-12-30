@@ -43,9 +43,9 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - dostawca tożsamości (etap 6), dostawca i rozmiar VPS (etap 10)
 
 ### Następny krok
-Kroki 1.1 i 1.2 scalone (baza na porcie 5433, JDBC zamiast JPA). Krok 1.3 (Flyway, tabela `recipe`,
-testy na Testcontainers) czeka na przegląd i scalenie pull requesta. Potem krok 1.4: zapis i odczyt
-przepisu przez REST. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+Kroki 1.1-1.3 scalone (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). Krok 1.4
+(zapis i odczyt przepisu przez REST) czeka na przegląd i scalenie pull requesta. Potem krok 1.5:
+pierwszy embedding, przed nim wybór modelu embeddingów. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 

@@ -8,7 +8,7 @@
 - [x] 1.1 pusta aplikacja Spring Boot, która wstaje (bez bazy i bez AI)
 - [x] 1.2 PostgreSQL z pgvector w Docker Compose, połączenie z aplikacją
 - [x] 1.3 Flyway i pierwsza migracja: tabela `recipe`, testy na Testcontainers
-- [ ] 1.4 zapis i odczyt przepisu przez REST
+- [x] 1.4 zapis i odczyt przepisu przez REST
 - [ ] 1.5 pierwszy embedding i najprostsze wyszukiwanie wektorowe
 - [ ] 1.6 CI
 
