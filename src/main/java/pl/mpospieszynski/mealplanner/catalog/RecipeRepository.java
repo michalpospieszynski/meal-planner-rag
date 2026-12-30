@@ -67,14 +67,32 @@ class RecipeRepository {
     }
 
     /** Teksty wszystkich przepisów, z których powinny powstać embeddingi. */
-    Map<Long, RecipeText> findTexts() {
-        record Row(long id, String title, String instructions) {
+    Map<Long, RecipeText> findTexts(boolean includeIngredients) {
+        record Row(long id, String title, String instructions, String[] ingredients) {
+
+            RecipeText text(boolean includeIngredients) {
+                return includeIngredients
+                        ? RecipeText.withIngredients(title, List.of(ingredients), instructions)
+                        : RecipeText.of(title, instructions);
+            }
         }
-        return jdbcClient.sql("select id, title, instructions from recipe")
-                .query(Row.class)
+        return jdbcClient.sql("""
+                        select r.id, r.title, r.instructions,
+                               array(select i.name
+                                     from recipe_ingredient ri
+                                     join ingredient i on i.id = ri.ingredient_id
+                                     where ri.recipe_id = r.id
+                                     order by ri.position) as ingredients
+                        from recipe r
+                        """)
+                .query((row, rowNumber) -> new Row(
+                        row.getLong("id"),
+                        row.getString("title"),
+                        row.getString("instructions"),
+                        (String[]) row.getArray("ingredients").getArray()))
                 .list()
                 .stream()
-                .collect(Collectors.toMap(Row::id, row -> RecipeText.of(row.title(), row.instructions())));
+                .collect(Collectors.toMap(Row::id, row -> row.text(includeIngredients)));
     }
 
     private Recipe upsertRecipe(String importKey, NewRecipe recipe) {

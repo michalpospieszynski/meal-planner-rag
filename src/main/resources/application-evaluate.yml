@@ -14,4 +14,4 @@ mealplanner:
   evaluation:
     recipes-file: data/recipes.json
     queries-file: evaluation/search/queries.json
-    report-file: evaluation/reports/vector.md
+    reports-directory: evaluation/reports

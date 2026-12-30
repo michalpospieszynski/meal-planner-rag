@@ -24,30 +24,47 @@ class SearchEvaluationRunner implements ApplicationRunner {
     private final SearchEvaluator evaluator;
     private final Path recipesFile;
     private final Path queriesFile;
-    private final Path reportFile;
+    private final Path reportsDirectory;
     private final String model;
+    private final boolean includeIngredients;
+    private final String queryPrefix;
 
     SearchEvaluationRunner(
             SearchEvaluator evaluator,
             @Value("${mealplanner.evaluation.recipes-file}") Path recipesFile,
             @Value("${mealplanner.evaluation.queries-file}") Path queriesFile,
-            @Value("${mealplanner.evaluation.report-file}") Path reportFile,
-            @Value("${spring.ai.ollama.embedding.model}") String model) {
+            @Value("${mealplanner.evaluation.reports-directory}") Path reportsDirectory,
+            @Value("${spring.ai.ollama.embedding.model}") String model,
+            @Value("${mealplanner.embedding.include-ingredients}") boolean includeIngredients,
+            @Value("${mealplanner.embedding.query-prefix}") String queryPrefix) {
         this.evaluator = evaluator;
         this.recipesFile = recipesFile;
         this.queriesFile = queriesFile;
-        this.reportFile = reportFile;
+        this.reportsDirectory = reportsDirectory;
         this.model = model;
+        this.includeIngredients = includeIngredients;
+        this.queryPrefix = queryPrefix;
     }
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
         String commit = currentCommit();
         String report = SearchReport.render(
-                evaluator.evaluate(recipesFile, queriesFile), model, LocalDate.now().toString(), commit);
-        Files.createDirectories(reportFile.toAbsolutePath().getParent());
+                evaluator.evaluate(recipesFile, queriesFile),
+                model,
+                includeIngredients ? "tytuł, składniki i opis" : "tytuł i opis",
+                queryPrefix,
+                LocalDate.now().toString(),
+                commit);
+        Path reportFile = reportsDirectory.resolve(reportName());
+        Files.createDirectories(reportsDirectory);
         Files.writeString(reportFile, report);
         log.info("Evaluation finished, report saved in {}", reportFile);
+    }
+
+    /** Osobny plik dla każdego wariantu, np. {@code vector-bge-m3-ingredients.md}. */
+    private String reportName() {
+        return "vector-" + model.replaceAll("[^a-zA-Z0-9.]+", "-") + (includeIngredients ? "-ingredients" : "") + ".md";
     }
 
     /** Zaznacza niezapisane zmiany, bo wtedy sam commit nie wystarczy do powtórzenia pomiaru. */

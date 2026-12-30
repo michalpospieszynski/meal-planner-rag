@@ -12,6 +12,11 @@ spring:
         model: bge-m3
 
 mealplanner:
+  embedding:
+    # Czy wektor przepisu obejmuje też nazwy składników. Po zmianie uruchom profil reindex.
+    include-ingredients: false
+    # Tekst dopisywany przed zapytaniem, jeśli model tego wymaga. bge-m3 nie wymaga.
+    query-prefix: ""
   # Osobny agent składników. Wyłączony, dopóki pomiar przez API nie potwierdzi 0 błędnych połączeń.
   ingredient-recognizer:
     enabled: false
