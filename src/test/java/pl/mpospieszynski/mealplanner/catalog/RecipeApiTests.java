@@ -46,7 +46,9 @@ class RecipeApiTests {
 
     @BeforeEach
     void stubEmbedding() {
-        when(embeddingModel.embed(anyString())).thenReturn(new float[1024]);
+        float[] embedding = new float[1024];
+        embedding[0] = 1;
+        when(embeddingModel.embed(anyString())).thenReturn(embedding);
     }
 
     @Test
@@ -59,6 +61,24 @@ class RecipeApiTests {
                 .hasStatusOk()
                 .bodyJson()
                 .isLenientlyEqualTo(OMELETTE);
+    }
+
+    @Test
+    void savedRecipeCanBeFound() {
+        post(OMELETTE);
+
+        assertThat(mvc.get().uri("/api/recipes/search?query={query}", "coś z jajek"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$[0].recipe.title")
+                .isEqualTo("Omlet");
+    }
+
+    @Test
+    void blankQueryIsRejected() {
+        assertThat(mvc.get().uri("/api/recipes/search?query={query}", " "))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
     }
 
     @ParameterizedTest

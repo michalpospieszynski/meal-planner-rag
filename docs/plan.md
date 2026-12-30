@@ -10,7 +10,7 @@
 - [x] 1.3 Flyway i pierwsza migracja: tabela `recipe`, testy na Testcontainers
 - [x] 1.4 zapis i odczyt przepisu przez REST
 - [x] 1.5a embedding liczony i zapisywany razem z przepisem (ADR 0004)
-- [ ] 1.5b najprostsze wyszukiwanie wektorowe
+- [x] 1.5b najprostsze wyszukiwanie wektorowe
 - [ ] 1.6 CI
 
 Gotowe, gdy: świeży klon wstaje według krótkiej instrukcji, CI jest zielone,

@@ -38,6 +38,15 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
   katalog produktów w etapie 2, optymalizacja w etapie 5
 - etap 5 podzielony na kroki 5.1-5.7: najpierw algorytm bez modelu, model na końcu
 
+### Pierwsza próba wyszukiwania (14 polskich przepisów, `bge-m3`; obserwacje, nie ewaluacja)
+- trafne na pierwszym miejscu: ryba, zupa na zimę, słodkie śniadanie, makaron, kuchnia azjatycka
+- słabe: "danie wegańskie z roślin strączkowych" dało kurczaka na pierwszym miejscu, "coś lekkiego
+  na szybko" naleśniki (40 min) przed kanapkami (5 min)
+- "danie bez orzechów" zwróciło kurczaka z orzeszkami na trzecim miejscu, więc alergeny muszą
+  być filtrem w SQL
+- "wymiana opon" ma podobieństwo do 0,42, a "ryba" 0,45, więc stały próg nie odróżni braku wyników
+- te zapytania warto dodać do zbioru testowego w etapie 3
+
 ### Otwarte pytania
 - liczba osób. Propozycja: podaje użytkownik, a gdy nie poda, system dopytuje
 - wybór modelu językowego i źródło przepisów
@@ -45,9 +54,8 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - dostawca tożsamości (etap 6), dostawca i rozmiar VPS (etap 10)
 
 ### Następny krok
-Kroki 1.1-1.4 scalone (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). Krok 1.5a
-(embedding zapisywany z przepisem) czeka na przegląd i scalenie pull requesta. Potem 1.5b:
-`GET /api/recipes/search?query=...`. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+Kroki 1.1-1.5a scalone (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). Krok 1.5b
+(`GET /api/recipes/search?query=...`) czeka na przegląd i scalenie pull requesta. Potem 1.6: CI. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 

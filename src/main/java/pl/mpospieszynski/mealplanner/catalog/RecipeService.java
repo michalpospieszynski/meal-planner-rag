@@ -1,5 +1,6 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
+import java.util.List;
 import java.util.Optional;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Value;
@@ -7,6 +8,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 class RecipeService {
+
+    private static final int SEARCH_LIMIT = 10;
 
     private final RecipeRepository recipeRepository;
     private final EmbeddingModel embeddingModel;
@@ -25,6 +28,10 @@ class RecipeService {
     Recipe add(NewRecipe newRecipe) {
         float[] embedding = embeddingModel.embed(newRecipe.title() + "\n" + newRecipe.instructions());
         return recipeRepository.save(newRecipe, embedding, embeddingModelName);
+    }
+
+    List<RecipeMatch> search(String query) {
+        return recipeRepository.findNearest(embeddingModel.embed(query), embeddingModelName, SEARCH_LIMIT);
     }
 
     Optional<Recipe> findById(long id) {
