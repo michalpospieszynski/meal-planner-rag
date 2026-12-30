@@ -13,7 +13,8 @@ Ten sam składnik ma wiele nazw. Darmowe modele lokalne robiły 2 i 5 błędnych
 
 ## Decyzja
 Osobny agent za interfejsem `IngredientRecognizer`, z modelem `claude-opus-5-6`. Autor wybrał go zamiast
-tańszego Sonneta 5.6, bo najważniejszy jest brak błędów. Opus nie był jeszcze mierzony na naszych nazwach.
+tańszego Sonneta 5.6, bo najważniejszy jest brak błędów. We wstępnej próbie oba nie zrobiły błędnych połączeń
+(`docs/ewaluacja.md`), pomiaru przez API jeszcze nie było.
 
 Agent sam łączy składniki, gdy wynik nie budzi wątpliwości: model odpowiada `SAME`, wskazany składnik istnieje,
 a znane alergeny się nie różnią. Pozostałe wyniki inne niż `NEW` czekają na człowieka. To również decyzja autora.
