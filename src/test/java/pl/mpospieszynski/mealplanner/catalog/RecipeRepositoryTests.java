@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.within;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
@@ -21,7 +22,8 @@ import pl.mpospieszynski.mealplanner.TestcontainersConfiguration;
 class RecipeRepositoryTests {
 
     private static final NewRecipe OMELETTE =
-            new NewRecipe("Omlet", "Roztrzep jajka i usmaż.", 10, 1, Set.of(MealType.BREAKFAST));
+            new NewRecipe("Omlet", "Roztrzep jajka i usmaż.", 10, 1, Set.of(MealType.BREAKFAST),
+                    List.of(ingredient("jajko", "3", Unit.PIECE)));
 
     @Autowired
     private RecipeRepository recipeRepository;
@@ -32,6 +34,7 @@ class RecipeRepositoryTests {
     @AfterEach
     void deleteRecipes() {
         jdbcClient.sql("delete from recipe").update();
+        jdbcClient.sql("delete from ingredient").update();
     }
 
     @Test
@@ -71,6 +74,38 @@ class RecipeRepositoryTests {
                 .isThrownBy(() -> recipeRepository.save(OMELETTE, new float[3], "test-model"));
 
         assertThat(jdbcClient.sql("select count(*) from recipe").query(Integer.class).single()).isZero();
+        assertThat(jdbcClient.sql("select count(*) from ingredient").query(Integer.class).single()).isZero();
+    }
+
+    @Test
+    void newIngredientHasUnknownAllergens() {
+        Recipe recipe = recipeRepository.save(OMELETTE, embedding(1, 0), "test-model");
+
+        assertThat(recipe.ingredients())
+                .containsExactly(new RecipeIngredient("jajko", new BigDecimal("3"), Unit.PIECE, null));
+    }
+
+    @Test
+    void reusesKnownIngredientsAndKeepsRecipeOrder() {
+        jdbcClient.sql("insert into ingredient (name, allergens) values ('masło', '{MILK}'), ('sól', '{}')").update();
+        NewRecipe newRecipe = new NewRecipe("Ziemniaki", "Ugotuj.", 30, 2, Set.of(MealType.LUNCH), List.of(
+                ingredient(" Sól ", "2", Unit.GRAM),
+                ingredient("MASŁO", "20", Unit.GRAM),
+                ingredient("masło", "7.5", Unit.GRAM)));
+
+        Recipe recipe = recipeRepository.save(newRecipe, embedding(1, 0), "test-model");
+
+        assertThat(recipe.ingredients())
+                .containsExactly(
+                        new RecipeIngredient("sól", new BigDecimal("2"), Unit.GRAM, Set.of()),
+                        new RecipeIngredient("masło", new BigDecimal("20"), Unit.GRAM, Set.of(Allergen.MILK)),
+                        new RecipeIngredient("masło", new BigDecimal("7.5"), Unit.GRAM, Set.of(Allergen.MILK)));
+        assertThat(recipeRepository.findById(recipe.id())).contains(recipe);
+        assertThat(jdbcClient.sql("select count(*) from ingredient").query(Integer.class).single()).isEqualTo(2);
+    }
+
+    private static NewRecipeIngredient ingredient(String name, String amount, Unit unit) {
+        return new NewRecipeIngredient(name, new BigDecimal(amount), unit);
     }
 
     private static float[] embedding(float first, float second) {

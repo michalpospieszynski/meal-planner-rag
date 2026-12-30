@@ -34,7 +34,11 @@ class RecipeApiTests {
               "instructions": "Roztrzep jajka i usmaż.",
               "totalTimeMinutes": 10,
               "servings": 1,
-              "mealTypes": ["BREAKFAST", "DINNER"]
+              "mealTypes": ["BREAKFAST", "DINNER"],
+              "ingredients": [
+                {"name": "jajko", "amount": 3, "unit": "PIECE"},
+                {"name": "masło", "amount": 7.5, "unit": "GRAM"}
+              ]
             }
             """;
 
@@ -110,7 +114,27 @@ class RecipeApiTests {
                 .bodyJson()
                 .extractingPath("$.errors")
                 .asMap()
-                .containsOnlyKeys("title", "instructions", "totalTimeMinutes", "servings", "mealTypes");
+                .containsOnlyKeys("title", "instructions", "totalTimeMinutes", "servings", "mealTypes", "ingredients");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            name   | "jajko" | " "
+            amount | 3       | 0
+            amount | 3       | 0.0001
+            amount | 3       | 1000000
+            unit   | "PIECE" | null
+            """, quoteCharacter = '\'')
+    void invalidIngredientIsRejectedAndNamed(String field, String validValue, String invalidValue) {
+        String key = "\"" + field + "\": ";
+        String recipe = OMELETTE.replace(key + validValue, key + invalidValue);
+
+        assertThat(post(recipe))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson()
+                .extractingPath("$.errors")
+                .asMap()
+                .containsOnlyKeys("ingredients[0]." + field);
     }
 
     @Test

@@ -86,8 +86,8 @@ flowchart LR
 
 ## Model danych (szkic)
 - `recipe` - id, tytuł, opis, kroki, czas, porcje, posiłki, do których pasuje (co najmniej jeden), kuchnia, źródło, licencja
-- `ingredient` - id, nazwa znormalizowana, alergeny
-- `recipe_ingredient` - przepis, składnik, ilość, jednostka
+- `ingredient` - id, nazwa znormalizowana, alergeny (14 grup z rozporządzenia UE 1169/2011; NULL = nieznane)
+- `recipe_ingredient` - przepis, pozycja, składnik, ilość, jednostka (gram, mililitr, sztuka)
 - `recipe_embedding` - przepis, treść, wektor, model, wersja treści
 - `product` - składnik, sklep, nazwa, wielkość opakowania, jednostka, cena, data ceny, trwały czy nie
 - `unit_conversion` - składnik, jednostka (sztuka, szklanka), odpowiednik w gramach lub mililitrach

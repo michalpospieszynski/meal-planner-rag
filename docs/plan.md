@@ -17,7 +17,8 @@ Gotowe, gdy: świeży klon wstaje według krótkiej instrukcji, CI jest zielone,
 a autor potrafi wyjaśnić każdą linię konfiguracji.
 
 ## Etap 2. Przepisy i produkty
-- [ ] model danych, import, normalizacja składników, alergeny
+- [x] 2.1 składniki z ilościami i alergenami w modelu danych i REST
+- [ ] uzupełnianie alergenów, łączenie odmian nazw składników, import
 - [ ] embeddingi, idempotentne ponowne indeksowanie
 - [ ] zebranie przepisów na śniadania, obiady i kolacje (szacunkowo 60-100 na start)
 - [ ] katalog produktów z Lidla i Biedronki, przeliczniki jednostek
