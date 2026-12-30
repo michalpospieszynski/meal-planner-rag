@@ -21,30 +21,30 @@ class RecipeImportRunner implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(RecipeImportRunner.class);
 
     private final RecipeImporter importer;
-    private final AllergenImporter allergenImporter;
+    private final IngredientImporter ingredientImporter;
     private final ProductImporter productImporter;
     private final IngredientService ingredientService;
     private final ProductService productService;
     private final Path file;
-    private final Path allergensFile;
+    private final Path ingredientsFile;
     private final Path productsFile;
 
     RecipeImportRunner(
             RecipeImporter importer,
-            AllergenImporter allergenImporter,
+            IngredientImporter ingredientImporter,
             ProductImporter productImporter,
             IngredientService ingredientService,
             ProductService productService,
             @Value("${mealplanner.import-file}") Path file,
-            @Value("${mealplanner.import-allergens-file}") Path allergensFile,
+            @Value("${mealplanner.import-ingredients-file}") Path ingredientsFile,
             @Value("${mealplanner.import-products-file}") Path productsFile) {
         this.importer = importer;
-        this.allergenImporter = allergenImporter;
+        this.ingredientImporter = ingredientImporter;
         this.productImporter = productImporter;
         this.ingredientService = ingredientService;
         this.productService = productService;
         this.file = file;
-        this.allergensFile = allergensFile;
+        this.ingredientsFile = ingredientsFile;
         this.productsFile = productsFile;
     }
 
@@ -54,8 +54,8 @@ class RecipeImportRunner implements ApplicationRunner {
         report.errors().forEach(error -> log.error("Skipped {}", error));
         log.info("Import of {} finished: {} saved, {} skipped", file, report.saved(), report.errors().size());
 
-        int filled = allergenImporter.importFile(allergensFile);
-        log.info("Import of {} finished: allergens of {} ingredients filled in", allergensFile, filled);
+        int filled = ingredientImporter.importFile(ingredientsFile);
+        log.info("Import of {} finished: allergens of {} ingredients filled in", ingredientsFile, filled);
         List<String> unknown = ingredientService.findNamesWithUnknownAllergens();
         if (!unknown.isEmpty()) {
             log.warn("Ingredients with unknown allergens: {}", String.join(", ", unknown));
@@ -69,6 +69,10 @@ class RecipeImportRunner implements ApplicationRunner {
             List<String> missing = productService.findIngredientsMissingIn(store);
             if (!missing.isEmpty()) {
                 log.warn("Ingredients without a product in {}: {}", store, String.join(", ", missing));
+            }
+            List<String> notConvertible = productService.findIngredientsNotConvertibleIn(store);
+            if (!notConvertible.isEmpty()) {
+                log.warn("Ingredients with incompatible units in {}: {}", store, String.join(", ", notConvertible));
             }
         }
     }

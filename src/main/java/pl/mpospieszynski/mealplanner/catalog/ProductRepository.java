@@ -40,6 +40,31 @@ class ProductRepository {
                 .update() == 1;
     }
 
+    /**
+     * Składniki, które mają produkt w sklepie, ale ilości z jakiegoś przepisu nie da się przeliczyć na opakowania.
+     * Pasuje ta sama jednostka, a gramy i sztuki także wtedy, gdy znana jest waga sztuki.
+     */
+    List<String> findIngredientsNotConvertibleIn(Store store) {
+        return jdbcClient.sql("""
+                        select distinct i.name
+                        from recipe_ingredient ri
+                        join ingredient i on i.id = ri.ingredient_id
+                        join product p on p.ingredient_id = i.id and p.store = :store
+                        where not exists (
+                            select from product q
+                            where q.ingredient_id = i.id
+                              and q.store = :store
+                              and (q.package_unit = ri.unit
+                                   or i.grams_per_piece is not null
+                                      and q.package_unit in ('GRAM', 'PIECE')
+                                      and ri.unit in ('GRAM', 'PIECE')))
+                        order by i.name
+                        """)
+                .param("store", store.name())
+                .query(String.class)
+                .list();
+    }
+
     List<String> findIngredientsMissingIn(Store store) {
         return jdbcClient.sql("""
                         select name

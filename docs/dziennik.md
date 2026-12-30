@@ -32,6 +32,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - kolejne przepisy też pisze Claude (razem 60), nikt ich jeszcze nie ugotował
 - katalog produktów: prawdziwe gramatury z Open Food Facts, braki oszacowane, na razie bez cen;
   `data/products.json` jest na licencji ODbL (`data/README.md`)
+- waga sztuki to kolumna składnika, nie osobna tabela; wartości w `data/ingredients.json` są szacunkowe
 - CI: działa tylko najnowsze uruchomienie, starsze są anulowane
 - przyjęte wersje: Java 25, Spring Boot 4.2 (użyta 4.2.1), Maven; pakiet `pl.mpospieszynski.mealplanner`
 

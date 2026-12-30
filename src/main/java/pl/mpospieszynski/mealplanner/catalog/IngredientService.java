@@ -1,5 +1,6 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -26,9 +27,14 @@ public class IngredientService {
         return ingredientRepository.updateAllergens(id, allergens).orElseThrow(() -> notFound(id));
     }
 
-    /** Uzupełnia tylko nieznane alergeny istniejących składników. Zwraca liczbę zmienionych. */
+    /**
+     * Uzupełnia istniejące składniki: alergeny tylko nieznane, a wagę sztuki zawsze, jeśli jest podana.
+     * Zwraca liczbę składników z uzupełnionymi alergenami.
+     */
     @Transactional
-    public int fillUnknownAllergens(Map<String, Set<Allergen>> allergensByName) {
+    public int updateFromFile(Map<String, Set<Allergen>> allergensByName, Map<String, BigDecimal> gramsPerPieceByName) {
+        gramsPerPieceByName.forEach((name, gramsPerPiece) ->
+                ingredientRepository.updateGramsPerPiece(IngredientRepository.normalizeName(name), gramsPerPiece));
         int updated = 0;
         for (Map.Entry<String, Set<Allergen>> entry : allergensByName.entrySet()) {
             String name = IngredientRepository.normalizeName(entry.getKey());

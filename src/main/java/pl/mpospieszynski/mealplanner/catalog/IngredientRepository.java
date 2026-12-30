@@ -1,5 +1,6 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
+import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
@@ -72,6 +73,13 @@ class IngredientRepository {
                 .update();
     }
 
+    void updateGramsPerPiece(String name, BigDecimal gramsPerPiece) {
+        jdbcClient.sql("update ingredient set grams_per_piece = :gramsPerPiece where name = :name")
+                .param("gramsPerPiece", gramsPerPiece)
+                .param("name", name)
+                .update();
+    }
+
     /**
      * Do końca transakcji wstrzymuje inne zmiany składników, także zapisy przepisów. Odczyty działają.
      * Bez tego równoległy zapis mógłby utworzyć składnik o nazwie właśnie dodawanej odmiany.
@@ -80,7 +88,7 @@ class IngredientRepository {
         jdbcClient.sql("lock table ingredient in share row exclusive mode").update();
     }
 
-    /** Przenosi przepisy, odmiany i produkty na składnik docelowy, a zbędny składnik usuwa. */
+    /** Przenosi przepisy, odmiany i produkty na składnik docelowy, uzupełnia mu wagę sztuki, a zbędny składnik usuwa. */
     void merge(long duplicateId, long targetId) {
         for (String table : List.of("recipe_ingredient", "ingredient_alias", "product")) {
             jdbcClient.sql("update " + table + " set ingredient_id = :targetId where ingredient_id = :duplicateId")
@@ -88,6 +96,15 @@ class IngredientRepository {
                     .param("duplicateId", duplicateId)
                     .update();
         }
+        jdbcClient.sql("""
+                        update ingredient
+                        set grams_per_piece = coalesce(
+                                grams_per_piece, (select grams_per_piece from ingredient where id = :duplicateId))
+                        where id = :targetId
+                        """)
+                .param("targetId", targetId)
+                .param("duplicateId", duplicateId)
+                .update();
         jdbcClient.sql("delete from ingredient where id = :duplicateId")
                 .param("duplicateId", duplicateId)
                 .update();

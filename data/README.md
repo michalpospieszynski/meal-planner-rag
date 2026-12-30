@@ -1,7 +1,8 @@
 # Dane
 
 - `recipes.json`: przepisy napisane przez Claude, nikt ich jeszcze nie ugotował
-- `ingredients.json`: alergeny składników, sprawdzone przez autora projektu, bez porównania z etykietami
+- `ingredients.json`: alergeny składników, sprawdzone przez autora projektu, bez porównania z etykietami;
+  `gramsPerPiece` to szacunkowa waga jednej sztuki
 - `products.json`: produkty z Biedronki i Lidla
 
 ## Źródło i licencja produktów
