@@ -1,0 +1,182 @@
+[
+  {
+    "key": "owsianka-z-jablkiem",
+    "title": "Owsianka z jabłkiem i orzechami",
+    "instructions": "Zagotuj mleko z płatkami i szczyptą soli, gotuj 5 minut, często mieszając. Jabłko zetrzyj na tarce o grubych oczkach i dodaj razem z cynamonem. Podawaj z posiekanymi orzechami i miodem.",
+    "totalTimeMinutes": 15,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST"],
+    "ingredients": [
+      {"name": "płatki owsiane", "amount": 100, "unit": "GRAM"},
+      {"name": "mleko", "amount": 500, "unit": "MILLILITRE"},
+      {"name": "jabłko", "amount": 1, "unit": "PIECE"},
+      {"name": "orzechy włoskie", "amount": 30, "unit": "GRAM"},
+      {"name": "miód", "amount": 20, "unit": "GRAM"},
+      {"name": "cynamon", "amount": 2, "unit": "GRAM"},
+      {"name": "sól", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "jajecznica-ze-szczypiorkiem",
+    "title": "Jajecznica ze szczypiorkiem",
+    "instructions": "Rozpuść masło na patelni na małym ogniu. Wbij jajka, posól i mieszaj, aż się zetną. Posyp posiekanym szczypiorkiem i podawaj z chlebem.",
+    "totalTimeMinutes": 10,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "jajko", "amount": 6, "unit": "PIECE"},
+      {"name": "masło", "amount": 15, "unit": "GRAM"},
+      {"name": "szczypiorek", "amount": 15, "unit": "GRAM"},
+      {"name": "chleb żytni", "amount": 160, "unit": "GRAM"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "twarozek-z-rzodkiewka",
+    "title": "Twarożek z rzodkiewką i pieczywem",
+    "instructions": "Rozgnieć twaróg z jogurtem na gładką masę. Dodaj pokrojoną w kostkę rzodkiewkę i posiekany szczypiorek, dopraw solą i pieprzem. Podawaj z chlebem.",
+    "totalTimeMinutes": 10,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "twaróg", "amount": 250, "unit": "GRAM"},
+      {"name": "jogurt naturalny", "amount": 80, "unit": "GRAM"},
+      {"name": "rzodkiewka", "amount": 100, "unit": "GRAM"},
+      {"name": "szczypiorek", "amount": 10, "unit": "GRAM"},
+      {"name": "chleb żytni", "amount": 160, "unit": "GRAM"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "kurczak-z-ryzem-i-brokulem",
+    "title": "Kurczak z ryżem i brokułem",
+    "instructions": "Ugotuj ryż. Kurczaka pokrój w kostkę i smaż na oleju około 8 minut, aż w środku nie będzie różowy. Brokuł podziel na różyczki i gotuj 4 minuty. Dodaj do kurczaka czosnek, brokuł i sos sojowy, podgrzewaj 2 minuty. Podawaj z ryżem.",
+    "totalTimeMinutes": 35,
+    "servings": 2,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "pierś z kurczaka", "amount": 350, "unit": "GRAM"},
+      {"name": "ryż", "amount": 160, "unit": "GRAM"},
+      {"name": "brokuł", "amount": 300, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 8, "unit": "GRAM"},
+      {"name": "sos sojowy", "amount": 40, "unit": "MILLILITRE"},
+      {"name": "olej rzepakowy", "amount": 15, "unit": "MILLILITRE"}
+    ]
+  },
+  {
+    "key": "spaghetti-z-soczewica",
+    "title": "Spaghetti z sosem pomidorowym i soczewicą",
+    "instructions": "Zeszklij na oliwie posiekaną cebulę, dodaj startą marchew i czosnek. Wsyp opłukaną soczewicę, wlej pomidory i wodę, gotuj 20 minut, aż soczewica zmięknie. Dopraw solą i oregano. Podawaj z ugotowanym makaronem.",
+    "totalTimeMinutes": 35,
+    "servings": 4,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "makaron pszenny", "amount": 400, "unit": "GRAM"},
+      {"name": "soczewica czerwona", "amount": 150, "unit": "GRAM"},
+      {"name": "pomidory krojone z puszki", "amount": 800, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "marchew", "amount": 150, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 8, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "woda", "amount": 300, "unit": "MILLILITRE"},
+      {"name": "oregano", "amount": 3, "unit": "GRAM"},
+      {"name": "sól", "amount": 5, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "zupa-krem-z-dyni",
+    "title": "Krem z dyni z pestkami",
+    "instructions": "Pokrój dynię, ziemniaki i cebulę w kostkę. Podsmaż cebulę na oleju, dodaj resztę warzyw i wodę, gotuj 25 minut do miękkości. Zblenduj, dopraw solą i gałką muszkatołową. Podawaj z pestkami dyni.",
+    "totalTimeMinutes": 40,
+    "servings": 4,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "dynia", "amount": 1000, "unit": "GRAM"},
+      {"name": "ziemniaki", "amount": 300, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "olej rzepakowy", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "woda", "amount": 900, "unit": "MILLILITRE"},
+      {"name": "pestki dyni", "amount": 40, "unit": "GRAM"},
+      {"name": "sól", "amount": 6, "unit": "GRAM"},
+      {"name": "gałka muszkatołowa", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "dorsz-pieczony-z-ziemniakami",
+    "title": "Dorsz pieczony z ziemniakami i surówką",
+    "instructions": "Ziemniaki pokrój w ćwiartki, wymieszaj z połową oliwy i solą, piecz 25 minut w 200°C. Dołóż dorsza skropionego sokiem z cytryny i piecz jeszcze 15 minut, aż ryba będzie się rozdzielać widelcem. Kapustę i marchew zetrzyj, wymieszaj z resztą oliwy i dopraw.",
+    "totalTimeMinutes": 50,
+    "servings": 2,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "dorsz", "amount": 350, "unit": "GRAM"},
+      {"name": "ziemniaki", "amount": 500, "unit": "GRAM"},
+      {"name": "kapusta biała", "amount": 200, "unit": "GRAM"},
+      {"name": "marchew", "amount": 100, "unit": "GRAM"},
+      {"name": "cytryna", "amount": 1, "unit": "PIECE"},
+      {"name": "oliwa z oliwek", "amount": 30, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 5, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "chili-z-fasola",
+    "title": "Chili z wołowiną i fasolą",
+    "instructions": "Podsmaż na oleju posiekaną cebulę i mięso, aż się zrumieni. Dodaj pokrojoną paprykę, czosnek, kumin i paprykę w proszku, smaż 3 minuty. Wlej pomidory i gotuj 25 minut. Dodaj odsączoną fasolę i kukurydzę, gotuj 5 minut. Podawaj z ryżem.",
+    "totalTimeMinutes": 50,
+    "servings": 4,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "mięso mielone wołowe", "amount": 400, "unit": "GRAM"},
+      {"name": "fasola czerwona z puszki", "amount": 240, "unit": "GRAM"},
+      {"name": "kukurydza z puszki", "amount": 140, "unit": "GRAM"},
+      {"name": "pomidory krojone z puszki", "amount": 400, "unit": "GRAM"},
+      {"name": "papryka", "amount": 1, "unit": "PIECE"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "czosnek", "amount": 8, "unit": "GRAM"},
+      {"name": "ryż", "amount": 240, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 15, "unit": "MILLILITRE"},
+      {"name": "kumin", "amount": 4, "unit": "GRAM"},
+      {"name": "papryka w proszku", "amount": 5, "unit": "GRAM"},
+      {"name": "sól", "amount": 5, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "salatka-grecka",
+    "title": "Sałatka grecka z ciecierzycą",
+    "instructions": "Pokrój pomidory, ogórek, paprykę i cebulę. Dodaj odsączoną ciecierzycę i oliwki, polej oliwą i sokiem z cytryny, posyp oregano. Na wierzch pokrusz fetę.",
+    "totalTimeMinutes": 15,
+    "servings": 2,
+    "mealTypes": ["DINNER"],
+    "ingredients": [
+      {"name": "ciecierzyca z puszki", "amount": 240, "unit": "GRAM"},
+      {"name": "pomidor", "amount": 300, "unit": "GRAM"},
+      {"name": "ogórek", "amount": 200, "unit": "GRAM"},
+      {"name": "papryka", "amount": 1, "unit": "PIECE"},
+      {"name": "cebula czerwona", "amount": 0.5, "unit": "PIECE"},
+      {"name": "feta", "amount": 150, "unit": "GRAM"},
+      {"name": "oliwki", "amount": 50, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"},
+      {"name": "oregano", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "placki-z-cukinii",
+    "title": "Placki z cukinii z sosem jogurtowym",
+    "instructions": "Zetrzyj cukinię, posól, odstaw na 10 minut i dobrze odciśnij. Wymieszaj z jajkami, mąką i posiekanym koperkiem. Smaż małe placki na oleju po 3 minuty z każdej strony. Jogurt wymieszaj z przeciśniętym czosnkiem i podaj jako sos.",
+    "totalTimeMinutes": 30,
+    "servings": 2,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "cukinia", "amount": 500, "unit": "GRAM"},
+      {"name": "jajko", "amount": 2, "unit": "PIECE"},
+      {"name": "mąka pszenna", "amount": 80, "unit": "GRAM"},
+      {"name": "koperek", "amount": 10, "unit": "GRAM"},
+      {"name": "jogurt naturalny", "amount": 150, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 4, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 30, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 4, "unit": "GRAM"}
+    ]
+  }
+]

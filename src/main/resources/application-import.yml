@@ -1,0 +1,7 @@
+# Profil jednorazowego importu: aplikacja wczytuje plik i kończy pracę, bez serwera HTTP.
+spring:
+  main:
+    web-application-type: none
+
+mealplanner:
+  import-file: data/recipes.json

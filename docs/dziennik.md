@@ -28,6 +28,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
   masło klarowane i pomidorki koktajlowe są osobne; sok z cytryny, śmietana 18% i czerwona cebula nie
 - rozpoznawaniem składników zajmie się osobny agent z dużym modelem online, bo małe modele robiły błędy;
   do pozostałych zadań najpierw tańsze opcje
+- import z pliku JSON w repozytorium; próbkę 10 przepisów napisał Claude, nikt ich jeszcze nie ugotował
 - przyjęte wersje: Java 25, Spring Boot 4.2 (użyta 4.2.1), Maven; pakiet `pl.mpospieszynski.mealplanner`
 
 ### Zaproponowane, jeszcze niezaakceptowane
@@ -72,7 +73,8 @@ Trzeba sprawdzić pierwsze zielone uruchomienie, bez niego etap 1 nie jest zamkn
 `gemma4:e4b` rozpoznał 35 z 37 odmian, ale zrobił 2 błędne połączenia przy progu 1. Autor uznał to
 za nieakceptowalne. Wstępna próba Sonneta 5.6 w Claude Code: 67 z 70 odmian, 0 błędnych połączeń. Autor odłożył pomiar przez API (2.4b), bo nie ma
 jeszcze klucza. Agent składników (2.4c, ADR 0005) jest gotowy na udawanym modelu i domyślnie wyłączony; prawdziwego API
-jeszcze nie wywołał. Wstępna próba Opusa 5.6 w Claude Code: 68 z 70 odmian, 0 błędnych połączeń. Następne: 2.4b, gdy będzie klucz `MEALPLANNER_ANTHROPIC_API_KEY`, i włączenie agenta. Potem import przepisów, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+jeszcze nie wywołał. Wstępna próba Opusa 5.6 w Claude Code: 68 z 70 odmian, 0 błędnych połączeń. Następne: 2.4b, gdy będzie klucz `MEALPLANNER_ANTHROPIC_API_KEY`, i włączenie agenta. Krok 2.5 (import z `data/recipes.json`) gotowy. Potem embeddingi ze składnikami i ponowne
+indeksowanie oraz więcej przepisów. Składniki z importu mają nieznane alergeny, trzeba je uzupełnić. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 
