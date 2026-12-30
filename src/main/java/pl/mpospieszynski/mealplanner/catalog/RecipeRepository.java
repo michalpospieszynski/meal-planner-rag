@@ -1,0 +1,63 @@
+package pl.mpospieszynski.mealplanner.catalog;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.EnumSet;
+import java.util.Optional;
+import java.util.Set;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Repository;
+
+@Repository
+class RecipeRepository {
+
+    private final JdbcClient jdbcClient;
+
+    RecipeRepository(JdbcClient jdbcClient) {
+        this.jdbcClient = jdbcClient;
+    }
+
+    Recipe save(NewRecipe recipe) {
+        return jdbcClient.sql("""
+                        insert into recipe (title, instructions, total_time_minutes, servings, meal_types)
+                        values (:title, :instructions, :totalTimeMinutes, :servings, :mealTypes)
+                        returning id, title, instructions, total_time_minutes, servings, meal_types
+                        """)
+                .param("title", recipe.title())
+                .param("instructions", recipe.instructions())
+                .param("totalTimeMinutes", recipe.totalTimeMinutes())
+                .param("servings", recipe.servings())
+                .param("mealTypes", recipe.mealTypes().stream().map(MealType::name).toArray(String[]::new))
+                .query(RecipeRepository::toRecipe)
+                .single();
+    }
+
+    Optional<Recipe> findById(long id) {
+        return jdbcClient.sql("""
+                        select id, title, instructions, total_time_minutes, servings, meal_types
+                        from recipe
+                        where id = :id
+                        """)
+                .param("id", id)
+                .query(RecipeRepository::toRecipe)
+                .optional();
+    }
+
+    private static Recipe toRecipe(ResultSet row, int rowNumber) throws SQLException {
+        return new Recipe(
+                row.getLong("id"),
+                row.getString("title"),
+                row.getString("instructions"),
+                row.getInt("total_time_minutes"),
+                row.getInt("servings"),
+                toMealTypes((String[]) row.getArray("meal_types").getArray()));
+    }
+
+    private static Set<MealType> toMealTypes(String[] names) {
+        Set<MealType> mealTypes = EnumSet.noneOf(MealType.class);
+        for (String name : names) {
+            mealTypes.add(MealType.valueOf(name));
+        }
+        return mealTypes;
+    }
+}
