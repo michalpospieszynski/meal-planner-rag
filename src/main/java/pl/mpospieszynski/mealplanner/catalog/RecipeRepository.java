@@ -153,6 +153,7 @@ class RecipeRepository {
                         """)
                 .param("recipeIds", recipeIds)
                 .query((row, rowNumber) -> new Row(row.getLong("recipe_id"), toIngredient(row)))
+                .list()
                 .stream()
                 .collect(Collectors.groupingBy(Row::recipeId, Collectors.mapping(Row::ingredient, Collectors.toList())));
     }

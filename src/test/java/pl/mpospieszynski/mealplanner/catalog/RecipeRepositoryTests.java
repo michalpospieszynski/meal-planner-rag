@@ -61,6 +61,17 @@ class RecipeRepositoryTests {
         assertThat(recipeRepository.findNearest(embedding(1, 0), "test-model", 1)).hasSize(1);
     }
 
+    /** Pula ma domyślnie 10 połączeń, więc niezwrócone połączenie blokuje jedenasty odczyt. */
+    @Test
+    void readingRecipesReturnsConnectionsToPool() {
+        Recipe recipe = recipeRepository.save(null, OMELETTE, embedding(1, 0), "test-model");
+
+        for (int i = 0; i < 11; i++) {
+            assertThat(recipeRepository.findNearest(embedding(1, 0), "test-model", 10)).hasSize(1);
+            assertThat(recipeRepository.findById(recipe.id())).contains(recipe);
+        }
+    }
+
     @Test
     void ignoresEmbeddingsFromOtherModels() {
         recipeRepository.save(null, OMELETTE, embedding(1, 0), "other-model");
