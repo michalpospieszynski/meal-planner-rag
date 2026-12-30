@@ -1,0 +1,127 @@
+package pl.mpospieszynski.mealplanner.evaluation;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.DefaultApplicationArguments;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import pl.mpospieszynski.mealplanner.TestcontainersConfiguration;
+import pl.mpospieszynski.mealplanner.catalog.RecipeService;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Osobny kontener z pustą bazą. Runner podmieniony, żeby pomiar nie zaczął się razem z kontekstem. */
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@ActiveProfiles("evaluate")
+class SearchEvaluationTests {
+
+    private static final Path RECIPES = Path.of("data/recipes.json");
+    private static final Path QUERIES = Path.of("evaluation/search/queries.json");
+
+    @Autowired
+    private SearchEvaluator evaluator;
+
+    @Autowired
+    private RecipeService recipeService;
+
+    @Autowired
+    private JsonMapper jsonMapper;
+
+    @Autowired
+    private JdbcClient jdbcClient;
+
+    @MockitoBean
+    private EmbeddingModel embeddingModel;
+
+    @MockitoBean
+    private SearchEvaluationRunner runner;
+
+    @TempDir
+    private Path directory;
+
+    /** Wektor zależy tylko od słowa "zupa", więc zupy są najbliżej zapytania o zupę. */
+    @BeforeEach
+    void setUp() {
+        given(embeddingModel.embed(anyString())).willAnswer(call -> {
+            float[] vector = new float[1024];
+            vector[call.<String>getArgument(0).toLowerCase().contains("zupa") ? 0 : 1] = 1;
+            return vector;
+        });
+        jdbcClient.sql("delete from recipe").update();
+    }
+
+    @Test
+    void savesReportForRepositoryQueries() throws Exception {
+        Path reportFile = directory.resolve("reports/vector.md");
+
+        new SearchEvaluationRunner(evaluator, RECIPES, QUERIES, reportFile, "test-model")
+                .run(new DefaultApplicationArguments());
+
+        assertThat(Files.readString(reportFile))
+                .contains("`test-model`", "| część `test` (do raportu) | 18 |", "| część `dev` (do ulepszania) | 26 |")
+                .contains("| zupa pomidorowa |", "| sushi | - | - |")
+                .doesNotContain("| jajecznica |", "NaN");
+    }
+
+    @Test
+    void ranksRecipesByImportKey() {
+        SearchEvaluator.Result soup = evaluator.evaluate(RECIPES, QUERIES).getFirst();
+
+        assertThat(soup.query().query()).isEqualTo("zupa pomidorowa");
+        assertThat(soup.found()).hasSize(20).contains("zupa-pomidorowa-z-ryzem");
+        assertThat(soup.topSimilarity()).isEqualTo(1);
+    }
+
+    /** Zwykłe dane w {@code public} nie mogą się zmienić, a pgvector ma być dostępny bez tego profilu. */
+    @Test
+    void usesSeparateSchema() {
+        evaluator.evaluate(RECIPES, QUERIES);
+
+        assertThat(jdbcClient.sql("select count(*) from evaluation.recipe").query(Integer.class).single())
+                .isEqualTo(60);
+        assertThat(jdbcClient.sql("select table_name from information_schema.tables where table_schema = 'public'")
+                        .query(String.class).list())
+                .isEmpty();
+        assertThat(jdbcClient.sql("""
+                        select n.nspname from pg_extension e join pg_namespace n on n.oid = e.extnamespace
+                        where e.extname = 'vector'
+                        """).query(String.class).single())
+                .isEqualTo("public");
+    }
+
+    @Test
+    void rejectsDatabaseWithOtherRecipes() {
+        evaluator.evaluate(RECIPES, QUERIES);
+        jdbcClient.sql("update recipe set import_key = 'inny' where import_key = 'szakszuka'").update();
+
+        assertThatIllegalStateException().isThrownBy(() -> evaluator.evaluate(RECIPES, QUERIES));
+    }
+
+    @Test
+    void rejectsGradeOfUnknownRecipe() throws IOException {
+        Path queries = Files.writeString(directory.resolve("queries.json"), jsonMapper.writeValueAsString(List.of(
+                new EvaluationQuery(1, "simple", "dev", "zupa", Map.of("literowka", 3)))));
+
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy(() -> evaluator.evaluate(RECIPES, queries))
+                .withMessageContaining("Query 1");
+        assertThat(recipeService.findImportKeys()).isEmpty();
+    }
+}

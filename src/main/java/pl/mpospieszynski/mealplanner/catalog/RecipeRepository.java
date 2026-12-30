@@ -3,6 +3,7 @@ package pl.mpospieszynski.mealplanner.catalog;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -141,6 +142,15 @@ class RecipeRepository {
                 .query(RecipeRepository::toRecipe)
                 .optional()
                 .map(this::withIngredients);
+    }
+
+    Map<Long, String> findImportKeys() {
+        Map<Long, String> keys = new HashMap<>();
+        jdbcClient.sql("select id, import_key from recipe")
+                .query(row -> {
+                    keys.put(row.getLong("id"), row.getString("import_key"));
+                });
+        return keys;
     }
 
     /** Zwraca przepisy o znaczeniu najbliższym zapytaniu, od najlepszego. Pomija wektory z innych modeli. */

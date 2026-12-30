@@ -59,7 +59,16 @@ public class RecipeService {
     }
 
     List<RecipeMatch> search(String query) {
-        return recipeRepository.findNearest(embeddingModel.embed(query), embeddingModelName, SEARCH_LIMIT);
+        return search(query, SEARCH_LIMIT);
+    }
+
+    public List<RecipeMatch> search(String query, int limit) {
+        return recipeRepository.findNearest(embeddingModel.embed(query), embeddingModelName, limit);
+    }
+
+    /** Klucze importu według id przepisu, {@code null} dla przepisów dodanych bez importu. */
+    public Map<Long, String> findImportKeys() {
+        return recipeRepository.findImportKeys();
     }
 
     Optional<Recipe> findById(long id) {

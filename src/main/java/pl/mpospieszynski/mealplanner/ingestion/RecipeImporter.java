@@ -17,9 +17,9 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Wczytuje przepisy z pliku JSON: listy przepisów w formacie API z dodatkowym polem {@code key}. */
 @Component
-class RecipeImporter {
+public class RecipeImporter {
 
-    record Report(int saved, List<String> errors) {
+    public record Report(int saved, List<String> errors) {
     }
 
     private final RecipeService recipeService;
@@ -36,7 +36,7 @@ class RecipeImporter {
      * Pomija błędne przepisy i opisuje je w raporcie. Awaria bazy lub modelu przerywa import.
      * Zapisane już przepisy zostają, a ponowny import ich nie powieli.
      */
-    Report importFile(Path file) {
+    public Report importFile(Path file) {
         JsonNode recipes = jsonMapper.readTree(file.toFile());
         if (!recipes.isArray()) {
             throw new IllegalArgumentException(file + " must contain a JSON array of recipes");
