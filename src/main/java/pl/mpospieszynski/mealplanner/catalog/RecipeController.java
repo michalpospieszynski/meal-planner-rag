@@ -17,15 +17,15 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/api/recipes")
 class RecipeController {
 
-    private final RecipeRepository recipeRepository;
+    private final RecipeService recipeService;
 
-    RecipeController(RecipeRepository recipeRepository) {
-        this.recipeRepository = recipeRepository;
+    RecipeController(RecipeService recipeService) {
+        this.recipeService = recipeService;
     }
 
     @PostMapping
     ResponseEntity<Recipe> add(@Valid @RequestBody NewRecipe newRecipe) {
-        Recipe recipe = recipeRepository.save(newRecipe);
+        Recipe recipe = recipeService.add(newRecipe);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .build(recipe.id());
@@ -34,7 +34,7 @@ class RecipeController {
 
     @GetMapping("/{id}")
     Recipe get(@PathVariable long id) {
-        return recipeRepository.findById(id)
+        return recipeService.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe " + id + " not found"));
     }
 }

@@ -2,11 +2,13 @@ package pl.mpospieszynski.mealplanner.catalog;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 class RecipeRepository {
@@ -17,7 +19,22 @@ class RecipeRepository {
         this.jdbcClient = jdbcClient;
     }
 
-    Recipe save(NewRecipe recipe) {
+    /** Zapisuje przepis razem z embeddingiem: albo oba, albo nic. */
+    @Transactional
+    Recipe save(NewRecipe newRecipe, float[] embedding, String embeddingModelName) {
+        Recipe recipe = insertRecipe(newRecipe);
+        jdbcClient.sql("""
+                        insert into recipe_embedding (recipe_id, model, embedding)
+                        values (:recipeId, :model, cast(:embedding as vector))
+                        """)
+                .param("recipeId", recipe.id())
+                .param("model", embeddingModelName)
+                .param("embedding", Arrays.toString(embedding))
+                .update();
+        return recipe;
+    }
+
+    private Recipe insertRecipe(NewRecipe recipe) {
         return jdbcClient.sql("""
                         insert into recipe (title, instructions, total_time_minutes, servings, meal_types)
                         values (:title, :instructions, :totalTimeMinutes, :servings, :mealTypes)

@@ -20,9 +20,10 @@ that respects dietary constraints, using only recipes that exist in the database
 Java 25, Spring Boot 4.2, Spring AI 2.1, PostgreSQL + pgvector, Testcontainers
 
 ## Running locally
-Requires Docker and JDK 25, with `JAVA_HOME` pointing to it.
+Requires Docker, [Ollama](https://ollama.com) and JDK 25, with `JAVA_HOME` pointing to it.
 
 ```
+ollama pull bge-m3
 docker compose up -d
 ./mvnw spring-boot:run
 ```
@@ -32,7 +33,7 @@ The database listens on `localhost:5433`, so it does not clash with a local Post
 
 Endpoints: `POST /api/recipes` and `GET /api/recipes/{id}`. There is no authentication yet, so run it locally only.
 
-Tests (`./mvnw verify`) start their own temporary database, so they need Docker too.
+Tests (`./mvnw verify`) start their own temporary database, so they need Docker, but not Ollama.
 
 ## Results
 To be published after the first evaluation run.

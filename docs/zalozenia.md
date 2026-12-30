@@ -40,7 +40,7 @@ Poza zakresem: publikacja w sklepach z aplikacjami, zakupy online, porady dietet
 |---|---|---|---|
 | 1 | Język przepisów | polski | produkty z Lidla i Biedronki mają polskie nazwy; sprawdzić obsługę polskiej odmiany w wyszukiwaniu pełnotekstowym |
 | 2 | Źródło przepisów | własne lub zbiór z licencją pozwalającą na publikację | repo będzie publiczne, więc bez przepisów zeskanowanych z książek |
-| 3 | Dostawca modeli | Ollama na komputerze autora, płatne API na serwerze | VPS bez GPU jest za wolny dla modelu 8B; szacunkowo ok. 2 USD za 1000 planów; jakość po polsku trzeba zmierzyć; model embeddingów musi być ten sam w obu miejscach |
+| 3 | Dostawca modeli | embeddingi: `bge-m3` (ADR 0004); model językowy: Ollama na komputerze autora, płatne API na serwerze | VPS bez GPU jest za wolny dla modelu 8B; szacunkowo ok. 2 USD za 1000 planów; jakość po polsku trzeba zmierzyć; model embeddingów musi być ten sam w obu miejscach |
 | 4 | Reranker | porównać co najmniej dwa warianty | wybór ma wynikać z pomiaru |
 | 5 | Technologia PWA | do ustalenia przed etapem 7, wtedy powstaje pierwszy ekran | aplikacja korzysta z REST + OpenAPI; natywna może później użyć tego samego API |
 | 6 | Cel zużycia zakupów | minimum resztek liczone w złotówkach | zero resztek nie zawsze jest możliwe przy stałych gramaturach |

@@ -6,3 +6,7 @@ spring:
     url: jdbc:postgresql://localhost:5433/mealplanner
     username: mealplanner
     password: mealplanner
+  ai:
+    ollama:
+      embedding:
+        model: bge-m3

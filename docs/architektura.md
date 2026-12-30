@@ -79,7 +79,8 @@ flowchart LR
 | Składanie RAG | `RetrievalAugmentationAdvisor` lub własny serwis (rozstrzygnąć w ADR) |
 | Punkt wpięcia rerankingu | `DocumentPostProcessor` |
 | Gotowe rerankery | `DecisionDocumentReranker`, `JinferDocumentPostProcessor` (lokalny) |
-| Baza wektorowa | `PgVectorStore`, potrafi użyć istniejącej tabeli |
+| Embeddingi | `EmbeddingModel`, model `bge-m3` przez Ollamę |
+| Baza wektorowa | własna tabela `recipe_embedding` i SQL zamiast `PgVectorStore` (ADR 0004) |
 | Fuzja RRF | własna implementacja: dokumentacja modułów wymienia tylko `ConcatenationDocumentJoiner` |
 | Wyszukiwanie pełnotekstowe | własne zapytanie SQL |
 
