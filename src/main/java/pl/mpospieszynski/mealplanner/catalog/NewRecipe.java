@@ -1,9 +1,11 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import java.util.List;
 import java.util.Set;
 
 public record NewRecipe(
@@ -11,5 +13,6 @@ public record NewRecipe(
         @NotBlank String instructions,
         @NotNull @Positive Integer totalTimeMinutes,
         @NotNull @Positive Integer servings,
-        @NotEmpty Set<@NotNull MealType> mealTypes) {
+        @NotEmpty Set<@NotNull MealType> mealTypes,
+        @NotEmpty List<@NotNull @Valid NewRecipeIngredient> ingredients) {
 }
