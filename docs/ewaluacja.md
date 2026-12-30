@@ -5,7 +5,8 @@ Retrieval i generowanie mierzymy osobno, inaczej nie wiadomo, co się zepsuło.
 ## Zbiór testowy
 - Na start 50 zapytań, docelowo 100+: proste, wieloograniczeniowe, z negacją, nieprecyzyjne
   oraz takie, na które w bazie nie ma odpowiedzi.
-- Każde ma ręcznie ocenione przepisy w skali 0-3.
+- Każde ma ocenione przepisy w skali 0-3; oceny zaproponował Claude, sprawdza je autor.
+- Zapytania, oceny i ich zasady: `evaluation/search/README.md`.
 - Do oceny trafia suma wyników wszystkich wariantów, żeby nie faworyzować jednego.
 - Podział na część do strojenia i część odłożoną, używaną tylko do raportu.
 - Zapytania wygenerowane przez LLM wymagają ręcznego sprawdzenia.
