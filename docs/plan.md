@@ -26,6 +26,7 @@ a autor potrafi wyjaśnić każdą linię konfiguracji.
 - [x] 2.4c osobny agent składników z własnym modelem (ADR 0005), wyłączony do czasu pomiaru 2.4b
 - [x] 2.5 import z pliku JSON bez duplikatów, próbka 10 przepisów
 - [x] 2.6 ponowne indeksowanie tylko zmienionych przepisów; składniki w embeddingu sprawdzone i odrzucone
+- [x] 2.7 alergeny składników z pliku `data/ingredients.json`, sprawdzanego przez autora w PR
 - [ ] zebranie przepisów na śniadania, obiady i kolacje (szacunkowo 60-100 na start)
 - [ ] katalog produktów z Lidla i Biedronki, przeliczniki jednostek
 

@@ -1,6 +1,7 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
@@ -9,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-class IngredientService {
+public class IngredientService {
 
     private final IngredientRepository ingredientRepository;
 
@@ -23,6 +24,24 @@ class IngredientService {
 
     Ingredient updateAllergens(long id, Set<Allergen> allergens) {
         return ingredientRepository.updateAllergens(id, allergens).orElseThrow(() -> notFound(id));
+    }
+
+    /** Uzupełnia tylko nieznane alergeny istniejących składników. Zwraca liczbę zmienionych. */
+    @Transactional
+    public int fillUnknownAllergens(Map<String, Set<Allergen>> allergensByName) {
+        int updated = 0;
+        for (Map.Entry<String, Set<Allergen>> entry : allergensByName.entrySet()) {
+            String name = IngredientRepository.normalizeName(entry.getKey());
+            updated += ingredientRepository.fillUnknownAllergens(name, entry.getValue());
+        }
+        return updated;
+    }
+
+    public List<String> findNamesWithUnknownAllergens() {
+        return ingredientRepository.findAll().stream()
+                .filter(ingredient -> ingredient.allergens() == null)
+                .map(Ingredient::name)
+                .toList();
     }
 
     /**
