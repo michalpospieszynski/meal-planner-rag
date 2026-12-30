@@ -25,7 +25,7 @@ a autor potrafi wyjaśnić każdą linię konfiguracji.
 - [ ] 2.4b pomiar Opusa 5.6 przez API, także na nowych nazwach; próg: 0 błędnych połączeń
 - [x] 2.4c osobny agent składników z własnym modelem (ADR 0005), wyłączony do czasu pomiaru 2.4b
 - [x] 2.5 import z pliku JSON bez duplikatów, próbka 10 przepisów
-- [ ] embeddingi, idempotentne ponowne indeksowanie
+- [x] 2.6 ponowne indeksowanie tylko zmienionych przepisów; składniki w embeddingu sprawdzone i odrzucone
 - [ ] zebranie przepisów na śniadania, obiady i kolacje (szacunkowo 60-100 na start)
 - [ ] katalog produktów z Lidla i Biedronki, przeliczniki jednostek
 
@@ -35,6 +35,7 @@ ze wszystkich przepisów dają się przeliczyć na opakowania produktów.
 ## Etap 3. Zbiór testowy i punkt odniesienia
 - [ ] 50 ocenionych zapytań
 - [ ] warianty A i B zmierzone, w B porównane modele `bge-m3` i `qwen3-embedding:0.6b`
+- [ ] ponowna próba embeddingu ze składnikami na pełnym zbiorze
 
 Gotowe, gdy: jedna komenda generuje raport. Celowo przed rozbudową, żeby widzieć efekt zmian.
 

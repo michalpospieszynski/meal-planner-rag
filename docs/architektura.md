@@ -101,7 +101,7 @@ flowchart LR
 - `ingredient_alias` - odmiana lub synonim nazwy, składnik, model, który ją dodał (NULL = człowiek)
 - `ingredient_recognition` - składnik, wynik agenta (ten sam, nowy, niepewny), wskazany składnik, model
 - `recipe_ingredient` - przepis, pozycja, składnik, ilość, jednostka (gram, mililitr, sztuka)
-- `recipe_embedding` - przepis, treść, wektor, model, wersja treści
+- `recipe_embedding` - przepis, wektor, model, skrót tekstu, z którego powstał (NULL = do przeliczenia)
 - `product` - składnik, sklep, nazwa, wielkość opakowania, jednostka, cena, data ceny, trwały czy nie
 - `unit_conversion` - składnik, jednostka (sztuka, szklanka), odpowiednik w gramach lub mililitrach
 - `pantry_item` - użytkownik, składnik, ilość pozostała w spiżarni

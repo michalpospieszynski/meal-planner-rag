@@ -1,0 +1,4 @@
+# Profil jednorazowego indeksowania: aplikacja przelicza nieaktualne embeddingi i kończy pracę, bez serwera HTTP.
+spring:
+  main:
+    web-application-type: none
