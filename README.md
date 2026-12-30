@@ -54,7 +54,9 @@ Baseline: vector search only (`bge-m3`), measured on 2026-12-30 with 60 recipes 
 |---|---|---|---|---|
 | Vector only | 0.831 | 0.622 | 0.612 | 30 ms |
 
-Simple queries work well (nDCG@10 0.973), but negations (0.414) and vague requests (0.137) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full report: [`evaluation/reports/vector.md`](evaluation/reports/vector.md).
+Simple queries work well (nDCG@10 0.973), but negations (0.414) and vague requests (0.137) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full report: [`evaluation/reports/vector-bge-m3.md`](evaluation/reports/vector-bge-m3.md).
+
+Replacing `bge-m3` with `qwen3-embedding:0.6b`, or adding ingredient names to the embedded text, made no difference beyond noise (at most 0.010 nDCG@10 on the development queries), so the simplest variant stays.
 
 Run the evaluation (it uses a separate database schema, so your data stays untouched):
 

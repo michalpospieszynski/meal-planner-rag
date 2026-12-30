@@ -20,5 +20,6 @@ Na start `bge-m3` przez Ollamę oraz własna tabela `recipe_embedding` i SQL.
 - plus: oba modele mają 1024 wymiary, więc zmiana nie wymaga migracji, tylko przeliczenia wektorów
 - minus: sami piszemy zapis i wyszukiwanie wektorów
 - zapis przepisu wymaga działającego modelu; przy awarii API zwraca 503 i nic nie zapisuje
-- wybór modelu jest wstępny: oba porównamy na polskim zbiorze testowym w etapie 3
+- porównanie na polskim zbiorze testowym (krok 3.3, `docs/ewaluacja.md`) nie wykazało istotnej różnicy,
+  więc `bge-m3` zostaje; do sprawdzenia ponownie, gdy przepisów będzie znacznie więcej
 - szybkość `bge-m3` na VPS bez GPU trzeba zmierzyć przed wdrożeniem

@@ -121,16 +121,36 @@ Część `test`: 18 zapytań z pasującym przepisem.
 
 Puste wiersze czekają na pomiar. Jeśli reranking nie pomoże, też to raportujemy.
 
-### Wnioski z wariantu B (2026-12-30, `evaluation/reports/vector.md`)
+### Wnioski z wariantu B (2026-12-30, `evaluation/reports/vector-bge-m3.md`)
 - proste zapytania działają bardzo dobrze (nDCG@10 0,973), z negacją słabo (0,414), a nieprecyzyjne bardzo słabo (0,137)
 - na "obiad bez mięsa i ryb" pierwsza jest sałatka z makrelą: embedding widzi "ryby", a nie "bez";
   dlatego wykluczenia egzekwuje SQL (zasada 1 w CLAUDE.md)
 - samo podobieństwo nie wystarczy, żeby odmówić: najlepszy wynik bez pasującego przepisu ma do 0,464,
   a z pasującym już od 0,450
 
+### Model i tekst embeddingu (krok 3.3, 2026-12-30)
+O wyborze decyduje część `dev`, część `test` jest tylko do raportu.
+
+| Model | Wektor przepisu obejmuje | nDCG@10 `dev` | Recall@20 `dev` | nDCG@10 `test` | Różnica nDCG@10 `dev` do pierwszego wiersza |
+|---|---|---|---|---|---|
+| `bge-m3` | tytuł i opis | 0,608 | 0,750 | 0,622 | - |
+| `bge-m3` | tytuł, składniki i opis | 0,618 | 0,779 | 0,645 | +0,010 (od -0,018 do 0,036) |
+| `qwen3-embedding:0.6b` | tytuł i opis | 0,607 | 0,777 | 0,632 | -0,003 (od -0,046 do 0,043) |
+| `qwen3-embedding:0.6b` | tytuł, składniki i opis | 0,615 | 0,770 | 0,617 | +0,007 (od -0,037 do 0,058) |
+
+- w nawiasie 95-procentowy przedział z losowania 26 zapytań ze zwracaniem (bootstrap); każdy obejmuje zero,
+  więc żaden wariant nie jest wykazanie lepszy; różnice liczone z wyników zaokrąglonych do 0,01
+- zostaje `bge-m3` z tytułem i opisem: najprostszy wariant, bez instrukcji przy zapytaniu i bez przeliczania
+  wektorów po zmianie nazw składników
+- żaden model nie rozwiązał negacji ani zapytań nieprecyzyjnych, więc poprawy szukamy w etapie 4
+- wniosek z kroku 2.6, że składniki pogarszają wynik, nie potwierdził się na większym zbiorze
+- czasy wszystkich wariantów są podobne: p95 29-30 ms na komputerze autora
+- Qwen dostał instrukcję zalecaną przez autorów modelu, ale jej treści nie dobieraliśmy
+
 ## Uruchamianie
 Wyszukiwanie: `./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate` (potrzebuje bazy i Ollamy). Raport trafia do
-`evaluation/reports/`. Pomiar używa osobnego schematu `evaluation`, więc nie widzi ani nie zmienia zwykłych danych.
+`evaluation/reports/`. Inny wariant włącza dodatkowy profil,
+np. `evaluate,qwen,ingredients`. Pomiar używa osobnego schematu `evaluation`, więc nie widzi ani nie zmienia zwykłych danych.
 
 - testy deterministyczne: przy każdym buildzie
 - ewaluacja retrievalu: przy zmianach w wyszukiwaniu, build pada przy spadku poniżej linii bazowej
