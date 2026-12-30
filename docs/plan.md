@@ -29,7 +29,9 @@ a autor potrafi wyjaśnić każdą linię konfiguracji.
 - [x] 2.7 alergeny składników z pliku `data/ingredients.json`, sprawdzanego przez autora w PR
 - [x] 2.8 25 kolejnych przepisów, razem 35
 - [x] 2.9 kolejne 25 przepisów, razem 60
-- [ ] katalog produktów z Lidla i Biedronki, przeliczniki jednostek
+- [x] 2.10 katalog produktów z Lidla i Biedronki: 60 prawdziwych, 108 szacunków, bez cen
+- [ ] 2.11 przeliczniki jednostek: cebula, cebula czerwona, jabłko i tortilla (przepis w sztukach, sklep w gramach)
+- [ ] ceny produktów (najpóźniej przed krokiem 5.2)
 
 Gotowe, gdy: ponowny import nie tworzy duplikatów, każdy posiłek ma pasujące przepisy, a ilości
 ze wszystkich przepisów dają się przeliczyć na opakowania produktów.

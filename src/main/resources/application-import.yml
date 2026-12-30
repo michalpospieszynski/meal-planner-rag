@@ -6,3 +6,4 @@ spring:
 mealplanner:
   import-file: data/recipes.json
   import-allergens-file: data/ingredients.json
+  import-products-file: data/products.json

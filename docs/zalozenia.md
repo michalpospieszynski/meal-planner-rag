@@ -48,7 +48,7 @@ Poza zakresem: publikacja w sklepach z aplikacjami, zakupy online, porady dietet
 | 5 | Technologia PWA | do ustalenia przed etapem 7, wtedy powstaje pierwszy ekran | aplikacja korzysta z REST + OpenAPI; natywna może później użyć tego samego API |
 | 6 | Cel zużycia zakupów | minimum resztek liczone w złotówkach | zero resztek nie zawsze jest możliwe przy stałych gramaturach |
 | 7 | Produkty trwałe (olej, mąka, przyprawy) | przechodzą do spiżarni, nie liczą się jako resztki | nie da się ich zużyć w kilka dni |
-| 8 | Źródło danych o produktach | ręczny katalog 100-200 produktów, ewentualnie Open Prices (ODbL) | nie znaleźliśmy publicznego API sklepów; pokrycie Polski w Open Prices niesprawdzone |
+| 8 | Źródło danych o produktach | gramatury z eksportu Open Food Facts (ODbL), braki oszacowane; ceny do ustalenia | nie znaleźliśmy publicznego API sklepów; Open Food Facts nie ma cen, a Open Prices dla Polski jest niesprawdzone |
 | 9 | Liczba osób | użytkownik podaje w zapytaniu, a gdy nie poda, system dopytuje | wpływa na przeliczanie porcji i zużycie opakowań |
 | 10 | Logowanie | gotowy dostawca tożsamości (OIDC), wybór w ADR | nie przechowujemy haseł; koszt dostawcy do sprawdzenia |
 | 11 | Widoczność przepisów | wspólne dla wszystkich, a dodane przez użytkownika tylko dla niego | prywatność i prawa autorskie do dodanych przepisów |

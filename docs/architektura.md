@@ -102,7 +102,8 @@ flowchart LR
 - `ingredient_recognition` - składnik, wynik agenta (ten sam, nowy, niepewny), wskazany składnik, model
 - `recipe_ingredient` - przepis, pozycja, składnik, ilość, jednostka (gram, mililitr, sztuka)
 - `recipe_embedding` - przepis, wektor, model, skrót tekstu, z którego powstał (NULL = do przeliczenia)
-- `product` - składnik, sklep, nazwa, wielkość opakowania, jednostka, cena, data ceny, trwały czy nie
+- `product` - składnik, sklep, nazwa, wielkość opakowania, jednostka, trwały czy nie, szacunek czy prawdziwy produkt,
+  cena i data ceny (NULL = nieznana); źródłem jest `data/products.json`, import zastępuje całą tabelę
 - `unit_conversion` - składnik, jednostka (sztuka, szklanka), odpowiednik w gramach lub mililitrach
 - `pantry_item` - użytkownik, składnik, ilość pozostała w spiżarni
 - `app_user` - id, identyfikator od dostawcy tożsamości

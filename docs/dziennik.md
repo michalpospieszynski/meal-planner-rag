@@ -30,6 +30,8 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
   do pozostałych zadań najpierw tańsze opcje
 - import z pliku JSON w repozytorium; próbkę 10 przepisów napisał Claude, nikt ich jeszcze nie ugotował
 - kolejne przepisy też pisze Claude (razem 60), nikt ich jeszcze nie ugotował
+- katalog produktów: prawdziwe gramatury z Open Food Facts, braki oszacowane, na razie bez cen;
+  `data/products.json` jest na licencji ODbL (`data/README.md`)
 - CI: działa tylko najnowsze uruchomienie, starsze są anulowane
 - przyjęte wersje: Java 25, Spring Boot 4.2 (użyta 4.2.1), Maven; pakiet `pl.mpospieszynski.mealplanner`
 
