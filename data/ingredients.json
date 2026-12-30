@@ -23,6 +23,11 @@
   {"name": "śmietana", "allergens": ["MILK"]},
   {"name": "tahini", "allergens": ["SESAME"]},
   {"name": "tofu", "allergens": ["SOYBEANS"]},
+  {"name": "krewetki", "allergens": ["CRUSTACEANS"], "note": "niektóre mrożone mają siarczyny"},
+  {"name": "kuskus", "allergens": ["GLUTEN"], "note": "z pszenicy"},
+  {"name": "mozzarella", "allergens": ["MILK"]},
+  {"name": "seler korzeniowy", "allergens": ["CELERY"]},
+  {"name": "tortilla pszenna", "allergens": ["GLUTEN"], "note": "niektóre mają mleko lub soję"},
   {"name": "brokuł", "allergens": []},
   {"name": "cebula", "allergens": []},
   {"name": "cebula czerwona", "allergens": []},
@@ -73,5 +78,10 @@
   {"name": "imbir", "allergens": []},
   {"name": "wołowina gulaszowa", "allergens": []},
   {"name": "pieczarki", "allergens": []},
-  {"name": "natka pietruszki", "allergens": []}
+  {"name": "natka pietruszki", "allergens": []},
+  {"name": "awokado", "allergens": []},
+  {"name": "buraki", "allergens": []},
+  {"name": "jagody mrożone", "allergens": []},
+  {"name": "kapusta kiszona", "allergens": [], "note": "niektóre mają siarczyny"},
+  {"name": "schab", "allergens": [], "note": "tylko surowy, bez marynaty"}
 ]

@@ -93,6 +93,10 @@ Po kroku 2.8 baza ma 35 przepisów, a listy pasujących przepisów są uzupełni
 i opisu: 15/19 na 1. miejscu, 17/19 w pierwszej trójce, MRR@10 0,853. Nie da się go porównać z tabelą, bo do wielu
 zapytań pasuje teraz więcej przepisów. "Coś z kapustą" nie znajduje dorsza z kapustą w pierwszej dziesiątce.
 
+Po kroku 2.9 (60 przepisów): 16/19 na 1. miejscu, 18/19 w pierwszej trójce, MRR@10 0,899. Także nieporównywalne
+z wcześniejszymi. Zapytania są zbyt łatwe: do większości pasuje kilka przepisów i wystarczy znaleźć jeden.
+Etap 3 potrzebuje trudniejszych zapytań i metryk, które sprawdzają wszystkie pasujące przepisy (Recall, nDCG).
+
 Uruchomienie, gdy w bazie są tylko przepisy z `data/recipes.json`: `python evaluation/search-sample/run.py`
 
 ## Porównanie wariantów
