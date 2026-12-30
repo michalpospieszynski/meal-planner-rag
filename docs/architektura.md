@@ -111,6 +111,8 @@ flowchart LR
 
 Jeden przepis = jeden dokument na start. Dzielenie na fragmenty tylko, jeśli pomiar pokaże zysk.
 Alergen nieznany traktujemy jak obecny: taki przepis odpada, gdy użytkownik wyklucza ten alergen.
+Alergeny składników są w `data/ingredients.json`. Import uzupełnia tylko nieznane i nie zmienia ustawionych ręcznie.
+Plik opisuje typowy skład, bez śladowych ilości ("może zawierać") i różnic między producentami.
 Wykrywanie alergenów nie daje gwarancji i interfejs ma o tym informować.
 
 ## Moduły

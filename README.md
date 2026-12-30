@@ -28,7 +28,7 @@ docker compose up -d
 ./mvnw spring-boot:run
 ```
 
-Load the sample recipes from `data/recipes.json` (safe to run again, recipes are updated by `key`):
+Load the sample recipes from `data/recipes.json` and ingredient allergens from `data/ingredients.json` (safe to run again: recipes are updated by `key`, and only unknown allergens are filled in):
 
 ```
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=import

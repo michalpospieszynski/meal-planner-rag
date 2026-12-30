@@ -62,6 +62,17 @@ class IngredientRepository {
     }
 
     /**
+     * Zapisuje alergeny, tylko gdy są nieznane. Szuka po nazwie składnika, nie po odmianach, żeby alergeny
+     * odmiany nie trafiły do innego składnika. Zwraca 1, gdy zapisał, a w przeciwnym razie 0.
+     */
+    int fillUnknownAllergens(String name, Set<Allergen> allergens) {
+        return jdbcClient.sql("update ingredient set allergens = :allergens where name = :name and allergens is null")
+                .param("allergens", EnumArrays.toNames(allergens))
+                .param("name", name)
+                .update();
+    }
+
+    /**
      * Do końca transakcji wstrzymuje inne zmiany składników, także zapisy przepisów. Odczyty działają.
      * Bez tego równoległy zapis mógłby utworzyć składnik o nazwie właśnie dodawanej odmiany.
      */
