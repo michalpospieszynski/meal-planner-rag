@@ -11,7 +11,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - plan domyślnie obejmuje cały dzień (śniadanie, obiad, kolacja), chyba że użytkownik
   poprosi o inny zakres
 - przepisy do planu wybiera algorytm, model tylko opisuje plan (ADR 0002, zasada 2 w CLAUDE.md)
-- prosta aplikacja dodaje przepis ze zdjęcia, obrazka lub PDF i dopytuje o braki
+- prosta aplikacja dodaje przepis ze zdjęcia, obrazka lub PDF i dopytuje o braki; w przyszłości także z wklejonego linku do strony
 - zdalny dostęp, wdrożenie na VPS (ADR 0003)
 - logowanie, każdy użytkownik ma własne preferencje i przepisy
 - aplikacja mobilna jako PWA, do korzystania z planera i dodawania przepisów

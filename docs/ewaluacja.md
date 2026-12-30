@@ -30,8 +30,8 @@ Recall@20 (przed rerankingiem), nDCG@10, MRR, opóźnienie p50 i p95.
 
 Sędziego sprawdzamy na próbce ocenionej ręcznie i podajemy zgodność.
 
-## Metryki odczytu przepisu z pliku (propozycja)
-Zbiór: zdjęcia, skany i PDF-y po polsku z ręcznie przygotowanym poprawnym wynikiem.
+## Metryki odczytu przepisu z pliku lub linku (propozycja)
+Zbiór: zdjęcia, skany, PDF-y i strony po polsku z ręcznie przygotowanym poprawnym wynikiem.
 
 | Metryka | Sposób pomiaru | Cel |
 |---|---|---|

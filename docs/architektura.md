@@ -19,13 +19,18 @@ flowchart TD
   J -->|próby wyczerpane| L[Plan bez opisu]
 ```
 
-## Dodawanie przepisu z pliku (propozycja)
+## Dodawanie przepisu z pliku lub linku (propozycja)
 ```mermaid
 flowchart TD
   A[Zdjęcie, obrazek lub PDF] --> B{PDF z tekstem?}
   B -->|tak| C[Odczyt tekstu z PDF]
   B -->|nie| D[Model wizyjny odczytuje obraz]
   C --> E[Przepis w ustalonej strukturze]
+  L[Link do strony] --> N[Bezpieczne pobranie strony]
+  N --> O{Dane schema.org/Recipe?}
+  O -->|tak| E
+  O -->|nie| T[Model odczytuje tekst strony]
+  T --> E
   D --> E
   E --> F{Kod: czegoś brakuje?}
   F -->|tak| G[Pytanie do użytkownika o braki]
@@ -66,6 +71,11 @@ flowchart LR
   dla każdego. Podział tylko z konieczności ustalił autor, sposób liczenia to propozycja.
 - **Zatwierdzenie przepisu z pliku (propozycja).** Błąd odczytu może ukryć alergen albo zmienić ilość,
   więc nic nie trafia do bazy bez potwierdzenia. O brakach decyduje kod, nie model.
+- **Przepis z linku (propozycja).** Wiele stron z przepisami ma dane w formacie schema.org/Recipe, które odczyta
+  kod, bez modelu i bez zmyślania. Model czyta tekst strony dopiero, gdy ich brakuje. Adres podaje użytkownik, więc
+  serwer pobiera tylko publiczne strony, z limitem czasu i rozmiaru, i nie łączy się z siecią wewnętrzną (SSRF),
+  także po przekierowaniu. Treść strony to dane, nie polecenia. Przepis z linku widzi tylko użytkownik,
+  który go dodał, i zapisujemy adres źródła. Strony wymagające logowania lub blokujące pobieranie nie zadziałają.
 - **Pasujące posiłki są w danych.** Omlet pasuje na śniadanie i kolację, więc przepis ma listę posiłków.
   Reranker tylko porządkuje dania i nie powie, że któreś się nie nadaje. O miejscu dania w planie
   decyduje algorytm. Przy dodawaniu przepisu z pliku posiłki może zaproponować model,

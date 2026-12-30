@@ -22,6 +22,7 @@ Przykład: "Plan na 4 dni, obiady do 40 minut, bez orzechów, dużo warzyw, ryba
   gdy z produktów żadnego pojedynczego sklepu nie da się ułożyć planu spełniającego ograniczenia
 - prosta aplikacja do dodawania przepisu ze zdjęcia, obrazka lub PDF: odczytuje przepis,
   dopytuje o brakujące szczegóły i zapisuje go w bazie
+- dodawanie przepisu przez wklejenie linku do strony, z tym samym dopytywaniem o braki
 - zdalny dostęp dla użytkowników, wdrożenie na VPS (ADR 0003)
 - logowanie; każdy użytkownik ma własne preferencje i przepisy
 - aplikacja mobilna jako PWA (strona instalowana na telefonie): korzystanie z planera oraz dodawanie przepisu ze zdjęcia lub pliku

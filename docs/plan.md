@@ -66,10 +66,11 @@ na zbiorze testowym, a procent resztek jest zmierzony.
 
 Gotowe, gdy: testy potwierdzają, że użytkownik nie zobaczy cudzych przepisów ani preferencji.
 
-## Etap 7. Przepis ze zdjęcia lub PDF
-- [ ] zbiór testowy: zdjęcia, skany i PDF-y z poprawnym wynikiem
+## Etap 7. Przepis ze zdjęcia, PDF lub linku
+- [ ] zbiór testowy: zdjęcia, skany, PDF-y i strony z przepisami z poprawnym wynikiem
 - [ ] odczyt pliku, przepis w ustalonej strukturze, wykrywanie braków
-- [ ] prosty ekran: dodanie pliku, pytania o braki, poprawki i zatwierdzenie
+- [ ] link do strony: bezpieczne pobranie, dane schema.org/Recipe, a gdy ich brak, tekst strony i model
+- [ ] prosty ekran: dodanie pliku lub linku, pytania o braki, poprawki i zatwierdzenie
 
 Gotowe, gdy: jakość odczytu jest zmierzona, a żaden przepis nie trafia do bazy bez zatwierdzenia.
 
