@@ -45,7 +45,10 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             HttpMessageNotReadableException exception, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         ProblemDetail body = createProblemDetail(exception, status, "Failed to read request", null, null, request);
         if (exception.getCause() instanceof JacksonException cause && !cause.getPath().isEmpty()) {
-            body.setProperty("errors", Map.of(cause.getPath().getFirst().getPropertyName(), "invalid value"));
+            JacksonException.Reference first = cause.getPath().getFirst();
+            // Element listy nie ma nazwy, tylko numer.
+            String field = first.getPropertyName() != null ? first.getPropertyName() : "[" + first.getIndex() + "]";
+            body.setProperty("errors", Map.of(field, "invalid value"));
         }
         return handleExceptionInternal(exception, body, headers, status, request);
     }
