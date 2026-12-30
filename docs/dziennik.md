@@ -20,11 +20,12 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - architektura zaakceptowana, etap 0 zamknięty (commit autora „Complete stage 0”)
 - przepis może pasować do kilku posiłków, lista jest zapisana w bazie, nie wynika z rerankingu
 - embeddingi: `bge-m3` przez Ollamę, własny SQL zamiast `PgVectorStore` (ADR 0004)
+- modele najpierw za darmo, przez Ollamę; płatne API tylko, gdy pomiar pokaże, że trzeba
 - przyjęte wersje: Java 25, Spring Boot 4.2 (użyta 4.2.1), Maven; pakiet `pl.mpospieszynski.mealplanner`
 
 ### Zaproponowane, jeszcze niezaakceptowane
-- Ollama na komputerze autora, płatne API na serwerze. Kandydaci lokalni: bge-m3 lub qwen3-embedding
-  (embeddingi), Qwen3-VL 8B lub Gemma 4 E4B (plan i odczyt zdjęć). Jakość po polsku niesprawdzona.
+- na serwerze mały model językowy, opis planu w tle lub z szablonu. Kandydaci na komputerze autora:
+  Qwen3-VL 8B lub Gemma 4 E4B (plan i odczyt zdjęć). Jakość po polsku niesprawdzona.
   Komputer autora: RTX 3060 12 GB, 32 GB RAM, Ollama nie znaleziona
 - przepisy po polsku; zastępuje propozycję angielskiego z 2026-12-27
 - cel algorytmu: minimum resztek w złotówkach, produkty trwałe przechodzą do spiżarni
