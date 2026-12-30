@@ -51,7 +51,8 @@ Próg do budowy podpowiedzi: najwyżej 1 błędne połączenie i co najmniej 80%
 | `qwen3.5:4b` | 31/37 (84%) | 5 | 0,35 s | 2,7 s |
 | `gemma4:e4b` | 35/37 (95%) | 2 | 0,29 s | 1,7 s |
 
-- żaden model nie spełnił progu błędnych połączeń
+- żaden model nie spełnił progu błędnych połączeń; autor uznał ten poziom za nieakceptowalny,
+  więc próg dla następnych modeli to 0, a rozpoznawanie składników przejmie duży model online
 - `gemma4:e4b` połączył natkę pietruszki z pietruszką i pomidorki koktajlowe z pomidorem
 - `qwen3.5:4b` ponadto łączył zupełnie różne produkty, np. cukinie z ciecierzycą
 - żadne z błędnych połączeń w tej próbie nie ukryło alergenu, ale próba jest mała
