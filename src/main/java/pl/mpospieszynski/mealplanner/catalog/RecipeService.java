@@ -15,14 +15,20 @@ public class RecipeService {
     private final RecipeRepository recipeRepository;
     private final EmbeddingModel embeddingModel;
     private final String embeddingModelName;
+    private final boolean includeIngredients;
+    private final String queryPrefix;
 
     RecipeService(
             RecipeRepository recipeRepository,
             EmbeddingModel embeddingModel,
-            @Value("${spring.ai.ollama.embedding.model}") String embeddingModelName) {
+            @Value("${spring.ai.ollama.embedding.model}") String embeddingModelName,
+            @Value("${mealplanner.embedding.include-ingredients}") boolean includeIngredients,
+            @Value("${mealplanner.embedding.query-prefix}") String queryPrefix) {
         this.recipeRepository = recipeRepository;
         this.embeddingModel = embeddingModel;
         this.embeddingModelName = embeddingModelName;
+        this.includeIngredients = includeIngredients;
+        this.queryPrefix = queryPrefix;
     }
 
     Recipe add(NewRecipe newRecipe) {
@@ -34,8 +40,18 @@ public class RecipeService {
      * Gdy przepis z takim kluczem już istnieje, zastępuje go w całości. Klucz {@code null} zawsze tworzy nowy.
      */
     public Recipe save(String importKey, NewRecipe newRecipe) {
-        RecipeText text = RecipeText.of(newRecipe.title(), newRecipe.instructions());
-        return recipeRepository.save(importKey, newRecipe, embed(text));
+        return recipeRepository.save(importKey, newRecipe, embed(textOf(newRecipe)));
+    }
+
+    /** Składniki mają tu nazwy z przepisu, a przy {@link #reindex} ze słownika, bo słownik poznajemy dopiero w bazie. */
+    private RecipeText textOf(NewRecipe recipe) {
+        if (!includeIngredients) {
+            return RecipeText.of(recipe.title(), recipe.instructions());
+        }
+        List<String> names = recipe.ingredients().stream()
+                .map(ingredient -> IngredientRepository.normalizeName(ingredient.name()))
+                .toList();
+        return RecipeText.withIngredients(recipe.title(), names, recipe.instructions());
     }
 
     /**
@@ -45,7 +61,7 @@ public class RecipeService {
     public int reindex() {
         Map<Long, String> savedHashes = recipeRepository.findTextHashes(embeddingModelName);
         int updated = 0;
-        for (Map.Entry<Long, RecipeText> recipe : recipeRepository.findTexts().entrySet()) {
+        for (Map.Entry<Long, RecipeText> recipe : recipeRepository.findTexts(includeIngredients).entrySet()) {
             if (!recipe.getValue().hash().equals(savedHashes.get(recipe.getKey()))) {
                 recipeRepository.saveEmbedding(recipe.getKey(), embed(recipe.getValue()));
                 updated++;
@@ -63,7 +79,7 @@ public class RecipeService {
     }
 
     public List<RecipeMatch> search(String query, int limit) {
-        return recipeRepository.findNearest(embeddingModel.embed(query), embeddingModelName, limit);
+        return recipeRepository.findNearest(embeddingModel.embed(queryPrefix + query), embeddingModelName, limit);
     }
 
     /** Klucze importu według id przepisu, {@code null} dla przepisów dodanych bez importu. */

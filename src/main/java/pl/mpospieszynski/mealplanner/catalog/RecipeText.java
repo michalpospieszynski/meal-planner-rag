@@ -4,12 +4,17 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.List;
 
 /** Tekst przepisu, z którego powstaje embedding. */
 record RecipeText(String value) {
 
     static RecipeText of(String title, String instructions) {
         return new RecipeText(title + "\n" + instructions);
+    }
+
+    static RecipeText withIngredients(String title, List<String> ingredients, String instructions) {
+        return new RecipeText(title + "\nSkładniki: " + String.join(", ", ingredients) + "\n" + instructions);
     }
 
     String hash() {

@@ -2,9 +2,11 @@
 
 Plik tworzy profil `evaluate`, nie edytuj go ręcznie. Opis miar: `docs/ewaluacja.md`.
 
-- data: 2026-12-30, commit: 7f4d5dc
+- data: 2026-12-30, commit: d845970
 - model embeddingów: `bge-m3`
-- czas zapytania razem z embeddingiem: p50 28 ms, p95 30 ms
+- wektor przepisu obejmuje: tytuł i opis
+- tekst przed zapytaniem: brak
+- czas zapytania razem z embeddingiem: p50 24 ms, p95 29 ms
 
 ## Wyniki
 | Zapytania | Liczba | Recall@20 | nDCG@10 | MRR@10 |

@@ -1,0 +1,11 @@
+# Drugi porównywany model embeddingów. Format zapytania z https://huggingface.co/Qwen/Qwen3-Embedding-0.6B,
+# instrukcja po angielsku zgodnie z zaleceniem autorów. Przepisów nie poprzedza się instrukcją.
+spring:
+  ai:
+    ollama:
+      embedding:
+        model: qwen3-embedding:0.6b
+
+mealplanner:
+  embedding:
+    query-prefix: "Instruct: Given a request for a meal, retrieve recipes that match the request\nQuery:"

@@ -14,7 +14,8 @@ final class SearchReport {
     private SearchReport() {
     }
 
-    static String render(List<Result> results, String model, String date, String commit) {
+    static String render(
+            List<Result> results, String model, String recipeText, String queryPrefix, String date, String commit) {
         List<Result> answered = results.stream().filter(result -> result.query().hasAnswer()).toList();
         List<Double> times = results.stream().map(Result::millis).toList();
         StringBuilder report = new StringBuilder("""
@@ -24,12 +25,15 @@ final class SearchReport {
 
                 - data: %s, commit: %s
                 - model embeddingów: `%s`
+                - wektor przepisu obejmuje: %s
+                - tekst przed zapytaniem: %s
                 - czas zapytania razem z embeddingiem: p50 %s ms, p95 %s ms
 
                 ## Wyniki
                 | Zapytania | Liczba | Recall@20 | nDCG@10 | MRR@10 |
                 |---|---|---|---|---|
-                """.formatted(date, commit, model,
+                """.formatted(date, commit, model, recipeText,
+                queryPrefix.isEmpty() ? "brak" : "`" + queryPrefix.replace("\n", "\\n") + "`",
                 number(SearchMetrics.percentile(times, 50), 0), number(SearchMetrics.percentile(times, 95), 0)));
         appendRow(report, "część `test` (do raportu)", answered, query -> query.split().equals("test"));
         appendRow(report, "część `dev` (do ulepszania)", answered, query -> query.split().equals("dev"));

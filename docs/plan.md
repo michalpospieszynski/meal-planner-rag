@@ -39,8 +39,8 @@ ze wszystkich przepisów dają się przeliczyć na opakowania produktów.
 ## Etap 3. Zbiór testowy i punkt odniesienia (bieżący)
 - [x] 3.1 50 ocenionych zapytań (`evaluation/search/`)
 - [x] 3.2 polecenie, które liczy metryki i tworzy raport; zmierzony wariant B z `bge-m3`
-- [ ] zmierzony wariant A, w B porównane modele `bge-m3` i `qwen3-embedding:0.6b`
-- [ ] ponowna próba embeddingu ze składnikami na pełnym zbiorze
+- [x] 3.3 modele `bge-m3` i `qwen3-embedding:0.6b`, tekst ze składnikami i bez: bez istotnej różnicy
+- [ ] zmierzony wariant A (pełnotekstowy)
 
 Gotowe, gdy: jedna komenda generuje raport. Celowo przed rozbudową, żeby widzieć efekt zmian.
 

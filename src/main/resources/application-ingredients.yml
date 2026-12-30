@@ -1,0 +1,4 @@
+# Wariant do porównania: wektor przepisu obejmuje też nazwy składników.
+mealplanner:
+  embedding:
+    include-ingredients: true

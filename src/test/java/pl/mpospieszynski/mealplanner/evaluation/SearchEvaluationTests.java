@@ -69,13 +69,14 @@ class SearchEvaluationTests {
 
     @Test
     void savesReportForRepositoryQueries() throws Exception {
-        Path reportFile = directory.resolve("reports/vector.md");
+        Path reports = directory.resolve("reports");
 
-        new SearchEvaluationRunner(evaluator, RECIPES, QUERIES, reportFile, "test-model")
+        new SearchEvaluationRunner(evaluator, RECIPES, QUERIES, reports, "test:1b", true, "Instruct: a\nQuery:")
                 .run(new DefaultApplicationArguments());
 
-        assertThat(Files.readString(reportFile))
-                .contains("`test-model`", "| część `test` (do raportu) | 18 |", "| część `dev` (do ulepszania) | 26 |")
+        assertThat(Files.readString(reports.resolve("vector-test-1b-ingredients.md")))
+                .contains("`test:1b`", "tytuł, składniki i opis", "`Instruct: a\\nQuery:`")
+                .contains("| część `test` (do raportu) | 18 |", "| część `dev` (do ulepszania) | 26 |")
                 .contains("| zupa pomidorowa |", "| sushi | - | - |")
                 .doesNotContain("| jajecznica |", "NaN");
     }
