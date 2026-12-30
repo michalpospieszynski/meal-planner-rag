@@ -1,11 +1,11 @@
 # Plan
 
-## Etap 0. Decyzje (bieżący)
+## Etap 0. Decyzje
 - [ ] rozstrzygać otwarte decyzje z `zalozenia.md`, gdy stają się potrzebne (modele: przed 1.5)
 - [ ] zaakceptować architekturę
 
-## Etap 1. Szkielet, krok po kroku
-- [ ] 1.1 pusta aplikacja Spring Boot, która wstaje (bez bazy i bez AI)
+## Etap 1. Szkielet, krok po kroku (bieżący)
+- [x] 1.1 pusta aplikacja Spring Boot, która wstaje (bez bazy i bez AI)
 - [ ] 1.2 PostgreSQL z pgvector w Docker Compose, połączenie z aplikacją
 - [ ] 1.3 Flyway i pierwsza migracja: tabela `recipe`
 - [ ] 1.4 zapis i odczyt przepisu przez REST, test na Testcontainers
