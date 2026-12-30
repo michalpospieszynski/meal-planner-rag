@@ -12,7 +12,15 @@ Retrieval i generowanie mierzymy osobno, inaczej nie wiadomo, co się zepsuło.
 - Zapytania wygenerowane przez LLM wymagają ręcznego sprawdzenia.
 
 ## Metryki retrievalu
-Recall@20 (przed rerankingiem), nDCG@10, MRR, opóźnienie p50 i p95.
+| Miara | Znaczenie |
+|---|---|
+| Recall@20 | jaka część przepisów z oceną 2 lub 3 jest w pierwszej dwudziestce (przed rerankingiem) |
+| nDCG@10 | czy najlepsze przepisy są najwyżej; 1 to kolejność idealna, liczą się oceny 1-3 |
+| MRR@10 | odwrotność miejsca pierwszego przepisu z oceną 2 lub 3 |
+| p50, p95 | czas zapytania razem z embeddingiem; przy 50 zapytaniach p95 jest przybliżone |
+
+Zapytania bez pasującego przepisu nie wchodzą do trzech pierwszych miar. Raport podaje dla nich podobieństwo
+najlepszego wyniku. Przy 60 przepisach Recall@20 jest zawyżony, bo dwudziestka to jedna trzecia bazy.
 
 ## Metryki planu
 | Metryka | Sposób pomiaru | Cel |
@@ -101,17 +109,29 @@ Etap 3 potrzebuje trudniejszych zapytań i metryk, które sprawdzają wszystkie 
 Uruchomienie, gdy w bazie są tylko przepisy z `data/recipes.json`: `python evaluation/search-sample/run.py`
 
 ## Porównanie wariantów
-| Wariant | Recall@20 | nDCG@10 | MRR | p95 | Koszt / zapytanie |
+Część `test`: 18 zapytań z pasującym przepisem.
+
+| Wariant | Recall@20 | nDCG@10 | MRR@10 | p95 | Koszt / zapytanie |
 |---|---|---|---|---|---|
 | A. tylko pełnotekstowe | | | | | |
-| B. tylko wektorowe | | | | | |
+| B. tylko wektorowe (`bge-m3`) | 0,831 | 0,622 | 0,612 | 30 ms | 0 |
 | C. hybrydowe + RRF | | | | | |
 | D. C + reranker 1 | | | | | |
 | E. C + reranker 2 | | | | | |
 
-Tabela pozostaje pusta do pierwszego uruchomienia. Jeśli reranking nie pomoże, też to raportujemy.
+Puste wiersze czekają na pomiar. Jeśli reranking nie pomoże, też to raportujemy.
+
+### Wnioski z wariantu B (2026-12-30, `evaluation/reports/vector.md`)
+- proste zapytania działają bardzo dobrze (nDCG@10 0,973), z negacją słabo (0,414), a nieprecyzyjne bardzo słabo (0,137)
+- na "obiad bez mięsa i ryb" pierwsza jest sałatka z makrelą: embedding widzi "ryby", a nie "bez";
+  dlatego wykluczenia egzekwuje SQL (zasada 1 w CLAUDE.md)
+- samo podobieństwo nie wystarczy, żeby odmówić: najlepszy wynik bez pasującego przepisu ma do 0,464,
+  a z pasującym już od 0,450
 
 ## Uruchamianie
+Wyszukiwanie: `./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate` (potrzebuje bazy i Ollamy). Raport trafia do
+`evaluation/reports/`. Pomiar używa osobnego schematu `evaluation`, więc nie widzi ani nie zmienia zwykłych danych.
+
 - testy deterministyczne: przy każdym buildzie
 - ewaluacja retrievalu: przy zmianach w wyszukiwaniu, build pada przy spadku poniżej linii bazowej
 - ewaluacja z LLM: ręcznie lub cyklicznie, bo kosztuje

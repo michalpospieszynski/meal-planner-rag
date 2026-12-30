@@ -1,0 +1,17 @@
+# Profil ewaluacji: aplikacja mierzy wyszukiwanie, zapisuje raport i kończy pracę, bez serwera HTTP.
+spring:
+  main:
+    web-application-type: none
+  # Osobny schemat, żeby pomiar nie widział ani nie zmieniał zwykłych danych.
+  flyway:
+    default-schema: evaluation
+    locations: classpath:db/migration, classpath:db/evaluation
+  datasource:
+    hikari:
+      connection-init-sql: set search_path to evaluation, public
+
+mealplanner:
+  evaluation:
+    recipes-file: data/recipes.json
+    queries-file: evaluation/search/queries.json
+    report-file: evaluation/reports/vector.md
