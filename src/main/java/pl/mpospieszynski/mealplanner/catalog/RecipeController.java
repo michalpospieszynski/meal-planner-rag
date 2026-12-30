@@ -1,7 +1,9 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import java.net.URI;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -30,6 +33,11 @@ class RecipeController {
                 .path("/{id}")
                 .build(recipe.id());
         return ResponseEntity.created(location).body(recipe);
+    }
+
+    @GetMapping("/search")
+    List<RecipeMatch> search(@RequestParam @NotBlank String query) {
+        return recipeService.search(query);
     }
 
     @GetMapping("/{id}")

@@ -20,11 +20,12 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - architektura zaakceptowana, etap 0 zamknięty (commit autora „Complete stage 0”)
 - przepis może pasować do kilku posiłków, lista jest zapisana w bazie, nie wynika z rerankingu
 - embeddingi: `bge-m3` przez Ollamę, własny SQL zamiast `PgVectorStore` (ADR 0004)
+- modele najpierw za darmo, przez Ollamę; płatne API tylko, gdy pomiar pokaże, że trzeba
 - przyjęte wersje: Java 25, Spring Boot 4.2 (użyta 4.2.1), Maven; pakiet `pl.mpospieszynski.mealplanner`
 
 ### Zaproponowane, jeszcze niezaakceptowane
-- Ollama na komputerze autora, płatne API na serwerze. Kandydaci lokalni: bge-m3 lub qwen3-embedding
-  (embeddingi), Qwen3-VL 8B lub Gemma 4 E4B (plan i odczyt zdjęć). Jakość po polsku niesprawdzona.
+- na serwerze mały model językowy, opis planu w tle lub z szablonu. Kandydaci na komputerze autora:
+  Qwen3-VL 8B lub Gemma 4 E4B (plan i odczyt zdjęć). Jakość po polsku niesprawdzona.
   Komputer autora: RTX 3060 12 GB, 32 GB RAM, Ollama nie znaleziona
 - przepisy po polsku; zastępuje propozycję angielskiego z 2026-12-27
 - cel algorytmu: minimum resztek w złotówkach, produkty trwałe przechodzą do spiżarni
@@ -37,6 +38,15 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
   katalog produktów w etapie 2, optymalizacja w etapie 5
 - etap 5 podzielony na kroki 5.1-5.7: najpierw algorytm bez modelu, model na końcu
 
+### Pierwsza próba wyszukiwania (14 polskich przepisów, `bge-m3`; obserwacje, nie ewaluacja)
+- trafne na pierwszym miejscu: ryba, zupa na zimę, słodkie śniadanie, makaron, kuchnia azjatycka
+- słabe: "danie wegańskie z roślin strączkowych" dało kurczaka na pierwszym miejscu, "coś lekkiego
+  na szybko" naleśniki (40 min) przed kanapkami (5 min)
+- "danie bez orzechów" zwróciło kurczaka z orzeszkami na trzecim miejscu, więc alergeny muszą
+  być filtrem w SQL
+- "wymiana opon" ma podobieństwo do 0,42, a "ryba" 0,45, więc stały próg nie odróżni braku wyników
+- te zapytania warto dodać do zbioru testowego w etapie 3
+
 ### Otwarte pytania
 - liczba osób. Propozycja: podaje użytkownik, a gdy nie poda, system dopytuje
 - wybór modelu językowego i źródło przepisów
@@ -44,9 +54,8 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - dostawca tożsamości (etap 6), dostawca i rozmiar VPS (etap 10)
 
 ### Następny krok
-Kroki 1.1-1.4 scalone (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). Krok 1.5a
-(embedding zapisywany z przepisem) czeka na przegląd i scalenie pull requesta. Potem 1.5b:
-`GET /api/recipes/search?query=...`. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+Kroki 1.1-1.5a scalone (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). Krok 1.5b
+(`GET /api/recipes/search?query=...`) czeka na przegląd i scalenie pull requesta. Potem 1.6: CI. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 

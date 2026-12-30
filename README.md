@@ -3,7 +3,7 @@
 A retrieval-augmented meal planner: it stores recipes and builds a multi-day meal plan
 that respects dietary constraints, using only recipes that exist in the database.
 
-> **Status:** early development. Recipes can be saved and read over REST; no RAG features or benchmark results yet.
+> **Status:** early development. Recipes can be saved, read and found by meaning over REST; no meal planning or benchmark results yet.
 
 ## Planned design
 - **Hard constraints in SQL and code**, not in the prompt
@@ -31,7 +31,7 @@ docker compose up -d
 Then open http://localhost:8080/actuator/health, which should report `UP`.
 The database listens on `localhost:5433`, so it does not clash with a local PostgreSQL on 5432.
 
-Endpoints: `POST /api/recipes` and `GET /api/recipes/{id}`. There is no authentication yet, so run it locally only.
+Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}` and `GET /api/recipes/search?query=...`. There is no authentication yet, so run it locally only.
 
 Tests (`./mvnw verify`) start their own temporary database, so they need Docker, but not Ollama.
 

@@ -44,7 +44,7 @@ flowchart LR
     R --> S[Aplikacja Spring Boot]
     S --> D[(PostgreSQL + pgvector)]
   end
-  S --> M[API modelu]
+  S --> M[Model przez Ollamę, płatne API tylko w razie potrzeby]
   D --> B[(Kopia bazy poza serwerem)]
 ```
 

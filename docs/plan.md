@@ -10,7 +10,7 @@
 - [x] 1.3 Flyway i pierwsza migracja: tabela `recipe`, testy na Testcontainers
 - [x] 1.4 zapis i odczyt przepisu przez REST
 - [x] 1.5a embedding liczony i zapisywany razem z przepisem (ADR 0004)
-- [ ] 1.5b najprostsze wyszukiwanie wektorowe
+- [x] 1.5b najprostsze wyszukiwanie wektorowe
 - [ ] 1.6 CI
 
 Gotowe, gdy: świeży klon wstaje według krótkiej instrukcji, CI jest zielone,
@@ -43,6 +43,7 @@ Najpierw algorytm bez modelu, z parametrami podanymi wprost. Model dochodzi na k
 - [ ] 5.2 plan z jednego sklepu: przepisy, porcje, opakowania, najmniejsze resztki
 - [ ] 5.3 podział na dwa sklepy tylko z konieczności
 - [ ] 5.4 lista zakupów, resztki, spiżarnia
+- [ ] pomiar małych modeli przez Ollamę przed 5.5 i 5.6: jakość po polsku i czas bez karty graficznej
 - [ ] 5.5 model odczytuje prośbę: dni, posiłki (domyślnie cały dzień), liczba osób, ograniczenia
 - [ ] 5.6 model opisuje plan, kod sprawdza opis, ponowienia
 - [ ] 5.7 wymiana pojedynczego posiłku z ponownym przeliczeniem zakupów

@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -58,6 +59,24 @@ class RecipeRepository {
                 .param("id", id)
                 .query(RecipeRepository::toRecipe)
                 .optional();
+    }
+
+    /** Zwraca przepisy o znaczeniu najbliższym zapytaniu, od najlepszego. Pomija wektory z innych modeli. */
+    List<RecipeMatch> findNearest(float[] queryEmbedding, String embeddingModelName, int limit) {
+        return jdbcClient.sql("""
+                        select r.id, r.title, r.instructions, r.total_time_minutes, r.servings, r.meal_types,
+                               1 - (e.embedding <=> cast(:queryEmbedding as vector)) as similarity
+                        from recipe r
+                        join recipe_embedding e on e.recipe_id = r.id
+                        where e.model = :model
+                        order by similarity desc, r.id
+                        limit :limit
+                        """)
+                .param("queryEmbedding", Arrays.toString(queryEmbedding))
+                .param("model", embeddingModelName)
+                .param("limit", limit)
+                .query((row, rowNumber) -> new RecipeMatch(toRecipe(row, rowNumber), row.getDouble("similarity")))
+                .list();
     }
 
     private static Recipe toRecipe(ResultSet row, int rowNumber) throws SQLException {
