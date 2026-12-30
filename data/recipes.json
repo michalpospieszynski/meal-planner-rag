@@ -178,5 +178,454 @@
       {"name": "olej rzepakowy", "amount": 30, "unit": "MILLILITRE"},
       {"name": "sól", "amount": 4, "unit": "GRAM"}
     ]
+  },
+  {
+    "key": "owsianka-z-bananem-i-kakao",
+    "title": "Owsianka z bananem i kakao",
+    "instructions": "Zagotuj mleko z płatkami, kakao i szczyptą soli, gotuj 5 minut, często mieszając. Wmieszaj masło orzechowe. Podawaj z pokrojonym bananem.",
+    "totalTimeMinutes": 10,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST"],
+    "ingredients": [
+      {"name": "płatki owsiane", "amount": 100, "unit": "GRAM"},
+      {"name": "mleko", "amount": 500, "unit": "MILLILITRE"},
+      {"name": "banan", "amount": 1, "unit": "PIECE"},
+      {"name": "kakao", "amount": 10, "unit": "GRAM"},
+      {"name": "masło orzechowe", "amount": 30, "unit": "GRAM"},
+      {"name": "sól", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "jaglanka-z-jablkiem-i-rodzynkami",
+    "title": "Jaglanka z jabłkiem i rodzynkami",
+    "instructions": "Kaszę przelej wrzątkiem, żeby nie była gorzka. Zalej napojem owsianym, dodaj rodzynki i gotuj 15 minut pod przykryciem. Wmieszaj starte jabłko i cynamon.",
+    "totalTimeMinutes": 25,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST"],
+    "ingredients": [
+      {"name": "kasza jaglana", "amount": 120, "unit": "GRAM"},
+      {"name": "napój owsiany", "amount": 500, "unit": "MILLILITRE"},
+      {"name": "jabłko", "amount": 1, "unit": "PIECE"},
+      {"name": "rodzynki", "amount": 30, "unit": "GRAM"},
+      {"name": "cynamon", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "omlet-ze-szpinakiem-i-feta",
+    "title": "Omlet ze szpinakiem i fetą",
+    "instructions": "Szpinak podsmaż na maśle, aż zwiędnie. Zalej roztrzepanymi jajkami z pieprzem i smaż 4 minuty na małym ogniu. Posyp pokruszoną fetą, złóż na pół i smaż jeszcze minutę.",
+    "totalTimeMinutes": 15,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "jajko", "amount": 5, "unit": "PIECE"},
+      {"name": "szpinak", "amount": 150, "unit": "GRAM"},
+      {"name": "feta", "amount": 80, "unit": "GRAM"},
+      {"name": "masło", "amount": 10, "unit": "GRAM"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "szakszuka",
+    "title": "Szakszuka",
+    "instructions": "Zeszklij na oliwie cebulę i paprykę pokrojone w kostkę. Dodaj czosnek, kumin i paprykę w proszku, smaż minutę. Wlej pomidory, posól i gotuj 10 minut. Zrób wgłębienia, wbij jajka i duś pod przykryciem 6 minut, aż białka się zetną. Podawaj z chlebem.",
+    "totalTimeMinutes": 25,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "jajko", "amount": 4, "unit": "PIECE"},
+      {"name": "pomidory krojone z puszki", "amount": 400, "unit": "GRAM"},
+      {"name": "papryka", "amount": 1, "unit": "PIECE"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "czosnek", "amount": 8, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "kumin", "amount": 2, "unit": "GRAM"},
+      {"name": "papryka w proszku", "amount": 3, "unit": "GRAM"},
+      {"name": "sól", "amount": 3, "unit": "GRAM"},
+      {"name": "chleb żytni", "amount": 160, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "kanapki-z-pasta-jajeczna",
+    "title": "Kanapki z pastą jajeczną",
+    "instructions": "Ugotuj jajka na twardo, około 9 minut. Obierz, rozgnieć i wymieszaj z jogurtem, musztardą i posiekanym szczypiorkiem. Dopraw solą i pieprzem. Rozsmaruj na chlebie i połóż plasterki ogórka.",
+    "totalTimeMinutes": 20,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "jajko", "amount": 4, "unit": "PIECE"},
+      {"name": "jogurt naturalny", "amount": 50, "unit": "GRAM"},
+      {"name": "musztarda", "amount": 10, "unit": "GRAM"},
+      {"name": "szczypiorek", "amount": 10, "unit": "GRAM"},
+      {"name": "chleb żytni", "amount": 160, "unit": "GRAM"},
+      {"name": "ogórek", "amount": 100, "unit": "GRAM"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "kanapki-z-pasta-z-makreli",
+    "title": "Kanapki z pastą z makreli",
+    "instructions": "Obierz makrelę ze skóry i ości. Rozgnieć ją z twarogiem, drobno posiekaną cebulą i koperkiem, dopraw sokiem z cytryny. Podawaj na chlebie.",
+    "totalTimeMinutes": 15,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "makrela wędzona", "amount": 200, "unit": "GRAM"},
+      {"name": "twaróg", "amount": 150, "unit": "GRAM"},
+      {"name": "cebula", "amount": 0.5, "unit": "PIECE"},
+      {"name": "koperek", "amount": 10, "unit": "GRAM"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"},
+      {"name": "chleb żytni", "amount": 160, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "nalesniki-z-twarogiem",
+    "title": "Naleśniki z twarogiem i miodem",
+    "instructions": "Zmiksuj mąkę, mleko, jajka i sól na gładkie ciasto, odstaw na 10 minut. Smaż cienkie naleśniki na odrobinie oleju. Twaróg rozgnieć z jogurtem i miodem, rozsmaruj na naleśnikach i zwiń.",
+    "totalTimeMinutes": 40,
+    "servings": 3,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "mąka pszenna", "amount": 200, "unit": "GRAM"},
+      {"name": "mleko", "amount": 400, "unit": "MILLILITRE"},
+      {"name": "jajko", "amount": 2, "unit": "PIECE"},
+      {"name": "twaróg", "amount": 300, "unit": "GRAM"},
+      {"name": "jogurt naturalny", "amount": 50, "unit": "GRAM"},
+      {"name": "miód", "amount": 30, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "hummus-z-warzywami",
+    "title": "Hummus z warzywami do maczania",
+    "instructions": "Zmiksuj odsączoną ciecierzycę z tahini, sokiem z cytryny, czosnkiem, oliwą, kuminem i solą. Gdy pasta jest za gęsta, dodaj łyżkę wody. Podawaj z marchewką i ogórkiem pokrojonymi w słupki.",
+    "totalTimeMinutes": 15,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "ciecierzyca z puszki", "amount": 240, "unit": "GRAM"},
+      {"name": "tahini", "amount": 40, "unit": "GRAM"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"},
+      {"name": "czosnek", "amount": 4, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "kumin", "amount": 2, "unit": "GRAM"},
+      {"name": "marchew", "amount": 150, "unit": "GRAM"},
+      {"name": "ogórek", "amount": 150, "unit": "GRAM"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"},
+      {"name": "woda", "amount": 15, "unit": "MILLILITRE"}
+    ]
+  },
+  {
+    "key": "zupa-pomidorowa-z-ryzem",
+    "title": "Zupa pomidorowa z ryżem",
+    "instructions": "Podsmaż na oleju posiekaną cebulę i startą marchew. Wlej pomidory i wodę, gotuj 20 minut, potem zblenduj. Ryż ugotuj osobno. Dopraw zupę solą i pieprzem, podawaj z ryżem.",
+    "totalTimeMinutes": 40,
+    "servings": 4,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "pomidory krojone z puszki", "amount": 800, "unit": "GRAM"},
+      {"name": "marchew", "amount": 200, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "ryż", "amount": 120, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 15, "unit": "MILLILITRE"},
+      {"name": "woda", "amount": 800, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 6, "unit": "GRAM"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "zupa-z-czerwonej-soczewicy",
+    "title": "Zupa z czerwonej soczewicy",
+    "instructions": "Podsmaż na oleju cebulę, marchew i czosnek z kuminem. Dodaj opłukaną soczewicę, pomidory i wodę, gotuj 20 minut, aż soczewica się rozpadnie. Dopraw solą i sokiem z cytryny.",
+    "totalTimeMinutes": 35,
+    "servings": 4,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "soczewica czerwona", "amount": 250, "unit": "GRAM"},
+      {"name": "marchew", "amount": 200, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "czosnek", "amount": 8, "unit": "GRAM"},
+      {"name": "pomidory krojone z puszki", "amount": 400, "unit": "GRAM"},
+      {"name": "kumin", "amount": 4, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "woda", "amount": 1200, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 6, "unit": "GRAM"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"}
+    ]
+  },
+  {
+    "key": "zupa-ogorkowa",
+    "title": "Zupa ogórkowa",
+    "instructions": "Pokrojone w kostkę ziemniaki i marchew gotuj w wodzie 15 minut. Ogórki zetrzyj na tarce i podsmaż z cebulą na maśle, dodaj do zupy i gotuj 10 minut. Zahartuj śmietanę gorącą zupą i wlej do garnka. Posyp koperkiem.",
+    "totalTimeMinutes": 45,
+    "servings": 4,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "ogórki kiszone", "amount": 300, "unit": "GRAM"},
+      {"name": "ziemniaki", "amount": 400, "unit": "GRAM"},
+      {"name": "marchew", "amount": 150, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "masło", "amount": 20, "unit": "GRAM"},
+      {"name": "woda", "amount": 1200, "unit": "MILLILITRE"},
+      {"name": "śmietana", "amount": 100, "unit": "GRAM"},
+      {"name": "koperek", "amount": 10, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "zupa-krem-z-brokulow",
+    "title": "Krem z brokułów",
+    "instructions": "Zeszklij na maśle cebulę i czosnek. Dodaj pokrojone ziemniaki i wodę, gotuj 10 minut. Dodaj różyczki brokuła i gotuj jeszcze 8 minut. Zblenduj ze śmietaną i posól.",
+    "totalTimeMinutes": 30,
+    "servings": 4,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "brokuł", "amount": 500, "unit": "GRAM"},
+      {"name": "ziemniaki", "amount": 300, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "czosnek", "amount": 4, "unit": "GRAM"},
+      {"name": "masło", "amount": 20, "unit": "GRAM"},
+      {"name": "woda", "amount": 900, "unit": "MILLILITRE"},
+      {"name": "śmietana", "amount": 100, "unit": "GRAM"},
+      {"name": "sól", "amount": 6, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "makaron-z-lososiem-i-szpinakiem",
+    "title": "Makaron z łososiem i szpinakiem",
+    "instructions": "Ugotuj makaron. Łososia pokrój w kostkę i smaż na maśle 5 minut. Dodaj czosnek i szpinak, a gdy zwiędnie, wlej śmietanę i gotuj 3 minuty. Dopraw solą i pieprzem, wymieszaj z makaronem.",
+    "totalTimeMinutes": 25,
+    "servings": 2,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "makaron pszenny", "amount": 200, "unit": "GRAM"},
+      {"name": "łosoś", "amount": 250, "unit": "GRAM"},
+      {"name": "szpinak", "amount": 150, "unit": "GRAM"},
+      {"name": "śmietana", "amount": 150, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 4, "unit": "GRAM"},
+      {"name": "masło", "amount": 10, "unit": "GRAM"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "makaron-z-cukinia-i-feta",
+    "title": "Makaron z cukinią i fetą",
+    "instructions": "Ugotuj makaron. Cukinię pokrój w półplasterki i smaż na oliwie 8 minut, pod koniec dodaj czosnek. Wymieszaj z makaronem, pokruszoną fetą i sokiem z cytryny, dopraw pieprzem.",
+    "totalTimeMinutes": 25,
+    "servings": 2,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "makaron pszenny", "amount": 200, "unit": "GRAM"},
+      {"name": "cukinia", "amount": 400, "unit": "GRAM"},
+      {"name": "feta", "amount": 100, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 8, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "spaghetti-bolonskie",
+    "title": "Spaghetti bolońskie",
+    "instructions": "Podsmaż na oliwie posiekaną cebulę i startą marchew. Dodaj mięso i smaż, aż się zrumieni. Dodaj czosnek, pomidory, oregano i sól, duś 30 minut. Podawaj z ugotowanym makaronem.",
+    "totalTimeMinutes": 50,
+    "servings": 4,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "makaron pszenny", "amount": 400, "unit": "GRAM"},
+      {"name": "mięso mielone wołowe", "amount": 400, "unit": "GRAM"},
+      {"name": "pomidory krojone z puszki", "amount": 800, "unit": "GRAM"},
+      {"name": "marchew", "amount": 150, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "czosnek", "amount": 8, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "oregano", "amount": 3, "unit": "GRAM"},
+      {"name": "sól", "amount": 5, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "makaron-z-kurczakiem-i-brokulem",
+    "title": "Makaron z kurczakiem i brokułem",
+    "instructions": "Ugotuj makaron, na ostatnie 4 minuty dorzuć różyczki brokuła. Kurczaka pokrój w kostkę i smaż na oleju 8 minut, aż w środku nie będzie różowy. Dodaj czosnek i śmietanę, gotuj 3 minuty, posól. Wymieszaj z makaronem i brokułem.",
+    "totalTimeMinutes": 30,
+    "servings": 2,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "makaron pszenny", "amount": 200, "unit": "GRAM"},
+      {"name": "pierś z kurczaka", "amount": 300, "unit": "GRAM"},
+      {"name": "brokuł", "amount": 300, "unit": "GRAM"},
+      {"name": "śmietana", "amount": 150, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 4, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 15, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 3, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "curry-z-ciecierzyca",
+    "title": "Curry z ciecierzycą i mlekiem kokosowym",
+    "instructions": "Zeszklij na oleju cebulę, dodaj czosnek, starty imbir, kumin i kurkumę, smaż minutę. Wlej pomidory i mleko kokosowe, dodaj odsączoną ciecierzycę i gotuj 15 minut. Posól i podawaj z ryżem.",
+    "totalTimeMinutes": 35,
+    "servings": 4,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "ciecierzyca z puszki", "amount": 480, "unit": "GRAM"},
+      {"name": "mleko kokosowe", "amount": 400, "unit": "MILLILITRE"},
+      {"name": "pomidory krojone z puszki", "amount": 400, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "czosnek", "amount": 8, "unit": "GRAM"},
+      {"name": "imbir", "amount": 10, "unit": "GRAM"},
+      {"name": "kumin", "amount": 4, "unit": "GRAM"},
+      {"name": "kurkuma", "amount": 3, "unit": "GRAM"},
+      {"name": "ryż", "amount": 240, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 4, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "kurczak-w-mleku-kokosowym",
+    "title": "Kurczak w mleku kokosowym",
+    "instructions": "Kurczaka pokrój w kostkę i smaż na oleju 5 minut. Dodaj cebulę i paprykę pokrojone w paski, starty imbir i kurkumę, smaż 3 minuty. Wlej mleko kokosowe, posól i gotuj 12 minut, aż kurczak będzie miękki. Podawaj z ryżem.",
+    "totalTimeMinutes": 35,
+    "servings": 3,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "pierś z kurczaka", "amount": 400, "unit": "GRAM"},
+      {"name": "mleko kokosowe", "amount": 400, "unit": "MILLILITRE"},
+      {"name": "papryka", "amount": 1, "unit": "PIECE"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "imbir", "amount": 10, "unit": "GRAM"},
+      {"name": "kurkuma", "amount": 3, "unit": "GRAM"},
+      {"name": "ryż", "amount": 200, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 15, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 4, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "kurczak-pieczony-z-warzywami",
+    "title": "Kurczak pieczony z ziemniakami i marchewką",
+    "instructions": "Ziemniaki i marchew pokrój w kawałki, wymieszaj z połową oliwy i solą, piecz 25 minut w 200°C. Kurczaka natrzyj resztą oliwy, czosnkiem i papryką w proszku, dołóż do warzyw i piecz 22 minuty, aż w środku nie będzie różowy.",
+    "totalTimeMinutes": 55,
+    "servings": 3,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "pierś z kurczaka", "amount": 450, "unit": "GRAM"},
+      {"name": "ziemniaki", "amount": 600, "unit": "GRAM"},
+      {"name": "marchew", "amount": 300, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 30, "unit": "MILLILITRE"},
+      {"name": "papryka w proszku", "amount": 4, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 8, "unit": "GRAM"},
+      {"name": "sól", "amount": 5, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "losos-pieczony-z-ryzem",
+    "title": "Łosoś pieczony z ryżem i brokułem",
+    "instructions": "Łososia skrop oliwą i sokiem z cytryny, posól, posyp koperkiem i piecz 15 minut w 190°C. Ugotuj ryż, a brokuł gotuj 4 minuty. Podawaj razem.",
+    "totalTimeMinutes": 30,
+    "servings": 2,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "łosoś", "amount": 300, "unit": "GRAM"},
+      {"name": "ryż", "amount": 160, "unit": "GRAM"},
+      {"name": "brokuł", "amount": 300, "unit": "GRAM"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"},
+      {"name": "oliwa z oliwek", "amount": 15, "unit": "MILLILITRE"},
+      {"name": "koperek", "amount": 5, "unit": "GRAM"},
+      {"name": "sól", "amount": 3, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "klopsiki-w-sosie-pomidorowym",
+    "title": "Klopsiki w sosie pomidorowym z kaszą gryczaną",
+    "instructions": "Wymieszaj mięso z jajkiem, bułką tartą, startą cebulą, solą i pieprzem. Uformuj małe klopsiki i obsmaż je na oleju. Wlej pomidory i duś 20 minut pod przykryciem. Podawaj z ugotowaną kaszą.",
+    "totalTimeMinutes": 45,
+    "servings": 4,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "mięso mielone wołowe", "amount": 500, "unit": "GRAM"},
+      {"name": "jajko", "amount": 1, "unit": "PIECE"},
+      {"name": "bułka tarta", "amount": 50, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "pomidory krojone z puszki", "amount": 400, "unit": "GRAM"},
+      {"name": "kasza gryczana", "amount": 240, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 5, "unit": "GRAM"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "gulasz-wolowy",
+    "title": "Gulasz wołowy z kaszą gryczaną",
+    "instructions": "Obsmaż mięso na oleju partiami, wyjmij. Zeszklij cebulę, dodaj paprykę w proszku i od razu wlej wodę. Włóż mięso, posól i duś 90 minut pod przykryciem. Dodaj pokrojoną paprykę i duś jeszcze 20 minut. Podawaj z ugotowaną kaszą.",
+    "totalTimeMinutes": 130,
+    "servings": 4,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "wołowina gulaszowa", "amount": 600, "unit": "GRAM"},
+      {"name": "cebula", "amount": 2, "unit": "PIECE"},
+      {"name": "papryka", "amount": 2, "unit": "PIECE"},
+      {"name": "papryka w proszku", "amount": 10, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 25, "unit": "MILLILITRE"},
+      {"name": "woda", "amount": 600, "unit": "MILLILITRE"},
+      {"name": "kasza gryczana", "amount": 240, "unit": "GRAM"},
+      {"name": "sól", "amount": 6, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "tofu-z-warzywami-i-ryzem",
+    "title": "Smażone tofu z warzywami i ryżem",
+    "instructions": "Odciśnięte tofu pokrój w kostkę i smaż na oleju, aż się zrumieni, wyjmij. Na tej samej patelni smaż 5 minut brokuł, paprykę i marchew. Dodaj czosnek, starty imbir, sos sojowy i tofu, smaż 2 minuty. Podawaj z ryżem.",
+    "totalTimeMinutes": 30,
+    "servings": 2,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "tofu", "amount": 300, "unit": "GRAM"},
+      {"name": "brokuł", "amount": 250, "unit": "GRAM"},
+      {"name": "papryka", "amount": 1, "unit": "PIECE"},
+      {"name": "marchew", "amount": 100, "unit": "GRAM"},
+      {"name": "sos sojowy", "amount": 50, "unit": "MILLILITRE"},
+      {"name": "imbir", "amount": 10, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 8, "unit": "GRAM"},
+      {"name": "ryż", "amount": 160, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 20, "unit": "MILLILITRE"}
+    ]
+  },
+  {
+    "key": "salatka-z-tunczykiem-i-fasola",
+    "title": "Sałatka z tuńczykiem i fasolą",
+    "instructions": "Odsącz tuńczyka, fasolę i kukurydzę. Dodaj pokrojone pomidory i cebulę, polej oliwą i sokiem z cytryny, dopraw pieprzem i wymieszaj.",
+    "totalTimeMinutes": 10,
+    "servings": 2,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "tuńczyk z puszki", "amount": 240, "unit": "GRAM"},
+      {"name": "fasola czerwona z puszki", "amount": 240, "unit": "GRAM"},
+      {"name": "kukurydza z puszki", "amount": 140, "unit": "GRAM"},
+      {"name": "pomidor", "amount": 200, "unit": "GRAM"},
+      {"name": "cebula czerwona", "amount": 0.5, "unit": "PIECE"},
+      {"name": "oliwa z oliwek", "amount": 15, "unit": "MILLILITRE"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "peczotto-z-pieczarkami",
+    "title": "Pęczotto z pieczarkami",
+    "instructions": "Podsmaż na maśle cebulę i plasterki pieczarek, aż odparuje woda. Dodaj czosnek i kaszę, smaż minutę. Dolewaj gorącą wodę partiami i gotuj około 30 minut, aż kasza będzie miękka. Posól i posyp posiekaną natką.",
+    "totalTimeMinutes": 45,
+    "servings": 3,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "kasza pęczak", "amount": 200, "unit": "GRAM"},
+      {"name": "pieczarki", "amount": 400, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "czosnek", "amount": 4, "unit": "GRAM"},
+      {"name": "masło", "amount": 25, "unit": "GRAM"},
+      {"name": "woda", "amount": 800, "unit": "MILLILITRE"},
+      {"name": "natka pietruszki", "amount": 10, "unit": "GRAM"},
+      {"name": "sól", "amount": 4, "unit": "GRAM"}
+    ]
   }
 ]

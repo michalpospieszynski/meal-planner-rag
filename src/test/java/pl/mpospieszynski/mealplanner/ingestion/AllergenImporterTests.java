@@ -51,7 +51,7 @@ class AllergenImporterTests {
         given(embeddingModel.embed(anyString())).willReturn(new float[1024]);
         recipeImporter.importFile(Path.of("data/recipes.json"));
 
-        assertThat(importer.importFile(Path.of("data/ingredients.json"))).isEqualTo(51);
+        assertThat(importer.importFile(Path.of("data/ingredients.json"))).isEqualTo(75);
         assertThat(ingredientService.findNamesWithUnknownAllergens()).isEmpty();
         assertThat(importer.importFile(Path.of("data/ingredients.json"))).isZero();
     }

@@ -27,7 +27,8 @@ a autor potrafi wyjaśnić każdą linię konfiguracji.
 - [x] 2.5 import z pliku JSON bez duplikatów, próbka 10 przepisów
 - [x] 2.6 ponowne indeksowanie tylko zmienionych przepisów; składniki w embeddingu sprawdzone i odrzucone
 - [x] 2.7 alergeny składników z pliku `data/ingredients.json`, sprawdzanego przez autora w PR
-- [ ] zebranie przepisów na śniadania, obiady i kolacje (szacunkowo 60-100 na start)
+- [x] 2.8 25 kolejnych przepisów, razem 35
+- [ ] 2.9 kolejne przepisy, razem ok. 60 (szacunkowo 60-100 na start)
 - [ ] katalog produktów z Lidla i Biedronki, przeliczniki jednostek
 
 Gotowe, gdy: ponowny import nie tworzy duplikatów, każdy posiłek ma pasujące przepisy, a ilości
