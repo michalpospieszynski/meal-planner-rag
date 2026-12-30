@@ -89,6 +89,10 @@ ustalił Claude przed pierwszym pomiarem, autor ich jeszcze nie sprawdził.
 - różnica to kilka zapytań na małej próbie, więc sprawdzimy to ponownie w etapie 3
 - składniki wymienione w zapytaniu ma lepiej znajdować wyszukiwanie pełnotekstowe (etap 4)
 
+Po kroku 2.8 baza ma 35 przepisów, a listy pasujących przepisów są uzupełnione (przed pomiarem). Wynik dla tytułu
+i opisu: 15/19 na 1. miejscu, 17/19 w pierwszej trójce, MRR@10 0,853. Nie da się go porównać z tabelą, bo do wielu
+zapytań pasuje teraz więcej przepisów. "Coś z kapustą" nie znajduje dorsza z kapustą w pierwszej dziesiątce.
+
 Uruchomienie, gdy w bazie są tylko przepisy z `data/recipes.json`: `python evaluation/search-sample/run.py`
 
 ## Porównanie wariantów

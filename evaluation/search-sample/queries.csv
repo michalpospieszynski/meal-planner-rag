@@ -1,20 +1,20 @@
 query,relevant
-zupa z warzyw,zupa-krem-z-dyni
-ryba na obiad,dorsz-pieczony-z-ziemniakami
-śniadanie z jajkami,jajecznica-ze-szczypiorkiem
-coś z ciecierzycą,salatka-grecka
-danie z fetą,salatka-grecka
-makaron z pomidorami,spaghetti-z-soczewica
-danie z kurczakiem,kurczak-z-ryzem-i-brokulem
-co zrobić z jogurtu naturalnego,twarozek-z-rzodkiewka|placki-z-cukinii
-obiad z wołowiną,chili-z-fasola
-słodkie śniadanie z owocami,owsianka-z-jablkiem
-danie z fasolą i kukurydzą,chili-z-fasola
+zupa z warzyw,zupa-krem-z-dyni|zupa-pomidorowa-z-ryzem|zupa-z-czerwonej-soczewicy|zupa-ogorkowa|zupa-krem-z-brokulow
+ryba na obiad,dorsz-pieczony-z-ziemniakami|losos-pieczony-z-ryzem|makaron-z-lososiem-i-szpinakiem|salatka-z-tunczykiem-i-fasola
+śniadanie z jajkami,jajecznica-ze-szczypiorkiem|omlet-ze-szpinakiem-i-feta|szakszuka|kanapki-z-pasta-jajeczna
+coś z ciecierzycą,salatka-grecka|hummus-z-warzywami|curry-z-ciecierzyca
+danie z fetą,salatka-grecka|omlet-ze-szpinakiem-i-feta|makaron-z-cukinia-i-feta
+makaron z pomidorami,spaghetti-z-soczewica|spaghetti-bolonskie
+danie z kurczakiem,kurczak-z-ryzem-i-brokulem|makaron-z-kurczakiem-i-brokulem|kurczak-w-mleku-kokosowym|kurczak-pieczony-z-warzywami
+co zrobić z jogurtu naturalnego,twarozek-z-rzodkiewka|placki-z-cukinii|kanapki-z-pasta-jajeczna|nalesniki-z-twarogiem
+obiad z wołowiną,chili-z-fasola|spaghetti-bolonskie|klopsiki-w-sosie-pomidorowym|gulasz-wolowy
+słodkie śniadanie z owocami,owsianka-z-jablkiem|owsianka-z-bananem-i-kakao|jaglanka-z-jablkiem-i-rodzynkami
+danie z fasolą i kukurydzą,chili-z-fasola|salatka-z-tunczykiem-i-fasola
 coś z kapustą,dorsz-pieczony-z-ziemniakami
 coś z pestkami dyni,zupa-krem-z-dyni
-danie z papryką,chili-z-fasola|salatka-grecka
+danie z papryką,chili-z-fasola|salatka-grecka|szakszuka|kurczak-w-mleku-kokosowym|gulasz-wolowy|tofu-z-warzywami-i-ryzem
 placki warzywne,placki-z-cukinii
 danie z oliwkami,salatka-grecka
-wegetariańskie danie z roślin strączkowych,spaghetti-z-soczewica|salatka-grecka
-danie z ryżem,kurczak-z-ryzem-i-brokulem|chili-z-fasola
-kanapki na kolację,twarozek-z-rzodkiewka
+wegetariańskie danie z roślin strączkowych,spaghetti-z-soczewica|salatka-grecka|zupa-z-czerwonej-soczewicy|hummus-z-warzywami|curry-z-ciecierzyca|tofu-z-warzywami-i-ryzem
+danie z ryżem,kurczak-z-ryzem-i-brokulem|chili-z-fasola|zupa-pomidorowa-z-ryzem|curry-z-ciecierzyca|kurczak-w-mleku-kokosowym|losos-pieczony-z-ryzem|tofu-z-warzywami-i-ryzem
+kanapki na kolację,twarozek-z-rzodkiewka|kanapki-z-pasta-jajeczna|kanapki-z-pasta-z-makreli

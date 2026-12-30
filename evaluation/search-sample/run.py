@@ -27,14 +27,14 @@ def main():
         relevant = set(row["relevant"].split("|"))
         with urlopen(f"{BASE_URL}/api/recipes/search?query={quote(row['query'])}") as response:
             found = [keys[match["recipe"]["title"]] for match in json.load(response)]
-        rank = next(position for position, key in enumerate(found, 1) if key in relevant)
+        rank = next((position for position, key in enumerate(found, 1) if key in relevant), None)
         ranks.append(rank)
-        print(f"{rank:2}  {row['query']}  (pierwszy: {found[0]})")
+        print(f"{rank or '-':>2}  {row['query']}  (pierwszy: {found[0]})")
 
     print(f"\nZapytania: {len(ranks)}")
     print(f"Pasujący przepis na 1. miejscu: {sum(rank == 1 for rank in ranks)}")
-    print(f"Pasujący przepis w pierwszej trójce: {sum(rank <= 3 for rank in ranks)}")
-    print(f"MRR: {sum(1 / rank for rank in ranks) / len(ranks):.3f}")
+    print(f"Pasujący przepis w pierwszej trójce: {sum(rank is not None and rank <= 3 for rank in ranks)}")
+    print(f"MRR@10: {sum(1 / rank for rank in ranks if rank) / len(ranks):.3f}")
 
 
 if __name__ == "__main__":
