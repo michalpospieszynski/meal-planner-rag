@@ -39,6 +39,41 @@ Zbiór: zdjęcia, skany i PDF-y po polsku z ręcznie przygotowanym poprawnym wyn
 | Wykryte braki wśród faktycznych braków | kod | próg po pierwszym pomiarze |
 | Wartości zmyślone zamiast oznaczenia braku | kod | próg po pierwszym pomiarze |
 
+## Rozpoznawanie odmian nazw składników (krok 2.4)
+Model dostaje nową nazwę i 41 znanych składników. Wskazuje jeden z nich albo odpowiada, że to nowy składnik.
+Zbiór: 68 nazw, w tym 37 odmian i 31 innych produktów. O spornych rozstrzyga pytanie, czy w sklepie kupuje się
+to samo. Polecenie dla modelu powstało przed pierwszym pomiarem i nie było pod niego poprawiane.
+
+Próg do budowy podpowiedzi: najwyżej 1 błędne połączenie i co najmniej 80% rozpoznanych odmian.
+
+| Model (2026-12-30) | Rozpoznane odmiany | Błędne połączenia | Czas na GPU | Czas na CPU |
+|---|---|---|---|---|
+| `qwen3.5:4b` | 31/37 (84%) | 5 | 0,35 s | 2,7 s |
+| `gemma4:e4b` | 35/37 (95%) | 2 | 0,29 s | 1,7 s |
+
+- żaden model nie spełnił progu błędnych połączeń; autor uznał ten poziom za nieakceptowalny,
+  więc próg dla następnych modeli to 0, a rozpoznawanie składników przejmie duży model online
+- `gemma4:e4b` połączył natkę pietruszki z pietruszką i pomidorki koktajlowe z pomidorem
+- `qwen3.5:4b` ponadto łączył zupełnie różne produkty, np. cukinie z ciecierzycą
+- żadne z błędnych połączeń w tej próbie nie ukryło alergenu, ale próba jest mała
+- czas to mediana na komputerze autora (RTX 3060); na CPU tylko 5 nazw, VPS będzie wolniejszy
+
+Uruchomienie: `python evaluation/ingredient-aliases/run.py gemma4:e4b`
+
+### Wstępna próba Sonneta 5.6 (2026-12-30)
+Próba w Claude Code, bez API: agent bez narzędzi dostał naraz 139 nazw i mógł odpowiedzieć `NIEPEWNE`.
+Warunki są inne niż w tabeli wyżej i w aplikacji, więc próba nie zastępuje pomiaru przez API.
+
+| Zbiór | Rozpoznane odmiany | Błędne połączenia |
+|---|---|---|
+| `cases.csv` | 35/37 | 0 |
+| `cases-2.csv` (nowe nazwy) | 32/33 | 0 |
+
+- nierozpoznane: sok z cytryny (uznany za nowy składnik), cebula czerwona i cebulka (niepewne)
+- pomidorki koktajlowe: niepewne, a poprawna odpowiedź to nowy składnik
+- nowe nazwy i odpowiedzi do nich ułożył Claude, autor ich jeszcze nie sprawdził
+- 0 błędów na 69 innych produktach nie dowodzi bezbłędności: rzeczywisty odsetek może sięgać ok. 4%
+
 ## Porównanie wariantów
 | Wariant | Recall@20 | nDCG@10 | MRR | p95 | Koszt / zapytanie |
 |---|---|---|---|---|---|

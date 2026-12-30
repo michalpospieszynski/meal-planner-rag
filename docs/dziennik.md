@@ -23,6 +23,10 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - modele najpierw za darmo, przez Ollamę; płatne API tylko, gdy pomiar pokaże, że trzeba
 - nieznany składnik zapisujemy z alergenami "nieznane", przepisu nie odrzucamy
 - odmiany nazw składników: decyzje trzyma słownik, model językowy podpowiada, zatwierdza człowiek
+- ten sam składnik to taki, który w sklepie kupuje się jako to samo: natka pietruszki, łosoś wędzony, cukier puder,
+  masło klarowane i pomidorki koktajlowe są osobne; sok z cytryny, śmietana 18% i czerwona cebula nie
+- rozpoznawaniem składników zajmie się osobny agent z dużym modelem online, bo małe modele robiły błędy;
+  do pozostałych zadań najpierw tańsze opcje
 - przyjęte wersje: Java 25, Spring Boot 4.2 (użyta 4.2.1), Maven; pakiet `pl.mpospieszynski.mealplanner`
 
 ### Zaproponowane, jeszcze niezaakceptowane
@@ -63,9 +67,9 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 Kod etapu 1 scalony (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). CI jeszcze ani razu
 się nie wykonało: GitHub nie przydzielał maszyn, nawet próbnemu zadaniu. Autor zdecydował scalić 1.6 bez CI.
 Trzeba sprawdzić pierwsze zielone uruchomienie, bez niego etap 1 nie jest zamknięty. Krok 2.1
-(składniki i alergeny) i krok 2.2 (alergeny przez REST) scalone, też bez CI. Krok 2.3 (słownik odmian nazw) czeka na przegląd
-i scalenie pull requesta. Potem 2.4: pomiar, czy model językowy dobrze podpowiada odmiany (przed pobraniem
-modelu zapytać autora), i import przepisów, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+(składniki i alergeny) i kroki 2.2 (alergeny przez REST) i 2.3 (słownik odmian nazw) scalone, też bez CI. Pomiar 2.4a gotowy:
+`gemma4:e4b` rozpoznał 35 z 37 odmian, ale zrobił 2 błędne połączenia przy progu 1. Autor uznał to
+za nieakceptowalne. Wstępna próba Sonneta 5.6 w Claude Code: 67 z 70 odmian, 0 błędnych połączeń. Następne: pomiar przez API (2.4b), wymaga klucza autora, i agent składników (2.4c). Potem import przepisów, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 

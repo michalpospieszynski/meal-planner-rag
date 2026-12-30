@@ -21,7 +21,9 @@ a autor potrafi wyjaśnić każdą linię konfiguracji.
 - [x] 2.1 składniki z ilościami i alergenami w modelu danych i REST
 - [x] 2.2 lista składników i uzupełnianie alergenów przez REST
 - [x] 2.3 słownik odmian nazw i łączenie składników
-- [ ] 2.4 model językowy podpowiada odmiany do zatwierdzenia; najpierw pomiar na liście par
+- [x] 2.4a pomiar, czy model językowy rozpoznaje odmiany (`docs/ewaluacja.md`)
+- [ ] 2.4b pomiar dużego modelu online, także na nowych nazwach; próg: 0 błędnych połączeń
+- [ ] 2.4c osobny agent składników z własnym modelem (ADR)
 - [ ] import
 - [ ] embeddingi, idempotentne ponowne indeksowanie
 - [ ] zebranie przepisów na śniadania, obiady i kolacje (szacunkowo 60-100 na start)
