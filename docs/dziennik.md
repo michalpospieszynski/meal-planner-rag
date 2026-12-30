@@ -11,7 +11,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - plan domyślnie obejmuje cały dzień (śniadanie, obiad, kolacja), chyba że użytkownik
   poprosi o inny zakres
 - przepisy do planu wybiera algorytm, model tylko opisuje plan (ADR 0002, zasada 2 w CLAUDE.md)
-- prosta aplikacja dodaje przepis ze zdjęcia, obrazka lub PDF i dopytuje o braki
+- prosta aplikacja dodaje przepis ze zdjęcia, obrazka lub PDF i dopytuje o braki; w przyszłości także z wklejonego linku do strony
 - zdalny dostęp, wdrożenie na VPS (ADR 0003)
 - logowanie, każdy użytkownik ma własne preferencje i przepisy
 - aplikacja mobilna jako PWA, do korzystania z planera i dodawania przepisów
@@ -73,8 +73,9 @@ Trzeba sprawdzić pierwsze zielone uruchomienie, bez niego etap 1 nie jest zamkn
 `gemma4:e4b` rozpoznał 35 z 37 odmian, ale zrobił 2 błędne połączenia przy progu 1. Autor uznał to
 za nieakceptowalne. Wstępna próba Sonneta 5.6 w Claude Code: 67 z 70 odmian, 0 błędnych połączeń. Autor odłożył pomiar przez API (2.4b), bo nie ma
 jeszcze klucza. Agent składników (2.4c, ADR 0005) jest gotowy na udawanym modelu i domyślnie wyłączony; prawdziwego API
-jeszcze nie wywołał. Wstępna próba Opusa 5.6 w Claude Code: 68 z 70 odmian, 0 błędnych połączeń. Następne: 2.4b, gdy będzie klucz `MEALPLANNER_ANTHROPIC_API_KEY`, i włączenie agenta. Krok 2.5 (import z `data/recipes.json`) gotowy. Potem embeddingi ze składnikami i ponowne
-indeksowanie oraz więcej przepisów. Składniki z importu mają nieznane alergeny, trzeba je uzupełnić. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+jeszcze nie wywołał. Wstępna próba Opusa 5.6 w Claude Code: 68 z 70 odmian, 0 błędnych połączeń. Następne: 2.4b, gdy będzie klucz `MEALPLANNER_ANTHROPIC_API_KEY`, i włączenie agenta. Krok 2.5 (import z `data/recipes.json`) gotowy. Krok 2.6: ponowne indeksowanie działa,
+a składniki w embeddingu pogorszyły wyszukiwanie w małej próbie, więc ich nie dodaliśmy (`docs/ewaluacja.md`). Naprawiony błąd:
+wyszukiwanie nie zwracało połączeń z bazą i blokowało aplikację po 10 zapytaniach. Potem więcej przepisów. Składniki z importu mają nieznane alergeny, trzeba je uzupełnić. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 

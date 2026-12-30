@@ -30,8 +30,8 @@ Recall@20 (przed rerankingiem), nDCG@10, MRR, opóźnienie p50 i p95.
 
 Sędziego sprawdzamy na próbce ocenionej ręcznie i podajemy zgodność.
 
-## Metryki odczytu przepisu z pliku (propozycja)
-Zbiór: zdjęcia, skany i PDF-y po polsku z ręcznie przygotowanym poprawnym wynikiem.
+## Metryki odczytu przepisu z pliku lub linku (propozycja)
+Zbiór: zdjęcia, skany, PDF-y i strony po polsku z ręcznie przygotowanym poprawnym wynikiem.
 
 | Metryka | Sposób pomiaru | Cel |
 |---|---|---|
@@ -74,6 +74,22 @@ Warunki są inne niż w tabeli wyżej i w aplikacji, więc próba nie zastępuje
 - pomidorki koktajlowe u Sonneta: niepewne, a poprawna odpowiedź to nowy składnik
 - nowe nazwy i odpowiedzi do nich ułożył Claude, autor ich jeszcze nie sprawdził
 - 0 błędów na 69 innych produktach nie dowodzi bezbłędności: rzeczywisty odsetek może sięgać ok. 4%
+
+## Składniki w embeddingu (krok 2.6)
+Mała próba na 10 przepisach i 19 zapytaniach (2026-12-30, `bge-m3`), nie ewaluacja. Zapytania i pasujące przepisy
+ustalił Claude przed pierwszym pomiarem, autor ich jeszcze nie sprawdził.
+
+| Tekst embeddingu | Pasujący na 1. miejscu | W pierwszej trójce | MRR |
+|---|---|---|---|
+| tytuł i opis | 13/19 | 17/19 | 0,798 |
+| tytuł, składniki i opis | 11/19 | 16/19 | 0,725 |
+
+- składniki pogorszyły wynik, więc embedding nadal powstaje z tytułu i opisu
+- zysk był przy jednym zapytaniu ("coś z kapustą"), strata przy siedmiu, np. "danie z oliwkami" i "zupa z warzyw"
+- różnica to kilka zapytań na małej próbie, więc sprawdzimy to ponownie w etapie 3
+- składniki wymienione w zapytaniu ma lepiej znajdować wyszukiwanie pełnotekstowe (etap 4)
+
+Uruchomienie, gdy w bazie są tylko przepisy z `data/recipes.json`: `python evaluation/search-sample/run.py`
 
 ## Porównanie wariantów
 | Wariant | Recall@20 | nDCG@10 | MRR | p95 | Koszt / zapytanie |

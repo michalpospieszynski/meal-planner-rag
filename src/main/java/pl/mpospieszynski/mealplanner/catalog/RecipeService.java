@@ -1,6 +1,7 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,8 +34,28 @@ public class RecipeService {
      * Gdy przepis z takim kluczem już istnieje, zastępuje go w całości. Klucz {@code null} zawsze tworzy nowy.
      */
     public Recipe save(String importKey, NewRecipe newRecipe) {
-        float[] embedding = embeddingModel.embed(newRecipe.title() + "\n" + newRecipe.instructions());
-        return recipeRepository.save(importKey, newRecipe, embedding, embeddingModelName);
+        RecipeText text = RecipeText.of(newRecipe.title(), newRecipe.instructions());
+        return recipeRepository.save(importKey, newRecipe, embed(text));
+    }
+
+    /**
+     * Przelicza embeddingi przepisów, w których zmienił się tekst lub model.
+     * Każdy zapisuje osobno, więc po awarii ponowne uruchomienie dokończy resztę. Zwraca liczbę przeliczonych.
+     */
+    public int reindex() {
+        Map<Long, String> savedHashes = recipeRepository.findTextHashes(embeddingModelName);
+        int updated = 0;
+        for (Map.Entry<Long, RecipeText> recipe : recipeRepository.findTexts().entrySet()) {
+            if (!recipe.getValue().hash().equals(savedHashes.get(recipe.getKey()))) {
+                recipeRepository.saveEmbedding(recipe.getKey(), embed(recipe.getValue()));
+                updated++;
+            }
+        }
+        return updated;
+    }
+
+    private RecipeEmbedding embed(RecipeText text) {
+        return new RecipeEmbedding(embeddingModelName, text.hash(), embeddingModel.embed(text.value()));
     }
 
     List<RecipeMatch> search(String query) {

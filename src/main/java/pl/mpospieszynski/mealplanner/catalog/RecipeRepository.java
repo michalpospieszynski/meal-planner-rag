@@ -25,23 +25,55 @@ class RecipeRepository {
      * Przepis z istniejącym {@code importKey} zostaje zastąpiony, ale zachowuje swoje id.
      */
     @Transactional
-    Recipe save(String importKey, NewRecipe newRecipe, float[] embedding, String embeddingModelName) {
+    Recipe save(String importKey, NewRecipe newRecipe, RecipeEmbedding embedding) {
         Recipe recipe = upsertRecipe(importKey, newRecipe);
         jdbcClient.sql("delete from recipe_ingredient where recipe_id = :recipeId")
                 .param("recipeId", recipe.id())
                 .update();
         insertIngredients(recipe.id(), newRecipe.ingredients());
-        jdbcClient.sql("""
-                        insert into recipe_embedding (recipe_id, model, embedding)
-                        values (:recipeId, :model, cast(:embedding as vector))
-                        on conflict (recipe_id) do update
-                        set model = excluded.model, embedding = excluded.embedding
-                        """)
-                .param("recipeId", recipe.id())
-                .param("model", embeddingModelName)
-                .param("embedding", Arrays.toString(embedding))
-                .update();
+        saveEmbedding(recipe.id(), embedding);
         return withIngredients(recipe);
+    }
+
+    void saveEmbedding(long recipeId, RecipeEmbedding embedding) {
+        jdbcClient.sql("""
+                        insert into recipe_embedding (recipe_id, model, text_hash, embedding)
+                        values (:recipeId, :model, :textHash, cast(:embedding as vector))
+                        on conflict (recipe_id) do update
+                        set model = excluded.model, text_hash = excluded.text_hash, embedding = excluded.embedding
+                        """)
+                .param("recipeId", recipeId)
+                .param("model", embedding.model())
+                .param("textHash", embedding.textHash())
+                .param("embedding", Arrays.toString(embedding.vector()))
+                .update();
+    }
+
+    /** Skróty tekstów, z których powstały embeddingi danego modelu. Pomija embeddingi bez zapisanego skrótu. */
+    Map<Long, String> findTextHashes(String embeddingModelName) {
+        record Row(long recipeId, String textHash) {
+        }
+        return jdbcClient.sql("""
+                        select recipe_id, text_hash
+                        from recipe_embedding
+                        where model = :model and text_hash is not null
+                        """)
+                .param("model", embeddingModelName)
+                .query(Row.class)
+                .list()
+                .stream()
+                .collect(Collectors.toMap(Row::recipeId, Row::textHash));
+    }
+
+    /** Teksty wszystkich przepisów, z których powinny powstać embeddingi. */
+    Map<Long, RecipeText> findTexts() {
+        record Row(long id, String title, String instructions) {
+        }
+        return jdbcClient.sql("select id, title, instructions from recipe")
+                .query(Row.class)
+                .list()
+                .stream()
+                .collect(Collectors.toMap(Row::id, row -> RecipeText.of(row.title(), row.instructions())));
     }
 
     private Recipe upsertRecipe(String importKey, NewRecipe recipe) {
@@ -153,6 +185,7 @@ class RecipeRepository {
                         """)
                 .param("recipeIds", recipeIds)
                 .query((row, rowNumber) -> new Row(row.getLong("recipe_id"), toIngredient(row)))
+                .list()
                 .stream()
                 .collect(Collectors.groupingBy(Row::recipeId, Collectors.mapping(Row::ingredient, Collectors.toList())));
     }

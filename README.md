@@ -11,7 +11,7 @@ that respects dietary constraints, using only recipes that exist in the database
 - **Reranking**: several rerankers compared on the same test set
 - **Validated output**: every plan is checked in code before it is returned
 - **Less food waste**: plans aim to use up whole packages bought at Lidl and Biedronka
-- **Recipe import from photos and PDFs**, with follow-up questions about missing details
+- **Recipe import from photos, PDFs and links**, with follow-up questions about missing details
 - **User accounts** with private recipes and preferences, usable from a phone
 - **Deployed on a VPS** with Docker
 - **Measured quality**: retrieval and generation evaluated separately
@@ -32,6 +32,12 @@ Load the sample recipes from `data/recipes.json` (safe to run again, recipes are
 
 ```
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=import
+```
+
+After changing the embedding model or the text used for embeddings, update the outdated ones:
+
+```
+./mvnw spring-boot:run -Dspring-boot.run.profiles=reindex
 ```
 
 After starting the application, open http://localhost:8080/actuator/health, which should report `UP`.
