@@ -19,6 +19,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - prywatne repozytorium na GitHubie: `michalpospieszynski/meal-planner-rag`
 - architektura zaakceptowana, etap 0 zamknięty (commit autora „Complete stage 0”)
 - przepis może pasować do kilku posiłków, lista jest zapisana w bazie, nie wynika z rerankingu
+- embeddingi: `bge-m3` przez Ollamę, własny SQL zamiast `PgVectorStore` (ADR 0004)
 - przyjęte wersje: Java 25, Spring Boot 4.2 (użyta 4.2.1), Maven; pakiet `pl.mpospieszynski.mealplanner`
 
 ### Zaproponowane, jeszcze niezaakceptowane
@@ -38,14 +39,14 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 
 ### Otwarte pytania
 - liczba osób. Propozycja: podaje użytkownik, a gdy nie poda, system dopytuje
-- wybór modeli (przed krokiem 1.5) i źródło przepisów
+- wybór modelu językowego i źródło przepisów
 - technologia PWA (przed etapem 7)
 - dostawca tożsamości (etap 6), dostawca i rozmiar VPS (etap 10)
 
 ### Następny krok
-Kroki 1.1-1.3 scalone (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). Krok 1.4
-(zapis i odczyt przepisu przez REST) czeka na przegląd i scalenie pull requesta. Potem krok 1.5:
-pierwszy embedding, przed nim wybór modelu embeddingów. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+Kroki 1.1-1.4 scalone (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). Krok 1.5a
+(embedding zapisywany z przepisem) czeka na przegląd i scalenie pull requesta. Potem 1.5b:
+`GET /api/recipes/search?query=...`. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 

@@ -9,7 +9,8 @@
 - [x] 1.2 PostgreSQL z pgvector w Docker Compose, połączenie z aplikacją
 - [x] 1.3 Flyway i pierwsza migracja: tabela `recipe`, testy na Testcontainers
 - [x] 1.4 zapis i odczyt przepisu przez REST
-- [ ] 1.5 pierwszy embedding i najprostsze wyszukiwanie wektorowe
+- [x] 1.5a embedding liczony i zapisywany razem z przepisem (ADR 0004)
+- [ ] 1.5b najprostsze wyszukiwanie wektorowe
 - [ ] 1.6 CI
 
 Gotowe, gdy: świeży klon wstaje według krótkiej instrukcji, CI jest zielone,
@@ -26,7 +27,7 @@ ze wszystkich przepisów dają się przeliczyć na opakowania produktów.
 
 ## Etap 3. Zbiór testowy i punkt odniesienia
 - [ ] 50 ocenionych zapytań
-- [ ] warianty A i B zmierzone
+- [ ] warianty A i B zmierzone, w B porównane modele `bge-m3` i `qwen3-embedding:0.6b`
 
 Gotowe, gdy: jedna komenda generuje raport. Celowo przed rozbudową, żeby widzieć efekt zmian.
 
