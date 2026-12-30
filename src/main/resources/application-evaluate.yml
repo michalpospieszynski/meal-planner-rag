@@ -5,12 +5,10 @@ spring:
   # Osobny schemat, żeby pomiar nie widział ani nie zmieniał zwykłych danych.
   flyway:
     default-schema: evaluation
+    locations: classpath:db/migration, classpath:db/evaluation
   datasource:
     hikari:
-      # Rozszerzenie musi trafić do public, bo inaczej nie zobaczyłaby go aplikacja bez tego profilu.
-      connection-init-sql: |
-        create extension if not exists vector schema public;
-        set search_path to evaluation, public
+      connection-init-sql: set search_path to evaluation, public
 
 mealplanner:
   evaluation:
