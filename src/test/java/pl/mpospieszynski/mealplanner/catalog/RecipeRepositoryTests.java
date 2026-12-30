@@ -104,6 +104,22 @@ class RecipeRepositoryTests {
         assertThat(jdbcClient.sql("select count(*) from ingredient").query(Integer.class).single()).isEqualTo(2);
     }
 
+    @Test
+    void aliasIsSavedAsItsIngredient() {
+        jdbcClient.sql("""
+                with egg as (insert into ingredient (name, allergens) values ('jajko', '{EGGS}') returning id)
+                insert into ingredient_alias (name, ingredient_id) select 'jajka', id from egg
+                """).update();
+        NewRecipe newRecipe = new NewRecipe("Omlet", "Usmaż.", 10, 1, Set.of(MealType.BREAKFAST),
+                List.of(ingredient("Jajka", "3", Unit.PIECE)));
+
+        Recipe recipe = recipeRepository.save(newRecipe, embedding(1, 0), "test-model");
+
+        assertThat(recipe.ingredients()).containsExactly(
+                new RecipeIngredient("jajko", new BigDecimal("3"), Unit.PIECE, Set.of(Allergen.EGGS)));
+        assertThat(jdbcClient.sql("select count(*) from ingredient").query(Integer.class).single()).isEqualTo(1);
+    }
+
     private static NewRecipeIngredient ingredient(String name, String amount, Unit unit) {
         return new NewRecipeIngredient(name, new BigDecimal(amount), unit);
     }
