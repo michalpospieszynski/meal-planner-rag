@@ -3,7 +3,7 @@
 A retrieval-augmented meal planner: it stores recipes and builds a multi-day meal plan
 that respects dietary constraints, using only recipes that exist in the database.
 
-> **Status:** early development. The application skeleton runs; no RAG features or benchmark results yet.
+> **Status:** early development. The application skeleton runs and connects to PostgreSQL; no RAG features or benchmark results yet.
 
 ## Planned design
 - **Hard constraints in SQL and code**, not in the prompt
@@ -20,13 +20,15 @@ that respects dietary constraints, using only recipes that exist in the database
 Java 25, Spring Boot 4.2, Spring AI 2.1, PostgreSQL + pgvector, Testcontainers
 
 ## Running locally
-Requires JDK 25, with `JAVA_HOME` pointing to it.
+Requires Docker and JDK 25, with `JAVA_HOME` pointing to it.
 
 ```
+docker compose up -d
 ./mvnw spring-boot:run
 ```
 
 Then open http://localhost:8080/actuator/health, which should report `UP`.
+The database listens on `localhost:5433`, so it does not clash with a local PostgreSQL on 5432.
 
 ## Results
 To be published after the first evaluation run.

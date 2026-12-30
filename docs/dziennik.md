@@ -17,6 +17,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - aplikacja mobilna jako PWA, do korzystania z planera i dodawania przepisów
 - kod pisze Claude, małymi krokami; każdy krok to osobny pull request, który autor przegląda i scala
 - prywatne repozytorium na GitHubie: `michalpospieszynski/meal-planner-rag`
+- architektura zaakceptowana, etap 0 zamknięty (commit autora „Complete stage 0”)
 - przyjęte wersje: Java 25, Spring Boot 4.2 (użyta 4.2.1), Maven; pakiet `pl.mpospieszynski.mealplanner`
 
 ### Zaproponowane, jeszcze niezaakceptowane
@@ -41,8 +42,8 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - dostawca tożsamości (etap 6), dostawca i rozmiar VPS (etap 10)
 
 ### Następny krok
-Krok 1.1 (pusta aplikacja) czeka na przegląd i scalenie pull requesta. Potem krok 1.2:
-PostgreSQL z pgvector w Docker Compose. `JAVA_HOME` autora wskazuje na JDK 17, a projekt
+Krok 1.1 scalony. Krok 1.2 (PostgreSQL z pgvector w Docker Compose, port 5433, JDBC zamiast JPA)
+czeka na przegląd i scalenie pull requesta. Potem krok 1.3: Flyway i tabela `recipe`. `JAVA_HOME` autora wskazuje na JDK 17, a projekt
 wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)

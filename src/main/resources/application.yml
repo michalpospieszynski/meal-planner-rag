@@ -1,3 +1,8 @@
 spring:
   application:
     name: meal-planner-rag
+  # Lokalna baza z compose.yml. Na serwerze nadpisują to zmienne SPRING_DATASOURCE_*.
+  datasource:
+    url: jdbc:postgresql://localhost:5433/mealplanner
+    username: mealplanner
+    password: mealplanner
