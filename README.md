@@ -28,7 +28,7 @@ docker compose up -d
 ./mvnw spring-boot:run
 ```
 
-Load the sample recipes from `data/recipes.json` and ingredient allergens from `data/ingredients.json` (safe to run again: recipes are updated by `key`, and only unknown allergens are filled in):
+Load the sample recipes from `data/recipes.json`, ingredient allergens from `data/ingredients.json` and shop products from `data/products.json` (safe to run again: recipes are updated by `key`, and only unknown allergens are filled in, and the product table is replaced):
 
 ```
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=import
@@ -49,6 +49,9 @@ Tests (`./mvnw verify`) start their own temporary database, so they need Docker,
 
 ## Results
 To be published after the first evaluation run.
+
+## Data
+Product data in `data/products.json` contains information from [Open Food Facts](https://world.openfoodfacts.org), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). See [`data/README.md`](data/README.md).
 
 ## Documentation
 Design notes (in Polish) are in [`docs/`](docs/).
