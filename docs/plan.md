@@ -4,7 +4,7 @@
 - [x] rozstrzygać otwarte decyzje z `zalozenia.md`, gdy stają się potrzebne (modele: przed 1.5)
 - [x] zaakceptować architekturę
 
-## Etap 1. Szkielet, krok po kroku (bieżący)
+## Etap 1. Szkielet, krok po kroku
 - [x] 1.1 pusta aplikacja Spring Boot, która wstaje (bez bazy i bez AI)
 - [x] 1.2 PostgreSQL z pgvector w Docker Compose, połączenie z aplikacją
 - [x] 1.3 Flyway i pierwsza migracja: tabela `recipe`, testy na Testcontainers
@@ -36,8 +36,9 @@ a autor potrafi wyjaśnić każdą linię konfiguracji.
 Gotowe, gdy: ponowny import nie tworzy duplikatów, każdy posiłek ma pasujące przepisy, a ilości
 ze wszystkich przepisów dają się przeliczyć na opakowania produktów.
 
-## Etap 3. Zbiór testowy i punkt odniesienia
-- [ ] 50 ocenionych zapytań
+## Etap 3. Zbiór testowy i punkt odniesienia (bieżący)
+- [x] 3.1 50 ocenionych zapytań (`evaluation/search/`)
+- [ ] 3.2 polecenie, które liczy metryki i tworzy raport
 - [ ] warianty A i B zmierzone, w B porównane modele `bge-m3` i `qwen3-embedding:0.6b`
 - [ ] ponowna próba embeddingu ze składnikami na pełnym zbiorze
 
