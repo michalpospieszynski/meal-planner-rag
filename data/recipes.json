@@ -627,5 +627,437 @@
       {"name": "natka pietruszki", "amount": 10, "unit": "GRAM"},
       {"name": "sól", "amount": 4, "unit": "GRAM"}
     ]
+  },
+  {
+    "key": "owsianka-z-jagodami",
+    "title": "Owsianka z jagodami i orzechami",
+    "instructions": "Zagotuj mleko z płatkami i gotuj 5 minut, często mieszając. Dodaj zamrożone jagody i gotuj jeszcze 2 minuty. Podawaj z posiekanymi orzechami i miodem.",
+    "totalTimeMinutes": 15,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST"],
+    "ingredients": [
+      {"name": "płatki owsiane", "amount": 100, "unit": "GRAM"},
+      {"name": "mleko", "amount": 500, "unit": "MILLILITRE"},
+      {"name": "jagody mrożone", "amount": 150, "unit": "GRAM"},
+      {"name": "orzechy włoskie", "amount": 30, "unit": "GRAM"},
+      {"name": "miód", "amount": 20, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "placuszki-bananowe",
+    "title": "Placuszki bananowe z jogurtem",
+    "instructions": "Rozgnieć banany, wymieszaj z jajkami, płatkami i cynamonem, odstaw na 5 minut. Smaż małe placuszki na oleju po 2 minuty z każdej strony. Podawaj z jogurtem.",
+    "totalTimeMinutes": 20,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST"],
+    "ingredients": [
+      {"name": "banan", "amount": 2, "unit": "PIECE"},
+      {"name": "jajko", "amount": 2, "unit": "PIECE"},
+      {"name": "płatki owsiane", "amount": 80, "unit": "GRAM"},
+      {"name": "cynamon", "amount": 2, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 10, "unit": "MILLILITRE"},
+      {"name": "jogurt naturalny", "amount": 100, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "jogurt-z-jablkiem-i-orzechami",
+    "title": "Jogurt z jabłkiem, płatkami i orzechami",
+    "instructions": "Płatki i posiekane orzechy upraż 4 minuty na suchej patelni. Jabłko pokrój w kostkę. Nałóż jogurt do misek, dodaj jabłko, płatki z orzechami i miód.",
+    "totalTimeMinutes": 10,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST"],
+    "ingredients": [
+      {"name": "jogurt naturalny", "amount": 400, "unit": "GRAM"},
+      {"name": "jabłko", "amount": 1, "unit": "PIECE"},
+      {"name": "płatki owsiane", "amount": 60, "unit": "GRAM"},
+      {"name": "orzechy włoskie", "amount": 30, "unit": "GRAM"},
+      {"name": "miód", "amount": 20, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "jaglanka-kakaowa-z-bananem",
+    "title": "Jaglanka kakaowa z bananem",
+    "instructions": "Kaszę przelej wrzątkiem, żeby nie była gorzka. Zalej napojem owsianym i gotuj 15 minut pod przykryciem. Wmieszaj kakao i tahini. Podawaj z pokrojonym bananem.",
+    "totalTimeMinutes": 25,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST"],
+    "ingredients": [
+      {"name": "kasza jaglana", "amount": 120, "unit": "GRAM"},
+      {"name": "napój owsiany", "amount": 500, "unit": "MILLILITRE"},
+      {"name": "banan", "amount": 1, "unit": "PIECE"},
+      {"name": "kakao", "amount": 10, "unit": "GRAM"},
+      {"name": "tahini", "amount": 20, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "jajecznica-z-pieczarkami",
+    "title": "Jajecznica z pieczarkami",
+    "instructions": "Pokrój pieczarki i smaż na maśle 6 minut, aż odparuje woda. Wbij jajka, posól i mieszaj na małym ogniu, aż się zetną. Posyp szczypiorkiem i podawaj z chlebem.",
+    "totalTimeMinutes": 15,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "jajko", "amount": 5, "unit": "PIECE"},
+      {"name": "pieczarki", "amount": 200, "unit": "GRAM"},
+      {"name": "masło", "amount": 15, "unit": "GRAM"},
+      {"name": "szczypiorek", "amount": 10, "unit": "GRAM"},
+      {"name": "chleb żytni", "amount": 160, "unit": "GRAM"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "jajka-na-miekko-z-rzodkiewka",
+    "title": "Jajka na miękko z rzodkiewką i pieczywem",
+    "instructions": "Włóż jajka do wrzącej wody i gotuj 5 minut. Chleb posmaruj masłem i ułóż na nim plasterki rzodkiewki. Jajka posól i podawaj od razu.",
+    "totalTimeMinutes": 10,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST"],
+    "ingredients": [
+      {"name": "jajko", "amount": 4, "unit": "PIECE"},
+      {"name": "rzodkiewka", "amount": 150, "unit": "GRAM"},
+      {"name": "masło", "amount": 20, "unit": "GRAM"},
+      {"name": "chleb żytni", "amount": 160, "unit": "GRAM"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "tosty-z-awokado-i-jajkiem",
+    "title": "Tosty z awokado i jajkiem",
+    "instructions": "Ugotuj jajka na twardo, około 9 minut. Awokado rozgnieć z sokiem z cytryny, solą i pieprzem. Chleb opiecz, posmaruj pastą i ułóż na nim plasterki jajka.",
+    "totalTimeMinutes": 15,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "awokado", "amount": 1, "unit": "PIECE"},
+      {"name": "jajko", "amount": 2, "unit": "PIECE"},
+      {"name": "chleb żytni", "amount": 160, "unit": "GRAM"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "kanapki-z-pasta-z-fasoli",
+    "title": "Kanapki z pastą z fasoli i ogórkiem kiszonym",
+    "instructions": "Zmiksuj odsączoną fasolę z tahini, czosnkiem, sokiem z cytryny i papryką w proszku. Rozsmaruj na chlebie i połóż plasterki ogórka kiszonego.",
+    "totalTimeMinutes": 10,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "fasola czerwona z puszki", "amount": 240, "unit": "GRAM"},
+      {"name": "tahini", "amount": 20, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 4, "unit": "GRAM"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"},
+      {"name": "papryka w proszku", "amount": 2, "unit": "GRAM"},
+      {"name": "chleb żytni", "amount": 160, "unit": "GRAM"},
+      {"name": "ogórki kiszone", "amount": 100, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "omlet-na-slodko-z-jablkiem",
+    "title": "Omlet na słodko z jabłkiem i cynamonem",
+    "instructions": "Jabłko pokrój w cienkie plasterki i smaż na maśle z cynamonem 4 minuty. Roztrzep jajka z mąką i mlekiem, zalej jabłka i smaż pod przykryciem 6 minut na małym ogniu.",
+    "totalTimeMinutes": 20,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST"],
+    "ingredients": [
+      {"name": "jajko", "amount": 4, "unit": "PIECE"},
+      {"name": "mąka pszenna", "amount": 40, "unit": "GRAM"},
+      {"name": "mleko", "amount": 60, "unit": "MILLILITRE"},
+      {"name": "jabłko", "amount": 1, "unit": "PIECE"},
+      {"name": "masło", "amount": 10, "unit": "GRAM"},
+      {"name": "cynamon", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "tofucznica-z-pomidorem",
+    "title": "Tofucznica z pomidorem",
+    "instructions": "Zeszklij na oleju posiekaną cebulę. Dodaj rozkruszone tofu i kurkumę, smaż 5 minut. Dodaj pokrojony pomidor, posól i smaż jeszcze 2 minuty. Posyp szczypiorkiem i podawaj z chlebem.",
+    "totalTimeMinutes": 15,
+    "servings": 2,
+    "mealTypes": ["BREAKFAST", "DINNER"],
+    "ingredients": [
+      {"name": "tofu", "amount": 300, "unit": "GRAM"},
+      {"name": "cebula", "amount": 0.5, "unit": "PIECE"},
+      {"name": "pomidor", "amount": 150, "unit": "GRAM"},
+      {"name": "szczypiorek", "amount": 10, "unit": "GRAM"},
+      {"name": "kurkuma", "amount": 2, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 15, "unit": "MILLILITRE"},
+      {"name": "chleb żytni", "amount": 160, "unit": "GRAM"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "kapusniak",
+    "title": "Kapuśniak z kiszonej kapusty",
+    "instructions": "Podsmaż na oleju posiekaną cebulę i startą marchew. Dodaj odciśniętą i pokrojoną kapustę, wlej wodę i gotuj 20 minut. Osobno ugotuj pokrojone ziemniaki, bo w kwaśnej zupie długo pozostają twarde. Połącz, dopraw pieprzem i posyp natką.",
+    "totalTimeMinutes": 55,
+    "servings": 4,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "kapusta kiszona", "amount": 500, "unit": "GRAM"},
+      {"name": "ziemniaki", "amount": 400, "unit": "GRAM"},
+      {"name": "marchew", "amount": 150, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "olej rzepakowy", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "woda", "amount": 1300, "unit": "MILLILITRE"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"},
+      {"name": "natka pietruszki", "amount": 10, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "krem-z-burakow",
+    "title": "Krem z buraków",
+    "instructions": "Podsmaż na oleju cebulę i czosnek. Dodaj obrane buraki i ziemniaki pokrojone w małą kostkę, wlej wodę i gotuj 35 minut do miękkości. Zblenduj i posól. Podawaj z łyżką jogurtu.",
+    "totalTimeMinutes": 50,
+    "servings": 4,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "buraki", "amount": 600, "unit": "GRAM"},
+      {"name": "ziemniaki", "amount": 200, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "czosnek", "amount": 4, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "woda", "amount": 900, "unit": "MILLILITRE"},
+      {"name": "jogurt naturalny", "amount": 100, "unit": "GRAM"},
+      {"name": "sól", "amount": 6, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "krupnik",
+    "title": "Krupnik z kaszą pęczak",
+    "instructions": "Podsmaż na maśle cebulę, marchew i seler pokrojone w kostkę. Dodaj opłukaną kaszę, wlej wodę i gotuj 25 minut. Dodaj pokrojone ziemniaki i gotuj jeszcze 15 minut. Posól i posyp natką.",
+    "totalTimeMinutes": 60,
+    "servings": 4,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "kasza pęczak", "amount": 100, "unit": "GRAM"},
+      {"name": "ziemniaki", "amount": 300, "unit": "GRAM"},
+      {"name": "marchew", "amount": 200, "unit": "GRAM"},
+      {"name": "seler korzeniowy", "amount": 100, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "masło", "amount": 20, "unit": "GRAM"},
+      {"name": "woda", "amount": 1400, "unit": "MILLILITRE"},
+      {"name": "natka pietruszki", "amount": 10, "unit": "GRAM"},
+      {"name": "sól", "amount": 6, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "lazanki-z-kapusta-i-pieczarkami",
+    "title": "Makaron z kapustą i pieczarkami",
+    "instructions": "Podsmaż na oleju posiekaną cebulę i pieczarki. Dodaj drobno poszatkowaną kapustę i kilka łyżek wody, duś 25 minut pod przykryciem. Ugotuj makaron i wymieszaj z kapustą. Dopraw solą i pieprzem.",
+    "totalTimeMinutes": 50,
+    "servings": 4,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "makaron pszenny", "amount": 300, "unit": "GRAM"},
+      {"name": "kapusta biała", "amount": 600, "unit": "GRAM"},
+      {"name": "pieczarki", "amount": 250, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "olej rzepakowy", "amount": 30, "unit": "MILLILITRE"},
+      {"name": "woda", "amount": 60, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 5, "unit": "GRAM"},
+      {"name": "pieprz", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "kapusta-duszona-z-fasola",
+    "title": "Kapusta duszona z fasolą i pomidorami",
+    "instructions": "Zeszklij na oleju cebulę, dodaj paprykę w proszku i poszatkowaną kapustę. Wlej pomidory i duś 30 minut pod przykryciem. Dodaj odsączoną fasolę i gotuj 5 minut. Posól i posyp koperkiem.",
+    "totalTimeMinutes": 45,
+    "servings": 3,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "kapusta biała", "amount": 700, "unit": "GRAM"},
+      {"name": "fasola czerwona z puszki", "amount": 240, "unit": "GRAM"},
+      {"name": "pomidory krojone z puszki", "amount": 400, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "papryka w proszku", "amount": 4, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "koperek", "amount": 10, "unit": "GRAM"},
+      {"name": "sól", "amount": 5, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "kotlet-schabowy",
+    "title": "Kotlet schabowy z ziemniakami i surówką z kapusty",
+    "instructions": "Ugotuj ziemniaki. Schab rozbij, posól, obtocz w mące, jajku i bułce tartej. Smaż na oleju po 4 minuty z każdej strony. Kapustę i marchew zetrzyj, wymieszaj z jogurtem i szczyptą soli.",
+    "totalTimeMinutes": 45,
+    "servings": 2,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "schab", "amount": 300, "unit": "GRAM"},
+      {"name": "jajko", "amount": 1, "unit": "PIECE"},
+      {"name": "mąka pszenna", "amount": 30, "unit": "GRAM"},
+      {"name": "bułka tarta", "amount": 60, "unit": "GRAM"},
+      {"name": "ziemniaki", "amount": 500, "unit": "GRAM"},
+      {"name": "kapusta biała", "amount": 250, "unit": "GRAM"},
+      {"name": "marchew", "amount": 80, "unit": "GRAM"},
+      {"name": "jogurt naturalny", "amount": 40, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 40, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 5, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "schab-w-sosie-pieczarkowym",
+    "title": "Schab w sosie pieczarkowym z pęczakiem",
+    "instructions": "Ugotuj kaszę. Schab pokrój w paski, obsmaż na oleju i wyjmij. Na tej samej patelni smaż cebulę i pieczarki 8 minut. Dodaj mięso i śmietanę, duś 12 minut. Dopraw solą i pieprzem, podawaj z kaszą.",
+    "totalTimeMinutes": 50,
+    "servings": 3,
+    "mealTypes": ["LUNCH"],
+    "ingredients": [
+      {"name": "schab", "amount": 350, "unit": "GRAM"},
+      {"name": "pieczarki", "amount": 300, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "śmietana", "amount": 120, "unit": "GRAM"},
+      {"name": "kasza pęczak", "amount": 160, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 4, "unit": "GRAM"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "makaron-z-krewetkami",
+    "title": "Makaron z krewetkami i pomidorami",
+    "instructions": "Ugotuj makaron. Podgrzej na oliwie czosnek, dodaj krewetki i smaż 3 minuty, aż się zaróżowią. Dodaj pokrojone pomidory i sól, smaż 3 minuty. Wymieszaj z makaronem, sokiem z cytryny i natką.",
+    "totalTimeMinutes": 25,
+    "servings": 2,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "makaron pszenny", "amount": 200, "unit": "GRAM"},
+      {"name": "krewetki", "amount": 250, "unit": "GRAM"},
+      {"name": "pomidor", "amount": 200, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 8, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 25, "unit": "MILLILITRE"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"},
+      {"name": "natka pietruszki", "amount": 10, "unit": "GRAM"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "kuskus-z-warzywami-i-ciecierzyca",
+    "title": "Kuskus z warzywami i ciecierzycą",
+    "instructions": "Zalej kuskus wrzącą wodą i odstaw pod przykryciem na 5 minut. Cukinię i paprykę pokrój w kostkę i smaż na oliwie z kuminem 10 minut. Dodaj odsączoną ciecierzycę, posól. Wymieszaj z kuskusem, sokiem z cytryny i natką.",
+    "totalTimeMinutes": 25,
+    "servings": 2,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "kuskus", "amount": 160, "unit": "GRAM"},
+      {"name": "woda", "amount": 200, "unit": "MILLILITRE"},
+      {"name": "cukinia", "amount": 250, "unit": "GRAM"},
+      {"name": "papryka", "amount": 1, "unit": "PIECE"},
+      {"name": "ciecierzyca z puszki", "amount": 240, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 25, "unit": "MILLILITRE"},
+      {"name": "kumin", "amount": 2, "unit": "GRAM"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"},
+      {"name": "natka pietruszki", "amount": 10, "unit": "GRAM"},
+      {"name": "sól", "amount": 3, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "salatka-z-pieczona-dynia",
+    "title": "Sałatka z pieczoną dynią i fetą",
+    "instructions": "Dynię pokrój w kostkę, wymieszaj z połową oliwy i solą, piecz 25 minut w 200°C. Ułóż na szpinaku, posyp pokruszoną fetą i pestkami dyni. Polej resztą oliwy wymieszaną z miodem.",
+    "totalTimeMinutes": 40,
+    "servings": 2,
+    "mealTypes": ["DINNER"],
+    "ingredients": [
+      {"name": "dynia", "amount": 500, "unit": "GRAM"},
+      {"name": "szpinak", "amount": 80, "unit": "GRAM"},
+      {"name": "feta", "amount": 100, "unit": "GRAM"},
+      {"name": "pestki dyni", "amount": 25, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 25, "unit": "MILLILITRE"},
+      {"name": "miód", "amount": 10, "unit": "GRAM"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "salatka-z-burakiem-i-orzechami",
+    "title": "Sałatka z burakiem, fetą i orzechami",
+    "instructions": "Buraki ugotuj w skórce, około 45 minut, ostudź, obierz i pokrój w kostkę. Ułóż na szpinaku z pokruszoną fetą i orzechami. Polej oliwą wymieszaną z musztardą.",
+    "totalTimeMinutes": 60,
+    "servings": 2,
+    "mealTypes": ["DINNER"],
+    "ingredients": [
+      {"name": "buraki", "amount": 400, "unit": "GRAM"},
+      {"name": "szpinak", "amount": 60, "unit": "GRAM"},
+      {"name": "feta", "amount": 100, "unit": "GRAM"},
+      {"name": "orzechy włoskie", "amount": 40, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "musztarda", "amount": 5, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "salatka-z-mozzarella-i-oliwkami",
+    "title": "Pomidory z mozzarellą i oliwkami",
+    "instructions": "Pokrój pomidory i mozzarellę w plastry, ułóż na przemian. Dodaj oliwki, polej oliwą i posyp oregano. Podawaj z chlebem.",
+    "totalTimeMinutes": 10,
+    "servings": 2,
+    "mealTypes": ["DINNER"],
+    "ingredients": [
+      {"name": "pomidor", "amount": 400, "unit": "GRAM"},
+      {"name": "mozzarella", "amount": 250, "unit": "GRAM"},
+      {"name": "oliwki", "amount": 40, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "oregano", "amount": 2, "unit": "GRAM"},
+      {"name": "chleb żytni", "amount": 120, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "tortilla-z-kurczakiem",
+    "title": "Tortilla z kurczakiem i surową kapustą",
+    "instructions": "Kurczaka pokrój w paski, wymieszaj z papryką w proszku i solą, smaż na oleju 8 minut, aż w środku nie będzie różowy. Kapustę drobno poszatkuj, paprykę pokrój. Jogurt wymieszaj z czosnkiem. Zawiń wszystko w podgrzane tortille razem z kukurydzą.",
+    "totalTimeMinutes": 30,
+    "servings": 2,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "tortilla pszenna", "amount": 4, "unit": "PIECE"},
+      {"name": "pierś z kurczaka", "amount": 300, "unit": "GRAM"},
+      {"name": "kapusta biała", "amount": 150, "unit": "GRAM"},
+      {"name": "papryka", "amount": 1, "unit": "PIECE"},
+      {"name": "kukurydza z puszki", "amount": 140, "unit": "GRAM"},
+      {"name": "jogurt naturalny", "amount": 100, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 4, "unit": "GRAM"},
+      {"name": "papryka w proszku", "amount": 4, "unit": "GRAM"},
+      {"name": "olej rzepakowy", "amount": 15, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 3, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "dorsz-w-pomidorach",
+    "title": "Dorsz w sosie pomidorowym z oliwkami",
+    "instructions": "Zeszklij na oliwie cebulę i czosnek. Wlej pomidory, dodaj oliwki i oregano, gotuj 8 minut. Włóż dorsza, posól i duś pod przykryciem 10 minut. Kuskus zalej wrzącą wodą, odstaw na 5 minut i podawaj z rybą.",
+    "totalTimeMinutes": 30,
+    "servings": 2,
+    "mealTypes": ["LUNCH", "DINNER"],
+    "ingredients": [
+      {"name": "dorsz", "amount": 350, "unit": "GRAM"},
+      {"name": "pomidory krojone z puszki", "amount": 400, "unit": "GRAM"},
+      {"name": "oliwki", "amount": 50, "unit": "GRAM"},
+      {"name": "cebula", "amount": 1, "unit": "PIECE"},
+      {"name": "czosnek", "amount": 4, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 20, "unit": "MILLILITRE"},
+      {"name": "oregano", "amount": 2, "unit": "GRAM"},
+      {"name": "kuskus", "amount": 140, "unit": "GRAM"},
+      {"name": "woda", "amount": 180, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "salatka-ziemniaczana-z-makrela",
+    "title": "Sałatka ziemniaczana z wędzoną makrelą",
+    "instructions": "Ugotuj ziemniaki, ostudź i pokrój w kostkę. Dodaj kawałki makreli bez skóry i ości, pokrojone ogórki kiszone i cebulę. Wymieszaj z jogurtem, musztardą i koperkiem.",
+    "totalTimeMinutes": 35,
+    "servings": 2,
+    "mealTypes": ["DINNER"],
+    "ingredients": [
+      {"name": "ziemniaki", "amount": 500, "unit": "GRAM"},
+      {"name": "makrela wędzona", "amount": 200, "unit": "GRAM"},
+      {"name": "ogórki kiszone", "amount": 150, "unit": "GRAM"},
+      {"name": "cebula czerwona", "amount": 0.5, "unit": "PIECE"},
+      {"name": "jogurt naturalny", "amount": 80, "unit": "GRAM"},
+      {"name": "musztarda", "amount": 15, "unit": "GRAM"},
+      {"name": "koperek", "amount": 10, "unit": "GRAM"}
+    ]
   }
 ]
