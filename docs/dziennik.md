@@ -58,8 +58,8 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 Kod etapu 1 scalony (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). CI jeszcze ani razu
 się nie wykonało: GitHub nie przydzielał maszyn, nawet próbnemu zadaniu. Autor zdecydował scalić 1.6 bez CI.
 Trzeba sprawdzić pierwsze zielone uruchomienie, bez niego etap 1 nie jest zamknięty. Krok 2.1
-(składniki i alergeny) czeka na przegląd i scalenie pull requesta. Potem uzupełnianie alergenów
-i import przepisów, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+(składniki i alergeny) scalony, też bez CI. Krok 2.2 (uzupełnianie alergenów przez REST) czeka na przegląd
+i scalenie pull requesta. Potem łączenie odmian nazw składników i import przepisów, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 

@@ -31,7 +31,7 @@ docker compose up -d
 Then open http://localhost:8080/actuator/health, which should report `UP`.
 The database listens on `localhost:5433`, so it does not clash with a local PostgreSQL on 5432.
 
-Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}` and `GET /api/recipes/search?query=...`. There is no authentication yet, so run it locally only.
+Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/search?query=...`, `GET /api/ingredients` and `PUT /api/ingredients/{id}/allergens`. There is no authentication yet, so run it locally only.
 
 Tests (`./mvnw verify`) start their own temporary database, so they need Docker, but not Ollama.
 

@@ -19,7 +19,8 @@ a autor potrafi wyjaśnić każdą linię konfiguracji.
 
 ## Etap 2. Przepisy i produkty
 - [x] 2.1 składniki z ilościami i alergenami w modelu danych i REST
-- [ ] uzupełnianie alergenów, łączenie odmian nazw składników, import
+- [x] 2.2 lista składników i uzupełnianie alergenów przez REST
+- [ ] łączenie odmian nazw składników, import
 - [ ] embeddingi, idempotentne ponowne indeksowanie
 - [ ] zebranie przepisów na śniadania, obiady i kolacje (szacunkowo 60-100 na start)
 - [ ] katalog produktów z Lidla i Biedronki, przeliczniki jednostek
@@ -56,6 +57,7 @@ na zbiorze testowym, a procent resztek jest zmierzony.
 ## Etap 6. Konta i dane użytkownika
 - [ ] wybór dostawcy tożsamości opisany w ADR, logowanie
 - [ ] właściciel przepisu i preferencje, filtr użytkownika w każdym zapytaniu
+- [ ] zmiana alergenów składnika tylko dla uprawnionych osób
 - [ ] zgoda na dane o alergiach, usuwanie konta z danymi
 
 Gotowe, gdy: testy potwierdzają, że użytkownik nie zobaczy cudzych przepisów ani preferencji.

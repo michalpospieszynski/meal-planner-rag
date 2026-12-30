@@ -1,15 +1,12 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
-import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -50,7 +47,7 @@ class RecipeRepository {
                 .param("instructions", recipe.instructions())
                 .param("totalTimeMinutes", recipe.totalTimeMinutes())
                 .param("servings", recipe.servings())
-                .param("mealTypes", recipe.mealTypes().stream().map(MealType::name).toArray(String[]::new))
+                .param("mealTypes", EnumArrays.toNames(recipe.mealTypes()))
                 .query(RecipeRepository::toRecipe)
                 .single();
     }
@@ -147,12 +144,11 @@ class RecipeRepository {
     }
 
     private static RecipeIngredient toIngredient(ResultSet row) throws SQLException {
-        Array allergens = row.getArray("allergens");
         return new RecipeIngredient(
                 row.getString("name"),
                 row.getBigDecimal("amount"),
                 Unit.valueOf(row.getString("unit")),
-                allergens == null ? null : toEnumSet(Allergen.class, allergens));
+                EnumArrays.toSet(Allergen.class, row.getArray("allergens")));
     }
 
     private static Recipe toRecipe(ResultSet row, int rowNumber) throws SQLException {
@@ -162,15 +158,7 @@ class RecipeRepository {
                 row.getString("instructions"),
                 row.getInt("total_time_minutes"),
                 row.getInt("servings"),
-                toEnumSet(MealType.class, row.getArray("meal_types")),
+                EnumArrays.toSet(MealType.class, row.getArray("meal_types")),
                 List.of());
-    }
-
-    private static <E extends Enum<E>> Set<E> toEnumSet(Class<E> type, Array names) throws SQLException {
-        Set<E> values = EnumSet.noneOf(type);
-        for (String name : (String[]) names.getArray()) {
-            values.add(Enum.valueOf(type, name));
-        }
-        return values;
     }
 }
