@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
-class RecipeService {
+public class RecipeService {
 
     private static final int SEARCH_LIMIT = 10;
 
@@ -24,10 +24,17 @@ class RecipeService {
         this.embeddingModelName = embeddingModelName;
     }
 
-    /** Liczy embedding przed zapisem, więc gdy model nie działa, do bazy nic nie trafia. */
     Recipe add(NewRecipe newRecipe) {
+        return save(null, newRecipe);
+    }
+
+    /**
+     * Liczy embedding przed zapisem, więc gdy model nie działa, do bazy nic nie trafia.
+     * Gdy przepis z takim kluczem już istnieje, zastępuje go w całości. Klucz {@code null} zawsze tworzy nowy.
+     */
+    public Recipe save(String importKey, NewRecipe newRecipe) {
         float[] embedding = embeddingModel.embed(newRecipe.title() + "\n" + newRecipe.instructions());
-        return recipeRepository.save(newRecipe, embedding, embeddingModelName);
+        return recipeRepository.save(importKey, newRecipe, embedding, embeddingModelName);
     }
 
     List<RecipeMatch> search(String query) {

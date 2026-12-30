@@ -24,7 +24,7 @@ a autor potrafi wyjaśnić każdą linię konfiguracji.
 - [x] 2.4a pomiar, czy model językowy rozpoznaje odmiany (`docs/ewaluacja.md`)
 - [ ] 2.4b pomiar Opusa 5.6 przez API, także na nowych nazwach; próg: 0 błędnych połączeń
 - [x] 2.4c osobny agent składników z własnym modelem (ADR 0005), wyłączony do czasu pomiaru 2.4b
-- [ ] import
+- [x] 2.5 import z pliku JSON bez duplikatów, próbka 10 przepisów
 - [ ] embeddingi, idempotentne ponowne indeksowanie
 - [ ] zebranie przepisów na śniadania, obiady i kolacje (szacunkowo 60-100 na start)
 - [ ] katalog produktów z Lidla i Biedronki, przeliczniki jednostek

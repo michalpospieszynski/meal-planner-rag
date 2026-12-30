@@ -20,14 +20,22 @@ class RecipeRepository {
         this.jdbcClient = jdbcClient;
     }
 
-    /** Zapisuje przepis, jego składniki i embedding: albo wszystko, albo nic. */
+    /**
+     * Zapisuje przepis, jego składniki i embedding: albo wszystko, albo nic.
+     * Przepis z istniejącym {@code importKey} zostaje zastąpiony, ale zachowuje swoje id.
+     */
     @Transactional
-    Recipe save(NewRecipe newRecipe, float[] embedding, String embeddingModelName) {
-        Recipe recipe = insertRecipe(newRecipe);
+    Recipe save(String importKey, NewRecipe newRecipe, float[] embedding, String embeddingModelName) {
+        Recipe recipe = upsertRecipe(importKey, newRecipe);
+        jdbcClient.sql("delete from recipe_ingredient where recipe_id = :recipeId")
+                .param("recipeId", recipe.id())
+                .update();
         insertIngredients(recipe.id(), newRecipe.ingredients());
         jdbcClient.sql("""
                         insert into recipe_embedding (recipe_id, model, embedding)
                         values (:recipeId, :model, cast(:embedding as vector))
+                        on conflict (recipe_id) do update
+                        set model = excluded.model, embedding = excluded.embedding
                         """)
                 .param("recipeId", recipe.id())
                 .param("model", embeddingModelName)
@@ -36,12 +44,19 @@ class RecipeRepository {
         return withIngredients(recipe);
     }
 
-    private Recipe insertRecipe(NewRecipe recipe) {
+    private Recipe upsertRecipe(String importKey, NewRecipe recipe) {
         return jdbcClient.sql("""
-                        insert into recipe (title, instructions, total_time_minutes, servings, meal_types)
-                        values (:title, :instructions, :totalTimeMinutes, :servings, :mealTypes)
+                        insert into recipe (import_key, title, instructions, total_time_minutes, servings, meal_types)
+                        values (:importKey, :title, :instructions, :totalTimeMinutes, :servings, :mealTypes)
+                        on conflict (import_key) do update
+                        set title = excluded.title,
+                            instructions = excluded.instructions,
+                            total_time_minutes = excluded.total_time_minutes,
+                            servings = excluded.servings,
+                            meal_types = excluded.meal_types
                         returning id, title, instructions, total_time_minutes, servings, meal_types
                         """)
+                .param("importKey", importKey)
                 .param("title", recipe.title())
                 .param("instructions", recipe.instructions())
                 .param("totalTimeMinutes", recipe.totalTimeMinutes())

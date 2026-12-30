@@ -39,7 +39,7 @@ class RecipeRepositoryTests {
 
     @Test
     void savesRecipeWithEmbeddingAndModelName() {
-        Recipe recipe = recipeRepository.save(OMELETTE, new float[1024], "test-model");
+        Recipe recipe = recipeRepository.save(null, OMELETTE, new float[1024], "test-model");
 
         assertThat(jdbcClient.sql("select model from recipe_embedding where recipe_id = :id")
                         .param("id", recipe.id())
@@ -50,9 +50,9 @@ class RecipeRepositoryTests {
 
     @Test
     void findsNearestRecipesFirst() {
-        Recipe opposite = recipeRepository.save(OMELETTE, embedding(-1, 0), "test-model");
-        Recipe nearest = recipeRepository.save(OMELETTE, embedding(1, 0), "test-model");
-        Recipe middle = recipeRepository.save(OMELETTE, embedding(1, 1), "test-model");
+        Recipe opposite = recipeRepository.save(null, OMELETTE, embedding(-1, 0), "test-model");
+        Recipe nearest = recipeRepository.save(null, OMELETTE, embedding(1, 0), "test-model");
+        Recipe middle = recipeRepository.save(null, OMELETTE, embedding(1, 1), "test-model");
 
         List<RecipeMatch> matches = recipeRepository.findNearest(embedding(1, 0), "test-model", 10);
 
@@ -63,7 +63,7 @@ class RecipeRepositoryTests {
 
     @Test
     void ignoresEmbeddingsFromOtherModels() {
-        recipeRepository.save(OMELETTE, embedding(1, 0), "other-model");
+        recipeRepository.save(null, OMELETTE, embedding(1, 0), "other-model");
 
         assertThat(recipeRepository.findNearest(embedding(1, 0), "test-model", 10)).isEmpty();
     }
@@ -71,7 +71,7 @@ class RecipeRepositoryTests {
     @Test
     void savesNothingWhenEmbeddingIsInvalid() {
         assertThatExceptionOfType(DataAccessException.class)
-                .isThrownBy(() -> recipeRepository.save(OMELETTE, new float[3], "test-model"));
+                .isThrownBy(() -> recipeRepository.save(null, OMELETTE, new float[3], "test-model"));
 
         assertThat(jdbcClient.sql("select count(*) from recipe").query(Integer.class).single()).isZero();
         assertThat(jdbcClient.sql("select count(*) from ingredient").query(Integer.class).single()).isZero();
@@ -79,7 +79,7 @@ class RecipeRepositoryTests {
 
     @Test
     void newIngredientHasUnknownAllergens() {
-        Recipe recipe = recipeRepository.save(OMELETTE, embedding(1, 0), "test-model");
+        Recipe recipe = recipeRepository.save(null, OMELETTE, embedding(1, 0), "test-model");
 
         assertThat(recipe.ingredients())
                 .containsExactly(new RecipeIngredient("jajko", new BigDecimal("3"), Unit.PIECE, null));
@@ -93,7 +93,7 @@ class RecipeRepositoryTests {
                 ingredient("MASŁO", "20", Unit.GRAM),
                 ingredient("masło", "7.5", Unit.GRAM)));
 
-        Recipe recipe = recipeRepository.save(newRecipe, embedding(1, 0), "test-model");
+        Recipe recipe = recipeRepository.save(null, newRecipe, embedding(1, 0), "test-model");
 
         assertThat(recipe.ingredients())
                 .containsExactly(
@@ -113,7 +113,7 @@ class RecipeRepositoryTests {
         NewRecipe newRecipe = new NewRecipe("Omlet", "Usmaż.", 10, 1, Set.of(MealType.BREAKFAST),
                 List.of(ingredient("Jajka", "3", Unit.PIECE)));
 
-        Recipe recipe = recipeRepository.save(newRecipe, embedding(1, 0), "test-model");
+        Recipe recipe = recipeRepository.save(null, newRecipe, embedding(1, 0), "test-model");
 
         assertThat(recipe.ingredients()).containsExactly(
                 new RecipeIngredient("jajko", new BigDecimal("3"), Unit.PIECE, Set.of(Allergen.EGGS)));
