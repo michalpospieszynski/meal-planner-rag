@@ -54,8 +54,9 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - dostawca tożsamości (etap 6), dostawca i rozmiar VPS (etap 10)
 
 ### Następny krok
-Kroki 1.1-1.5a scalone (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). Krok 1.5b
-(`GET /api/recipes/search?query=...`) czeka na przegląd i scalenie pull requesta. Potem 1.6: CI. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+Kroki 1.1-1.5 scalone (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). Krok 1.6
+(CI w GitHub Actions) czeka na przegląd i scalenie pull requesta. To ostatni krok etapu 1. Potem
+etap 2: model danych, składniki i produkty, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 
