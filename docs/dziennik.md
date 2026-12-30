@@ -18,6 +18,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - kod pisze Claude, małymi krokami; każdy krok to osobny pull request, który autor przegląda i scala
 - prywatne repozytorium na GitHubie: `michalpospieszynski/meal-planner-rag`
 - architektura zaakceptowana, etap 0 zamknięty (commit autora „Complete stage 0”)
+- przepis może pasować do kilku posiłków, lista jest zapisana w bazie, nie wynika z rerankingu
 - przyjęte wersje: Java 25, Spring Boot 4.2 (użyta 4.2.1), Maven; pakiet `pl.mpospieszynski.mealplanner`
 
 ### Zaproponowane, jeszcze niezaakceptowane
@@ -42,9 +43,9 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - dostawca tożsamości (etap 6), dostawca i rozmiar VPS (etap 10)
 
 ### Następny krok
-Krok 1.1 scalony. Krok 1.2 (PostgreSQL z pgvector w Docker Compose, port 5433, JDBC zamiast JPA)
-czeka na przegląd i scalenie pull requesta. Potem krok 1.3: Flyway i tabela `recipe`. `JAVA_HOME` autora wskazuje na JDK 17, a projekt
-wymaga JDK 25 (jest w `~/.jdks`).
+Kroki 1.1 i 1.2 scalone (baza na porcie 5433, JDBC zamiast JPA). Krok 1.3 (Flyway, tabela `recipe`,
+testy na Testcontainers) czeka na przegląd i scalenie pull requesta. Potem krok 1.4: zapis i odczyt
+przepisu przez REST. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 

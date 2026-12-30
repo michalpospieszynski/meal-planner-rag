@@ -7,8 +7,8 @@
 ## Etap 1. Szkielet, krok po kroku (bieżący)
 - [x] 1.1 pusta aplikacja Spring Boot, która wstaje (bez bazy i bez AI)
 - [x] 1.2 PostgreSQL z pgvector w Docker Compose, połączenie z aplikacją
-- [ ] 1.3 Flyway i pierwsza migracja: tabela `recipe`
-- [ ] 1.4 zapis i odczyt przepisu przez REST, test na Testcontainers
+- [x] 1.3 Flyway i pierwsza migracja: tabela `recipe`, testy na Testcontainers
+- [ ] 1.4 zapis i odczyt przepisu przez REST
 - [ ] 1.5 pierwszy embedding i najprostsze wyszukiwanie wektorowe
 - [ ] 1.6 CI
 
@@ -21,7 +21,7 @@ a autor potrafi wyjaśnić każdą linię konfiguracji.
 - [ ] zebranie przepisów na śniadania, obiady i kolacje (szacunkowo 60-100 na start)
 - [ ] katalog produktów z Lidla i Biedronki, przeliczniki jednostek
 
-Gotowe, gdy: ponowny import nie tworzy duplikatów, każdy typ posiłku ma przepisy, a ilości
+Gotowe, gdy: ponowny import nie tworzy duplikatów, każdy posiłek ma pasujące przepisy, a ilości
 ze wszystkich przepisów dają się przeliczyć na opakowania produktów.
 
 ## Etap 3. Zbiór testowy i punkt odniesienia

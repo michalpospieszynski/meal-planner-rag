@@ -66,6 +66,10 @@ flowchart LR
   dla każdego. Podział tylko z konieczności ustalił autor, sposób liczenia to propozycja.
 - **Zatwierdzenie przepisu z pliku (propozycja).** Błąd odczytu może ukryć alergen albo zmienić ilość,
   więc nic nie trafia do bazy bez potwierdzenia. O brakach decyduje kod, nie model.
+- **Pasujące posiłki są w danych.** Omlet pasuje na śniadanie i kolację, więc przepis ma listę posiłków.
+  Reranker tylko porządkuje dania i nie powie, że któreś się nie nadaje. O miejscu dania w planie
+  decyduje algorytm. Przy dodawaniu przepisu z pliku posiłki może zaproponować model,
+  a zatwierdza je użytkownik (propozycja).
 - **Dane użytkownika oddziela SQL (propozycja).** Każde wyszukiwanie zwraca tylko przepisy wspólne
   i własne użytkownika. Identyfikator użytkownika pochodzi z tokenu, nigdy z treści zapytania.
 
@@ -80,7 +84,7 @@ flowchart LR
 | Wyszukiwanie pełnotekstowe | własne zapytanie SQL |
 
 ## Model danych (szkic)
-- `recipe` - id, tytuł, opis, kroki, czas, porcje, typ posiłku, kuchnia, źródło, licencja
+- `recipe` - id, tytuł, opis, kroki, czas, porcje, posiłki, do których pasuje (co najmniej jeden), kuchnia, źródło, licencja
 - `ingredient` - id, nazwa znormalizowana, alergeny
 - `recipe_ingredient` - przepis, składnik, ilość, jednostka
 - `recipe_embedding` - przepis, treść, wektor, model, wersja treści
