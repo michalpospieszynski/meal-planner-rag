@@ -48,7 +48,19 @@ Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/searc
 Tests (`./mvnw verify`) start their own temporary database, so they need Docker, but not Ollama.
 
 ## Results
-To be published after the first evaluation run.
+Baseline: vector search only (`bge-m3`), measured on 2026-12-30 with 60 recipes and 18 held-out queries that have a matching recipe.
+
+| Variant | Recall@20 | nDCG@10 | MRR@10 | p95 latency |
+|---|---|---|---|---|
+| Vector only | 0.831 | 0.622 | 0.612 | 30 ms |
+
+Simple queries work well (nDCG@10 0.973), but negations (0.414) and vague requests (0.137) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full report: [`evaluation/reports/vector.md`](evaluation/reports/vector.md).
+
+Run the evaluation (it uses a separate database schema, so your data stays untouched):
+
+```
+./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate
+```
 
 ## Data
 Product data in `data/products.json` contains information from [Open Food Facts](https://world.openfoodfacts.org), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). See [`data/README.md`](data/README.md).

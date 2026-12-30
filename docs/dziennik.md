@@ -35,6 +35,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - waga sztuki to kolumna składnika, nie osobna tabela; wartości w `data/ingredients.json` są szacunkowe
 - etap 3 zaczęty mimo dwóch otwartych punktów: pomiaru agenta składników (2.4b, czeka na klucz API)
   i pierwszego zielonego CI (etap 1); żaden nie blokuje etapu 3
+- zbiór testowy z kroku 3.1 i jego oceny zatwierdzone przez autora
 - CI: działa tylko najnowsze uruchomienie, starsze są anulowane
 - przyjęte wersje: Java 25, Spring Boot 4.2 (użyta 4.2.1), Maven; pakiet `pl.mpospieszynski.mealplanner`
 

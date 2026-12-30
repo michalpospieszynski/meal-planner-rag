@@ -2,7 +2,7 @@
 
 50 zapytań do 60 przepisów z `data/recipes.json`. Plik dla programu to `queries.json`, tabele niżej są do czytania.
 Zapytania i oceny ułożył Claude 2026-12-30, przed uruchomieniem na nich jakiegokolwiek wyszukiwania.
-Obowiązują po sprawdzeniu przez autora.
+Autor je zatwierdził.
 
 ## Zasady ocen
 - 3: dokładnie to, o co chodzi; 2: dobry wybór; 1: luźno powiązany; 0: nie pasuje (nie wpisujemy go do pliku)
