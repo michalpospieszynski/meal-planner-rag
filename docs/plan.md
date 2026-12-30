@@ -23,7 +23,7 @@ a autor potrafi wyjaśnić każdą linię konfiguracji.
 - [x] 2.3 słownik odmian nazw i łączenie składników
 - [x] 2.4a pomiar, czy model językowy rozpoznaje odmiany (`docs/ewaluacja.md`)
 - [ ] 2.4b pomiar dużego modelu online, także na nowych nazwach; próg: 0 błędnych połączeń
-- [ ] 2.4c osobny agent składników z własnym modelem (ADR)
+- [x] 2.4c osobny agent składników z własnym modelem (ADR 0005), wyłączony do czasu pomiaru 2.4b
 - [ ] import
 - [ ] embeddingi, idempotentne ponowne indeksowanie
 - [ ] zebranie przepisów na śniadania, obiady i kolacje (szacunkowo 60-100 na start)

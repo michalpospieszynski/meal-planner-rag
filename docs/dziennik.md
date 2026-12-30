@@ -67,9 +67,11 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 Kod etapu 1 scalony (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). CI jeszcze ani razu
 się nie wykonało: GitHub nie przydzielał maszyn, nawet próbnemu zadaniu. Autor zdecydował scalić 1.6 bez CI.
 Trzeba sprawdzić pierwsze zielone uruchomienie, bez niego etap 1 nie jest zamknięty. Krok 2.1
-(składniki i alergeny) i kroki 2.2 (alergeny przez REST) i 2.3 (słownik odmian nazw) scalone, też bez CI. Pomiar 2.4a gotowy:
+(składniki i alergeny) i kroki 2.2 (alergeny przez REST) i 2.3 (słownik odmian nazw) scalone, też bez CI. Pomiar 2.4a scalony, też bez CI:
 `gemma4:e4b` rozpoznał 35 z 37 odmian, ale zrobił 2 błędne połączenia przy progu 1. Autor uznał to
-za nieakceptowalne. Wstępna próba Sonneta 5.6 w Claude Code: 67 z 70 odmian, 0 błędnych połączeń. Następne: pomiar przez API (2.4b), wymaga klucza autora, i agent składników (2.4c). Potem import przepisów, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+za nieakceptowalne. Wstępna próba Sonneta 5.6 w Claude Code: 67 z 70 odmian, 0 błędnych połączeń. Autor odłożył pomiar przez API (2.4b), bo nie ma
+jeszcze klucza. Agent składników (2.4c, ADR 0005) jest gotowy na udawanym modelu i domyślnie wyłączony; prawdziwego API
+jeszcze nie wywołał. Następne: 2.4b, gdy będzie klucz `MEALPLANNER_ANTHROPIC_API_KEY`, i włączenie agenta. Potem import przepisów, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 
