@@ -11,7 +11,8 @@
 - [x] 1.4 zapis i odczyt przepisu przez REST
 - [x] 1.5a embedding liczony i zapisywany razem z przepisem (ADR 0004)
 - [x] 1.5b najprostsze wyszukiwanie wektorowe
-- [x] 1.6 CI
+- [x] 1.6 CI (plik scalony)
+- [ ] pierwsze zielone CI: 2026-12-30 GitHub nie przydzielał maszyn, zadania stały w kolejce
 
 Gotowe, gdy: świeży klon wstaje według krótkiej instrukcji, CI jest zielone,
 a autor potrafi wyjaśnić każdą linię konfiguracji.
