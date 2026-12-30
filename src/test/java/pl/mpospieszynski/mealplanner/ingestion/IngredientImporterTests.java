@@ -22,17 +22,25 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import pl.mpospieszynski.mealplanner.TestcontainersConfiguration;
 import pl.mpospieszynski.mealplanner.catalog.IngredientService;
+import pl.mpospieszynski.mealplanner.catalog.ProductService;
+import pl.mpospieszynski.mealplanner.catalog.Store;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @Transactional
-class AllergenImporterTests {
+class IngredientImporterTests {
 
     @Autowired
-    private AllergenImporter importer;
+    private IngredientImporter importer;
 
     @Autowired
     private RecipeImporter recipeImporter;
+
+    @Autowired
+    private ProductImporter productImporter;
+
+    @Autowired
+    private ProductService productService;
 
     @Autowired
     private IngredientService ingredientService;
@@ -56,6 +64,20 @@ class AllergenImporterTests {
         assertThat(importer.importFile(Path.of("data/ingredients.json"))).isZero();
     }
 
+    /** Kryterium etapu 2. Wodę bierzemy z kranu, więc nie ma produktu. */
+    @Test
+    void allAmountsInRepositoryRecipesCanBeConvertedToPackages() {
+        given(embeddingModel.embed(anyString())).willReturn(new float[1024]);
+        recipeImporter.importFile(Path.of("data/recipes.json"));
+        importer.importFile(Path.of("data/ingredients.json"));
+        assertThat(productImporter.importFile(Path.of("data/products.json")).skipped()).isEmpty();
+
+        for (Store store : Store.values()) {
+            assertThat(productService.findIngredientsMissingIn(store)).containsExactly("woda");
+            assertThat(productService.findIngredientsNotConvertibleIn(store)).isEmpty();
+        }
+    }
+
     @Test
     void fillsOnlyUnknownAllergens() throws IOException {
         jdbcClient.sql("""
@@ -73,6 +95,20 @@ class AllergenImporterTests {
         assertThat(ingredients()).containsExactlyInAnyOrder(
                 "masło {MILK}", "woda {}", "chleb {GLUTEN,SESAME}", "ryż {}", "ser ?");
         assertThat(ingredientService.findNamesWithUnknownAllergens()).containsExactly("ser");
+    }
+
+    @Test
+    void gramsPerPieceFromFileReplacesPreviousValue() throws IOException {
+        jdbcClient.sql("insert into ingredient (name, allergens) values ('cebula', '{}'), ('woda', '{}')").update();
+
+        importAllergens("[{\"name\": \"cebula\", \"allergens\": [], \"gramsPerPiece\": 100}]");
+        importAllergens("""
+                [{"name": "cebula", "allergens": [], "gramsPerPiece": 120.5}, {"name": "woda", "allergens": []}]
+                """);
+
+        assertThat(jdbcClient.sql("select name || ' ' || coalesce(grams_per_piece::text, '-') from ingredient")
+                        .query(String.class).list())
+                .containsExactlyInAnyOrder("cebula 120.50", "woda -");
     }
 
     @Test
@@ -94,6 +130,7 @@ class AllergenImporterTests {
             "{\"name\": \"woda\", \"allergens\": null}",
             "{\"name\": \"woda\", \"allergens\": [null]}",
             "{\"name\": \"woda\", \"allergens\": [\"MLEKO\"]}",
+            "{\"name\": \"woda\", \"allergens\": [], \"gramsPerPiece\": 0}",
             "{\"name\": \" \", \"allergens\": []}",
             "{\"name\": \"masło\", \"allergens\": []}"})
     void oneInvalidEntryRejectsWholeFile(String invalid) {

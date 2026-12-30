@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -23,8 +24,6 @@ import pl.mpospieszynski.mealplanner.TestcontainersConfiguration;
 import pl.mpospieszynski.mealplanner.catalog.NewProduct;
 import pl.mpospieszynski.mealplanner.catalog.ProductService;
 import pl.mpospieszynski.mealplanner.catalog.Store;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 /** Bez {@code @Transactional}, bo sprawdza, czy błędny plik nie zmienia katalogu. */
 @Import(TestcontainersConfiguration.class)
@@ -47,9 +46,6 @@ class ProductImporterTests {
     private JdbcClient jdbcClient;
 
     @Autowired
-    private JsonMapper jsonMapper;
-
-    @Autowired
     private MockMvcTester mvc;
 
     @TempDir
@@ -66,25 +62,9 @@ class ProductImporterTests {
 
     @AfterEach
     void deleteAll() {
+        jdbcClient.sql("delete from recipe").update();
         jdbcClient.sql("delete from product").update();
         jdbcClient.sql("delete from ingredient").update();
-    }
-
-    /** Wodę bierzemy z kranu, więc nie ma produktu. */
-    @Test
-    void repositoryFileCoversAllIngredientsExceptWaterInBothStores() {
-        jdbcClient.sql("delete from ingredient").update();
-        for (JsonNode ingredient : jsonMapper.readTree(Path.of("data/ingredients.json").toFile())) {
-            jdbcClient.sql("insert into ingredient (name) values (:name)")
-                    .param("name", ingredient.get("name").asString())
-                    .update();
-        }
-
-        assertThat(importer.importFile(Path.of("data/products.json")).skipped()).isEmpty();
-
-        for (Store store : Store.values()) {
-            assertThat(productService.findIngredientsMissingIn(store)).containsExactly("woda");
-        }
     }
 
     @Test
@@ -128,13 +108,37 @@ class ProductImporterTests {
 
     @Test
     void mergingIngredientsMovesProducts() throws IOException {
-        jdbcClient.sql("insert into ingredient (name) values ('masło extra')").update();
+        jdbcClient.sql("insert into ingredient (name, grams_per_piece) values ('masło extra', 200)").update();
         importProducts(BUTTER.replace("\"masło\"", "\"masło extra\""));
         long id = jdbcClient.sql("select id from ingredient where name = 'masło'").query(Long.class).single();
 
         assertThat(mvc.put().uri("/api/ingredients/{id}/aliases/{alias}", id, "masło extra")).hasStatus2xxSuccessful();
 
         assertThat(products()).containsExactly("masło LIDL Masło 200 -");
+        assertThat(jdbcClient.sql("select grams_per_piece from ingredient where id = :id").param("id", id)
+                        .query(BigDecimal.class).single())
+                .isEqualByComparingTo("200");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "GRAM, GRAM, , true", "PIECE, PIECE, , true", "PIECE, GRAM, , false", "PIECE, GRAM, 200, true",
+            "GRAM, PIECE, 200, true", "GRAM, PIECE, , false", "MILLILITRE, GRAM, 200, false", "GRAM, MILLILITRE, 200, false"})
+    void findsAmountsThatCannotBeConverted(String recipeUnit, String packageUnit, BigDecimal grams, boolean convertible)
+            throws IOException {
+        importProducts(BUTTER.replace("GRAM", packageUnit));
+        jdbcClient.sql("update ingredient set grams_per_piece = cast(:grams as numeric) where name = 'masło'")
+                .param("grams", grams).update();
+        jdbcClient.sql("""
+                        with r as (insert into recipe (title, instructions, total_time_minutes, servings, meal_types)
+                                   values ('Tost', 'Opiecz.', 5, 1, '{BREAKFAST}') returning id)
+                        insert into recipe_ingredient (recipe_id, position, ingredient_id, amount, unit)
+                        select r.id, 0, i.id, 1, :unit from r, ingredient i where i.name = 'masło'
+                        """).param("unit", recipeUnit).update();
+
+        assertThat(productService.findIngredientsNotConvertibleIn(Store.LIDL))
+                .isEqualTo(convertible ? List.of() : List.of("masło"));
+        assertThat(productService.findIngredientsNotConvertibleIn(Store.BIEDRONKA)).isEmpty();
     }
 
     private ProductImporter.Report importProducts(String... products) throws IOException {

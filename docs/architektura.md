@@ -97,14 +97,15 @@ flowchart LR
 
 ## Model danych (szkic)
 - `recipe` - id, tytuł, opis, kroki, czas, porcje, posiłki, do których pasuje (co najmniej jeden), klucz importu (NULL = dodany przez API), kuchnia, źródło, licencja
-- `ingredient` - id, nazwa znormalizowana, alergeny (14 grup z rozporządzenia UE 1169/2011; NULL = nieznane)
+- `ingredient` - id, nazwa znormalizowana, alergeny (14 grup z rozporządzenia UE 1169/2011; NULL = nieznane),
+  waga jednej sztuki w gramach (NULL = nieznana lub niepotrzebna)
 - `ingredient_alias` - odmiana lub synonim nazwy, składnik, model, który ją dodał (NULL = człowiek)
 - `ingredient_recognition` - składnik, wynik agenta (ten sam, nowy, niepewny), wskazany składnik, model
 - `recipe_ingredient` - przepis, pozycja, składnik, ilość, jednostka (gram, mililitr, sztuka)
 - `recipe_embedding` - przepis, wektor, model, skrót tekstu, z którego powstał (NULL = do przeliczenia)
 - `product` - składnik, sklep, nazwa, wielkość opakowania, jednostka, trwały czy nie, szacunek czy prawdziwy produkt,
   cena i data ceny (NULL = nieznana); źródłem jest `data/products.json`, import zastępuje całą tabelę
-- `unit_conversion` - składnik, jednostka (sztuka, szklanka), odpowiednik w gramach lub mililitrach
+- osobna tabela przeliczników (szklanka, łyżka) dopiero, gdy będzie potrzebna, np. przy odczycie zdjęć (etap 7)
 - `pantry_item` - użytkownik, składnik, ilość pozostała w spiżarni
 - `app_user` - id, identyfikator od dostawcy tożsamości
 - `user_preference` - użytkownik, alergeny, wykluczenia, domyślna liczba osób
