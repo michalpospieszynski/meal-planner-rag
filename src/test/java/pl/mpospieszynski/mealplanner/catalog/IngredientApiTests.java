@@ -86,6 +86,94 @@ class IngredientApiTests {
                 .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
     }
 
+    @Test
+    void aliasIsAddedOnce() {
+        long id = insert("jajko", "{EGGS}");
+
+        putAlias(id, " Jajka ");
+        assertThat(putAlias(id, "jajka"))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("""
+                        {"name": "jajko", "allergens": ["EGGS"], "aliases": ["jajka"]}
+                        """);
+    }
+
+    @Test
+    void ingredientNameIsNotItsOwnAlias() {
+        assertThat(putAlias(insert("jajko", null), "jajko"))
+                .hasStatusOk()
+                .bodyJson()
+                .extractingPath("$.aliases")
+                .asArray()
+                .isEmpty();
+    }
+
+    @Test
+    void existingIngredientIsMergedWithItsRecipesAndAliases() {
+        long egg = insert("jajko", "{EGGS}");
+        long eggs = insert("jajka", null);
+        putAlias(eggs, "jaja");
+        jdbcClient.sql("""
+                        with omelette as (
+                            insert into recipe (title, instructions, total_time_minutes, servings, meal_types)
+                            values ('Omlet', 'Usmaż.', 10, 1, '{BREAKFAST}')
+                            returning id
+                        )
+                        insert into recipe_ingredient (recipe_id, position, ingredient_id, amount, unit)
+                        select id, 0, :ingredientId, 3, 'PIECE' from omelette
+                        """)
+                .param("ingredientId", eggs)
+                .update();
+
+        assertThat(putAlias(egg, "jajka")).hasStatusOk();
+
+        assertThat(mvc.get().uri("/api/ingredients"))
+                .bodyJson()
+                .isLenientlyEqualTo("""
+                        [{"name": "jajko", "allergens": ["EGGS"], "aliases": ["jaja", "jajka"]}]
+                        """);
+        assertThat(jdbcClient.sql("select ingredient_id from recipe_ingredient").query(Long.class).single())
+                .isEqualTo(egg);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"{MILK}", "{}"})
+    void ingredientWithDifferentAllergensIsNotMerged(String targetAllergens) {
+        long butter = insert("masło", targetAllergens);
+        insert("masło orzechowe", "{PEANUTS}");
+
+        assertThat(putAlias(butter, "masło orzechowe")).hasStatus(HttpStatus.CONFLICT);
+        assertThat(jdbcClient.sql("select count(*) from ingredient").query(Integer.class).single()).isEqualTo(2);
+    }
+
+    @Test
+    void knownAllergensAreNotLostWhenTargetIsUnknown() {
+        long target = insert("orzechy", null);
+        insert("orzechy włoskie", "{NUTS}");
+
+        assertThat(putAlias(target, "orzechy włoskie")).hasStatus(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void aliasOfAnotherIngredientIsNotTaken() {
+        putAlias(insert("jajko", null), "jajka");
+
+        assertThat(putAlias(insert("ser", null), "jajka"))
+                .hasStatus(HttpStatus.CONFLICT)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+    }
+
+    @Test
+    void aliasNeedsNameAndIngredient() {
+        assertThat(putAlias(insert("jajko", null), " ")).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(putAlias(0, "jajka")).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
+    private MvcTestResult putAlias(long id, String alias) {
+        return mvc.put().uri("/api/ingredients/{id}/aliases/{alias}", id, alias).exchange();
+    }
+
     private long insert(String name, String allergens) {
         return jdbcClient.sql("""
                         insert into ingredient (name, allergens)

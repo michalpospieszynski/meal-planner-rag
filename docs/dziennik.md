@@ -22,6 +22,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - embeddingi: `bge-m3` przez Ollamę, własny SQL zamiast `PgVectorStore` (ADR 0004)
 - modele najpierw za darmo, przez Ollamę; płatne API tylko, gdy pomiar pokaże, że trzeba
 - nieznany składnik zapisujemy z alergenami "nieznane", przepisu nie odrzucamy
+- odmiany nazw składników: decyzje trzyma słownik, model językowy podpowiada, zatwierdza człowiek
 - przyjęte wersje: Java 25, Spring Boot 4.2 (użyta 4.2.1), Maven; pakiet `pl.mpospieszynski.mealplanner`
 
 ### Zaproponowane, jeszcze niezaakceptowane
@@ -48,6 +49,10 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - "wymiana opon" ma podobieństwo do 0,42, a "ryba" 0,45, więc stały próg nie odróżni braku wyników
 - te zapytania warto dodać do zbioru testowego w etapie 3
 
+### Czy embeddingi rozpoznają odmiany nazw (24 pary, `bge-m3`; mała próba, nie ewaluacja)
+- "masło" i "masło orzechowe" mają podobieństwo 0,77, a "jajko" i "jajka" tylko 0,74
+- próg bez błędnych połączeń wyłapał 5 z 12 odmian, więc same embeddingi się do tego nie nadają
+
 ### Otwarte pytania
 - liczba osób. Propozycja: podaje użytkownik, a gdy nie poda, system dopytuje
 - wybór modelu językowego i źródło przepisów
@@ -58,8 +63,9 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 Kod etapu 1 scalony (baza na porcie 5433, JDBC zamiast JPA, testy na Testcontainers). CI jeszcze ani razu
 się nie wykonało: GitHub nie przydzielał maszyn, nawet próbnemu zadaniu. Autor zdecydował scalić 1.6 bez CI.
 Trzeba sprawdzić pierwsze zielone uruchomienie, bez niego etap 1 nie jest zamknięty. Krok 2.1
-(składniki i alergeny) scalony, też bez CI. Krok 2.2 (uzupełnianie alergenów przez REST) czeka na przegląd
-i scalenie pull requesta. Potem łączenie odmian nazw składników i import przepisów, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+(składniki i alergeny) i krok 2.2 (alergeny przez REST) scalone, też bez CI. Krok 2.3 (słownik odmian nazw) czeka na przegląd
+i scalenie pull requesta. Potem 2.4: pomiar, czy model językowy dobrze podpowiada odmiany (przed pobraniem
+modelu zapytać autora), i import przepisów, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 

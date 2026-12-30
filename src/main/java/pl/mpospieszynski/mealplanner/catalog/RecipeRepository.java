@@ -4,7 +4,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -54,13 +53,16 @@ class RecipeRepository {
 
     private void insertIngredients(long recipeId, List<NewRecipeIngredient> ingredients) {
         String[] names = ingredients.stream()
-                .map(ingredient -> normalize(ingredient.name()))
+                .map(ingredient -> IngredientRepository.normalizeName(ingredient.name()))
                 .toArray(String[]::new);
-        // Nowy składnik dostaje nieznane alergeny (NULL), istniejący się nie zmienia.
+        // Znana odmiana nie tworzy składnika. Nowy składnik dostaje nieznane alergeny (NULL), istniejący się nie zmienia.
         // Stała kolejność zapobiega zakleszczeniu równoległych zapisów.
         jdbcClient.sql("""
                         insert into ingredient (name)
-                        select distinct name from unnest(:names) as name order by name
+                        select distinct n.name
+                        from unnest(:names) as n(name)
+                        where not exists (select from ingredient_alias a where a.name = n.name)
+                        order by n.name
                         on conflict (name) do nothing
                         """)
                 .param("names", names)
@@ -71,6 +73,7 @@ class RecipeRepository {
                             select :recipeId, :position, id, :amount, :unit
                             from ingredient
                             where name = :name
+                               or id = (select a.ingredient_id from ingredient_alias a where a.name = :name)
                             """)
                     .param("recipeId", recipeId)
                     .param("position", position)
@@ -79,10 +82,6 @@ class RecipeRepository {
                     .param("name", names[position])
                     .update();
         }
-    }
-
-    private static String normalize(String ingredientName) {
-        return ingredientName.strip().toLowerCase(Locale.ROOT);
     }
 
     Optional<Recipe> findById(long id) {

@@ -3,6 +3,7 @@ package pl.mpospieszynski.mealplanner.catalog;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -11,37 +12,88 @@ import org.springframework.stereotype.Repository;
 @Repository
 class IngredientRepository {
 
+    private static final String COLUMNS = """
+            id, name, allergens,
+            array(select a.name from ingredient_alias a where a.ingredient_id = ingredient.id order by a.name) as aliases
+            """;
+
     private final JdbcClient jdbcClient;
 
     IngredientRepository(JdbcClient jdbcClient) {
         this.jdbcClient = jdbcClient;
     }
 
+    static String normalizeName(String name) {
+        return name.strip().toLowerCase(Locale.ROOT);
+    }
+
     /** Zwraca wszystkie składniki. Te z nieznanymi alergenami są pierwsze, bo wymagają uzupełnienia. */
     List<Ingredient> findAll() {
-        return jdbcClient.sql("select id, name, allergens from ingredient order by allergens is not null, name")
+        return jdbcClient.sql("select " + COLUMNS + " from ingredient order by allergens is not null, name")
                 .query(IngredientRepository::toIngredient)
                 .list();
     }
 
+    Optional<Ingredient> findById(long id) {
+        return jdbcClient.sql("select " + COLUMNS + " from ingredient where id = :id")
+                .param("id", id)
+                .query(IngredientRepository::toIngredient)
+                .optional();
+    }
+
+    Optional<Ingredient> findByNameOrAlias(String name) {
+        return jdbcClient.sql("select " + COLUMNS + """
+                         from ingredient
+                        where name = :name
+                           or id = (select a.ingredient_id from ingredient_alias a where a.name = :name)
+                        """)
+                .param("name", name)
+                .query(IngredientRepository::toIngredient)
+                .optional();
+    }
+
     /** Zastępuje całą listę alergenów. Zwraca pusty wynik, gdy nie ma takiego składnika. */
     Optional<Ingredient> updateAllergens(long id, Set<Allergen> allergens) {
-        return jdbcClient.sql("""
-                        update ingredient
-                        set allergens = :allergens
-                        where id = :id
-                        returning id, name, allergens
-                        """)
+        return jdbcClient.sql("update ingredient set allergens = :allergens where id = :id returning " + COLUMNS)
                 .param("allergens", EnumArrays.toNames(allergens))
                 .param("id", id)
                 .query(IngredientRepository::toIngredient)
                 .optional();
     }
 
+    /**
+     * Do końca transakcji wstrzymuje inne zmiany składników, także zapisy przepisów. Odczyty działają.
+     * Bez tego równoległy zapis mógłby utworzyć składnik o nazwie właśnie dodawanej odmiany.
+     */
+    void blockChanges() {
+        jdbcClient.sql("lock table ingredient in share row exclusive mode").update();
+    }
+
+    /** Przenosi przepisy i odmiany na składnik docelowy, a zbędny składnik usuwa. */
+    void merge(long duplicateId, long targetId) {
+        for (String table : List.of("recipe_ingredient", "ingredient_alias")) {
+            jdbcClient.sql("update " + table + " set ingredient_id = :targetId where ingredient_id = :duplicateId")
+                    .param("targetId", targetId)
+                    .param("duplicateId", duplicateId)
+                    .update();
+        }
+        jdbcClient.sql("delete from ingredient where id = :duplicateId")
+                .param("duplicateId", duplicateId)
+                .update();
+    }
+
+    void insertAlias(String name, long ingredientId) {
+        jdbcClient.sql("insert into ingredient_alias (name, ingredient_id) values (:name, :ingredientId)")
+                .param("name", name)
+                .param("ingredientId", ingredientId)
+                .update();
+    }
+
     private static Ingredient toIngredient(ResultSet row, int rowNumber) throws SQLException {
         return new Ingredient(
                 row.getLong("id"),
                 row.getString("name"),
-                EnumArrays.toSet(Allergen.class, row.getArray("allergens")));
+                EnumArrays.toSet(Allergen.class, row.getArray("allergens")),
+                List.of((String[]) row.getArray("aliases").getArray()));
     }
 }
