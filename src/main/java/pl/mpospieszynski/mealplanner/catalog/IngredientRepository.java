@@ -82,10 +82,12 @@ class IngredientRepository {
                 .update();
     }
 
-    void insertAlias(String name, long ingredientId) {
-        jdbcClient.sql("insert into ingredient_alias (name, ingredient_id) values (:name, :ingredientId)")
+    /** {@code model} to {@code null}, gdy odmianę dodał człowiek. */
+    void insertAlias(String name, long ingredientId, String model) {
+        jdbcClient.sql("insert into ingredient_alias (name, ingredient_id, model) values (:name, :ingredientId, :model)")
                 .param("name", name)
                 .param("ingredientId", ingredientId)
+                .param("model", model)
                 .update();
     }
 

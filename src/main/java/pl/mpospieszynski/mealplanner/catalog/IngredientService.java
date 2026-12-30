@@ -28,9 +28,10 @@ class IngredientService {
     /**
      * Dodaje odmianę nazwy. Jeśli odmiana jest już osobnym składnikiem, łączy go ze wskazanym.
      * Odmawia, gdy połączenie zgubiłoby informację o alergenach.
+     * {@code model} to model, który podjął decyzję, albo {@code null}, gdy podjął ją człowiek.
      */
     @Transactional
-    Ingredient addAlias(long id, String alias) {
+    Ingredient addAlias(long id, String alias, String model) {
         String name = IngredientRepository.normalizeName(alias);
         ingredientRepository.blockChanges();
         Ingredient target = ingredientRepository.findById(id).orElseThrow(() -> notFound(id));
@@ -49,7 +50,7 @@ class IngredientService {
             }
             ingredientRepository.merge(duplicate.id(), id);
         }
-        ingredientRepository.insertAlias(name, id);
+        ingredientRepository.insertAlias(name, id, model);
         return ingredientRepository.findById(id).orElseThrow();
     }
 

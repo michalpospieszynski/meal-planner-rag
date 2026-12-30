@@ -33,6 +33,6 @@ class IngredientController {
 
     @PutMapping("/{id}/aliases/{alias}")
     Ingredient addAlias(@PathVariable long id, @PathVariable @NotBlank String alias) {
-        return ingredientService.addAlias(id, alias);
+        return ingredientService.addAlias(id, alias, null);
     }
 }

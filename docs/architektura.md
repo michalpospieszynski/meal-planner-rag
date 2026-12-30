@@ -79,6 +79,7 @@ flowchart LR
 | Składanie RAG | `RetrievalAugmentationAdvisor` lub własny serwis (rozstrzygnąć w ADR) |
 | Punkt wpięcia rerankingu | `DocumentPostProcessor` |
 | Gotowe rerankery | `DecisionDocumentReranker`, `JinferDocumentPostProcessor` (lokalny) |
+| Rozpoznawanie składników | `ChatClient` z `spring-ai-anthropic` za własnym interfejsem `IngredientRecognizer` (ADR 0005) |
 | Embeddingi | `EmbeddingModel`, model `bge-m3` przez Ollamę |
 | Baza wektorowa | własna tabela `recipe_embedding` i SQL zamiast `PgVectorStore` (ADR 0004) |
 | Fuzja RRF | własna implementacja: dokumentacja modułów wymienia tylko `ConcatenationDocumentJoiner` |
@@ -87,7 +88,8 @@ flowchart LR
 ## Model danych (szkic)
 - `recipe` - id, tytuł, opis, kroki, czas, porcje, posiłki, do których pasuje (co najmniej jeden), kuchnia, źródło, licencja
 - `ingredient` - id, nazwa znormalizowana, alergeny (14 grup z rozporządzenia UE 1169/2011; NULL = nieznane)
-- `ingredient_alias` - odmiana lub synonim nazwy, składnik
+- `ingredient_alias` - odmiana lub synonim nazwy, składnik, model, który ją dodał (NULL = człowiek)
+- `ingredient_recognition` - składnik, wynik agenta (ten sam, nowy, niepewny), wskazany składnik, model
 - `recipe_ingredient` - przepis, pozycja, składnik, ilość, jednostka (gram, mililitr, sztuka)
 - `recipe_embedding` - przepis, treść, wektor, model, wersja treści
 - `product` - składnik, sklep, nazwa, wielkość opakowania, jednostka, cena, data ceny, trwały czy nie

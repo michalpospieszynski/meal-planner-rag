@@ -60,17 +60,18 @@ Próg do budowy podpowiedzi: najwyżej 1 błędne połączenie i co najmniej 80%
 
 Uruchomienie: `python evaluation/ingredient-aliases/run.py gemma4:e4b`
 
-### Wstępna próba Sonneta 5.6 (2026-12-30)
-Próba w Claude Code, bez API: agent bez narzędzi dostał naraz 139 nazw i mógł odpowiedzieć `NIEPEWNE`.
+### Wstępna próba Sonneta 5.6 i Opusa 5.6 (2026-12-30)
+Próba w Claude Code, bez API: każdy model, bez narzędzi, dostał naraz 139 nazw i mógł odpowiedzieć `NIEPEWNE`.
 Warunki są inne niż w tabeli wyżej i w aplikacji, więc próba nie zastępuje pomiaru przez API.
 
-| Zbiór | Rozpoznane odmiany | Błędne połączenia |
-|---|---|---|
-| `cases.csv` | 35/37 | 0 |
-| `cases-2.csv` (nowe nazwy) | 32/33 | 0 |
+| Model | `cases.csv` | `cases-2.csv` (nowe nazwy) | Błędne połączenia |
+|---|---|---|---|
+| Sonnet 5.6 | 35/37 | 32/33 | 0 |
+| Opus 5.6 | 35/37 | 33/33 | 0 |
 
-- nierozpoznane: sok z cytryny (uznany za nowy składnik), cebula czerwona i cebulka (niepewne)
-- pomidorki koktajlowe: niepewne, a poprawna odpowiedź to nowy składnik
+- Opus uznał sok z cytryny i cebulę czerwoną za nowe składniki, bez oznaczenia "niepewne"
+- Sonnet nie rozpoznał: sok z cytryny (uznany za nowy składnik), cebula czerwona i cebulka (niepewne)
+- pomidorki koktajlowe u Sonneta: niepewne, a poprawna odpowiedź to nowy składnik
 - nowe nazwy i odpowiedzi do nich ułożył Claude, autor ich jeszcze nie sprawdził
 - 0 błędów na 69 innych produktach nie dowodzi bezbłędności: rzeczywisty odsetek może sięgać ok. 4%
 

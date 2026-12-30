@@ -13,7 +13,8 @@ Przykład: "Plan na 4 dni, obiady do 40 minut, bez orzechów, dużo warzyw, ryba
   użytkownik może poprosić o inny zakres, np. same obiady
 - mechanizm rerankingu
 - mierzona jakość odpowiedzi
-- modele najpierw za darmo, przez Ollamę; płatne API tylko wtedy, gdy pomiar pokaże, że jest potrzebne
+- modele najpierw za darmo, przez Ollamę; płatne API tylko wtedy, gdy pomiar pokaże, że jest potrzebne;
+  pokazał to dla rozpoznawania składników (ADR 0005)
 - architektura zgodna z dobrymi praktykami dla takich rozwiązań
 - plan korzysta z produktów z Lidla i Biedronki i dąży do zużycia całych zakupów,
   żeby nie marnować jedzenia i pieniędzy
