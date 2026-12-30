@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Podpowiedź zatwierdza się przez dodanie odmiany: {@code PUT /api/ingredients/{id}/aliases/{alias}}. */
+/** Wątpliwą podpowiedź zatwierdza się przez dodanie odmiany: {@code PUT /api/ingredients/{id}/aliases/{alias}}. */
 @RestController
 @RequestMapping("/api/ingredients")
 class IngredientRecognitionController {
@@ -24,7 +24,7 @@ class IngredientRecognitionController {
         return recognitionService.findPending();
     }
 
-    /** Może wywołać płatny model. Powtórzone żądanie zwraca zapisany wynik. */
+    /** Może wywołać płatny model i od razu połączyć składniki. Zapisany wynik nie wymaga ponownego pytania modelu. */
     @PostMapping("/{id}/recognition")
     IngredientRecognition recognize(@PathVariable long id) {
         return recognitionService.recognize(id);

@@ -22,7 +22,8 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - embeddingi: `bge-m3` przez Ollamę, własny SQL zamiast `PgVectorStore` (ADR 0004)
 - modele najpierw za darmo, przez Ollamę; płatne API tylko, gdy pomiar pokaże, że trzeba
 - nieznany składnik zapisujemy z alergenami "nieznane", przepisu nie odrzucamy
-- odmiany nazw składników: decyzje trzyma słownik, model językowy podpowiada, zatwierdza człowiek
+- odmiany nazw składników: decyzje trzyma słownik; agent z modelem Opus 5.6 sam łączy składniki, gdy wynik
+  nie budzi wątpliwości, a wątpliwe zatwierdza człowiek
 - ten sam składnik to taki, który w sklepie kupuje się jako to samo: natka pietruszki, łosoś wędzony, cukier puder,
   masło klarowane i pomidorki koktajlowe są osobne; sok z cytryny, śmietana 18% i czerwona cebula nie
 - rozpoznawaniem składników zajmie się osobny agent z dużym modelem online, bo małe modele robiły błędy;
@@ -71,7 +72,7 @@ Trzeba sprawdzić pierwsze zielone uruchomienie, bez niego etap 1 nie jest zamkn
 `gemma4:e4b` rozpoznał 35 z 37 odmian, ale zrobił 2 błędne połączenia przy progu 1. Autor uznał to
 za nieakceptowalne. Wstępna próba Sonneta 5.6 w Claude Code: 67 z 70 odmian, 0 błędnych połączeń. Autor odłożył pomiar przez API (2.4b), bo nie ma
 jeszcze klucza. Agent składników (2.4c, ADR 0005) jest gotowy na udawanym modelu i domyślnie wyłączony; prawdziwego API
-jeszcze nie wywołał. Następne: 2.4b, gdy będzie klucz `MEALPLANNER_ANTHROPIC_API_KEY`, i włączenie agenta. Potem import przepisów, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
+jeszcze nie wywołał, a Opusa nie mierzyliśmy. Następne: 2.4b, gdy będzie klucz `MEALPLANNER_ANTHROPIC_API_KEY`, i włączenie agenta. Potem import przepisów, na początek na małej próbce. Ollama 0.40.26 i model `bge-m3` są na komputerze autora. `JAVA_HOME` autora wskazuje na JDK 17, a projekt wymaga JDK 25 (jest w `~/.jdks`).
 
 ## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
 

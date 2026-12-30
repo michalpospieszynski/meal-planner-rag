@@ -15,21 +15,24 @@ import pl.mpospieszynski.mealplanner.catalog.IngredientRecognitionRepository.Row
 import pl.mpospieszynski.mealplanner.catalog.IngredientRecognizer.Answer;
 import pl.mpospieszynski.mealplanner.catalog.IngredientRecognizer.Verdict;
 
-/** Zbiera podpowiedzi modelu do zatwierdzenia. Składniki łączy dopiero człowiek, dodając odmianę nazwy. */
+/** Łączy składniki, gdy wynik nie budzi wątpliwości. Pozostałe wyniki czekają na decyzję człowieka. */
 @Service
 class IngredientRecognitionService {
 
     private static final Logger log = LoggerFactory.getLogger(IngredientRecognitionService.class);
 
     private final IngredientRepository ingredientRepository;
+    private final IngredientService ingredientService;
     private final IngredientRecognitionRepository recognitionRepository;
     private final Optional<IngredientRecognizer> recognizer;
 
     IngredientRecognitionService(
             IngredientRepository ingredientRepository,
+            IngredientService ingredientService,
             IngredientRecognitionRepository recognitionRepository,
             Optional<IngredientRecognizer> recognizer) {
         this.ingredientRepository = ingredientRepository;
+        this.ingredientService = ingredientService;
         this.recognitionRepository = recognitionRepository;
         this.recognizer = recognizer;
     }
@@ -53,16 +56,32 @@ class IngredientRecognitionService {
                 throw changedMeanwhile();
             }
         }
-        return recognitionRepository.findById(id)
+        IngredientRecognition recognition = recognitionRepository.findById(id)
                 .flatMap(row -> toRecognitions(List.of(row)).stream().findFirst())
                 .orElseThrow(IngredientRecognitionService::changedMeanwhile);
+        return recognition.verdict() == Verdict.SAME ? mergeIfSafe(recognition) : recognition;
+    }
+
+    /** Gdy alergeny się różnią, niczego nie łączy i zostawia wynik człowiekowi. */
+    private IngredientRecognition mergeIfSafe(IngredientRecognition recognition) {
+        Ingredient ingredient = recognition.ingredient();
+        Ingredient suggested = recognition.suggested();
+        try {
+            Ingredient target = ingredientService.addAlias(suggested.id(), ingredient.name(), recognition.model());
+            log.info("Model {} merged ingredient '{}' into '{}'",
+                    recognition.model(), ingredient.name(), suggested.name());
+            return new IngredientRecognition(ingredient, Verdict.SAME, target, recognition.model(), true);
+        } catch (ResponseStatusException exception) {
+            log.warn("Ingredient '{}' was not merged automatically: {}", ingredient.name(), exception.getReason());
+            return recognition;
+        }
     }
 
     /** Człowiek uznał, że to osobny składnik. Model nie będzie już o niego pytany. */
     IngredientRecognition markAsSeparate(long id) {
         Ingredient ingredient = ingredientRepository.findById(id).orElseThrow(() -> notFound(id));
         recognitionRepository.markAsSeparate(id);
-        return new IngredientRecognition(ingredient, Verdict.NEW, null, null);
+        return new IngredientRecognition(ingredient, Verdict.NEW, null, null, false);
     }
 
     private Row askModel(Ingredient ingredient, List<Ingredient> others) {
@@ -93,7 +112,8 @@ class IngredientRecognitionService {
                         ingredients.get(row.ingredientId()),
                         row.verdict(),
                         row.suggestedId() == null ? null : ingredients.get(row.suggestedId()),
-                        row.model()))
+                        row.model(),
+                        false))
                 .toList();
     }
 

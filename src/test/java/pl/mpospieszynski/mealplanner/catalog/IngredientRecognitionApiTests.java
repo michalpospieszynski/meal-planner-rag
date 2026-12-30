@@ -8,6 +8,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.retry.NonTransientAiException;
@@ -51,17 +52,28 @@ class IngredientRecognitionApiTests {
     }
 
     @Test
-    void suggestionWaitsForApprovalAndChangesNothing() {
+    void certainAnswerMergesIngredientsAutomatically() {
         modelAnswers(Verdict.SAME, "jajko");
 
         assertThat(recognize(eggs)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
                 {
                   "ingredient": {"name": "jajka", "allergens": null},
                   "verdict": "SAME",
-                  "suggested": {"name": "jajko", "allergens": ["EGGS"]},
-                  "model": "model-testowy"
+                  "suggested": {"name": "jajko", "allergens": ["EGGS"], "aliases": ["jajka"]},
+                  "model": "model-testowy",
+                  "merged": true
                 }
                 """);
+        assertPending("[]");
+        assertThat(ingredientNames()).containsExactly("jajko");
+        assertThat(aliasModel("jajka")).isEqualTo("model-testowy");
+    }
+
+    @Test
+    void uncertainAnswerWaitsForHumanAndChangesNothing() {
+        modelAnswers(Verdict.UNCERTAIN, "jajko");
+
+        assertThat(recognize(eggs)).hasStatusOk().bodyJson().extractingPath("merged").isEqualTo(false);
         assertPending("[{\"ingredient\": {\"name\": \"jajka\"}, \"suggested\": {\"name\": \"jajko\"}}]");
         assertThat(ingredientNames()).containsExactly("jajka", "jajko");
     }
@@ -93,20 +105,21 @@ class IngredientRecognitionApiTests {
     }
 
     @Test
-    void approvedSuggestionMergesIngredientsAndDisappears() {
-        modelAnswers(Verdict.SAME, "jajko");
+    void suggestionApprovedByHumanMergesIngredientsAndDisappears() {
+        modelAnswers(Verdict.UNCERTAIN, "jajko");
         recognize(eggs);
 
         assertThat(mvc.put().uri("/api/ingredients/{id}/aliases/{alias}", egg, "jajka")).hasStatusOk();
 
         assertPending("[]");
         assertThat(ingredientNames()).containsExactly("jajko");
+        assertThat(aliasModel("jajka")).isNull();
     }
 
     @Test
     void suggestionPointingToMergedIngredientDisappears() {
         long hen = insert("jajko kurze", null);
-        given(recognizer.recognize(any(), any())).willReturn(new Answer(Verdict.SAME, "jajka"));
+        given(recognizer.recognize(any(), any())).willReturn(new Answer(Verdict.UNCERTAIN, "jajka"));
         recognize(hen);
 
         assertThat(mvc.put().uri("/api/ingredients/{id}/aliases/{alias}", egg, "jajka")).hasStatusOk();
@@ -116,18 +129,20 @@ class IngredientRecognitionApiTests {
     }
 
     @Test
-    void approvalIsRefusedWhenAllergensDiffer() {
+    void differentAllergensPreventMergingAndLeaveDecisionToHuman() {
         long milk = insert("mleko", "{MILK}");
         modelAnswers(Verdict.SAME, "jajko");
-        recognize(milk);
 
+        assertThat(recognize(milk)).hasStatusOk().bodyJson().extractingPath("merged").isEqualTo(false);
+
+        assertPending("[{\"ingredient\": {\"name\": \"mleko\"}, \"suggested\": {\"name\": \"jajko\"}}]");
         assertThat(mvc.put().uri("/api/ingredients/{id}/aliases/{alias}", egg, "mleko")).hasStatus(HttpStatus.CONFLICT);
         assertThat(ingredientNames()).contains("mleko");
     }
 
     @Test
     void rejectedSuggestionStaysSeparateAndIsNotAskedAgain() {
-        modelAnswers(Verdict.SAME, "jajko");
+        modelAnswers(Verdict.UNCERTAIN, "jajko");
         recognize(eggs);
 
         assertThat(markAsSeparate(eggs)).hasStatusOk();
@@ -175,6 +190,14 @@ class IngredientRecognitionApiTests {
 
     private void assertPending(String expected) {
         assertThat(mvc.get().uri("/api/ingredients/recognitions")).hasStatusOk().bodyJson().isLenientlyEqualTo(expected);
+    }
+
+    private String aliasModel(String name) {
+        return jdbcClient.sql("select model from ingredient_alias where name = :name")
+                .param("name", name)
+                .query((row, rowNumber) -> Optional.ofNullable(row.getString("model")))
+                .single()
+                .orElse(null);
     }
 
     private List<String> ingredientNames() {

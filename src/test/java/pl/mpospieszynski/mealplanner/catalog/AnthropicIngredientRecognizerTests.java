@@ -47,7 +47,7 @@ class AnthropicIngredientRecognizerTests {
         });
         server.start();
         recognizer = new AnthropicIngredientRecognizer(AnthropicChatOptions.builder()
-                .model("claude-sonnet-5-6")
+                .model("claude-opus-5-6")
                 .apiKey("klucz-testowy")
                 .baseUrl("http://127.0.0.1:" + server.getAddress().getPort())
                 .maxRetries(0)
@@ -68,7 +68,7 @@ class AnthropicIngredientRecognizerTests {
 
         JsonNode request = JSON.readTree(requestBody);
         assertThat(requestKey).isEqualTo("Bearer klucz-testowy");
-        assertThat(request.path("model").asString()).isEqualTo("claude-sonnet-5-6");
+        assertThat(request.path("model").asString()).isEqualTo("claude-opus-5-6");
         assertThat(request.path("messages").toString()).contains("jajko\\nmleko", "jajka {duże}");
         JsonNode format = request.path("output_config").path("format");
         assertThat(format.path("type").asString()).isEqualTo("json_schema");
@@ -117,7 +117,7 @@ class AnthropicIngredientRecognizerTests {
 
     private void modelAnswers(String stopReason, String text) {
         responseBody = """
-                {"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-sonnet-5-6",
+                {"id": "msg_1", "type": "message", "role": "assistant", "model": "claude-opus-5-6",
                  "content": [{"type": "text", "text": %s}], "stop_reason": "%s", "stop_sequence": null,
                  "usage": {"input_tokens": 1, "output_tokens": 1}}
                 """.formatted(JSON.writeValueAsString(text), stopReason);

@@ -33,6 +33,6 @@ class IngredientRecognizerConfigurationTests {
                         "mealplanner.ingredient-recognizer.enabled=true",
                         "mealplanner.ingredient-recognizer.api-key=klucz-testowy")
                 .run(context -> assertThat(context.getBean(IngredientRecognizer.class).model())
-                        .isEqualTo("claude-sonnet-5-6"));
+                        .isEqualTo("claude-opus-5-6"));
     }
 }

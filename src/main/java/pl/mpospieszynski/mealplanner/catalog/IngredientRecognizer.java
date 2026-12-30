@@ -2,7 +2,7 @@ package pl.mpospieszynski.mealplanner.catalog;
 
 import java.util.List;
 
-/** Rozpoznaje, czy nowa nazwa oznacza jeden ze znanych składników. Tylko podpowiada, niczego nie łączy. */
+/** Rozpoznaje, czy nowa nazwa oznacza jeden ze znanych składników. Sam niczego nie łączy. */
 interface IngredientRecognizer {
 
     Answer recognize(String name, List<String> knownIngredients);

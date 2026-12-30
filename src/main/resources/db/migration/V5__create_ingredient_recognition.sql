@@ -10,3 +10,6 @@ create table ingredient_recognition (
     check (verdict <> 'SAME' or suggested_id is not null),
     check (verdict <> 'NEW' or suggested_id is null)
 );
+
+-- Model, który sam połączył odmianę ze składnikiem. NULL oznacza decyzję człowieka.
+alter table ingredient_alias add column model text;
