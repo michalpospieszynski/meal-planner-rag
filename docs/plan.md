@@ -6,7 +6,7 @@
 
 ## Etap 1. Szkielet, krok po kroku (bieżący)
 - [x] 1.1 pusta aplikacja Spring Boot, która wstaje (bez bazy i bez AI)
-- [ ] 1.2 PostgreSQL z pgvector w Docker Compose, połączenie z aplikacją
+- [x] 1.2 PostgreSQL z pgvector w Docker Compose, połączenie z aplikacją
 - [ ] 1.3 Flyway i pierwsza migracja: tabela `recipe`
 - [ ] 1.4 zapis i odczyt przepisu przez REST, test na Testcontainers
 - [ ] 1.5 pierwszy embedding i najprostsze wyszukiwanie wektorowe
