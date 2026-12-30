@@ -1,8 +1,8 @@
 # Plan
 
 ## Etap 0. Decyzje
-- [ ] rozstrzygać otwarte decyzje z `zalozenia.md`, gdy stają się potrzebne (modele: przed 1.5)
-- [ ] zaakceptować architekturę
+- [x] rozstrzygać otwarte decyzje z `zalozenia.md`, gdy stają się potrzebne (modele: przed 1.5)
+- [x] zaakceptować architekturę
 
 ## Etap 1. Szkielet, krok po kroku (bieżący)
 - [x] 1.1 pusta aplikacja Spring Boot, która wstaje (bez bazy i bez AI)
