@@ -1,0 +1,26 @@
+# Meal Planner RAG
+
+A retrieval-augmented meal planner: it stores recipes and builds a multi-day meal plan
+that respects dietary constraints, using only recipes that exist in the database.
+
+> **Status:** design phase. No code or benchmark results yet.
+
+## Planned design
+- **Hard constraints in SQL and code**, not in the prompt
+- **Hybrid retrieval**: pgvector and PostgreSQL full-text search, merged with Reciprocal Rank Fusion
+- **Reranking**: several rerankers compared on the same test set
+- **Validated output**: every plan is checked in code before it is returned
+- **Less food waste**: plans aim to use up whole packages bought at Lidl and Biedronka
+- **Recipe import from photos and PDFs**, with follow-up questions about missing details
+- **User accounts** with private recipes and preferences, usable from a phone
+- **Deployed on a VPS** with Docker
+- **Measured quality**: retrieval and generation evaluated separately
+
+## Stack
+Java 25, Spring Boot 4.2, Spring AI 2.1, PostgreSQL + pgvector, Testcontainers
+
+## Results
+To be published after the first evaluation run.
+
+## Documentation
+Design notes (in Polish) are in [`docs/`](docs/).

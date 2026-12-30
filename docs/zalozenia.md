@@ -1,0 +1,53 @@
+# Założenia
+
+## Cel
+Użytkownik podaje liczbę dni, preferencje i ograniczenia. System proponuje plan posiłków
+złożony z przepisów zapisanych w bazie, z uzasadnieniem wyboru.
+
+Przykład: "Plan na 4 dni, obiady do 40 minut, bez orzechów, dużo warzyw, ryba najwyżej raz".
+
+## Wymagania ustalone
+- Spring AI i PostgreSQL jako baza wektorowa
+- przechowywanie przepisów
+- plan posiłków na najbliższe dni, domyślnie na cały dzień (śniadanie, obiad, kolacja);
+  użytkownik może poprosić o inny zakres, np. same obiady
+- mechanizm rerankingu
+- mierzona jakość odpowiedzi
+- architektura zgodna z dobrymi praktykami dla takich rozwiązań
+- plan korzysta z produktów z Lidla i Biedronki i dąży do zużycia całych zakupów,
+  żeby nie marnować jedzenia i pieniędzy
+- zakupy w miarę możliwości w jednym sklepie; podział na dwa tylko z konieczności,
+  gdy z produktów żadnego pojedynczego sklepu nie da się ułożyć planu spełniającego ograniczenia
+- prosta aplikacja do dodawania przepisu ze zdjęcia, obrazka lub PDF: odczytuje przepis,
+  dopytuje o brakujące szczegóły i zapisuje go w bazie
+- zdalny dostęp dla użytkowników, wdrożenie na VPS (ADR 0003)
+- logowanie; każdy użytkownik ma własne preferencje i przepisy
+- aplikacja mobilna jako PWA (strona instalowana na telefonie): korzystanie z planera oraz dodawanie przepisu ze zdjęcia lub pliku
+
+## Proponowany zakres pierwszej wersji
+- import przepisów i dodawanie pojedynczego przepisu przez REST
+- dodawanie przepisu z pliku, z zatwierdzeniem przez użytkownika przed zapisem
+- katalog produktów ze sklepów, prowadzony ręcznie
+- wyszukiwanie przepisów
+- generowanie planu z listą zakupów i resztkami, wymiana pojedynczego posiłku
+- ewaluacja uruchamiana jedną komendą
+- konta użytkowników, aplikacja na telefon, wdrożenie na VPS
+
+Poza zakresem: publikacja w sklepach z aplikacjami, zakupy online, porady dietetyczne.
+
+## Otwarte decyzje
+| # | Decyzja | Propozycja | Dlaczego |
+|---|---|---|---|
+| 1 | Język przepisów | polski | produkty z Lidla i Biedronki mają polskie nazwy; sprawdzić obsługę polskiej odmiany w wyszukiwaniu pełnotekstowym |
+| 2 | Źródło przepisów | własne lub zbiór z licencją pozwalającą na publikację | repo będzie publiczne, więc bez przepisów zeskanowanych z książek |
+| 3 | Dostawca modeli | Ollama na komputerze autora, płatne API na serwerze | VPS bez GPU jest za wolny dla modelu 8B; szacunkowo ok. 2 USD za 1000 planów; jakość po polsku trzeba zmierzyć; model embeddingów musi być ten sam w obu miejscach |
+| 4 | Reranker | porównać co najmniej dwa warianty | wybór ma wynikać z pomiaru |
+| 5 | Technologia PWA | do ustalenia przed etapem 7, wtedy powstaje pierwszy ekran | aplikacja korzysta z REST + OpenAPI; natywna może później użyć tego samego API |
+| 6 | Cel zużycia zakupów | minimum resztek liczone w złotówkach | zero resztek nie zawsze jest możliwe przy stałych gramaturach |
+| 7 | Produkty trwałe (olej, mąka, przyprawy) | przechodzą do spiżarni, nie liczą się jako resztki | nie da się ich zużyć w kilka dni |
+| 8 | Źródło danych o produktach | ręczny katalog 100-200 produktów, ewentualnie Open Prices (ODbL) | nie znaleźliśmy publicznego API sklepów; pokrycie Polski w Open Prices niesprawdzone |
+| 9 | Liczba osób | użytkownik podaje w zapytaniu, a gdy nie poda, system dopytuje | wpływa na przeliczanie porcji i zużycie opakowań |
+| 10 | Logowanie | gotowy dostawca tożsamości (OIDC), wybór w ADR | nie przechowujemy haseł; koszt dostawcy do sprawdzenia |
+| 11 | Widoczność przepisów | wspólne dla wszystkich, a dodane przez użytkownika tylko dla niego | prywatność i prawa autorskie do dodanych przepisów |
+| 12 | Dane o alergiach | zgoda, usuwanie konta z danymi, informacja o przekazaniu treści dostawcy modelu | mogą być danymi o zdrowiu w rozumieniu RODO |
+| 13 | Ochrona przed kosztami API | limit zapytań na użytkownika | publiczny dostęp może nabić rachunek |

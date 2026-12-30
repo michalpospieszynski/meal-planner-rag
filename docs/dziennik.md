@@ -1,0 +1,79 @@
+# Dziennik projektu
+
+Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
+
+## 2026-12-30: przegląd dokumentacji, nowe wymagania
+
+### Ustalone przez autora
+- plan korzysta z produktów z Lidla i Biedronki i dąży do zużycia całych zakupów
+- zakupy w miarę możliwości w jednym sklepie; podział na dwa tylko z konieczności,
+  gdy z produktów żadnego pojedynczego sklepu nie da się ułożyć planu; sama oszczędność to za mało
+- plan domyślnie obejmuje cały dzień (śniadanie, obiad, kolacja), chyba że użytkownik
+  poprosi o inny zakres
+- przepisy do planu wybiera algorytm, model tylko opisuje plan (ADR 0002, zasada 2 w CLAUDE.md)
+- prosta aplikacja dodaje przepis ze zdjęcia, obrazka lub PDF i dopytuje o braki
+- zdalny dostęp, wdrożenie na VPS (ADR 0003)
+- logowanie, każdy użytkownik ma własne preferencje i przepisy
+- aplikacja mobilna jako PWA, do korzystania z planera i dodawania przepisów
+- kod pisze Claude, małymi krokami; każdy krok to osobny pull request, który autor przegląda i scala
+- prywatne repozytorium na GitHubie: `michalpospieszynski/meal-planner-rag`
+- kod ruszy dopiero, gdy autor powie, że zaczynamy krok 1.1
+
+### Zaproponowane, jeszcze niezaakceptowane
+- Ollama na komputerze autora, płatne API na serwerze. Kandydaci lokalni: bge-m3 lub qwen3-embedding
+  (embeddingi), Qwen3-VL 8B lub Gemma 4 E4B (plan i odczyt zdjęć). Jakość po polsku niesprawdzona.
+  Komputer autora: RTX 3060 12 GB, 32 GB RAM, Ollama nie znaleziona
+- przepisy po polsku; zastępuje propozycję angielskiego z 2026-12-27
+- cel algorytmu: minimum resztek w złotówkach, produkty trwałe przechodzą do spiżarni
+- gdy opis modelu nie przejdzie sprawdzenia, system zwraca sam plan bez opisu
+- ręczny katalog 100-200 produktów, bo nie znaleźliśmy publicznego API sklepów
+- przepis z pliku trafia do bazy dopiero po zatwierdzeniu, ekran w tej samej aplikacji
+- ten sam model embeddingów lokalnie i na serwerze, bo wektory z różnych modeli nie są porównywalne
+- logowanie przez OIDC, przepisy wspólne i prywatne, limit zapytań na użytkownika
+- nowe etapy: 6 konta, 7 odczyt plików, 8 telefon, 9 jakość produkcyjna, 10 VPS, 11 portfolio;
+  katalog produktów w etapie 2, optymalizacja w etapie 5
+- etap 5 podzielony na kroki 5.1-5.7: najpierw algorytm bez modelu, model na końcu
+
+### Otwarte pytania
+- liczba osób. Propozycja: podaje użytkownik, a gdy nie poda, system dopytuje
+- wybór modeli (przed krokiem 1.5) i źródło przepisów
+- technologia PWA (przed etapem 7)
+- dostawca tożsamości (etap 6), dostawca i rozmiar VPS (etap 10)
+
+### Następny krok
+Autor dalej przegląda dokumentację. Potem krok 1.1, opisany we wpisie poniżej, bez zmian.
+
+## 2026-12-27: założenia i plan (sesja w aplikacji Claude)
+
+### Zrobione
+- powstała dokumentacja: założenia, architektura, ewaluacja, plan, ADR 0001, README
+- etap 1 podzielony na kroki 1.1-1.6
+- kodu nie ma, repozytorium git nie jest założone
+
+### Ustalone przez autora
+- RAG na Spring AI i PostgreSQL: przepisy i plan posiłków na najbliższe dni
+- reranking i mierzona jakość są wymagane, projekt trafi do portfolio
+- praca krok po kroku, od prostych rzeczy, z wyjaśnieniem konfiguracji i decyzji
+- autor najpierw przegląda dokumentację, dopiero potem ruszamy z kodem
+
+### Zaproponowane, jeszcze niezaakceptowane
+- cała treść `docs/architektura.md`, `docs/ewaluacja.md`, `docs/plan.md` i ADR 0001
+  poza wymaganiami wymienionymi wyżej
+- wersje: Java 25 i Maven (jak w repo `spring-ai` autora, które używa Spring Boot 4.1.0
+  i Spring AI 2.0.0), tutaj Spring Boot 4.2 i Spring AI 2.1
+- pakiet bazowy `pl.mpospieszynski.mealplanner`
+
+### Otwarte pytania
+- modele: płatne API czy lokalnie przez Ollama (potrzebne przed krokiem 1.5)
+- język przepisów: polski czy angielski, propozycja: angielski
+- źródło przepisów: własne lub z licencją pozwalającą na publikację
+
+### Następny krok: 1.1, pusta aplikacja Spring Boot
+Czeka na zgodę autora. Autor wybiera też, czy pisze kod sam, a Claude sprawdza, czy odwrotnie.
+- pliki: `pom.xml` z Maven Wrapperem, `MealPlannerApplication`, `application.yml` z samą nazwą
+  aplikacji, jeden test podnoszenia kontekstu
+- zależności: `spring-boot-starter-webmvc` (REST), `spring-boot-starter-actuator`
+  (`/actuator/health`), `spring-boot-starter-webmvc-test` (testy)
+- MVC zamiast WebFlux: prostszy kod i debugowanie, wątki wirtualne w razie potrzeby
+- jeden moduł, podział pakietami; bez Lomboka, wystarczą rekordy
+- sprawdzenie: `./mvnw spring-boot:run`, potem `http://localhost:8080/actuator/health` zwraca `UP`

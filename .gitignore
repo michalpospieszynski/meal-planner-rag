@@ -1,0 +1,9 @@
+target/
+.idea/
+*.iml
+.vscode/
+.env
+*.p8
+*.pem
+.DS_Store
+.claude/settings.local.json

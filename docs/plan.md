@@ -1,0 +1,89 @@
+# Plan
+
+## Etap 0. Decyzje (bieżący)
+- [ ] rozstrzygać otwarte decyzje z `zalozenia.md`, gdy stają się potrzebne (modele: przed 1.5)
+- [ ] zaakceptować architekturę
+
+## Etap 1. Szkielet, krok po kroku
+- [ ] 1.1 pusta aplikacja Spring Boot, która wstaje (bez bazy i bez AI)
+- [ ] 1.2 PostgreSQL z pgvector w Docker Compose, połączenie z aplikacją
+- [ ] 1.3 Flyway i pierwsza migracja: tabela `recipe`
+- [ ] 1.4 zapis i odczyt przepisu przez REST, test na Testcontainers
+- [ ] 1.5 pierwszy embedding i najprostsze wyszukiwanie wektorowe
+- [ ] 1.6 CI
+
+Gotowe, gdy: świeży klon wstaje według krótkiej instrukcji, CI jest zielone,
+a autor potrafi wyjaśnić każdą linię konfiguracji.
+
+## Etap 2. Przepisy i produkty
+- [ ] model danych, import, normalizacja składników, alergeny
+- [ ] embeddingi, idempotentne ponowne indeksowanie
+- [ ] zebranie przepisów na śniadania, obiady i kolacje (szacunkowo 60-100 na start)
+- [ ] katalog produktów z Lidla i Biedronki, przeliczniki jednostek
+
+Gotowe, gdy: ponowny import nie tworzy duplikatów, każdy typ posiłku ma przepisy, a ilości
+ze wszystkich przepisów dają się przeliczyć na opakowania produktów.
+
+## Etap 3. Zbiór testowy i punkt odniesienia
+- [ ] 50 ocenionych zapytań
+- [ ] warianty A i B zmierzone
+
+Gotowe, gdy: jedna komenda generuje raport. Celowo przed rozbudową, żeby widzieć efekt zmian.
+
+## Etap 4. Wyszukiwanie hybrydowe i reranking
+- [ ] filtry SQL, RRF, co najmniej dwa rerankery
+- [ ] warianty C, D, E zmierzone, wybór opisany w ADR
+
+Gotowe, gdy: tabela porównawcza jest wypełniona, a wybór wynika z danych.
+
+## Etap 5. Planowanie posiłków
+Najpierw algorytm bez modelu, z parametrami podanymi wprost. Model dochodzi na końcu (ADR 0002).
+- [ ] 5.1 wybór algorytmu opisany w ADR
+- [ ] 5.2 plan z jednego sklepu: przepisy, porcje, opakowania, najmniejsze resztki
+- [ ] 5.3 podział na dwa sklepy tylko z konieczności
+- [ ] 5.4 lista zakupów, resztki, spiżarnia
+- [ ] 5.5 model odczytuje prośbę: dni, posiłki (domyślnie cały dzień), liczba osób, ograniczenia
+- [ ] 5.6 model opisuje plan, kod sprawdza opis, ponowienia
+- [ ] 5.7 wymiana pojedynczego posiłku z ponownym przeliczeniem zakupów
+
+Gotowe, gdy: zero naruszeń twardych ograniczeń i zero zbędnych podziałów na dwa sklepy
+na zbiorze testowym, a procent resztek jest zmierzony.
+
+## Etap 6. Konta i dane użytkownika
+- [ ] wybór dostawcy tożsamości opisany w ADR, logowanie
+- [ ] właściciel przepisu i preferencje, filtr użytkownika w każdym zapytaniu
+- [ ] zgoda na dane o alergiach, usuwanie konta z danymi
+
+Gotowe, gdy: testy potwierdzają, że użytkownik nie zobaczy cudzych przepisów ani preferencji.
+
+## Etap 7. Przepis ze zdjęcia lub PDF
+- [ ] zbiór testowy: zdjęcia, skany i PDF-y z poprawnym wynikiem
+- [ ] odczyt pliku, przepis w ustalonej strukturze, wykrywanie braków
+- [ ] prosty ekran: dodanie pliku, pytania o braki, poprawki i zatwierdzenie
+
+Gotowe, gdy: jakość odczytu jest zmierzona, a żaden przepis nie trafia do bazy bez zatwierdzenia.
+
+## Etap 8. Aplikacja na telefon
+- [ ] PWA: logowanie, prośba o plan, plan z listą zakupów, preferencje
+- [ ] dodawanie przepisu aparatem lub z pliku
+
+Gotowe, gdy: oba scenariusze, plan i dodanie przepisu, działają na prawdziwym telefonie.
+
+## Etap 9. Jakość produkcyjna
+- [ ] metryki i ślady, limity czasu, obsługa awarii modelu i rerankera
+- [ ] limit zapytań na użytkownika, limit rozmiaru plików
+- [ ] testy na prompt injection w treści przepisu, także w dodanym pliku
+
+Gotowe, gdy: awaria rerankera obniża jakość, ale nie blokuje odpowiedzi.
+
+## Etap 10. Wdrożenie na VPS (ADR 0003)
+- [ ] wybór dostawcy i rozmiaru serwera, zabezpieczenie serwera, HTTPS
+- [ ] obraz Dockera i wdrożenie z CI
+- [ ] kopie bazy poza serwerem, monitoring i alerty
+
+Gotowe, gdy: aplikacja działa zdalnie po HTTPS, a baza została odtworzona z kopii na próbę.
+
+## Etap 11. Portfolio
+- [ ] README z wynikami, diagramem i ograniczeniami, krótkie demo
+
+Gotowe, gdy: obca osoba uruchomi projekt i zrozumie decyzje bez pytania autora.

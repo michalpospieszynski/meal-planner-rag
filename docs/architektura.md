@@ -1,0 +1,103 @@
+# Architektura
+
+## Przepływ zapytania
+```mermaid
+flowchart TD
+  A[Zapytanie] --> B[Ekstrakcja ograniczeń do struktury]
+  B --> C[Filtr SQL: alergeny, czas, wykluczenia]
+  C --> D[Wyszukiwanie wektorowe pgvector]
+  C --> E[Wyszukiwanie pełnotekstowe Postgres]
+  D --> F[Fuzja RRF]
+  E --> F
+  F --> G[Reranking]
+  G --> H[Algorytm w kodzie: przepisy, porcje, opakowania]
+  P[(Katalog produktów i spiżarnia)] --> H
+  H --> I[LLM opisuje i uzasadnia plan]
+  I --> J{Kod: opis zgodny z planem?}
+  J -->|nie, limit prób| I
+  J -->|tak| K[Plan, lista zakupów, resztki, opis]
+  J -->|próby wyczerpane| L[Plan bez opisu]
+```
+
+## Dodawanie przepisu z pliku (propozycja)
+```mermaid
+flowchart TD
+  A[Zdjęcie, obrazek lub PDF] --> B{PDF z tekstem?}
+  B -->|tak| C[Odczyt tekstu z PDF]
+  B -->|nie| D[Model wizyjny odczytuje obraz]
+  C --> E[Przepis w ustalonej strukturze]
+  D --> E
+  E --> F{Kod: czegoś brakuje?}
+  F -->|tak| G[Pytanie do użytkownika o braki]
+  G --> F
+  F -->|nie| H[Użytkownik poprawia i zatwierdza]
+  H --> I[Zapis w tabelach i embedding]
+```
+
+## Wdrożenie
+VPS (ADR 0003) i PWA są ustalone, pozostałe elementy to propozycja.
+```mermaid
+flowchart LR
+  U[Telefon lub przeglądarka: PWA] -->|HTTPS| R[Reverse proxy]
+  U --> O[Dostawca tożsamości OIDC]
+  subgraph VPS
+    R --> S[Aplikacja Spring Boot]
+    S --> D[(PostgreSQL + pgvector)]
+  end
+  S --> M[API modelu]
+  D --> B[(Kopia bazy poza serwerem)]
+```
+
+## Dlaczego tak
+- **Filtr przed wyszukiwaniem.** Podobieństwo wektorowe nie rozumie negacji: "bez orzechów"
+  może przybliżyć przepisy z orzechami. Alergeny są więc danymi strukturalnymi.
+- **Wyszukiwanie hybrydowe.** Wektory łapią znaczenie ("coś lekkiego"), pełnotekstowe dokładne
+  nazwy składników. Reciprocal Rank Fusion łączy rankingi bez strojenia skal wyników.
+- **Reranking.** Tani retrieval zwraca szeroką listę, dokładniejszy model porządkuje jej czoło.
+- **Walidacja.** Algorytm pilnuje ograniczeń i powtórzeń już przy układaniu planu. Po wygenerowaniu
+  opisu kod sprawdza, czy odwołuje się on wyłącznie do ID przepisów z planu. Po wyczerpaniu prób
+  system zwraca sam plan, bez opisu (propozycja).
+- **Brak danych to poprawny wynik.** Gdy pasujących przepisów jest za mało, system to mówi.
+- **Zużycie zakupów liczy kod (ADR 0002).** Modele językowe mylą się w rachunkach. Algorytm dobiera
+  przepisy, porcje i liczbę opakowań tak, żeby wartość resztek była najmniejsza, i pilnuje
+  różnorodności. Model opisuje gotowy plan i nie zmienia wyboru.
+- **Najpierw jeden sklep.** Algorytm liczy plan osobno dla każdego sklepu i wybiera ten z mniejszą
+  wartością resztek. Dopiero gdy żaden nie wystarcza, dzieli zakupy na dwa sklepy, z osobną listą
+  dla każdego. Podział tylko z konieczności ustalił autor, sposób liczenia to propozycja.
+- **Zatwierdzenie przepisu z pliku (propozycja).** Błąd odczytu może ukryć alergen albo zmienić ilość,
+  więc nic nie trafia do bazy bez potwierdzenia. O brakach decyduje kod, nie model.
+- **Dane użytkownika oddziela SQL (propozycja).** Każde wyszukiwanie zwraca tylko przepisy wspólne
+  i własne użytkownika. Identyfikator użytkownika pochodzi z tokenu, nigdy z treści zapytania.
+
+## Spring AI 2.1: co jest, co piszemy
+| Element | Źródło |
+|---|---|
+| Składanie RAG | `RetrievalAugmentationAdvisor` lub własny serwis (rozstrzygnąć w ADR) |
+| Punkt wpięcia rerankingu | `DocumentPostProcessor` |
+| Gotowe rerankery | `DecisionDocumentReranker`, `JinferDocumentPostProcessor` (lokalny) |
+| Baza wektorowa | `PgVectorStore`, potrafi użyć istniejącej tabeli |
+| Fuzja RRF | własna implementacja: dokumentacja modułów wymienia tylko `ConcatenationDocumentJoiner` |
+| Wyszukiwanie pełnotekstowe | własne zapytanie SQL |
+
+## Model danych (szkic)
+- `recipe` - id, tytuł, opis, kroki, czas, porcje, typ posiłku, kuchnia, źródło, licencja
+- `ingredient` - id, nazwa znormalizowana, alergeny
+- `recipe_ingredient` - przepis, składnik, ilość, jednostka
+- `recipe_embedding` - przepis, treść, wektor, model, wersja treści
+- `product` - składnik, sklep, nazwa, wielkość opakowania, jednostka, cena, data ceny, trwały czy nie
+- `unit_conversion` - składnik, jednostka (sztuka, szklanka), odpowiednik w gramach lub mililitrach
+- `pantry_item` - użytkownik, składnik, ilość pozostała w spiżarni
+- `app_user` - id, identyfikator od dostawcy tożsamości
+- `user_preference` - użytkownik, alergeny, wykluczenia, domyślna liczba osób
+- `recipe` dostaje właściciela; brak właściciela oznacza przepis wspólny
+
+Jeden przepis = jeden dokument na start. Dzielenie na fragmenty tylko, jeśli pomiar pokaże zysk.
+Alergen nieznany traktujemy jak obecny: taki przepis odpada, gdy użytkownik wyklucza ten alergen.
+Wykrywanie alergenów nie daje gwarancji i interfejs ma o tym informować.
+
+## Moduły
+`ingestion`, `catalog`, `retrieval`, `planning`, `evaluation`, `api`
+
+## Obserwowalność
+Micrometer i OpenTelemetry: czas każdego etapu, tokeny, koszt, liczba ponowień.
+Dla każdego zapytania zapis kandydatów i ich pozycji przed rerankingiem i po nim.
