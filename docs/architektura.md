@@ -112,7 +112,7 @@ flowchart LR
 - `product` - składnik, sklep, nazwa, wielkość opakowania, jednostka, trwały czy nie, szacunek czy prawdziwy produkt,
   cena i data ceny (NULL = nieznana); źródłem jest `data/products.json`, import zastępuje całą tabelę
 - `ingredient_nutrition` - składnik, energia, białko, tłuszcz, węglowodany bez błonnika i błonnik w 100 g, waga mililitra
-  (NULL = niepotrzebna), osiem witamin i składników mineralnych (NULL = źródło nie podaje), źródło; pochodzi z `data/nutrition.json`, import zastępuje całą tabelę
+  (NULL = niepotrzebna), osiem witamin i składników mineralnych (NULL = źródło nie podaje), źródło; pochodzi z `data/nutrition.json` albo, dla nowych składników, od modelu; import zastępuje wszystko oprócz szacunków składników spoza pliku
 - osobna tabela przeliczników (szklanka, łyżka) dopiero, gdy będzie potrzebna, np. przy odczycie zdjęć (etap 7)
 - `pantry_item` - użytkownik, składnik, ilość pozostała w spiżarni
 - `user_preference` - użytkownik, liczba osób, cele w kcal kolejnych osób, dieta, wykluczenia, alergeny i data zgody na ich zapis (bez niej alergenów być nie może)
@@ -129,6 +129,8 @@ Składnik o nieznanych grupach odrzuca przepis, gdy wykluczono jakąkolwiek grup
 Nieznana nazwa wykluczonego składnika to błąd 400, a nie ciche pominięcie.
 Alergeny składników są w `data/ingredients.json`. Import dodaje brakujące składniki, uzupełnia tylko nieznane alergeny i nie zmienia ustawionych ręcznie.
 Plik opisuje typowy skład, bez śladowych ilości ("może zawierać") i różnic między producentami.
+Składnik, który przyszedł z przepisem, uzupełnia w tle model (ADR 0012): `estimated_by` to jego nazwa. Takie alergeny
+nie są sprawdzone, więc danie bez wykrytego alergenu ma ostrzeżenie. Import zastępuje szacunki.
 Wykrywanie alergenów nie daje gwarancji i interfejs ma o tym informować.
 
 ## Układanie planu
@@ -290,7 +292,7 @@ i osobnego budowania.
 Kontrola porównuje rdzenie słów, więc nie rozpozna mocno zmienionej nazwy dania i nie ocenia stylu.
 
 ## Moduły
-`ingestion`, `catalog`, `retrieval`, `interpretation`, `extraction`, `planning`, `description`, `text`, `evaluation`, `api`
+`ingestion`, `catalog`, `retrieval`, `interpretation`, `extraction`, `estimation`, `planning`, `description`, `text`, `evaluation`, `api`
 
 ## Obserwowalność
 Micrometer i OpenTelemetry: czas każdego etapu, tokeny, koszt, liczba ponowień.

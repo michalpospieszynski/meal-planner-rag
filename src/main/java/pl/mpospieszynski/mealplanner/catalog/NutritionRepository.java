@@ -28,8 +28,34 @@ class NutritionRepository {
         this.jdbcClient = jdbcClient;
     }
 
-    void deleteAll() {
-        jdbcClient.sql("delete from ingredient_nutrition").update();
+    /** Zostawia szacunki modelu, bo dotyczą składników, których nie ma w pliku. */
+    void deleteImported() {
+        jdbcClient.sql("delete from ingredient_nutrition where source <> :model")
+                .param("model", NewNutrition.MODEL)
+                .update();
+    }
+
+    /** Szuka składnika po nazwie lub odmianie. */
+    void deleteEstimate(String ingredient) {
+        jdbcClient.sql("""
+                        delete from ingredient_nutrition
+                        where source = :model
+                          and ingredient_id in (select id from ingredient where name = :ingredient
+                                                union
+                                                select ingredient_id from ingredient_alias where name = :ingredient)
+                        """)
+                .param("model", NewNutrition.MODEL)
+                .param("ingredient", IngredientRepository.normalizeName(ingredient))
+                .update();
+    }
+
+    boolean exists(String ingredient) {
+        return jdbcClient.sql("""
+                        select exists (select from ingredient_nutrition n
+                                       join ingredient i on i.id = n.ingredient_id where i.name = :ingredient)
+                        """)
+                .param("ingredient", ingredient)
+                .query(Boolean.class).single();
     }
 
     /** Szuka składnika po nazwie lub odmianie. Zwraca {@code false}, gdy go nie ma. */

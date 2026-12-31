@@ -23,6 +23,9 @@ public interface LanguageModel {
      */
     String readImages(String instructions, List<byte[]> jpegs);
 
+    /** Nazwa modelu, zapisywana przy danych, które od niego pochodzą. */
+    String model();
+
     /** Instrukcje są osobno, a same obrazy bez żadnego tekstu nie są dozwolone. */
     static UserMessage toMessage(List<byte[]> jpegs) {
         return UserMessage.builder()

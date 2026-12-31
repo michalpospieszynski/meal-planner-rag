@@ -1,7 +1,5 @@
 package pl.mpospieszynski.mealplanner.evaluation;
 
-import io.micrometer.core.instrument.Counter;
-import io.micrometer.core.instrument.MeterRegistry;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,31 +34,22 @@ class RecognizerEvaluationRunner implements ApplicationRunner {
     private static final int THREADS = 4;
 
     private final IngredientRecognizer recognizer;
-    private final MeterRegistry meterRegistry;
+    private final ModelCost cost;
     private final Path directory;
     private final Path reportsDirectory;
     private final int maxQuestions;
-    private final double maxCost;
-    private final double inputPrice;
-    private final double outputPrice;
 
     RecognizerEvaluationRunner(
             IngredientRecognizer recognizer,
-            MeterRegistry meterRegistry,
+            ModelCost cost,
             @Value("${mealplanner.evaluation.aliases-directory}") Path directory,
             @Value("${mealplanner.evaluation.reports-directory}") Path reportsDirectory,
-            @Value("${mealplanner.evaluation.max-questions}") int maxQuestions,
-            @Value("${mealplanner.evaluation.max-cost-usd}") double maxCost,
-            @Value("${mealplanner.evaluation.input-price-usd}") double inputPrice,
-            @Value("${mealplanner.evaluation.output-price-usd}") double outputPrice) {
+            @Value("${mealplanner.evaluation.max-questions}") int maxQuestions) {
         this.recognizer = recognizer;
-        this.meterRegistry = meterRegistry;
+        this.cost = cost;
         this.directory = directory;
         this.reportsDirectory = reportsDirectory;
         this.maxQuestions = maxQuestions;
-        this.maxCost = maxCost;
-        this.inputPrice = inputPrice;
-        this.outputPrice = outputPrice;
     }
 
     private record Case(String file, String name, String expected) {
@@ -78,8 +67,7 @@ class RecognizerEvaluationRunner implements ApplicationRunner {
                     .forEach(cases::add);
         }
         List<RecognizerResult> results = ask(cases.stream().limit(maxQuestions).toList(), catalog);
-        String usage = "Tokeny: %.0f wejściowych, %.0f wyjściowych. Koszt: %.2f USD.".formatted(
-                tokens("input"), tokens("output"), cost());
+        String usage = cost.usage();
         log.info("{} of {} questions asked. {}", results.stream().filter(RecognizerResult::asked).count(), cases.size(), usage);
         results.stream().filter(result -> result.outcome() != Outcome.CORRECT).forEach(result -> log.info("{}", result));
         if (results.size() == cases.size()) {
@@ -100,7 +88,7 @@ class RecognizerEvaluationRunner implements ApplicationRunner {
     }
 
     private RecognizerResult ask(Case item, List<String> catalog) {
-        if (cost() >= maxCost) {
+        if (cost.limitReached()) {
             return new RecognizerResult(item.file(), item.name(), item.expected(), null, Outcome.NOT_ASKED);
         }
         try {
@@ -110,15 +98,6 @@ class RecognizerEvaluationRunner implements ApplicationRunner {
             log.error("No answer for '{}'", item.name(), exception);
             return new RecognizerResult(item.file(), item.name(), item.expected(), null, Outcome.FAILED);
         }
-    }
-
-    private double cost() {
-        return (tokens("input") * inputPrice + tokens("output") * outputPrice) / 1_000_000;
-    }
-
-    private double tokens(String type) {
-        return meterRegistry.find("gen_ai.client.token.usage").tag("gen_ai.token.type", type).counters().stream()
-                .mapToDouble(Counter::count).sum();
     }
 
     private void save(String report) throws IOException {

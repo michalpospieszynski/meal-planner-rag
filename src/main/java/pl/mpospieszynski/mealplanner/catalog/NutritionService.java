@@ -18,10 +18,11 @@ public class NutritionService {
         this.nutritionRepository = nutritionRepository;
     }
 
-    /** Zastępuje wszystkie wartości: albo wszystko, albo nic. Zwraca pominięte, bo nie ma ich składnika. */
+    /** Zastępuje wszystkie wartości oprócz szacunków modelu dla pozostałych składników: albo wszystko, albo nic. Zwraca pominięte, bo nie ma ich składnika. */
     @Transactional
     public List<NewNutrition> replaceAll(List<NewNutrition> nutrition) {
-        nutritionRepository.deleteAll();
+        nutritionRepository.deleteImported();
+        nutrition.forEach(item -> nutritionRepository.deleteEstimate(item.ingredient()));
         return nutrition.stream().filter(item -> !nutritionRepository.insert(item)).toList();
     }
 

@@ -10,9 +10,11 @@ import org.springframework.ai.ollama.api.OllamaChatOptions;
 public class OllamaLanguageModel implements LanguageModel {
 
     private final ChatClient chatClient;
+    private final String model;
 
     public OllamaLanguageModel(OllamaChatModel chatModel) {
         this.chatClient = ChatClient.create(chatModel);
+        this.model = chatModel.getOptions().getModel();
     }
 
     @Override
@@ -29,5 +31,10 @@ public class OllamaLanguageModel implements LanguageModel {
     @Override
     public String readImages(String instructions, List<byte[]> jpegs) {
         return chatClient.prompt().system(instructions).messages(LanguageModel.toMessage(jpegs)).call().content();
+    }
+
+    @Override
+    public String model() {
+        return model;
     }
 }
