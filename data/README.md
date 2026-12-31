@@ -3,6 +3,7 @@
 - `recipes.json`: przepisy napisane przez Claude, nikt ich jeszcze nie ugotował
 - `ingredients.json`: alergeny składników, sprawdzone przez autora projektu, bez porównania z etykietami;
   `possibleAllergens` to alergeny, które zawierają tylko produkty niektórych producentów;
+  `foodGroups` to grupy wykluczane w dietach (mięso, ryby, owoce morza, nabiał, sery, jajka, miód);
   `gramsPerPiece` to szacunkowa waga jednej sztuki
 - `products.json`: produkty z Biedronki i Lidla
 

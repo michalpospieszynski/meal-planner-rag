@@ -29,8 +29,12 @@ public class IngredientService {
         return ingredientRepository.updatePossibleAllergens(id, allergens).orElseThrow(() -> notFound(id));
     }
 
+    Ingredient updateFoodGroups(long id, Set<FoodGroup> foodGroups) {
+        return ingredientRepository.updateFoodGroups(id, foodGroups).orElseThrow(() -> notFound(id));
+    }
+
     /**
-     * Uzupełnia istniejące składniki: alergeny tylko nieznane, a wagę sztuki zawsze, jeśli jest podana.
+     * Uzupełnia istniejące składniki: alergeny i grupy tylko nieznane, a wagę sztuki zawsze, jeśli jest podana.
      * Zwraca liczbę składników z uzupełnionymi alergenami.
      */
     @Transactional
@@ -42,6 +46,9 @@ public class IngredientService {
                 ingredientRepository.updateGramsPerPiece(name, ingredient.gramsPerPiece());
             }
             ingredientRepository.fillUnknownPossibleAllergens(name, ingredient.possibleAllergens());
+            if (ingredient.foodGroups() != null) {
+                ingredientRepository.fillUnknownFoodGroups(name, ingredient.foodGroups());
+            }
             updated += ingredientRepository.fillUnknownAllergens(name, ingredient.allergens());
         }
         return updated;
