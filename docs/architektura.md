@@ -137,11 +137,15 @@ Moduł `planning` dostaje przepisy po twardych filtrach i produkty (po jednym na
 - przepis występuje w planie najwyżej raz
 - ten sam składnik jest najwyżej w jednym posiłku dziennie i w dwóch na każde rozpoczęte 3 dni;
   nie dotyczy to produktów trwałych i składników podstawowych (`staple`: cebula, czosnek, masło, mleko, pieczywo, bułka tarta)
-- przepis odpada, gdy brakuje produktu dla któregoś składnika albo ilości nie da się przeliczyć na opakowania; wody się nie kupuje
+- składnik, którego nie sprzeda żaden sklep albo którego ilości nie da się przeliczyć na opakowania, nie odrzuca przepisu.
+  Trafia do `buyElsewhere` z ilością z przepisu, pomniejszoną o zapasy w tej samej jednostce, a na stronie do części „Kup
+  samodzielnie”. Każdy kosztuje tyle, co 1 opakowanie resztek (`elsewhere-cost`)
+- przepis odpada, gdy składnik ma tylko drugi sklep, a plan powstaje z jednego; wody się nie kupuje
+- resztek i powtórzeń składników spoza katalogu nie liczymy, bo nie znamy ich opakowań ani trwałości
 - produkty trwałe trafiają na listę zakupów, ale nie do resztek
 - zapasy z domu (`pantry` w prośbie) są zużywane przed zakupami; niezużyte nietrwałe liczą się jako resztki, więc plan
   chętniej po nie sięga, ale nie zawsze, bo liczy się też dopasowanie do zapytania
-- składnik, którego nie ma w sklepie, wyklucza przepis także wtedy, gdy jest w domu
+- składnik, który ma tylko drugi sklep, wyklucza przepis także wtedy, gdy jest w domu
 - przepis z ostrzeżeniem o alergenie wchodzi do planu tylko, gdy bez niego planu nie da się ułożyć
 - gdy nie udało się ułożyć planu zgodnego z regułami, wynik jest pusty, a reguły nie są po cichu łamane
 
@@ -171,6 +175,8 @@ a danie spoza wyników wyszukiwania nie trafi do planu nawet z plusem.
 Plan podaje też `sharedProducts`: nietrwałe produkty użyte w kilku daniach. Wylicza je kod, a nie model.
 
 ### Wartości odżywcze
+Danie o nieznanych wartościach zostaje przy zwykłej porcji, a planer przyjmuje, że dokładnie wypełnia cel swojego posiłku.
+Liczenie go jako zero ukrywałoby takie dania i zawyżało porcje pozostałych. Suma dnia pozostaje wtedy nieznana.
 Kod liczy je z surowych składników przepisu i dzieli przez liczbę porcji. Plan podaje `nutrition`: wartości każdego posiłku
 i sumę dnia dla każdej osoby, z uwzględnieniem wielkości jej porcji. To szacunek, a nie porada dietetyczna.
 - gdy brakuje wartości lub wagi choć jednego składnika, suma to `null`, a `missingIngredients` podaje jego nazwę

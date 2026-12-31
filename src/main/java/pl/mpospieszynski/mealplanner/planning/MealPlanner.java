@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,6 +19,7 @@ import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.Recipe;
 import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 import pl.mpospieszynski.mealplanner.catalog.SharedIngredients;
+import pl.mpospieszynski.mealplanner.catalog.Unit;
 
 /**
  * Układa plan z małymi resztkami i przepisami dobrze pasującymi do zapytania, przeszukiwaniem lokalnym z wieloma startami (ADR 0008).
@@ -43,18 +45,23 @@ public class MealPlanner {
 
     private final double likedBonus;
 
+    private final double elsewhereCost;
+
     /**
      * {@code positionCost}: ile opakowań resztek jest warte jedno miejsce wyżej w wynikach wyszukiwania.
      * {@code nutritionCost}: ile opakowań resztek jest wart dzień, w którym jedna z wartości mija się z celem o 100%.
      * {@code likedBonus}: ile opakowań resztek jest warte danie ocenione na plus.
+     * {@code elsewhereCost}: ile opakowań resztek kosztuje składnik, którego nie ma żaden sklep.
      */
     MealPlanner(
             @Value("${mealplanner.planning.position-cost}") double positionCost,
             @Value("${mealplanner.planning.nutrition-cost}") double nutritionCost,
-            @Value("${mealplanner.planning.liked-bonus}") double likedBonus) {
+            @Value("${mealplanner.planning.liked-bonus}") double likedBonus,
+            @Value("${mealplanner.planning.elsewhere-cost}") double elsewhereCost) {
         this.positionCost = positionCost;
         this.nutritionCost = nutritionCost;
         this.likedBonus = likedBonus;
+        this.elsewhereCost = elsewhereCost;
     }
 
     /** Miejsce w planie i przepisy, które mogą je zająć. */
@@ -81,7 +88,7 @@ public class MealPlanner {
                 RecipeMatch candidate = candidates.get(position);
                 int number = recipeNumbers.computeIfAbsent(candidate.recipe().id(), id -> recipeNumbers.size());
                 double ownCost = position * positionCost + ratingCost(request.ratings().get(candidate.recipe().id()));
-                PlannedRecipe.of(number, ownCost, candidate, type, request, productNumbers)
+                PlannedRecipe.of(number, ownCost, elsewhereCost, candidate, type, request, productNumbers)
                         .ifPresent(available::add);
             }
             options.put(type, available);
@@ -223,7 +230,8 @@ public class MealPlanner {
         }
         List<MealPlan.Purchase> shoppingList = new ArrayList<>();
         List<StockItem> leftovers = new ArrayList<>();
-        List<StockItem> pantry = new ArrayList<>(unusable);
+        List<StockItem> pantry = new ArrayList<>();
+        List<StockItem> buyElsewhere = buyElsewhere(solution.recipes(), unusable, pantry);
         double wasted = 0;
         double unusedStock = 0;
         for (int i = 0; i < used.length; i++) {
@@ -233,20 +241,44 @@ public class MealPlanner {
                 shoppingList.add(new MealPlan.Purchase(product, packages));
             }
             double leftover = Math.max(0, PlanDraft.leftover(used[i], stock[i]));
-            BigDecimal amount = product.packageAmount().multiply(BigDecimal.valueOf(leftover))
-                    .setScale(2, RoundingMode.HALF_UP).stripTrailingZeros();
-            if (amount.signum() > 0) {
-                // Bez zapisu 1E+3 w odpowiedzi.
-                BigDecimal plain = amount.scale() < 0 ? amount.setScale(0) : amount;
-                (product.durable() ? pantry : leftovers)
-                        .add(new StockItem(product.ingredient(), plain, product.packageUnit()));
-            }
+            addAmount(product.durable() ? pantry : leftovers, product.ingredient(), product.packageUnit(),
+                    product.packageAmount().doubleValue() * leftover);
             wasted += product.durable() ? 0 : leftover;
             unusedStock += product.durable() ? 0 : stock[i];
         }
         // Koszt z wyszukiwania liczy zmianę względem pustego planu, w którym zostają całe zapasy.
-        return new MealPlan(meals, shoppingList, sharedProducts(meals, products), leftovers, pantry, wasted,
+        return new MealPlan(meals, shoppingList, buyElsewhere, sharedProducts(meals, products), leftovers, pantry, wasted,
                 solution.cost() + unusedStock);
+    }
+
+    /** Sumuje składniki spoza katalogu i odejmuje te, które są w domu. Niezużyte zapasy dopisuje do {@code pantry}. */
+    private static List<StockItem> buyElsewhere(PlannedRecipe[] recipes, List<StockItem> unusable, List<StockItem> pantry) {
+        record Key(String ingredient, Unit unit) {
+        }
+        Map<Key, Double> needed = new LinkedHashMap<>();
+        for (PlannedRecipe recipe : recipes) {
+            recipe.elsewhere().forEach(
+                    item -> needed.merge(new Key(item.ingredient(), item.unit()), item.amount(), Double::sum));
+        }
+        for (StockItem item : unusable) {
+            Key key = new Key(item.ingredient(), item.unit());
+            double atHome = item.amount().doubleValue();
+            double used = Math.min(atHome, needed.getOrDefault(key, 0.0));
+            needed.computeIfPresent(key, (ignored, amount) -> amount - used);
+            addAmount(pantry, item.ingredient(), item.unit(), atHome - used);
+        }
+        List<StockItem> toBuy = new ArrayList<>();
+        needed.forEach((key, amount) -> addAmount(toBuy, key.ingredient(), key.unit(), amount));
+        return toBuy;
+    }
+
+    /** Zaokrągla do 0,01 i pomija zero. */
+    private static void addAmount(List<StockItem> items, String ingredient, Unit unit, double value) {
+        BigDecimal amount = BigDecimal.valueOf(value).setScale(2, RoundingMode.HALF_UP).stripTrailingZeros();
+        if (amount.signum() > 0) {
+            // Bez zapisu 1E+3 w odpowiedzi.
+            items.add(new StockItem(ingredient, amount.scale() < 0 ? amount.setScale(0) : amount, unit));
+        }
     }
 
     private static List<MealPlan.SharedProduct> sharedProducts(List<MealPlan.Meal> meals, List<Product> products) {

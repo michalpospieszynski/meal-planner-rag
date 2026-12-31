@@ -450,10 +450,13 @@ function shoppingView(plan, stores) {
   return el('aside', {className: 'card shopping', ariaLabel: 'Zakupy'},
     el('h2', {tabIndex: -1}, 'Lista zakupów'),
     stores.length === 1 ? null : el('p', {className: 'warning'}, 'Jeden sklep nie wystarcza na ten plan.'),
-    plan.shoppingList.length === 0 ? el('p', {}, 'Nic nie trzeba kupować.')
-      : stores.map(store => [el('h3', {}, STORES[store]),
+    plan.shoppingList.length + plan.buyElsewhere.length === 0 ? el('p', {}, 'Nic nie trzeba kupować.')
+      : stores.filter(store => plan.shoppingList.some(({product}) => product.store === store)).map(store => [el('h3', {}, STORES[store]),
         items(plan.shoppingList.filter(({product}) => product.store === store).map(({product, packages}) =>
           [product.name, purchase(product, packages)]))]).flat(),
+    plan.buyElsewhere.length === 0 ? null : [el('h3', {}, 'Kup samodzielnie'),
+      el('p', {className: 'muted'}, 'Nie mam tych składników w katalogu Lidla ani Biedronki, więc podaję ilość z przepisu.'),
+      items(plan.buyElsewhere.map(item => [item.ingredient, amount(item.amount, item.unit)]))],
     stock('Resztki do zużycia', plan.leftovers, 'Otwarte produkty, które szybko się psują.'),
     stock('Zostaje w spiżarni', plan.pantry, 'Produkty trwałe na kolejne plany.'),
     plan.sharedProducts.length === 0 ? null : el('details', {}, el('summary', {}, 'Produkty użyte w kilku daniach'),
@@ -892,7 +895,8 @@ function savedView(recipe, known) {
   const unknown = recipe.ingredients.map(({name}) => name).filter(name => !known.has(name.toLowerCase()));
   return el('div', {className: 'card'}, el('h2', {tabIndex: -1}, `Zapisano: ${recipe.title}`),
     unknown.length === 0 ? el('p', {}, 'Mogę go teraz proponować w Twoich planach.')
-      : el('p', {className: 'notice'}, `Nie znam jeszcze składników: ${unknown.join(', ')}. Na razie nie pokażę tego dania w planach, bo nie wiem, gdzie je kupić.`),
+      : el('p', {className: 'notice'}, `Nie znam jeszcze składników: ${unknown.join(', ')}. Danie może trafić do planu, a te składniki kupisz samodzielnie. `
+        + 'Nie znam też ich alergenów, więc pominę to danie, gdy coś wykluczysz.'),
     el('a', {className: 'button secondary', href: '#przepis'}, 'Dodaj kolejny przepis'));
 }
 

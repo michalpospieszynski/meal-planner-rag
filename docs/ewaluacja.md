@@ -75,6 +75,30 @@ cebula czerwona, czosnek, marchew, ziemniaki, buraki, pomidor i jabłko. Pomiar:
 - opakowaniem jest teraz także jedna sztuka, więc liczby opakowań przed i po nie są w pełni porównywalne; gramy są
 - dopasowanie trochę spadło: resztka połowy marchewki kosztuje algorytm tyle, co połowa opakowania mięsa
 
+### Składniki spoza katalogu (krok 7.5, 2026-12-31)
+`evaluation/planning/missing.sql` na kopii bazy zamienia 8 losowych składników w nieznane: bez produktu, wartości odżywczych
+i alergenów. Ma je 24 z 70 przepisów (34%). Plany są takie jak wyżej, bez celu kcal. Koszt to liczba opakowań resztek,
+którą algorytm odda, żeby uniknąć jednego takiego składnika.
+
+| Koszt | Dania z takim składnikiem `dev` | Resztki `dev` | Dopasowanie `dev` | Dania `test` | Resztki `test` | Dopasowanie `test` |
+|---|---|---|---|---|---|---|
+| 0 | 36,4% | 7,09 | 0,528 | 37,3% | 6,46 | 0,570 |
+| 0,5 | 26,1% | 7,45 | 0,515 | 25,4% | 6,73 | 0,577 |
+| **1** | 21,2% | 7,79 | 0,508 | 14,3% | 7,28 | 0,544 |
+| 2 | 10,3% | 7,94 | 0,392 | 5,6% | 7,65 | 0,509 |
+| 1000 (prawie jak ukrycie) | 0,0% | 8,42 | 0,383 | 0,0% | 7,89 | 0,488 |
+
+- wybrane na `dev`: 1 zmniejsza liczbę takich dań prawie bez utraty dopasowania, a od 2 dopasowanie wyraźnie spada
+- z celem 2000 kcal i kosztem 1 takich dań jest 23,6% na `dev` i 17,5% na `test`, więc cel ich nie ukrywa
+- resztki są zaniżone, bo resztek składników spoza katalogu nie znamy
+- przy pełnym katalogu wyniki są takie same jak przed zmianą: 7,18 i 0,592 na `dev`, 6,70 i 0,493 na `test`
+- naruszeń ograniczeń, podziałów na dwa sklepy i powtórzeń: 0 w każdym wariancie; „wegańska zupa” nie ma
+  planu, bo dieta wyklucza grupy produktów, a nieznany składnik nadal wtedy odrzuca przepis
+- pomiar użył katalogu sprzed zmiany warzyw na sztuki, tak jak tabela wag z kroku 5.2c
+
+Uruchomienie: `missing.sql` na kopii bazy, a potem `python evaluation/planning/run.py ADRES`. Inny koszt ustawia argument
+aplikacji `--mealplanner.planning.elsewhere-cost=0.5`.
+
 ### Oceny dań (krok 6.5b, 2026-12-31)
 `python evaluation/planning/ratings.py`: te same 44 plany dla trzech wymyślonych osób. Każda lubi 15% przepisów i nie lubi
 innych 15%, wylosowanych. Premia to liczba opakowań resztek, którą algorytm odda za danie z plusem. Danie z minusem ma stałą

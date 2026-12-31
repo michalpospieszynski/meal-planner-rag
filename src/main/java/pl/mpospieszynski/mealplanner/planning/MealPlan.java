@@ -8,6 +8,7 @@ import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.Recipe;
 
 /**
+ * {@code buyElsewhere} to składniki spoza katalogu obu sklepów, już bez zapasów z domu. Nie znamy ich opakowań.
  * {@code leftovers} to nietrwałe resztki do zużycia, a {@code pantry} to produkty trwałe, które zostają w spiżarni.
  * Obie listy obejmują też niezużyte zapasy z prośby. {@code wastedPackages} to {@code leftovers} w opakowaniach, np. 0,75.
  * {@code cost} służy tylko do porównywania planów: to resztki, niedopasowanie do zapytania, odchylenie od celu dziennego i kary.
@@ -15,6 +16,7 @@ import pl.mpospieszynski.mealplanner.catalog.Recipe;
 public record MealPlan(
         List<Meal> meals,
         List<Purchase> shoppingList,
+        List<StockItem> buyElsewhere,
         List<SharedProduct> sharedProducts,
         List<StockItem> leftovers,
         List<StockItem> pantry,

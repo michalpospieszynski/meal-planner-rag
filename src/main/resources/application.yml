@@ -66,6 +66,8 @@ mealplanner:
     nutrition-cost: 5
     # Ile opakowań resztek jest warte danie ocenione na plus. 0: plusy nie zmieniają planu.
     liked-bonus: 1
+    # Ile opakowań resztek kosztuje składnik, którego nie ma w katalogu żadnego sklepu. 0: takie danie jest równie dobre.
+    elsewhere-cost: 1
   embedding:
     # Czy wektor przepisu obejmuje też nazwy składników. Po zmianie uruchom profil reindex.
     include-ingredients: false

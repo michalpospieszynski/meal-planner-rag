@@ -52,12 +52,12 @@ class NutritionGoalTests {
     }
 
     @Test
-    void unknownNutritionKeepsPortionAndCountsAsNothing() {
+    void unknownNutritionKeepsPortionAndFillsGoalOfMeal() {
         NutritionGoal goal = goal(Map.of(1L, new RecipeNutrition(null, List.of("feta"))));
 
         assertThat(goal.portions(1, MealType.LUNCH)).containsExactly(1.0);
-        assertThat(goal.perServing(1)).isEqualTo(Nutrition.ZERO);
-        assertThat(goal.perServing(2)).isEqualTo(Nutrition.ZERO);
+        assertThat(goal.eaten(1, MealType.LUNCH, List.of(1.0))).extracting(Nutrition::energyKcal).containsExactly(800.0);
+        assertThat(goal.eaten(2, MealType.LUNCH, List.of(1.0))).extracting(Nutrition::energyKcal).containsExactly(800.0);
     }
 
     @Test
@@ -113,7 +113,7 @@ class NutritionGoalTests {
         NutritionGoal goal = new NutritionGoal(Arrays.asList(null, TARGET), WHOLE_DAY, Map.of(1L, nutrition(500, 35, 7)));
 
         assertThat(goal.portions(1, MealType.DINNER)).containsExactly(1.0, 1.4);
-        assertThat(goal.eaten(1, List.of(1.0, 1.4))).extracting(Nutrition::energyKcal).containsExactly(700.0);
+        assertThat(goal.eaten(1, MealType.DINNER, List.of(1.0, 1.4))).extracting(Nutrition::energyKcal).containsExactly(700.0);
         assertThat(goal.dayGoals()).hasSize(1);
     }
 
@@ -123,8 +123,8 @@ class NutritionGoalTests {
 
     private static MealPlan plan(List<RecipeMatch> dinners, NutritionGoal goal, double nutritionCost) {
         List<Product> products = List.of(product("ryż", true), product("feta", false));
-        return new MealPlanner(0.2, nutritionCost, 1).plan(new PlanRequest(1, 2, Map.of(MealType.DINNER, dinners),
-                Store.LIDL, products, List.of(), List.of(), goal, Map.of())).orElseThrow();
+        return new MealPlanner(0.2, nutritionCost, 1, 1).plan(new PlanRequest(1, 2, Map.of(MealType.DINNER, dinners),
+                Store.LIDL, products, products, List.of(), List.of(), goal, Map.of())).orElseThrow();
     }
 
     /** Przepis na 2 porcje, po 100 g składnika na porcję. */

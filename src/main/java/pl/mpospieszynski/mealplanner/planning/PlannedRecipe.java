@@ -13,10 +13,12 @@ import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.Recipe;
 import pl.mpospieszynski.mealplanner.catalog.RecipeIngredient;
 import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
+import pl.mpospieszynski.mealplanner.catalog.Unit;
 
 /**
  * Przepis z ilościami przeliczonymi na liczbę osób i części opakowań, np. 0,4 kostki fety.
  * {@code priced} to zużycie, które zmienia koszt planu: produkty nietrwałe i te z drugiego sklepu.
+ * {@code elsewhere} to składniki spoza katalogu, które użytkownik kupuje sam.
  * {@code index} jest wspólny dla wszystkich posiłków, a {@code ownCost} zależy od miejsca w wynikach dla posiłku
  * i oceny użytkownika. Dla lubianego dania może być ujemny.
  * {@code portions} to porcje kolejnych osób, np. 1,25 zwykłej, a {@code eaten} to wartości porcji osób z celem.
@@ -28,7 +30,8 @@ record PlannedRecipe(
         List<Double> portions,
         List<Nutrition> eaten,
         List<Usage> usages,
-        List<Usage> priced) {
+        List<Usage> priced,
+        List<Elsewhere> elsewhere) {
 
     /** Wody z kranu się nie kupuje. */
     private static final String TAP_WATER = "woda";
@@ -37,10 +40,18 @@ record PlannedRecipe(
     record Usage(int product, double packages, boolean durable, boolean limited, boolean fromSecondStore) {
     }
 
-    /** Zwraca pusty wynik, gdy brakuje produktu dla któregoś składnika albo ilości nie da się przeliczyć na opakowania. */
+    /** Ilość na wszystkie porcje, w jednostce z przepisu. */
+    record Elsewhere(String ingredient, Unit unit, double amount) {
+    }
+
+    /**
+     * Zwraca pusty wynik, gdy któryś składnik ma tylko inny sklep niż dostępne w prośbie.
+     * {@code elsewhereCost} podnosi koszt przepisu za każdy składnik, którego nie ma żaden sklep.
+     */
     static Optional<PlannedRecipe> of(
             int index,
             double ownCost,
+            double elsewhereCost,
             RecipeMatch match,
             MealType meal,
             PlanRequest request,
@@ -50,11 +61,17 @@ record PlannedRecipe(
         List<Double> portions = goal == null
                 ? Collections.nCopies(request.people(), 1.0)
                 : goal.portions(recipe.id(), meal);
-        List<Nutrition> eaten = goal == null ? List.of() : goal.eaten(recipe.id(), portions);
+        List<Nutrition> eaten = goal == null ? List.of() : goal.eaten(recipe.id(), meal, portions);
         double allPortions = portions.stream().mapToDouble(Double::doubleValue).sum();
         Map<Integer, Double> packages = new LinkedHashMap<>();
+        List<Elsewhere> elsewhere = new ArrayList<>();
         for (RecipeIngredient ingredient : recipe.ingredients()) {
             if (ingredient.name().equals(TAP_WATER)) {
+                continue;
+            }
+            if (!request.isInCatalogue(ingredient)) {
+                elsewhere.add(new Elsewhere(ingredient.name(), ingredient.unit(),
+                        ingredient.amount().doubleValue() * allPortions / recipe.servings()));
                 continue;
             }
             Integer number = productNumbers.get(ingredient.name());
@@ -77,6 +94,7 @@ record PlannedRecipe(
                     product.store() != request.mainStore()));
         });
         List<Usage> priced = usages.stream().filter(usage -> !usage.durable() || usage.fromSecondStore()).toList();
-        return Optional.of(new PlannedRecipe(index, ownCost, match, portions, eaten, usages, priced));
+        return Optional.of(new PlannedRecipe(
+                index, ownCost + elsewhereCost * elsewhere.size(), match, portions, eaten, usages, priced, elsewhere));
     }
 }

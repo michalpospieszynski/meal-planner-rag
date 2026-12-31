@@ -160,6 +160,24 @@ class PlanApiTests {
     }
 
     @Test
+    void ingredientOutsideCatalogueDoesNotHideRecipe() {
+        jdbcClient.sql("insert into ingredient (name) values ('jarmuż')").update();
+        save("Jarmuż z ryżem", Set.of(MealType.DINNER), "jarmuż", "ryż");
+        String dinner = "\"days\": 1, \"people\": 2, \"meals\": [\"DINNER\"]";
+
+        assertThat(plan(dinner)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {
+                  "secondStore": null,
+                  "shoppingList": [{"product": {"ingredient": "ryż"}}],
+                  "buyElsewhere": [{"ingredient": "jarmuż", "amount": 100, "unit": "GRAM"}],
+                  "nutrition": [{"people": null}]
+                }
+                """);
+        // Alergeny jarmużu nie są znane, więc wykluczenie dowolnego nadal odrzuca przepis.
+        assertThat(plan(dinner + ", \"withoutAllergens\": [\"MILK\"]")).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    @Test
     void singleStoreIsPreferredEvenWithMoreLeftovers() {
         // Feta z Lidla i tofu z Biedronki nie zostawiłyby resztek.
         product("tofu", "BIEDRONKA", 100, false);

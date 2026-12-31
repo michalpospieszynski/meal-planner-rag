@@ -13,7 +13,8 @@ import pl.mpospieszynski.mealplanner.catalog.RecipeNutrition;
  * Cele dzienne osób i wartości porcji przepisów, z kluczem id. Wszyscy jedzą te same dania, ale każdy swoją porcję.
  * Każdy posiłek ma stałą część celu, więc plan samych kolacji nie próbuje zmieścić w nich całego dnia. Porcja rośnie lub
  * maleje do energii swojego posiłku, w granicach, w których danie nadal da się zjeść. Osoba bez celu ({@code null})
- * i przepis o nieznanych wartościach zostają przy zwykłej porcji, a nieznane wartości liczą się jak zero.
+ * i przepis o nieznanych wartościach zostają przy zwykłej porcji. Przyjmujemy, że nieznane danie dokładnie wypełnia cel
+ * swojego posiłku. Zero ukrywałoby takie dania i kazałoby resztę dnia zjeść na zapas.
  */
 record NutritionGoal(List<NutritionTarget> targets, Set<MealType> meals, Map<Long, RecipeNutrition> recipes) {
 
@@ -64,12 +65,19 @@ record NutritionGoal(List<NutritionTarget> targets, Set<MealType> meals, Map<Lon
     }
 
     /** Wartości porcji osób z celem, w kolejności z {@link #dayGoals}. */
-    List<Nutrition> eaten(long recipeId, List<Double> portions) {
-        Nutrition perServing = perServing(recipeId);
+    List<Nutrition> eaten(long recipeId, MealType meal, List<Double> portions) {
+        RecipeNutrition nutrition = recipes.get(recipeId);
+        if (nutrition == null || nutrition.perServing() == null) {
+            return targets.stream().filter(Objects::nonNull).map(target -> partOf(target, share(meal))).toList();
+        }
         return IntStream.range(0, targets.size())
                 .filter(person -> targets.get(person) != null)
-                .mapToObj(person -> perServing.times(portions.get(person)))
+                .mapToObj(person -> nutrition.perServing().times(portions.get(person)))
                 .toList();
+    }
+
+    private static Nutrition partOf(NutritionTarget target, double share) {
+        return new Nutrition(target.energyKcal() * share, target.protein() * share, 0, 0, target.fibre() * share);
     }
 
     /** Policzony raz na plan, bo algorytm sprawdza odchylenie miliony razy. */
