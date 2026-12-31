@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import com.sun.net.httpserver.HttpServer;
+import io.micrometer.observation.ObservationRegistry;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -51,7 +52,7 @@ class AnthropicIngredientRecognizerTests {
                 .apiKey("klucz-testowy")
                 .baseUrl("http://127.0.0.1:" + server.getAddress().getPort())
                 .maxRetries(0)
-                .build());
+                .build(), ObservationRegistry.NOOP);
     }
 
     @AfterEach

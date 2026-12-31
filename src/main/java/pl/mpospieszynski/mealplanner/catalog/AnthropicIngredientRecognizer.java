@@ -1,6 +1,7 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
 import com.anthropic.errors.AnthropicException;
+import io.micrometer.observation.ObservationRegistry;
 import java.util.List;
 import org.springframework.ai.anthropic.AnthropicChatModel;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
@@ -31,8 +32,12 @@ class AnthropicIngredientRecognizer implements IngredientRecognizer {
     private final ChatClient chatClient;
     private final String model;
 
-    AnthropicIngredientRecognizer(AnthropicChatOptions options) {
-        this.chatClient = ChatClient.create(AnthropicChatModel.builder().options(options).build());
+    /** {@code observationRegistry} zlicza czas i tokeny, bo pytania są płatne. */
+    AnthropicIngredientRecognizer(AnthropicChatOptions options, ObservationRegistry observationRegistry) {
+        this.chatClient = ChatClient.create(AnthropicChatModel.builder()
+                .options(options)
+                .observationRegistry(observationRegistry)
+                .build());
         this.model = options.getModel();
     }
 
