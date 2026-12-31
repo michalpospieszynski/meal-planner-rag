@@ -83,7 +83,8 @@ flowchart LR
 - **Dane użytkownika oddziela SQL.** Wyszukiwanie, plan, wymiana, opis i odczyt po ID zwracają tylko przepisy wspólne
   i własne użytkownika. Cudzy przepis zachowuje się jak nieistniejący (404), także dla administratora. Identyfikator
   użytkownika pochodzi z sesji i jest osobnym parametrem, a nie częścią filtra, który powstaje z parametrów adresu.
-  Przepisy wspólne dodaje tylko import. Słownik składników jest wspólny, więc nazwę nowego składnika widzą wszyscy.
+  Przepisy wspólne dodaje tylko import. Słownik składników jest wspólny, więc nazwę nowego składnika widzą wszyscy,
+  ale alergeny, grupy i odmiany zmienia tylko administrator, bo błąd ukryłby alergen przed każdym.
 
 ## Spring AI 2.1: co jest, co piszemy
 | Element | Źródło |

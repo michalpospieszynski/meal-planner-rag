@@ -38,6 +38,13 @@ Tego profilu wymagają też skrypty pomiarowe `evaluation/*/run.py`, które łą
 Rejestrując się hasłem, administrator musi najpierw kliknąć link z wiadomości od Auth0 i zalogować się ponownie.
 Wcześniej jego konto też czeka na zatwierdzenie.
 
+### Gdy coś nie działa
+- **`Could not resolve placeholder 'MEALPLANNER_...'`**: program uruchomiony przed ustawieniem zmiennych ich nie widzi.
+  Zamknij IntelliJ całkowicie (File > Exit, nie samo okno projektu) i otwórz ponownie. To samo dotyczy otwartych terminali.
+- **`Callback URL mismatch`**: w Allowed Callback URLs w Auth0 brakuje dokładnie
+  `http://localhost:8080/login/oauth2/code/auth0` albo zmiany nie zapisano przyciskiem Save Changes. Liczy się też
+  port i `http`. Ten sam błąd pojawi się, gdy otworzysz stronę przez `127.0.0.1`.
+
 ## Zatwierdzanie kont
 Administrator widzi u góry strony przycisk „Konta” z liczbą czekających osób. Może zatwierdzić konto, odrzucić je
 albo później odebrać dostęp; zmiana działa od razu. Powiadomień nie ma. Przy koncie z niepotwierdzonym adresem strona

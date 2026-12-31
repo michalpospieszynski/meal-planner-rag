@@ -2,6 +2,18 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 6.3, składniki zmienia administrator
+
+### Zrobione
+- alergeny, grupy i odmiany składnika oraz rozpoznawanie składników tylko dla administratora; listę czytają wszyscy zatwierdzeni
+- `docs/logowanie.md`: dwa błędy z pierwszej konfiguracji Auth0 i ich przyczyny
+
+### Otwarte
+- Auth0 odrzuca adres powrotu, autor poprawia ustawienie aplikacji w Auth0
+
+### Następny krok
+6.4: zgoda na dane o alergiach, zapisane preferencje, usuwanie konta z danymi.
+
 ## 2026-12-31: krok 6.2, własne przepisy
 
 ### Zrobione

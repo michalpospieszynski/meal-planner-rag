@@ -93,7 +93,7 @@ Przed 5b.4 i kontami, żeby autor mógł sam wypróbować to, co już działa.
 - [x] 6.1b: ekran administratora: zatwierdzenie, odrzucenie i odebranie dostępu
 - [x] 6.2: właściciel przepisu, filtr użytkownika w każdym zapytaniu o przepisy
 - [ ] zapisane preferencje, widoczne tylko dla właściciela
-- [ ] zmiana alergenów i odmian składnika tylko dla uprawnionych osób
+- [x] 6.3: zmiana alergenów, grup i odmian składnika oraz rozpoznawanie składników tylko dla administratora
 - [ ] zgoda na dane o alergiach, usuwanie konta z danymi
 - [ ] ocena dania na plus lub minus i częstsze proponowanie lubianych (życzenie autora; sposób działania: `zalozenia.md`, decyzja 15)
 

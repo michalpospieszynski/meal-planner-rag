@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Listę czyta każdy zatwierdzony użytkownik, a zmienia tylko administrator: pilnuje tego konfiguracja dostępu. */
 @RestController
 @RequestMapping("/api/ingredients")
 class IngredientController {
