@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
@@ -16,9 +17,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import pl.mpospieszynski.mealplanner.catalog.IngredientService;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.Nutrition;
+import pl.mpospieszynski.mealplanner.catalog.NutritionService;
 import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.ProductService;
 import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
+import pl.mpospieszynski.mealplanner.catalog.RecipeNutrition;
 import pl.mpospieszynski.mealplanner.catalog.RecipeService;
 import pl.mpospieszynski.mealplanner.catalog.Store;
 
@@ -31,16 +35,19 @@ class PlanService {
     private final RecipeService recipeService;
     private final IngredientService ingredientService;
     private final ProductService productService;
+    private final NutritionService nutritionService;
     private final MealPlanner mealPlanner;
 
     PlanService(
             RecipeService recipeService,
             IngredientService ingredientService,
             ProductService productService,
+            NutritionService nutritionService,
             MealPlanner mealPlanner) {
         this.recipeService = recipeService;
         this.ingredientService = ingredientService;
         this.productService = productService;
+        this.nutritionService = nutritionService;
         this.mealPlanner = mealPlanner;
     }
 
@@ -127,7 +134,7 @@ class PlanService {
         for (Store main : mainStores) {
             mealPlanner.plan(new PlanRequest(
                             request.days(), request.people(), candidates, main, products.get(main), pantry, kept))
-                    .ifPresent(plan -> plans.add(new StorePlan(main, null, plan)));
+                    .ifPresent(plan -> plans.add(new StorePlan(main, null, plan, null)));
         }
         if (plans.isEmpty()) {
             for (Store main : mainStores) {
@@ -136,12 +143,32 @@ class PlanService {
                         List<Product> available = withMissing(products.get(main), secondProducts);
                         mealPlanner.plan(new PlanRequest(
                                         request.days(), request.people(), candidates, main, available, pantry, kept))
-                                .ifPresent(plan -> plans.add(new StorePlan(main, second, plan)));
+                                .ifPresent(plan -> plans.add(new StorePlan(main, second, plan, null)));
                     }
                 });
             }
         }
-        return plans.stream().min(Comparator.comparingDouble(result -> result.plan().cost()));
+        return plans.stream()
+                .min(Comparator.comparingDouble(result -> result.plan().cost()))
+                .map(best -> new StorePlan(best.store(), best.secondStore(), best.plan(), nutrition(best.plan())));
+    }
+
+    private List<DayNutrition> nutrition(MealPlan plan) {
+        Map<Long, RecipeNutrition> byRecipe =
+                nutritionService.calculate(plan.meals().stream().map(MealPlan.Meal::recipe).toList());
+        Map<Integer, Map<MealType, RecipeNutrition>> byDay = new TreeMap<>();
+        plan.meals().forEach(meal -> byDay.computeIfAbsent(meal.day(), day -> new EnumMap<>(MealType.class))
+                .put(meal.type(), byRecipe.get(meal.recipe().id())));
+        List<DayNutrition> days = new ArrayList<>();
+        byDay.forEach((day, meals) -> {
+            boolean complete = meals.values().stream().allMatch(meal -> meal.perServing() != null);
+            Nutrition total = complete
+                    ? meals.values().stream().map(RecipeNutrition::perServing).reduce(Nutrition.ZERO, Nutrition::plus).rounded()
+                    : null;
+            meals.replaceAll((type, meal) -> meal.rounded());
+            days.add(new DayNutrition(day, total, meals));
+        });
+        return days;
     }
 
     /** Produkty głównego sklepu i te z drugiego, których w głównym nie ma. */

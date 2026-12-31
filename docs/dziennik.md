@@ -2,6 +2,20 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5b.2, wartości przepisu i dnia planu
+
+### Zrobione
+- tabela `ingredient_nutrition` i import `data/nutrition.json`
+- `GET /api/recipes/{id}/nutrition` oraz `nutrition` w planie i po wymianie posiłku
+- pomiar wyjściowy: mediana dnia to 1441 kcal i 75 g białka na osobę
+
+### Do decyzji przed 5b.3
+- trzy porcje dziennie rzadko dają 2000 kcal, więc trzeba wybrać: porcja dopasowana do celu osoby
+  albo sam dobór dań przy stałej porcji
+
+### Następny krok
+5b.3: dzienny cel jako koszt w algorytmie.
+
 ## 2026-12-31: krok 5b.1, dane o wartościach odżywczych
 
 ### Ustalone przez autora

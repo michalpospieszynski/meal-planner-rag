@@ -7,3 +7,4 @@ mealplanner:
   import-file: data/recipes.json
   import-ingredients-file: data/ingredients.json
   import-products-file: data/products.json
+  import-nutrition-file: data/nutrition.json

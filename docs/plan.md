@@ -72,7 +72,7 @@ na zbiorze testowym, a procent resztek jest zmierzony.
 ## Etap 5b. Wartości odżywcze
 To szacunki, a nie porada dietetyczna.
 - [x] 5b.1 źródło danych: USDA FoodData Central (CC0), dwa składniki z etykiet; dopasowanie w `data/nutrition.json`
-- [ ] 5b.2 kalorie, białko, tłuszcze, węglowodany i błonnik na 100 g składnika, dla przepisu i dla dnia planu na osobę
+- [x] 5b.2 kalorie, białko, tłuszcze, węglowodany i błonnik na 100 g składnika, dla przepisu i dla dnia planu na osobę
 - [ ] 5b.3 cel dzienny jako kolejny koszt w algorytmie; pomiar, ile resztek kosztuje lepsze zbilansowanie
 - [ ] 5b.4 wybrane witaminy i składniki mineralne, tylko informacyjnie
 
