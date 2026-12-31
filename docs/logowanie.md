@@ -14,7 +14,7 @@ Tego profilu wymagają też skrypty pomiarowe `evaluation/*/run.py`, które łą
 ## Auth0
 1. Załóż konto na https://auth0.com. Przy tworzeniu dzierżawy (tenant) wybierz region Europe. Nazwy nie da się później zmienić.
 2. Applications > Create Application > **Regular Web Application**.
-3. W zakładce Settings aplikacji wpisz i zapisz:
+3. W zakładce **URLs** aplikacji (dawniej były w Settings) wpisz i zapisz przyciskiem Save:
    - Allowed Callback URLs: `http://localhost:8080/login/oauth2/code/auth0`
    - Allowed Logout URLs: `http://localhost:8080/`
 4. W zakładce Connections aplikacji włącz bazę z hasłami (Username-Password-Authentication) i Google (google-oauth2).
@@ -42,7 +42,7 @@ Wcześniej jego konto też czeka na zatwierdzenie.
 - **`Could not resolve placeholder 'MEALPLANNER_...'`**: program uruchomiony przed ustawieniem zmiennych ich nie widzi.
   Zamknij IntelliJ całkowicie (File > Exit, nie samo okno projektu) i otwórz ponownie. To samo dotyczy otwartych terminali.
 - **`Callback URL mismatch`**: w Allowed Callback URLs w Auth0 brakuje dokładnie
-  `http://localhost:8080/login/oauth2/code/auth0` albo zmiany nie zapisano przyciskiem Save Changes. Liczy się też
+  `http://localhost:8080/login/oauth2/code/auth0` albo zmiany nie zapisano przyciskiem Save (zakładka URLs). Liczy się też
   port i `http`. Ten sam błąd pojawi się, gdy otworzysz stronę przez `127.0.0.1`.
 
 ## Zatwierdzanie kont

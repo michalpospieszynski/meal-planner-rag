@@ -7,8 +7,11 @@ import pl.mpospieszynski.mealplanner.catalog.Diet;
 import pl.mpospieszynski.mealplanner.catalog.FoodGroup;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
 
-/** Jak zrozumieliśmy prośbę i o co trzeba jeszcze zapytać użytkownika. */
-record Interpretation(PlanInput request, List<Question> questions) {
+/**
+ * Jak zrozumieliśmy prośbę i o co trzeba jeszcze zapytać użytkownika.
+ * {@code usedPreferences} mówi, że {@code request} zawiera też coś z zapisanych preferencji.
+ */
+record Interpretation(PlanInput request, List<Question> questions, boolean usedPreferences) {
 
     /** Ma te same pola co {@code POST /api/plans}, więc po sprawdzeniu przez użytkownika można go tam wysłać. */
     record PlanInput(

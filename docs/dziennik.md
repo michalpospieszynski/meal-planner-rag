@@ -2,6 +2,23 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 6.4a, preferencje i zgoda
+
+### Zrobione
+- preferencje przy koncie (V19, `/api/preferences`, przycisk „Preferencje” na stronie): osoby, dieta, wykluczenia, alergeny
+- alergeny tylko po osobnej zgodzie, której pilnuje też baza; wycofanie zgody je usuwa
+- kod dodaje preferencje do odczytanej prośby: wykluczenia się sumują, zostaje ostrzejsza dieta, a liczba osób z prośby
+  jest ważniejsza od zapisanej; użytkownik widzi całość w formularzu i może ją zmienić
+- odczyt 40 próśb bez zmian: 38/40 w pełni poprawnych
+- Auth0: adresy powrotu i wylogowania zapisane w zakładce URLs, strona logowania już się pokazuje
+
+### Otwarte
+- pełne logowanie przez Auth0 (wpisanie hasła i powrót do aplikacji) sprawdza autor
+- informacja o przekazywaniu treści dostawcy modelu, potrzebna przed włączeniem płatnego modelu dla użytkowników
+
+### Następny krok
+6.4b: usuwanie konta z danymi.
+
 ## 2026-12-31: krok 6.3, składniki zmienia administrator
 
 ### Zrobione
