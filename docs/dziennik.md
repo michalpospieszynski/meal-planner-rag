@@ -10,10 +10,10 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 ### Zrobione
 - agent z kroku 2.4 działa w tle po szacowaniu; połączenie wymaga tych samych alergenów i grup w szacunku
 - pomiar Haiku: 1-4 błędne połączenia na 280 nazw, więc zostaje Opus
+- pomiar Opusa na 141 nowych nazwach z całym słownikiem: 0 błędnych połączeń, odmiany 64/65, koszt 1,17 USD
 - PR 75 wdrożony
 
 ### Otwarte
-- Opus niezmierzony na nowych zbiorach, szacowany koszt około 1 USD, do decyzji autora
 - „ziarenka wanilii” nie dostały szacunku, próby są powtarzane
 
 ## 2026-12-31: krok 8.5, szacowanie braków w przepisie

@@ -507,7 +507,8 @@ Nazwy i odpowiedzi ułożył Claude przed pomiarem, autor ich jeszcze nie sprawd
 - żadna wersja nie spełniła progu 0 błędnych połączeń, więc polecenie zostaje pierwotne, a modelem jest nadal Opus
 - z pierwotnym poleceniem błąd był za każdym razem ten sam: „pomidorki koktajlowe” połączone z „pomidorem”. We wcześniejszym
   pomiarze trzech zbiorów (225 nazw) go nie było
-- Opusa nie zmierzono na nowych zbiorach ani z całym słownikiem w poleceniu
+- Opus 5.6 na dwóch nowych zbiorach, z całym słownikiem i pierwotnym poleceniem (jeden pomiar): odmiany 64/65, nowe 73/76,
+  **0 błędnych połączeń**, 4 niepewne; koszt 1,17 USD, czyli około 0,008 USD za nazwę
 - koszt pięciu pełnych pomiarów i jednego częściowego: około 0,32 USD
 
 ### Wstępna próba Sonneta 5.6 i Opusa 5.6 (2026-12-30)
