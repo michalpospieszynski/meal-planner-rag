@@ -105,13 +105,36 @@ class SwapApiTests {
                 {
                   "nutrition": [
                     {"day": 1, "perPerson": null,
-                     "meals": {"DINNER": {"perServing": null, "missingIngredients": ["ryż", "feta"]}}},
+                     "meals": {"DINNER": {"perPerson": null, "missingIngredients": ["ryż", "feta"]}}},
                     {"day": 2,
                      "perPerson": {"energyKcal": 13.0, "protein": 0.5, "fat": 0.1, "carbohydrates": 3.0, "fibre": 0.3},
-                     "meals": {"DINNER": {"perServing": {"energyKcal": 13.0}, "missingIngredients": []}}}
+                     "meals": {"DINNER": {"perPerson": {"energyKcal": 13.0}, "missingIngredients": []}}}
                   ]
                 }
                 """);
+    }
+
+    /** Kolacja to 35% z 1000 kcal, a zwykła porcja sałatki ma 280 kcal, więc rośnie do 1,25. */
+    @Test
+    void targetScalesPortionsShoppingAndNutrition() {
+        jdbcClient.sql("""
+                insert into ingredient_nutrition
+                    (ingredient_id, energy_kcal, protein, fat, carbohydrates, fibre, source, source_id)
+                select id, 560, 10, 0, 0, 0, 'USDA', '1' from ingredient where name = 'dynia'
+                """).update();
+        save("Zupa z dyni", "dynia");
+
+        assertThat(swap("LIDL", "\"target\": {\"energyKcal\": 1000},", risotto, salad))
+                .hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {
+                  "meals": [{"day": 1, "portion": 1.25}, {"day": 2, "portion": 1.25}],
+                  "shoppingList": [{"product": {"ingredient": "dynia"}, "packages": 2}],
+                  "leftovers": [{"ingredient": "dynia", "amount": 150}],
+                  "nutrition": [{"day": 1, "perPerson": {"energyKcal": 350.0, "protein": 6.3}}, {"day": 2}]
+                }
+                """);
+        assertThat(swap("LIDL", "\"target\": {\"energyKcal\": 100},", risotto, salad)).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(swap("LIDL", "\"target\": {\"protein\": 100},", risotto, salad)).hasStatus(HttpStatus.BAD_REQUEST);
     }
 
     @Test

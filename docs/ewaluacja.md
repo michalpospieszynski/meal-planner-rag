@@ -77,6 +77,28 @@ Trzy zapytania nie mają planu na całe dni.
 
 Resztki, dopasowanie i naruszenia są takie same jak w kroku 5.7, bo wybór dań się nie zmienił.
 
+Cel 2000 kcal na osobę (krok 5b.3, 2026-12-31), zapytania `dev`; dni tylko z planów całodziennych (48):
+
+| Waga celu | Resztki | Odsetek resztek | Dopasowanie | Średnie odchylenie energii | Dni w granicach 10% | Minimum białka | Minimum błonnika |
+|---|---|---|---|---|---|---|---|
+| bez celu | 7,18 | 37,6% | 0,592 | 27,6% | 10% | 75% | 52% |
+| 0 (tylko porcje) | 8,08 | 36,6% | 0,567 | 12,8% | 60% | 92% | 71% |
+| 1 | 8,12 | 35,5% | 0,620 | 11,4% | 60% | 96% | 92% |
+| 2 | 8,47 | 36,1% | 0,560 | 10,2% | 62% | 98% | 92% |
+| **5** | 8,63 | 35,7% | 0,557 | 8,8% | 69% | 98% | 96% |
+| 10 | 8,80 | 35,6% | 0,495 | 4,1% | 90% | 100% | 96% |
+
+- wybrane na `dev`: 5. Waga 10 trafia w energię dokładniej, ale traci dopasowanie do zapytania, a same wartości odżywcze
+  są przybliżone, więc tak dokładne trafienie niewiele znaczy
+- cel kosztuje 1,45 opakowania resztek na plan; odsetek resztek nie rośnie, bo kupujemy więcej
+- na `test` przy wadze 5: resztki 8,08 (34,6%), dopasowanie 0,578, odchylenie energii 7,7%, 72% dni w granicach 10%
+- zapytań jest mało (26 na `dev`), więc różnice dopasowania między sąsiednimi wagami mogą być przypadkowe
+- naruszeń ograniczeń, podziałów na dwa sklepy i powtórzeń: 0 w każdym wariancie
+- wysokich celów trzy posiłki nie dosięgną: przy 2800 kcal trzy dni jednej próby miały od 2118 do 2491 kcal
+- plan na 3 dni z celem powstaje w około 1,0-1,3 s, na 7 dni w około 2,1-2,3 s, prawie tak jak bez celu (jedno zapytanie)
+
+Uruchomienie z celem: `python evaluation/planning/run.py http://127.0.0.1:8080 2000`.
+
 Pierwszy pomiar odsetka resztek (krok 5.4, 2026-12-31, waga 0,2): 37,6% na `dev` i 35,3% na `test`. To niezużyta część
 wszystkich kupionych opakowań produktów nietrwałych, bez zapasów z domu. Docelowo liczymy go w złotówkach, gdy będą ceny.
 

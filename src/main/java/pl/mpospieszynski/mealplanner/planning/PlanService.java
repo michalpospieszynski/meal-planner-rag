@@ -130,10 +130,11 @@ class PlanService {
             products.put(store, productService.findByStore(store));
         }
 
+        NutritionGoal goal = goal(request, candidates);
         List<StorePlan> plans = new ArrayList<>();
         for (Store main : mainStores) {
             mealPlanner.plan(new PlanRequest(
-                            request.days(), request.people(), candidates, main, products.get(main), pantry, kept))
+                            request.days(), request.people(), candidates, main, products.get(main), pantry, kept, goal))
                     .ifPresent(plan -> plans.add(new StorePlan(main, null, plan, null)));
         }
         if (plans.isEmpty()) {
@@ -142,7 +143,7 @@ class PlanService {
                     if (main != second) {
                         List<Product> available = withMissing(products.get(main), secondProducts);
                         mealPlanner.plan(new PlanRequest(
-                                        request.days(), request.people(), candidates, main, available, pantry, kept))
+                                        request.days(), request.people(), candidates, main, available, pantry, kept, goal))
                                 .ifPresent(plan -> plans.add(new StorePlan(main, second, plan, null)));
                     }
                 });
@@ -153,20 +154,33 @@ class PlanService {
                 .map(best -> new StorePlan(best.store(), best.secondStore(), best.plan(), nutrition(best.plan())));
     }
 
+    private NutritionGoal goal(NewPlan request, Map<MealType, List<RecipeMatch>> candidates) {
+        if (request.target() == null) {
+            return null;
+        }
+        return new NutritionGoal(request.target(), nutritionService.calculate(candidates.values().stream()
+                .flatMap(List::stream)
+                .map(RecipeMatch::recipe)
+                .toList()));
+    }
+
     private List<DayNutrition> nutrition(MealPlan plan) {
         Map<Long, RecipeNutrition> byRecipe =
                 nutritionService.calculate(plan.meals().stream().map(MealPlan.Meal::recipe).toList());
-        Map<Integer, Map<MealType, RecipeNutrition>> byDay = new TreeMap<>();
-        plan.meals().forEach(meal -> byDay.computeIfAbsent(meal.day(), day -> new EnumMap<>(MealType.class))
-                .put(meal.type(), byRecipe.get(meal.recipe().id())));
+        Map<Integer, List<MealPlan.Meal>> byDay =
+                plan.meals().stream().collect(Collectors.groupingBy(MealPlan.Meal::day, TreeMap::new, Collectors.toList()));
         List<DayNutrition> days = new ArrayList<>();
-        byDay.forEach((day, meals) -> {
-            boolean complete = meals.values().stream().allMatch(meal -> meal.perServing() != null);
-            Nutrition total = complete
-                    ? meals.values().stream().map(RecipeNutrition::perServing).reduce(Nutrition.ZERO, Nutrition::plus).rounded()
-                    : null;
-            meals.replaceAll((type, meal) -> meal.rounded());
-            days.add(new DayNutrition(day, total, meals));
+        byDay.forEach((day, planned) -> {
+            Map<MealType, DayNutrition.Meal> meals = new EnumMap<>(MealType.class);
+            Nutrition total = Nutrition.ZERO;
+            for (MealPlan.Meal meal : planned) {
+                RecipeNutrition recipe = byRecipe.get(meal.recipe().id());
+                Nutrition eaten = recipe.perServing() == null ? null : recipe.perServing().times(meal.portion());
+                meals.put(meal.type(),
+                        new DayNutrition.Meal(eaten == null ? null : eaten.rounded(), recipe.missingIngredients()));
+                total = total == null || eaten == null ? null : total.plus(eaten);
+            }
+            days.add(new DayNutrition(day, total == null ? null : total.rounded(), meals));
         });
         return days;
     }

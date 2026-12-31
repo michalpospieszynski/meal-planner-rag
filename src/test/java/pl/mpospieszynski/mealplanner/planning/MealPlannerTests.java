@@ -23,7 +23,7 @@ import pl.mpospieszynski.mealplanner.catalog.Unit;
 
 class MealPlannerTests {
 
-    private final MealPlanner planner = new MealPlanner(0);
+    private final MealPlanner planner = new MealPlanner(0, 2);
 
     @Test
     void prefersRecipesThatUseUpWholePackages() {
@@ -162,8 +162,8 @@ class MealPlannerTests {
         Recipe second = recipe(2, 2, grams("feta", 200));
         PlanRequest request = request(1, 2, List.of(best, second), perishable("feta", 200));
 
-        MealPlan cheap = new MealPlanner(0.2).plan(request).orElseThrow();
-        MealPlan matching = new MealPlanner(0.3).plan(request).orElseThrow();
+        MealPlan cheap = new MealPlanner(0.2, 2).plan(request).orElseThrow();
+        MealPlan matching = new MealPlanner(0.3, 2).plan(request).orElseThrow();
 
         assertThat(ids(cheap)).containsExactly(2L);
         assertThat(cheap.cost()).isEqualTo(0.2, within(1e-9));
@@ -177,7 +177,7 @@ class MealPlannerTests {
         Recipe first = recipe(1, 2, grams("ryż", 100));
         Recipe second = recipe(2, 2, grams("ryż", 100));
 
-        MealPlan plan = new MealPlanner(0.1).plan(new PlanRequest(1, 2,
+        MealPlan plan = new MealPlanner(0.1, 2).plan(new PlanRequest(1, 2,
                 Map.of(MealType.LUNCH, certain(List.of(second, first)), MealType.DINNER, certain(List.of(first, second))),
                 Store.LIDL, List.of(durable("ryż", 1000)), List.of(), List.of())).orElseThrow();
 
