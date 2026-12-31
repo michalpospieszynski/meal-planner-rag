@@ -1,6 +1,8 @@
 package pl.mpospieszynski.mealplanner.account;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oidcLogin;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
@@ -20,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.OidcLoginRequestPostProcessor;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.web.context.WebApplicationContext;
 import pl.mpospieszynski.mealplanner.TestcontainersConfiguration;
@@ -47,6 +50,9 @@ class SecurityTests {
 
     @Autowired
     private JdbcClient jdbcClient;
+
+    @MockitoBean
+    private AccountNotifier accountNotifier;
 
     private MockMvcTester mvc;
 
@@ -84,6 +90,17 @@ class SecurityTests {
                 """);
         assertThat(mvc.get().uri("/api/ingredients").with(login(user))).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(mvc.post().uri("/api/plans").with(login(user)).with(csrf())).hasStatus(HttpStatus.FORBIDDEN);
+    }
+
+    @Test
+    void administratorHearsOnlyAboutNewWaitingAccounts() {
+        OidcUser user = TestcontainersConfiguration.user("1", "ola@example.com", true);
+        accountService.signIn(user);
+        accountService.signIn(user);
+        accountService.signIn(TestcontainersConfiguration.user("2", TestcontainersConfiguration.ADMIN_EMAIL, true));
+
+        verify(accountNotifier).accountIsWaiting("Osoba 1", "ola@example.com", true);
+        verifyNoMoreInteractions(accountNotifier);
     }
 
     /** Ta sama sesja: status sprawdzamy przy każdym żądaniu, a ponowne logowanie go nie zmienia. */

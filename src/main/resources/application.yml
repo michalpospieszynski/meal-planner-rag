@@ -38,6 +38,12 @@ mealplanner:
     api-key: ${MEALPLANNER_ANTHROPIC_API_KEY:}
   # Konto z tym potwierdzonym adresem jest zatwierdzone od razu. Pusty: nikt.
   admin-email: ""
+  # E-mail do administratora o nowym koncie, które czeka na zatwierdzenie. Bez klucza Resend nic nie wychodzi.
+  notifications:
+    resend-api-key: ${MEALPLANNER_RESEND_API_KEY:}
+    from: Meal Planner <meal-planner@mpospieszynski.pl>
+    # Adres strony podany w wiadomości.
+    page-url: http://localhost:8080
   search:
     # vector: podobne znaczenie, full-text: te same słowa, także odmienione, hybrid: oba naraz.
     mode: vector

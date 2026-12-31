@@ -9,21 +9,31 @@ import org.springframework.stereotype.Service;
 public class AccountService {
 
     private final AccountRepository accountRepository;
+    private final AccountNotifier accountNotifier;
     private final String adminEmail;
 
-    AccountService(AccountRepository accountRepository, @Value("${mealplanner.admin-email}") String adminEmail) {
+    AccountService(
+            AccountRepository accountRepository,
+            AccountNotifier accountNotifier,
+            @Value("${mealplanner.admin-email}") String adminEmail) {
         this.accountRepository = accountRepository;
+        this.accountNotifier = accountNotifier;
         this.adminEmail = adminEmail.strip();
     }
 
     /**
      * Zapisuje konto przy logowaniu. Konto administratora jest od razu zatwierdzone, ale tylko z potwierdzonym adresem,
-     * bo przy rejestracji hasłem każdy może wpisać cudzy.
+     * bo przy rejestracji hasłem każdy może wpisać cudzy. O nowym koncie, które czeka, administrator dostaje e-mail.
      */
     public void signIn(OidcUser user) {
-        accountRepository.save(
+        boolean emailVerified = Boolean.TRUE.equals(user.getEmailVerified());
+        boolean approved = hasAdminEmail(user);
+        boolean created = accountRepository.save(
                 user.getIssuer().toString(), user.getSubject(), user.getEmail(),
-                Boolean.TRUE.equals(user.getEmailVerified()), user.getFullName(), hasAdminEmail(user));
+                emailVerified, user.getFullName(), approved);
+        if (created && !approved) {
+            accountNotifier.accountIsWaiting(user.getFullName(), user.getEmail(), emailVerified);
+        }
     }
 
     boolean isAdmin(OidcUser user) {

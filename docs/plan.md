@@ -126,7 +126,7 @@ Gotowe, gdy: awaria rerankera obniża jakość, ale nie blokuje odpowiedzi.
 - [x] 10.1: obraz Dockera i ręcznie uruchamiane wdrożenie z GitHub Actions (ADR 0010)
 - [x] 10.1b: pierwsze wdrożenie i polityka prywatności
 - [x] 10.1c: Haiku 5.5 na serwerze zamiast gemmy, która nie mieści się w pamięci (ADR 0011)
-- [ ] 10.1d: e-mail do administratora, gdy nowe konto czeka na zatwierdzenie (życzenie autora)
+- [x] 10.1d: e-mail do administratora, gdy nowe konto czeka na zatwierdzenie (życzenie autora)
 - [ ] kopie bazy poza serwerem, monitoring i alerty
 
 Gotowe, gdy: aplikacja działa zdalnie po HTTPS, a baza została odtworzona z kopii na próbę.

@@ -14,9 +14,13 @@ class AccountRepository {
         this.jdbcClient = jdbcClient;
     }
 
-    /** Nowe konto czeka na zatwierdzenie, a istniejące zachowuje status, chyba że {@code approved}. */
-    void save(String issuer, String subject, String email, boolean emailVerified, String name, boolean approved) {
-        jdbcClient.sql("""
+    /**
+     * Nowe konto czeka na zatwierdzenie, a istniejące zachowuje status, chyba że {@code approved}.
+     *
+     * @return czy konto jest nowe
+     */
+    boolean save(String issuer, String subject, String email, boolean emailVerified, String name, boolean approved) {
+        return jdbcClient.sql("""
                         insert into app_user (issuer, subject, email, email_verified, name, status)
                         values (:issuer, :subject, :email, :emailVerified, :name,
                                 case when :approved then 'APPROVED' else 'PENDING' end)
@@ -25,6 +29,7 @@ class AccountRepository {
                             email_verified = excluded.email_verified,
                             name = excluded.name,
                             status = case when :approved then 'APPROVED' else app_user.status end
+                        returning old.id is null
                         """)
                 .param("issuer", issuer)
                 .param("subject", subject)
@@ -32,7 +37,8 @@ class AccountRepository {
                 .param("emailVerified", emailVerified)
                 .param("name", name)
                 .param("approved", approved)
-                .update();
+                .query(Boolean.class)
+                .single();
     }
 
     Optional<Account> find(String issuer, String subject) {

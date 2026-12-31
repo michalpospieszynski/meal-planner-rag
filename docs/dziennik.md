@@ -2,6 +2,21 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 10.1d, e-mail o nowym koncie
+
+### Zrobione
+- przy pierwszym logowaniu nowej osoby administrator dostaje e-mail przez API Resend, bez nowej zależności
+- awaria poczty nie blokuje logowania; konto i tak widać na liście „Konta”
+- polityka prywatności wymienia to powiadomienie
+
+### Otwarte
+- przed wdrożeniem autor tworzy w Resend osobny klucz tylko do wysyłki i zapisuje go w GitHubie jako sekret
+  `MEALPLANNER_RESEND_API_KEY`; bez niego wdrożenie się zatrzyma
+- prawdziwej wysyłki jeszcze nie sprawdzono
+
+### Następny krok
+Kopie bazy poza serwerem.
+
 ## 2026-12-31: krok 10.1c, Haiku na serwerze
 
 ### Ustalone przez autora
