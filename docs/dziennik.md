@@ -2,6 +2,17 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 4.2, RRF
+
+### Zrobione
+- tryb `hybrid` łączy oba wyszukiwania metodą RRF; przepisy z ostrzeżeniem zostają za pewnymi
+- wariant C: nDCG@10 na `test` 0,827 wobec 0,798 dla wektorów, ale na `dev` tyle samo (0,785)
+- domyślne zostaje wyszukiwanie wektorowe, bo wariant wybieramy na `dev`
+
+### Następny krok
+4.3: pierwszy reranker. Najpierw propozycja modelu i alternatyw, potem zgoda autora.
+Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
+
 ## 2026-12-31: krok 4.1b, diety i grupy składników
 
 ### Ustalone przez autora
@@ -10,11 +21,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 ### Zrobione
 - grupy składników i diety (wegetariańska, wegańska) jako filtr SQL; nDCG@10 na `test` wzrosło z 0,772 do 0,798
 - `foodGroups` 85 składników w `data/ingredients.json` przypisał Claude; obowiązują po sprawdzeniu przez autora w PR
-- kod 4.2 (RRF) czeka na lokalnej gałęzi `krok-4.2-rrf`: testy przechodzą, pomiaru jeszcze nie było
-
-### Następny krok
-4.2: przenieść gałąź na nowy `main`, zmierzyć wariant C i otworzyć PR.
-Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
 
 ## 2026-12-31: krok 4.1, filtry SQL
 

@@ -115,12 +115,28 @@ odczytał człowiek, więc wyniki zakładają bezbłędny odczyt. Filtr zmniejsz
 | Wariant | Recall@20 | nDCG@10 | MRR@10 | p95 | Koszt / zapytanie |
 |---|---|---|---|---|---|
 | A. tylko pełnotekstowe | 0,728 | 0,708 | 0,722 | 4 ms | 0 |
-| B. tylko wektorowe (`bge-m3`) | 0,855 | 0,798 | 0,846 | 31 ms | 0 |
-| C. hybrydowe + RRF | | | | | |
+| B. tylko wektorowe (`bge-m3`) | 0,855 | 0,798 | 0,846 | 26 ms | 0 |
+| C. hybrydowe + RRF | 0,864 | 0,827 | 0,873 | 28 ms | 0 |
 | D. C + reranker 1 | | | | | |
 | E. C + reranker 2 | | | | | |
 
 Puste wiersze czekają na pomiar. Jeśli reranking nie pomoże, też to raportujemy.
+
+### RRF (krok 4.2, 2026-12-31)
+Każde wyszukiwanie daje co najmniej 20 kandydatów, a przepis dostaje `1 / (60 + miejsce)` punktów z każdej listy.
+Stała 60 pochodzi z publikacji o RRF i nie była strojona.
+
+| nDCG@10 | A | B | C |
+|---|---|---|---|
+| `test` | 0,708 | 0,798 | 0,827 |
+| `dev` | 0,667 | 0,785 | 0,785 |
+
+- na `dev` C nie różni się od B: 0,000 (95-procentowy przedział od -0,014 do 0,015), Recall@20 jest identyczny
+- zmieniło się 5 z 26 zapytań: 3 na plus (największy zysk: "ciepła kolacja wegetariańska do 30 minut", 0,73 -> 0,86),
+  2 na minus ("makaron z warzywami, bezmięsny" 0,82 -> 0,72, "zupa krem na kolację" 0,90 -> 0,82)
+- C jest lepsze od A o 0,118 (od 0,049 do 0,208)
+- na `test` C jest wyżej o 0,029, ale wariant wybieramy na `dev`, więc domyślne zostaje B
+- zapytania nieprecyzyjne bez zmian (0,167), bo pełnotekstowe nic dla nich nie znajduje
 
 ### Diety i grupy składników (krok 4.1b, 2026-12-31)
 | nDCG@10 | A przed | A po | B przed | B po |

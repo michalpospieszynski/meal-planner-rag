@@ -1,0 +1,4 @@
+# Wariant do porównania: łączy wyniki wyszukiwania wektorowego i pełnotekstowego metodą RRF.
+mealplanner:
+  search:
+    mode: hybrid

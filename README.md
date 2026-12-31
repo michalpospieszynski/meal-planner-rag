@@ -48,20 +48,21 @@ Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/searc
 Tests (`./mvnw verify`) start their own temporary database, so they need Docker, but not Ollama.
 
 ## Results
-Baselines: full-text search with Polish stemming and vector search (`bge-m3`), measured on 2026-12-31 with 60 recipes and 18 held-out queries that have a matching recipe.
+Full-text search with Polish stemming, vector search (`bge-m3`) and both merged with RRF, measured on 2026-12-31 with 60 recipes and 18 held-out queries that have a matching recipe.
 
 | Variant | Recall@20 | nDCG@10 | MRR@10 | p95 latency |
 |---|---|---|---|---|
 | Full-text only, no filters | 0.672 | 0.595 | 0.601 | 3 ms |
 | Vector only, no filters | 0.831 | 0.622 | 0.612 | 32 ms |
 | Full-text + SQL filters | 0.728 | 0.708 | 0.722 | 4 ms |
-| Vector + SQL filters | 0.855 | 0.798 | 0.846 | 31 ms |
+| Vector + SQL filters | 0.855 | 0.798 | 0.846 | 26 ms |
+| Hybrid (RRF) + SQL filters | 0.864 | 0.827 | 0.873 | 28 ms |
 
 SQL filters reject recipes that break an allergen, ingredient, food group, diet, time or meal constraint. On the development queries the first filters raised nDCG@10 of vector search by 0.131 (95% bootstrap interval 0.065 to 0.208), and food groups and diets by another 0.046 (0.002 to 0.112). The constraints were read from the queries by hand, so these figures assume perfect extraction, which a model will have to do later.
 
-Vector search is the default. With filters, full-text search scores lower on the development queries (nDCG@10 -0.118, 95% interval -0.209 to -0.047) and finds nothing for vague requests, but it is faster because it needs no query embedding.
+Vector search is the default: hybrid search is ahead on the held-out queries but ties with it on the development queries (nDCG@10 difference 0.000, 95% interval -0.014 to 0.015), and variants are chosen on the development queries only. With filters, full-text search scores lower on the development queries (nDCG@10 -0.118, 95% interval -0.209 to -0.047) and finds nothing for vague requests, but it is faster because it needs no query embedding.
 
-With filtered vector search, simple queries (nDCG@10 0.973) and negations (0.948, up from 0.414 without filters) work well, but vague requests (0.167) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full reports: [full-text](evaluation/reports/full-text.md), [vector](evaluation/reports/vector-bge-m3.md).
+With filtered vector search, simple queries (nDCG@10 0.973) and negations (0.948, up from 0.414 without filters) work well, but vague requests (0.167) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full reports: [full-text](evaluation/reports/full-text.md), [vector](evaluation/reports/vector-bge-m3.md), [hybrid](evaluation/reports/hybrid-bge-m3.md).
 
 Replacing `bge-m3` with `qwen3-embedding:0.6b`, or adding ingredient names to the embedded text, made no difference beyond noise without filters (at most 0.010 nDCG@10 on the development queries), so the simplest variant stays.
 

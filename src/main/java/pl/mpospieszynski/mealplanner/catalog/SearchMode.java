@@ -5,5 +5,7 @@ public enum SearchMode {
     /** Podobne znaczenie: porównuje embeddingi. */
     VECTOR,
     /** Te same słowa, także odmienione. */
-    FULL_TEXT
+    FULL_TEXT,
+    /** Oba sposoby naraz, połączone metodą RRF. */
+    HYBRID
 }

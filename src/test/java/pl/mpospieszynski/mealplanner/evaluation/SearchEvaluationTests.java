@@ -90,8 +90,18 @@ class SearchEvaluationTests {
                 .run(new DefaultApplicationArguments());
 
         assertThat(Files.readString(directory.resolve("full-text.md")))
-                .contains("# Wyszukiwanie pełnotekstowe", "- szukane w: tytule, składnikach i opisie")
+                .contains("# Wyszukiwanie pełnotekstowe", "- słowa szukane w: tytule, składnikach i opisie")
                 .doesNotContain("test:1b", "embedding");
+    }
+
+    @Test
+    void savesHybridReportWithSettingsOfBothSearches() throws Exception {
+        new SearchEvaluationRunner(
+                evaluator, RECIPES, INGREDIENTS, QUERIES, directory, SearchMode.HYBRID, "test:1b", false, "")
+                .run(new DefaultApplicationArguments());
+
+        assertThat(Files.readString(directory.resolve("hybrid-test-1b.md")))
+                .contains("# Wyszukiwanie hybrydowe (RRF)", "- słowa szukane w: tytule", "`test:1b`");
     }
 
     @Test

@@ -13,7 +13,7 @@ spring:
 
 mealplanner:
   search:
-    # vector: podobne znaczenie, full-text: te same słowa, także odmienione.
+    # vector: podobne znaczenie, full-text: te same słowa, także odmienione, hybrid: oba naraz.
     mode: vector
   embedding:
     # Czy wektor przepisu obejmuje też nazwy składników. Po zmianie uruchom profil reindex.
