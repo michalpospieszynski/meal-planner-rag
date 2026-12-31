@@ -44,7 +44,7 @@ ze wszystkich przepisów dają się przeliczyć na opakowania produktów.
 
 Gotowe, gdy: jedna komenda generuje raport. Celowo przed rozbudową, żeby widzieć efekt zmian.
 
-## Etap 4. Wyszukiwanie hybrydowe i reranking (bieżący)
+## Etap 4. Wyszukiwanie hybrydowe i reranking
 - [x] 4.1 filtry SQL: alergeny, składniki, czas, posiłek; ostrzeżenie przy alergenach zależnych od producenta
 - [x] 4.1b grupy składników (np. mięso, nabiał, sery) i diety: wegetariańska, wegańska
 - [x] 4.2 RRF i pomiar wariantu C: na `dev` bez różnicy wobec wektorów, więc domyślne zostają wektory
@@ -53,10 +53,10 @@ Gotowe, gdy: jedna komenda generuje raport. Celowo przed rozbudową, żeby widzi
 
 Gotowe, gdy: tabela porównawcza jest wypełniona, a wybór wynika z danych.
 
-## Etap 5. Planowanie posiłków
+## Etap 5. Planowanie posiłków (bieżący)
 Najpierw algorytm bez modelu, z parametrami podanymi wprost. Model dochodzi na końcu (ADR 0002).
-- [ ] 5.1 wybór algorytmu opisany w ADR
-- [ ] 5.2 plan z jednego sklepu: przepisy, porcje, opakowania, najmniejsze resztki
+- [x] 5.1 wybór algorytmu: przeszukiwanie lokalne z wieloma startami (ADR 0008)
+- [ ] 5.2 plan z jednego sklepu: przepisy, porcje, opakowania, najmniejsze resztki, reguła różnorodności
 - [ ] 5.3 podział na dwa sklepy tylko z konieczności
 - [ ] 5.4 lista zakupów, resztki, spiżarnia
 - [ ] pomiar małych modeli przez Ollamę przed 5.5 i 5.6: jakość po polsku i czas bez karty graficznej
