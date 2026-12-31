@@ -1,6 +1,7 @@
 package pl.mpospieszynski.mealplanner.planning;
 
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -8,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import pl.mpospieszynski.mealplanner.catalog.Allergen;
@@ -18,6 +20,7 @@ import pl.mpospieszynski.mealplanner.catalog.RecipeFilter;
 
 /**
  * Prośba o plan. Pominięte {@code meals} oznaczają wszystkie posiłki, a pominięty filtr niczego nie ogranicza.
+ * {@code pantry} to zapasy z domu, które plan zużywa przed zakupami.
  * {@code unknownFields} zbiera nieznane pola, żeby literówka w nazwie filtra była błędem, a nie cichym pominięciem.
  */
 record NewPlan(
@@ -30,10 +33,12 @@ record NewPlan(
         @Positive Integer maxTimeMinutes,
         Set<@NotNull FoodGroup> withoutGroups,
         Diet diet,
+        @Size(max = 200) List<@NotNull @Valid StockItem> pantry,
         @JsonAnySetter @Size(max = 0, message = "must be a supported field") Map<String, Object> unknownFields) {
 
     NewPlan {
         meals = meals == null ? EnumSet.allOf(MealType.class) : meals;
+        pantry = pantry == null ? List.of() : pantry;
     }
 
     RecipeFilter filterFor(MealType meal) {

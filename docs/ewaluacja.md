@@ -60,6 +60,9 @@ Koszt miejsca to liczba opakowań resztek, którą algorytm odda za przepis o je
 - zapytania nieprecyzyjne się nie poprawiły (0,307 -> 0,192, 5 zapytań), bo samo wyszukiwanie słabo je porządkuje;
   tam mógłby pomóc reranker, ale z planem go nie mierzyliśmy
 
+Pierwszy pomiar odsetka resztek (krok 5.4, 2026-12-31, waga 0,2): 37,6% na `dev` i 35,3% na `test`. To niezużyta część
+wszystkich kupionych opakowań produktów nietrwałych, bez zapasów z domu. Docelowo liczymy go w złotówkach, gdy będą ceny.
+
 Uruchomienie przy działającej aplikacji: `python evaluation/planning/run.py http://127.0.0.1:8080`.
 Inną wagę ustawia argument aplikacji `--mealplanner.planning.position-cost=0.1`.
 

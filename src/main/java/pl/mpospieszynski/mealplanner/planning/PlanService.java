@@ -11,6 +11,7 @@ import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import pl.mpospieszynski.mealplanner.catalog.IngredientService;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.ProductService;
@@ -25,11 +26,17 @@ class PlanService {
     private static final int CANDIDATES_PER_MEAL = 20;
 
     private final RecipeService recipeService;
+    private final IngredientService ingredientService;
     private final ProductService productService;
     private final MealPlanner mealPlanner;
 
-    PlanService(RecipeService recipeService, ProductService productService, MealPlanner mealPlanner) {
+    PlanService(
+            RecipeService recipeService,
+            IngredientService ingredientService,
+            ProductService productService,
+            MealPlanner mealPlanner) {
         this.recipeService = recipeService;
+        this.ingredientService = ingredientService;
         this.productService = productService;
         this.mealPlanner = mealPlanner;
     }
@@ -43,6 +50,10 @@ class PlanService {
         for (MealType meal : request.meals()) {
             candidates.put(meal, recipeService.search(request.query(), request.filterFor(meal), CANDIDATES_PER_MEAL));
         }
+        List<StockItem> pantry = request.pantry().stream()
+                .map(item -> new StockItem(
+                        ingredientService.getByNameOrAlias(item.ingredient()).name(), item.amount(), item.unit()))
+                .toList();
         Map<Store, List<Product>> products = new EnumMap<>(Store.class);
         for (Store store : Store.values()) {
             products.put(store, productService.findByStore(store));
@@ -50,13 +61,13 @@ class PlanService {
 
         List<StorePlan> plans = new ArrayList<>();
         products.forEach((store, available) ->
-                mealPlanner.plan(new PlanRequest(request.days(), request.people(), candidates, store, available))
+                mealPlanner.plan(new PlanRequest(request.days(), request.people(), candidates, store, available, pantry))
                         .ifPresent(plan -> plans.add(new StorePlan(store, null, plan))));
         if (plans.isEmpty()) {
             products.forEach((main, mainProducts) -> products.forEach((second, secondProducts) -> {
                 if (main != second) {
                     List<Product> available = withMissing(mainProducts, secondProducts);
-                    mealPlanner.plan(new PlanRequest(request.days(), request.people(), candidates, main, available))
+                    mealPlanner.plan(new PlanRequest(request.days(), request.people(), candidates, main, available, pantry))
                             .ifPresent(plan -> plans.add(new StorePlan(main, second, plan)));
                 }
             }));

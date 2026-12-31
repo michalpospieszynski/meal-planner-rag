@@ -93,7 +93,7 @@ class MealPlannerDataTests {
                 Collections.shuffle(shuffled, random);
                 candidates.put(type, shuffled.subList(0, 6));
             });
-            PlanRequest request = new PlanRequest(1, PEOPLE, candidates, Store.LIDL, products);
+            PlanRequest request = new PlanRequest(1, PEOPLE, candidates, Store.LIDL, products, List.of());
 
             boolean exists = anyDayFollowsRules(request, available);
 
@@ -188,7 +188,7 @@ class MealPlannerDataTests {
                     node.get("servings").asInt(), types, used);
             types.forEach(type -> candidates.computeIfAbsent(type, key -> new ArrayList<>()).add(new RecipeMatch(recipe, 0, List.of())));
         }
-        return new PlanRequest(days, PEOPLE, candidates, store, products);
+        return new PlanRequest(days, PEOPLE, candidates, store, products, List.of());
     }
 
     private static List<Recipe> recipes(PlanRequest request, MealType type) {

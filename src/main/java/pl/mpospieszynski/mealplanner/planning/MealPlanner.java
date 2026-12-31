@@ -77,16 +77,31 @@ public class MealPlanner {
                 slots.add(new Slot(day, meal.getKey(), meal.getValue()));
             }
         }
-        Solution best = search(slots, request, recipeNumbers.size());
-        return best.cost() >= PlanDraft.VIOLATION ? Optional.empty() : Optional.of(toPlan(best, slots, request.products()));
+        double[] stock = new double[request.products().size()];
+        List<StockItem> unusable = new ArrayList<>();
+        for (StockItem item : request.pantry()) {
+            Integer number = productNumbers.get(item.ingredient());
+            BigDecimal amount = number == null
+                    ? null
+                    : request.products().get(number).toPackageUnit(item.amount(), item.unit());
+            if (amount == null) {
+                unusable.add(item);
+            } else {
+                stock[number] += amount.doubleValue() / request.products().get(number).packageAmount().doubleValue();
+            }
+        }
+        Solution best = search(slots, request, stock, recipeNumbers.size());
+        return best.cost() >= PlanDraft.VIOLATION
+                ? Optional.empty()
+                : Optional.of(toPlan(best, slots, request.products(), stock, unusable));
     }
 
-    private static Solution search(List<Slot> slots, PlanRequest request, int recipeCount) {
+    private static Solution search(List<Slot> slots, PlanRequest request, double[] stock, int recipeCount) {
         int maxPerPlan = 2 * Math.ceilDiv(request.days(), 3);
         Random random = new Random(SEED);
         Solution best = null;
         for (int start = 0; start < STARTS; start++) {
-            PlanDraft draft = new PlanDraft(request.days(), request.products().size(), recipeCount, maxPerPlan);
+            PlanDraft draft = new PlanDraft(request.days(), stock, recipeCount, maxPerPlan);
             PlannedRecipe[] chosen = new PlannedRecipe[slots.size()];
             for (int i = 0; i < chosen.length; i++) {
                 Slot slot = slots.get(i);
@@ -96,7 +111,7 @@ public class MealPlanner {
                 draft.add(chosen[i], slot.day());
             }
             improve(draft, slots, chosen);
-            double cost = cost(slots, chosen, request, recipeCount, maxPerPlan);
+            double cost = cost(slots, chosen, request, stock, recipeCount, maxPerPlan);
             if (best == null || cost < best.cost() - MIN_IMPROVEMENT) {
                 best = new Solution(chosen, cost);
             }
@@ -136,8 +151,13 @@ public class MealPlanner {
 
     /** Liczy koszt od zera, bez błędów zaokrągleń nagromadzonych podczas wymian. */
     private static double cost(
-            List<Slot> slots, PlannedRecipe[] chosen, PlanRequest request, int recipeCount, int maxPerPlan) {
-        PlanDraft draft = new PlanDraft(request.days(), request.products().size(), recipeCount, maxPerPlan);
+            List<Slot> slots,
+            PlannedRecipe[] chosen,
+            PlanRequest request,
+            double[] stock,
+            int recipeCount,
+            int maxPerPlan) {
+        PlanDraft draft = new PlanDraft(request.days(), stock, recipeCount, maxPerPlan);
         double cost = 0;
         for (int i = 0; i < chosen.length; i++) {
             cost += draft.costOfAdding(chosen[i], slots.get(i).day());
@@ -146,7 +166,9 @@ public class MealPlanner {
         return cost;
     }
 
-    private static MealPlan toPlan(Solution solution, List<Slot> slots, List<Product> products) {
+    /** {@code unusable} to zapasy, których nie da się przeliczyć na opakowania. Zostają w spiżarni bez zmian. */
+    private static MealPlan toPlan(
+            Solution solution, List<Slot> slots, List<Product> products, double[] stock, List<StockItem> unusable) {
         List<MealPlan.Meal> meals = new ArrayList<>();
         double[] used = new double[products.size()];
         for (int i = 0; i < slots.size(); i++) {
@@ -155,19 +177,30 @@ public class MealPlanner {
                     recipe.match().recipe(), recipe.match().warnings()));
             recipe.usages().forEach(usage -> used[usage.product()] += usage.packages());
         }
-        List<MealPlan.Purchase> purchases = new ArrayList<>();
+        List<MealPlan.Purchase> shoppingList = new ArrayList<>();
+        List<StockItem> leftovers = new ArrayList<>();
+        List<StockItem> pantry = new ArrayList<>(unusable);
         double wasted = 0;
+        double unusedStock = 0;
         for (int i = 0; i < used.length; i++) {
-            if (used[i] > 0) {
-                Product product = products.get(i);
-                int packages = PlanDraft.packagesFor(used[i]);
-                BigDecimal amount = product.packageAmount().multiply(BigDecimal.valueOf(used[i]))
-                        .setScale(2, RoundingMode.HALF_UP);
-                BigDecimal bought = product.packageAmount().multiply(BigDecimal.valueOf(packages));
-                purchases.add(new MealPlan.Purchase(product, packages, amount, bought.subtract(amount)));
-                wasted += product.durable() ? 0 : PlanDraft.waste(used[i]);
+            Product product = products.get(i);
+            int packages = PlanDraft.packagesFor(used[i], stock[i]);
+            if (packages > 0) {
+                shoppingList.add(new MealPlan.Purchase(product, packages));
             }
+            double leftover = Math.max(0, PlanDraft.leftover(used[i], stock[i]));
+            BigDecimal amount = product.packageAmount().multiply(BigDecimal.valueOf(leftover))
+                    .setScale(2, RoundingMode.HALF_UP).stripTrailingZeros();
+            if (amount.signum() > 0) {
+                // Bez zapisu 1E+3 w odpowiedzi.
+                BigDecimal plain = amount.scale() < 0 ? amount.setScale(0) : amount;
+                (product.durable() ? pantry : leftovers)
+                        .add(new StockItem(product.ingredient(), plain, product.packageUnit()));
+            }
+            wasted += product.durable() ? 0 : leftover;
+            unusedStock += product.durable() ? 0 : stock[i];
         }
-        return new MealPlan(meals, purchases, wasted, solution.cost());
+        // Koszt z wyszukiwania liczy zmianę względem pustego planu, w którym zostają całe zapasy.
+        return new MealPlan(meals, shoppingList, leftovers, pantry, wasted, solution.cost() + unusedStock);
     }
 }

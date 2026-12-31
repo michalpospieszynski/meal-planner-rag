@@ -5,9 +5,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class RecipeService {
@@ -18,7 +16,7 @@ public class RecipeService {
     private static final int CANDIDATES = 20;
 
     private final RecipeRepository recipeRepository;
-    private final IngredientRepository ingredientRepository;
+    private final IngredientService ingredientService;
     private final EmbeddingModel embeddingModel;
     private final Optional<RecipeReranker> reranker;
     private final SearchMode searchMode;
@@ -28,7 +26,7 @@ public class RecipeService {
 
     RecipeService(
             RecipeRepository recipeRepository,
-            IngredientRepository ingredientRepository,
+            IngredientService ingredientService,
             EmbeddingModel embeddingModel,
             Optional<RecipeReranker> reranker,
             @Value("${mealplanner.search.mode}") SearchMode searchMode,
@@ -36,7 +34,7 @@ public class RecipeService {
             @Value("${mealplanner.embedding.include-ingredients}") boolean includeIngredients,
             @Value("${mealplanner.embedding.query-prefix}") String queryPrefix) {
         this.recipeRepository = recipeRepository;
-        this.ingredientRepository = ingredientRepository;
+        this.ingredientService = ingredientService;
         this.embeddingModel = embeddingModel;
         this.reranker = reranker;
         this.searchMode = searchMode;
@@ -98,7 +96,7 @@ public class RecipeService {
      */
     public List<RecipeMatch> search(String query, RecipeFilter filter, int limit) {
         Long[] withoutIngredients = filter.withoutIngredients().stream()
-                .map(this::findIngredientId)
+                .map(name -> ingredientService.getByNameOrAlias(name).id())
                 .toArray(Long[]::new);
         if (reranker.isEmpty()) {
             return find(query, filter, withoutIngredients, limit);
@@ -128,14 +126,6 @@ public class RecipeService {
 
     private List<RecipeMatch> findByWords(String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
         return recipeRepository.findByWords(FullTextQuery.of(query), filter, withoutIngredients, limit);
-    }
-
-    /** Nieznana nazwa to błąd: ciche pominięcie wykluczenia, np. po literówce, zwróciłoby niechciane przepisy. */
-    private long findIngredientId(String name) {
-        return ingredientRepository.findByNameOrAlias(IngredientRepository.normalizeName(name))
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Unknown ingredient '" + name + "'"))
-                .id();
     }
 
     /** Klucze importu według id przepisu, {@code null} dla przepisów dodanych bez importu. */

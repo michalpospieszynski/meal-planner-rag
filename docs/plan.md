@@ -60,7 +60,7 @@ Najpierw algorytm bez modelu, z parametrami podanymi wprost. Model dochodzi na k
 - [x] 5.2b `POST /api/plans`: kandydaci z wyszukiwania, plan dla każdego sklepu, wybór tego z mniejszymi resztkami
 - [x] 5.2c dopasowanie do zapytania w koszcie planu (`mealplanner.planning.position-cost`)
 - [x] 5.3 podział na dwa sklepy tylko z konieczności
-- [ ] 5.4 lista zakupów, resztki, spiżarnia
+- [x] 5.4 lista zakupów, resztki, spiżarnia (zapasy podawane w prośbie; zapis w bazie po dodaniu kont)
 - [ ] pomiar małych modeli przez Ollamę przed 5.5 i 5.6: jakość po polsku i czas bez karty graficznej
 - [ ] 5.5 model odczytuje prośbę: dni, posiłki (domyślnie cały dzień), liczba osób, ograniczenia
 - [ ] 5.6 model opisuje plan, kod sprawdza opis, ponowienia

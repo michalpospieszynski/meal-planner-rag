@@ -43,13 +43,14 @@ After changing the embedding model or the text used for embeddings, update the o
 After starting the application, open http://localhost:8080/actuator/health, which should report `UP`.
 The database listens on `localhost:5433`, so it does not clash with a local PostgreSQL on 5432.
 
-Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/search?query=...` (optional filters: `withoutAllergens`, `withoutIngredients`, `maxTimeMinutes`, `mealType`, `withoutGroups`, `diet`), `GET /api/ingredients`, `PUT /api/ingredients/{id}/allergens`, `PUT /api/ingredients/{id}/possible-allergens`, `PUT /api/ingredients/{id}/food-groups`, `PUT /api/ingredients/{id}/aliases/{alias}`, `GET /api/ingredients/recognitions`, `POST /api/ingredients/{id}/recognition` and `PUT /api/ingredients/{id}/recognition/separate`. `POST /api/plans` builds a meal plan with shopping from a single store, or from two only when no single store is enough. Ingredient recognition uses a paid Anthropic model and is off by default. There is no authentication yet, so run it locally only.
+Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/search?query=...` (optional filters: `withoutAllergens`, `withoutIngredients`, `maxTimeMinutes`, `mealType`, `withoutGroups`, `diet`), `GET /api/ingredients`, `PUT /api/ingredients/{id}/allergens`, `PUT /api/ingredients/{id}/possible-allergens`, `PUT /api/ingredients/{id}/food-groups`, `PUT /api/ingredients/{id}/aliases/{alias}`, `GET /api/ingredients/recognitions`, `POST /api/ingredients/{id}/recognition` and `PUT /api/ingredients/{id}/recognition/separate`. `POST /api/plans` builds a meal plan with shopping from a single store, or from two only when no single store is enough. It uses up what you already have (`pantry`) first and returns the shopping list, leftovers and what goes to the pantry. Ingredient recognition uses a paid Anthropic model and is off by default. There is no authentication yet, so run it locally only.
 
 Example plan request (`days` up to 7, `people` up to 20; `meals` defaults to all three and accepts the same filters as search):
 
 ```
 POST /api/plans
-{"query": "szybkie dania z warzywami", "days": 3, "people": 2, "meals": ["LUNCH", "DINNER"], "withoutAllergens": ["MILK"]}
+{"query": "szybkie dania z warzywami", "days": 3, "people": 2, "meals": ["LUNCH", "DINNER"], "withoutAllergens": ["MILK"],
+ "pantry": [{"ingredient": "ryż", "amount": 500, "unit": "GRAM"}]}
 ```
 
 Tests (`./mvnw verify`) start their own temporary database, so they need Docker, but not Ollama.
