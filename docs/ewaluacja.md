@@ -60,6 +60,21 @@ Koszt miejsca to liczba opakowań resztek, którą algorytm odda za przepis o je
 - zapytania nieprecyzyjne się nie poprawiły (0,307 -> 0,192, 5 zapytań), bo samo wyszukiwanie słabo je porządkuje;
   tam mógłby pomóc reranker, ale z planem go nie mierzyliśmy
 
+### Warzywa i owoce na sztuki (2026-12-31)
+Wcześniej plan kupował np. worek 1 kg cebuli, choć potrzebował jednej. Osiem produktów jest teraz na sztuki: cebula,
+cebula czerwona, czosnek, marchew, ziemniaki, buraki, pomidor i jabłko. Pomiar: 44 plany, cele 1700 i 2500 kcal.
+
+| | Przed | Po |
+|---|---|---|
+| Resztki tych ośmiu produktów, średnio na plan | 2421 g | 175 g |
+| Resztki w opakowaniach, `dev` / `test` | 7,89 / 7,23 | 6,60 / 6,35 |
+| Odsetek resztek, `dev` / `test` | 31,9% / 31,8% | 19,8% / 20,1% |
+| Dopasowanie, `dev` / `test` | 0,613 / 0,522 | 0,585 / 0,505 |
+
+- naruszeń ograniczeń nadal nie ma, a odchylenie energii zmieniło się najwyżej o 0,5 punktu procentowego
+- opakowaniem jest teraz także jedna sztuka, więc liczby opakowań przed i po nie są w pełni porównywalne; gramy są
+- dopasowanie trochę spadło: resztka połowy marchewki kosztuje algorytm tyle, co połowa opakowania mięsa
+
 ### Oceny dań (krok 6.5b, 2026-12-31)
 `python evaluation/planning/ratings.py`: te same 44 plany dla trzech wymyślonych osób. Każda lubi 15% przepisów i nie lubi
 innych 15%, wylosowanych. Premia to liczba opakowań resztek, którą algorytm odda za danie z plusem. Danie z minusem ma stałą

@@ -6,7 +6,8 @@
   `foodGroups` to grupy wykluczane w dietach (mięso, ryby, owoce morza, nabiał, sery, jajka, miód);
   `gramsPerPiece` to szacunkowa waga jednej sztuki; dla jajka, cytryny, papryki, banana i awokado to waga
   części jadalnej według USDA
-- `products.json`: produkty z Biedronki i Lidla
+- `products.json`: produkty z Biedronki i Lidla; cebula, czosnek, marchew, ziemniaki, buraki, pomidory i jabłka są
+  na sztuki, bo sklepy sprzedają je luzem; wagę sztuki oszacował Claude
 - `nutrition.json`: wartości odżywcze 100 g składnika, tworzone przez `build_nutrition.py`
 
 ## Wartości odżywcze
