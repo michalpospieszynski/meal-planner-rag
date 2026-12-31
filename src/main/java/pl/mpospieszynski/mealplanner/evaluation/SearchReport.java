@@ -2,6 +2,7 @@ package pl.mpospieszynski.mealplanner.evaluation;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 import pl.mpospieszynski.mealplanner.evaluation.SearchEvaluator.Result;
@@ -15,25 +16,23 @@ final class SearchReport {
     }
 
     static String render(
-            List<Result> results, String model, String recipeText, String queryPrefix, String date, String commit) {
+            List<Result> results, String title, Map<String, String> settings, String date, String commit) {
         List<Result> answered = results.stream().filter(result -> result.query().hasAnswer()).toList();
         List<Double> times = results.stream().map(Result::millis).toList();
+        StringBuilder settingLines = new StringBuilder();
+        settings.forEach((name, value) -> settingLines.append("- %s: %s\n".formatted(name, value)));
         StringBuilder report = new StringBuilder("""
-                # Wyszukiwanie wektorowe
+                # %s
 
                 Plik tworzy profil `evaluate`, nie edytuj go ręcznie. Opis miar: `docs/ewaluacja.md`.
 
                 - data: %s, commit: %s
-                - model embeddingów: `%s`
-                - wektor przepisu obejmuje: %s
-                - tekst przed zapytaniem: %s
-                - czas zapytania razem z embeddingiem: p50 %s ms, p95 %s ms
+                %s- czas całego zapytania: p50 %s ms, p95 %s ms
 
                 ## Wyniki
                 | Zapytania | Liczba | Recall@20 | nDCG@10 | MRR@10 |
                 |---|---|---|---|---|
-                """.formatted(date, commit, model, recipeText,
-                queryPrefix.isEmpty() ? "brak" : "`" + queryPrefix.replace("\n", "\\n") + "`",
+                """.formatted(title, date, commit, settingLines,
                 number(SearchMetrics.percentile(times, 50), 0), number(SearchMetrics.percentile(times, 95), 0)));
         appendRow(report, "część `test` (do raportu)", answered, query -> query.split().equals("test"));
         appendRow(report, "część `dev` (do ulepszania)", answered, query -> query.split().equals("dev"));
@@ -44,14 +43,15 @@ final class SearchReport {
 
         report.append("""
 
-                ## Podobieństwo najlepszego wyniku
-                Pokazuje, czy po samym podobieństwie da się poznać, że nie mamy pasującego przepisu.
+                ## Punkty najlepszego wyniku
+                Pokazują, czy po samych punktach da się poznać, że nie mamy pasującego przepisu. 0 oznacza brak wyników.
+                Skala zależy od sposobu wyszukiwania, więc nie porównuj jej między raportami.
 
                 | Zapytania z `dev` | Najniższe | Mediana | Najwyższe |
                 |---|---|---|---|
                 """);
-        appendSimilarity(report, "z pasującym przepisem", results, EvaluationQuery::hasAnswer);
-        appendSimilarity(report, "bez pasującego przepisu", results, query -> !query.hasAnswer());
+        appendScore(report, "z pasującym przepisem", results, EvaluationQuery::hasAnswer);
+        appendScore(report, "bez pasującego przepisu", results, query -> !query.hasAnswer());
 
         report.append("""
 
@@ -86,11 +86,11 @@ final class SearchReport {
                 average(selected, result -> SearchMetrics.reciprocalRank(result.query(), result.found(), 10))));
     }
 
-    private static void appendSimilarity(
+    private static void appendScore(
             StringBuilder report, String name, List<Result> results, Predicate<EvaluationQuery> filter) {
         List<Double> values = results.stream()
                 .filter(result -> result.query().split().equals("dev") && filter.test(result.query()))
-                .map(Result::topSimilarity)
+                .map(Result::topScore)
                 .toList();
         report.append("| %s | %s | %s | %s |\n".formatted(
                 name,

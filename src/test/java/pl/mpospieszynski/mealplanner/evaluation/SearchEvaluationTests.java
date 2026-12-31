@@ -24,6 +24,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import pl.mpospieszynski.mealplanner.TestcontainersConfiguration;
 import pl.mpospieszynski.mealplanner.catalog.RecipeService;
+import pl.mpospieszynski.mealplanner.catalog.SearchMode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Osobny kontener z pustą bazą. Runner podmieniony, żeby pomiar nie zaczął się razem z kontekstem. */
@@ -71,7 +72,8 @@ class SearchEvaluationTests {
     void savesReportForRepositoryQueries() throws Exception {
         Path reports = directory.resolve("reports");
 
-        new SearchEvaluationRunner(evaluator, RECIPES, QUERIES, reports, "test:1b", true, "Instruct: a\nQuery:")
+        new SearchEvaluationRunner(evaluator, RECIPES, QUERIES, reports, SearchMode.VECTOR,
+                "test:1b", true, "Instruct: a\nQuery:")
                 .run(new DefaultApplicationArguments());
 
         assertThat(Files.readString(reports.resolve("vector-test-1b-ingredients.md")))
@@ -82,12 +84,22 @@ class SearchEvaluationTests {
     }
 
     @Test
+    void savesFullTextReportWithoutEmbeddingSettings() throws Exception {
+        new SearchEvaluationRunner(evaluator, RECIPES, QUERIES, directory, SearchMode.FULL_TEXT, "test:1b", false, "")
+                .run(new DefaultApplicationArguments());
+
+        assertThat(Files.readString(directory.resolve("full-text.md")))
+                .contains("# Wyszukiwanie pełnotekstowe", "- szukane w: tytule, składnikach i opisie")
+                .doesNotContain("test:1b", "embedding");
+    }
+
+    @Test
     void ranksRecipesByImportKey() {
         SearchEvaluator.Result soup = evaluator.evaluate(RECIPES, QUERIES).getFirst();
 
         assertThat(soup.query().query()).isEqualTo("zupa pomidorowa");
         assertThat(soup.found()).hasSize(20).contains("zupa-pomidorowa-z-ryzem");
-        assertThat(soup.topSimilarity()).isEqualTo(1);
+        assertThat(soup.topScore()).isEqualTo(1);
     }
 
     /** Zwykłe dane w {@code public} nie mogą się zmienić, a pgvector ma być dostępny bez tego profilu. */

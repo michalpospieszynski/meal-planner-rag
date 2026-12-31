@@ -20,7 +20,7 @@ class SearchEvaluator {
     /** Tyle wyników potrzebuje najszersza miara, Recall@20. */
     static final int LIMIT = 20;
 
-    record Result(EvaluationQuery query, List<String> found, double topSimilarity, double millis) {
+    record Result(EvaluationQuery query, List<String> found, double topScore, double millis) {
     }
 
     private final RecipeImporter recipeImporter;
@@ -63,7 +63,7 @@ class SearchEvaluator {
         return new Result(
                 query,
                 matches.stream().map(match -> keys.get(match.recipe().id())).toList(),
-                matches.getFirst().similarity(),
+                matches.isEmpty() ? 0 : matches.getFirst().score(),
                 millis);
     }
 

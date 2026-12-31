@@ -12,6 +12,9 @@ spring:
         model: bge-m3
 
 mealplanner:
+  search:
+    # vector: podobne znaczenie, full-text: te same słowa, także odmienione.
+    mode: vector
   embedding:
     # Czy wektor przepisu obejmuje też nazwy składników. Po zmianie uruchom profil reindex.
     include-ingredients: false

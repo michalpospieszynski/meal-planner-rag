@@ -1,0 +1,4 @@
+# Wariant do porównania: szuka słów z zapytania zamiast podobnego znaczenia.
+mealplanner:
+  search:
+    mode: full-text

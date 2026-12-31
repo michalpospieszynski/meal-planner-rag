@@ -57,7 +57,7 @@ class RecipeRepositoryTests {
         List<RecipeMatch> matches = recipeRepository.findNearest(embedding(1, 0), "test-model", 10);
 
         assertThat(matches).extracting(RecipeMatch::recipe).containsExactly(nearest, middle, opposite);
-        assertThat(matches.getFirst().similarity()).isCloseTo(1, within(0.0001));
+        assertThat(matches.getFirst().score()).isCloseTo(1, within(0.0001));
         assertThat(recipeRepository.findNearest(embedding(1, 0), "test-model", 1)).hasSize(1);
     }
 

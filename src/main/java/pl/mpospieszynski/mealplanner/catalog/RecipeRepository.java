@@ -32,6 +32,9 @@ class RecipeRepository {
                 .param("recipeId", recipe.id())
                 .update();
         insertIngredients(recipe.id(), newRecipe.ingredients());
+        jdbcClient.sql("update recipe set search_vector = recipe_search_vector(id) where id = :recipeId")
+                .param("recipeId", recipe.id())
+                .update();
         saveEmbedding(recipe.id(), embedding);
         return withIngredients(recipe);
     }
@@ -173,26 +176,49 @@ class RecipeRepository {
 
     /** Zwraca przepisy o znaczeniu najbliższym zapytaniu, od najlepszego. Pomija wektory z innych modeli. */
     List<RecipeMatch> findNearest(float[] queryEmbedding, String embeddingModelName, int limit) {
-        List<RecipeMatch> matches = jdbcClient.sql("""
+        return withIngredients(jdbcClient.sql("""
                         select r.id, r.title, r.instructions, r.total_time_minutes, r.servings, r.meal_types,
-                               1 - (e.embedding <=> cast(:queryEmbedding as vector)) as similarity
+                               1 - (e.embedding <=> cast(:queryEmbedding as vector)) as score
                         from recipe r
                         join recipe_embedding e on e.recipe_id = r.id
                         where e.model = :model
-                        order by similarity desc, r.id
+                        order by score desc, r.id
                         limit :limit
                         """)
                 .param("queryEmbedding", Arrays.toString(queryEmbedding))
                 .param("model", embeddingModelName)
                 .param("limit", limit)
-                .query((row, rowNumber) -> new RecipeMatch(toRecipe(row, rowNumber), row.getDouble("similarity")))
-                .list();
+                .query(RecipeRepository::toMatch)
+                .list());
+    }
+
+    /**
+     * Zwraca przepisy, które zawierają choć jedno słowo z zapytania w dowolnej odmianie, od najlepszego.
+     * {@code query} to wynik {@link FullTextQuery#of}.
+     */
+    List<RecipeMatch> findByWords(String query, int limit) {
+        return withIngredients(jdbcClient.sql("""
+                        select r.id, r.title, r.instructions, r.total_time_minutes, r.servings, r.meal_types,
+                               ts_rank(r.search_vector, q.words) as score
+                        from recipe r
+                        cross join to_tsquery('polish', :query) as q(words)
+                        where r.search_vector @@ q.words
+                        order by score desc, r.id
+                        limit :limit
+                        """)
+                .param("query", query)
+                .param("limit", limit)
+                .query(RecipeRepository::toMatch)
+                .list());
+    }
+
+    private List<RecipeMatch> withIngredients(List<RecipeMatch> matches) {
         Map<Long, List<RecipeIngredient>> ingredients =
                 findIngredients(matches.stream().map(match -> match.recipe().id()).toArray(Long[]::new));
         return matches.stream()
                 .map(match -> new RecipeMatch(
                         match.recipe().withIngredients(ingredients.getOrDefault(match.recipe().id(), List.of())),
-                        match.similarity()))
+                        match.score()))
                 .toList();
     }
 
@@ -224,6 +250,10 @@ class RecipeRepository {
                 row.getBigDecimal("amount"),
                 Unit.valueOf(row.getString("unit")),
                 EnumArrays.toSet(Allergen.class, row.getArray("allergens")));
+    }
+
+    private static RecipeMatch toMatch(ResultSet row, int rowNumber) throws SQLException {
+        return new RecipeMatch(toRecipe(row, rowNumber), row.getDouble("score"));
     }
 
     private static Recipe toRecipe(ResultSet row, int rowNumber) throws SQLException {

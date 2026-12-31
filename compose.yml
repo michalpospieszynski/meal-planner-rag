@@ -1,6 +1,6 @@
 services:
   db:
-    image: pgvector/pgvector:0.8.7-pg18
+    image: pgvector/pgvector:0.8.7-pg19
     environment:
       POSTGRES_DB: mealplanner
       POSTGRES_USER: mealplanner

@@ -14,6 +14,7 @@ public class RecipeService {
 
     private final RecipeRepository recipeRepository;
     private final EmbeddingModel embeddingModel;
+    private final SearchMode searchMode;
     private final String embeddingModelName;
     private final boolean includeIngredients;
     private final String queryPrefix;
@@ -21,11 +22,13 @@ public class RecipeService {
     RecipeService(
             RecipeRepository recipeRepository,
             EmbeddingModel embeddingModel,
+            @Value("${mealplanner.search.mode}") SearchMode searchMode,
             @Value("${spring.ai.ollama.embedding.model}") String embeddingModelName,
             @Value("${mealplanner.embedding.include-ingredients}") boolean includeIngredients,
             @Value("${mealplanner.embedding.query-prefix}") String queryPrefix) {
         this.recipeRepository = recipeRepository;
         this.embeddingModel = embeddingModel;
+        this.searchMode = searchMode;
         this.embeddingModelName = embeddingModelName;
         this.includeIngredients = includeIngredients;
         this.queryPrefix = queryPrefix;
@@ -79,7 +82,11 @@ public class RecipeService {
     }
 
     public List<RecipeMatch> search(String query, int limit) {
-        return recipeRepository.findNearest(embeddingModel.embed(queryPrefix + query), embeddingModelName, limit);
+        return switch (searchMode) {
+            case VECTOR ->
+                    recipeRepository.findNearest(embeddingModel.embed(queryPrefix + query), embeddingModelName, limit);
+            case FULL_TEXT -> recipeRepository.findByWords(FullTextQuery.of(query), limit);
+        };
     }
 
     /** Klucze importu według id przepisu, {@code null} dla przepisów dodanych bez importu. */
