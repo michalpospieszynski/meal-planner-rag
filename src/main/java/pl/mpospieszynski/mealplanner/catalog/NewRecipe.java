@@ -15,4 +15,9 @@ public record NewRecipe(
         @NotNull @Positive Integer servings,
         @NotEmpty Set<@NotNull MealType> mealTypes,
         @NotEmpty List<@NotNull @Valid NewRecipeIngredient> ingredients) {
+
+    public NewRecipe {
+        title = StorableText.clean(title);
+        instructions = StorableText.clean(instructions);
+    }
 }

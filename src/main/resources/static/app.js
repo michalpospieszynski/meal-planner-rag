@@ -17,7 +17,11 @@ const ALLERGENS = {
   SESAME: 'sezam', SULPHITES: 'siarczyny', LUPIN: 'łubin',
 };
 
-const SESSION_PROBLEMS = {
+/** Problemy, które mogą się zdarzyć przy każdym żądaniu. */
+const COMMON_PROBLEMS = {
+  502: 'Serwer chwilowo nie odpowiada (kod 502). Spróbuj ponownie za minutę.',
+  503: 'Część serwera chwilowo nie działa (kod 503). Spróbuj ponownie za minutę.',
+  504: 'Serwer nie odpowiedział na czas (kod 504). Spróbuj ponownie za minutę.',
   401: 'Sesja wygasła. Odśwież stronę i zaloguj się ponownie.',
   403: 'Brak dostępu. Odśwież stronę, żeby sprawdzić stan konta.',
 };
@@ -105,7 +109,7 @@ async function get(path) {
 
 function problem(error, problems, otherwise) {
   console.error(error);
-  return {...problems, ...SESSION_PROBLEMS}[error.status] ?? otherwise;
+  return {...COMMON_PROBLEMS, ...problems}[error.status] ?? otherwise + (error.status ? ` (kod ${error.status})` : '');
 }
 
 /**
