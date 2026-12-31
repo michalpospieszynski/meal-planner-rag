@@ -137,10 +137,11 @@ Moduł `planning` dostaje przepisy po twardych filtrach i produkty jednego sklep
 - gdy nie udało się ułożyć planu zgodnego z regułami, wynik jest pusty, a reguły nie są po cichu łamane
 
 `POST /api/plans` pobiera z wyszukiwania po 20 przepisów na każdy posiłek, układa plan osobno dla każdego sklepu
-i wybiera ten z mniejszą liczbą ostrzeżeń, a potem z mniejszymi resztkami. Plan nie jest zapisywany.
+i wybiera ten z mniejszą liczbą ostrzeżeń, a potem z mniejszą sumą resztek i niedopasowania. Plan nie jest zapisywany.
 Gdy planu nie ma, odpowiedź to 422 z liczbą znalezionych przepisów. Nieznane pole w żądaniu to błąd 400,
 żeby literówka w nazwie filtra nie wyłączyła wykluczenia.
-Ograniczenie: algorytm nie widzi, jak dobrze przepis pasuje do zapytania, tylko to, że jest wśród 20.
+Każde miejsce niżej w wynikach wyszukiwania kosztuje tyle, co 0,2 opakowania resztek (`position-cost`), więc plan godzi
+małe resztki z dopasowaniem do zapytania. Liczy się miejsce, a nie punkty, bo ich skala zależy od rodzaju wyszukiwania.
 
 ## Moduły
 `ingestion`, `catalog`, `retrieval`, `planning`, `evaluation`, `api`

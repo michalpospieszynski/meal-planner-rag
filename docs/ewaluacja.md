@@ -39,6 +39,30 @@ najlepszego wyniku. Przy 60 przepisach Recall@20 jest zawyżony, bo dwudziestka 
 
 Sędziego sprawdzamy na próbce ocenionej ręcznie i podajemy zgodność.
 
+### Resztki a dopasowanie do zapytania (krok 5.2c, 2026-12-31)
+Dla 44 zapytań, które mają pasujące przepisy: plan na 3 dni dla 2 osób z wyszukiwania wektorowego. Dopasowanie to suma ocen
+przepisów z planu podzielona przez najwyższą możliwą. Reguła różnorodności też je obniża, więc 1 zwykle jest nieosiągalne.
+Koszt miejsca to liczba opakowań resztek, którą algorytm odda za przepis o jedno miejsce wyżej w wynikach.
+
+| Koszt miejsca | Resztki `dev` | Dopasowanie `dev` | Resztki `test` | Dopasowanie `test` |
+|---|---|---|---|---|
+| 0 (tylko resztki) | 4,70 | 0,348 | 4,45 | 0,354 |
+| 0,02 | 4,76 | 0,295 | 4,51 | 0,419 |
+| 0,05 | 5,14 | 0,347 | 5,03 | 0,436 |
+| 0,1 | 6,16 | 0,502 | 5,74 | 0,483 |
+| **0,2** | 7,18 | 0,592 | 6,70 | 0,493 |
+| 0,5 | 8,77 | 0,628 | 8,17 | 0,537 |
+| 1 | 9,57 | 0,596 | 8,83 | 0,591 |
+
+- wybrane na `dev`: 0,2 poprawia dopasowanie o 0,244 (95-procentowy przedział od 0,084 do 0,405) kosztem 2,48 opakowania
+  (od 1,88 do 3,11); 0,5 dodaje już tylko 0,036, a zostawia 1,6 opakowania więcej
+- najwięcej zyskują zapytania proste (0,294 -> 0,663) i z negacją (0,280 -> 0,767)
+- zapytania nieprecyzyjne się nie poprawiły (0,307 -> 0,192, 5 zapytań), bo samo wyszukiwanie słabo je porządkuje;
+  tam mógłby pomóc reranker, ale z planem go nie mierzyliśmy
+
+Uruchomienie przy działającej aplikacji: `python evaluation/planning/run.py http://127.0.0.1:8080`.
+Inną wagę ustawia argument aplikacji `--mealplanner.planning.position-cost=0.1`.
+
 ## Metryki odczytu przepisu z pliku lub linku (propozycja)
 Zbiór: zdjęcia, skany, PDF-y i strony po polsku z ręcznie przygotowanym poprawnym wynikiem.
 

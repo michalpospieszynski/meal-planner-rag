@@ -31,7 +31,7 @@ class PlanService {
         this.mealPlanner = mealPlanner;
     }
 
-    /** Układa plan osobno dla każdego sklepu i wybiera ten z mniejszą liczbą ostrzeżeń, a potem z mniejszymi resztkami. */
+    /** Układa plan osobno dla każdego sklepu i wybiera tańszy, czyli ten z mniejszą liczbą ostrzeżeń, a potem z mniejszymi resztkami i lepszym dopasowaniem. */
     StorePlan plan(NewPlan request) {
         Map<MealType, List<RecipeMatch>> candidates = new EnumMap<>(MealType.class);
         for (MealType meal : request.meals()) {
@@ -41,8 +41,7 @@ class PlanService {
                 .flatMap(store -> mealPlanner.plan(new PlanRequest(
                                 request.days(), request.people(), candidates, productService.findByStore(store)))
                         .map(plan -> new StorePlan(store, plan)).stream())
-                .min(Comparator.comparingLong((StorePlan result) -> result.plan().mealsWithWarnings())
-                        .thenComparingDouble(result -> result.plan().wastedPackages()))
+                .min(Comparator.comparingDouble(result -> result.plan().cost()))
                 .orElseThrow(() -> noPlan(candidates));
     }
 

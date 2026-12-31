@@ -22,7 +22,7 @@ import pl.mpospieszynski.mealplanner.catalog.Unit;
 
 class MealPlannerTests {
 
-    private final MealPlanner planner = new MealPlanner();
+    private final MealPlanner planner = new MealPlanner(0);
 
     @Test
     void prefersRecipesThatUseUpWholePackages() {
@@ -153,6 +153,34 @@ class MealPlannerTests {
         assertThat(ids(twoDays)).containsExactlyInAnyOrder(1L, 2L);
         assertThat(twoDays.meals()).filteredOn(meal -> meal.recipe().id() == 1)
                 .extracting(MealPlan.Meal::warnings).containsExactly(warnings);
+    }
+
+    @Test
+    void positionCostTradesLeftoversForBetterMatch() {
+        Recipe best = recipe(1, 2, grams("feta", 150));
+        Recipe second = recipe(2, 2, grams("feta", 200));
+        PlanRequest request = request(1, 2, List.of(best, second), perishable("feta", 200));
+
+        MealPlan cheap = new MealPlanner(0.2).plan(request).orElseThrow();
+        MealPlan matching = new MealPlanner(0.3).plan(request).orElseThrow();
+
+        assertThat(ids(cheap)).containsExactly(2L);
+        assertThat(cheap.cost()).isEqualTo(0.2, within(1e-9));
+        assertThat(ids(matching)).containsExactly(1L);
+        assertThat(matching.wastedPackages()).isEqualTo(0.25, within(1e-9));
+    }
+
+    /** Ten sam przepis może być pierwszy dla obiadu, a ostatni dla kolacji. */
+    @Test
+    void positionIsCountedSeparatelyForEachMeal() {
+        Recipe first = recipe(1, 2, grams("ryż", 100));
+        Recipe second = recipe(2, 2, grams("ryż", 100));
+
+        MealPlan plan = new MealPlanner(0.1).plan(new PlanRequest(1, 2,
+                Map.of(MealType.LUNCH, certain(List.of(second, first)), MealType.DINNER, certain(List.of(first, second))),
+                List.of(durable("ryż", 1000)))).orElseThrow();
+
+        assertThat(ids(plan)).containsExactly(2L, 1L);
     }
 
     @Test

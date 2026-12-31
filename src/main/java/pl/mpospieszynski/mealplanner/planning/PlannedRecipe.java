@@ -11,8 +11,11 @@ import pl.mpospieszynski.mealplanner.catalog.Recipe;
 import pl.mpospieszynski.mealplanner.catalog.RecipeIngredient;
 import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 
-/** Przepis z ilościami przeliczonymi na liczbę osób i części opakowań, np. 0,4 kostki fety. */
-record PlannedRecipe(int index, RecipeMatch match, List<Usage> usages, List<Usage> perishables) {
+/**
+ * Przepis z ilościami przeliczonymi na liczbę osób i części opakowań, np. 0,4 kostki fety.
+ * {@code index} jest wspólny dla wszystkich posiłków, a {@code mismatchCost} zależy od miejsca w wynikach dla posiłku.
+ */
+record PlannedRecipe(int index, double mismatchCost, RecipeMatch match, List<Usage> usages, List<Usage> perishables) {
 
     /** Wody z kranu się nie kupuje. */
     private static final String TAP_WATER = "woda";
@@ -23,7 +26,12 @@ record PlannedRecipe(int index, RecipeMatch match, List<Usage> usages, List<Usag
 
     /** Zwraca pusty wynik, gdy sklep nie ma któregoś składnika albo ilości nie da się przeliczyć na opakowania. */
     static Optional<PlannedRecipe> of(
-            int index, RecipeMatch match, int people, List<Product> products, Map<String, Integer> productNumbers) {
+            int index,
+            double mismatchCost,
+            RecipeMatch match,
+            int people,
+            List<Product> products,
+            Map<String, Integer> productNumbers) {
         Recipe recipe = match.recipe();
         Map<Integer, Double> packages = new LinkedHashMap<>();
         for (RecipeIngredient ingredient : recipe.ingredients()) {
@@ -48,6 +56,6 @@ record PlannedRecipe(int index, RecipeMatch match, List<Usage> usages, List<Usag
             usages.add(new Usage(number, share, !product.durable() && !product.staple()));
         });
         List<Usage> perishables = usages.stream().filter(usage -> !products.get(usage.product()).durable()).toList();
-        return Optional.of(new PlannedRecipe(index, match, usages, perishables));
+        return Optional.of(new PlannedRecipe(index, mismatchCost, match, usages, perishables));
     }
 }

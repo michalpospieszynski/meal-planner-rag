@@ -24,6 +24,9 @@ mealplanner:
       # Usługa reranker z compose.yml, uruchamiana na życzenie. Nazwa modelu jest tylko do raportu.
       url: http://localhost:8081
       model: polish-reranker-roberta-v3
+  planning:
+    # Ile opakowań resztek jest warte jedno miejsce wyżej w wynikach wyszukiwania. 0: liczą się tylko resztki.
+    position-cost: 0.2
   embedding:
     # Czy wektor przepisu obejmuje też nazwy składników. Po zmianie uruchom profil reindex.
     include-ingredients: false
