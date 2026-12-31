@@ -32,7 +32,8 @@ class DescriptionService {
     static final int MAX_ATTEMPTS = 2;
 
     private static final Map<MealType, String> MEAL_NAMES =
-            Map.of(MealType.BREAKFAST, "śniadanie", MealType.LUNCH, "obiad", MealType.DINNER, "kolacja");
+            Map.of(MealType.BREAKFAST, "śniadanie", MealType.LUNCH, "obiad", MealType.SNACK, "przekąska",
+                    MealType.DINNER, "kolacja");
 
     private final PlanDescriber planDescriber;
     private final RecipeService recipeService;

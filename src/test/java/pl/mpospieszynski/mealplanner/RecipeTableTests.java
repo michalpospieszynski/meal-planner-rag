@@ -27,7 +27,7 @@ class RecipeTableTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"{}", "{SNACK}", "{BREAKFAST,SNACK}", "{NULL}"})
+    @ValueSource(strings = {"{}", "{BRUNCH}", "{BREAKFAST,BRUNCH}", "{NULL}"})
     void rejectsInvalidMealTypes(String mealTypes) {
         assertThatExceptionOfType(DataIntegrityViolationException.class)
                 .isThrownBy(() -> insertRecipeWithMealTypes(mealTypes));

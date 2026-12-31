@@ -19,7 +19,7 @@ import pl.mpospieszynski.mealplanner.catalog.Store;
 record MealSwap(
         @NotNull @Valid NewPlan request,
         @NotNull Store store,
-        @NotEmpty @Size(max = 21) List<@NotNull @Valid Meal> meals,
+        @NotEmpty @Size(max = 28) List<@NotNull @Valid Meal> meals,
         @NotNull @Valid Place swap,
         @Size(max = 200) Set<@NotNull Long> rejectedRecipeIds) {
 

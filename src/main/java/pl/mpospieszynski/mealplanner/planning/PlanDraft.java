@@ -44,7 +44,7 @@ class PlanDraft {
         this.timesUsed = new int[recipes];
         this.goals = request.goal() == null
                 ? new NutritionGoal.DayGoal[0]
-                : request.goal().forMeals(request.candidates().keySet()).toArray(NutritionGoal.DayGoal[]::new);
+                : request.goal().dayGoals().toArray(NutritionGoal.DayGoal[]::new);
         this.nutritionCost = nutritionCost;
         this.energyOnDay = new double[request.days()][goals.length];
         this.proteinOnDay = new double[request.days()][goals.length];

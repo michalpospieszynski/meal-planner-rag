@@ -32,6 +32,6 @@ record Interpretation(PlanInput request, List<Question> questions) {
     }
 
     enum Topic {
-        DAYS, PEOPLE, DIET, EXCLUSIONS, TARGETS
+        DAYS, PEOPLE, DIET, EXCLUSIONS, TARGETS, MEALS
     }
 }

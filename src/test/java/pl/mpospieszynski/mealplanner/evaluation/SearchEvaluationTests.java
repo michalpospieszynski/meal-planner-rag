@@ -131,7 +131,7 @@ class SearchEvaluationTests {
 
         assertThat(results).allSatisfy(result -> {
             EvaluationQuery query = result.query();
-            assertThat(recipeService.search(query.query(), query.filter(), 60))
+            assertThat(recipeService.search(query.query(), query.filter(), 70))
                     .extracting(match -> keys.get(match.recipe().id()))
                     .as(query.query())
                     .containsAll(query.grades().keySet());
@@ -144,7 +144,7 @@ class SearchEvaluationTests {
         evaluator.evaluate(RECIPES, INGREDIENTS, QUERIES);
 
         assertThat(jdbcClient.sql("select count(*) from evaluation.recipe").query(Integer.class).single())
-                .isEqualTo(60);
+                .isEqualTo(70);
         assertThat(jdbcClient.sql("select table_name from information_schema.tables where table_schema = 'public'")
                         .query(String.class).list())
                 .isEmpty();

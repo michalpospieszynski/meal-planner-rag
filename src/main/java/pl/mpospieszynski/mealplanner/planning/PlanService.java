@@ -161,7 +161,7 @@ class PlanService {
         if (request.targets().stream().allMatch(Objects::isNull)) {
             return null;
         }
-        return new NutritionGoal(request.targets(), nutritionService.calculate(candidates.values().stream()
+        return new NutritionGoal(request.targets(), request.meals(), nutritionService.calculate(candidates.values().stream()
                 .flatMap(List::stream)
                 .map(RecipeMatch::recipe)
                 .toList()));

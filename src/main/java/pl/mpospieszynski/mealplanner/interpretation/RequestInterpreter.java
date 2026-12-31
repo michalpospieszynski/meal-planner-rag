@@ -57,6 +57,11 @@ class RequestInterpreter {
             questions.add(new Question(Topic.PEOPLE, "Dla ilu osób ma być plan? Od 1 do " + MAX_PEOPLE + "."));
         }
 
+        RequestedMeals meals = RequestedMeals.read(text, reading.meals());
+        if (meals.unclear()) {
+            questions.add(new Question(Topic.MEALS, "Które posiłki mają być w planie? Najwyżej "
+                    + MealType.values().length + " dziennie."));
+        }
         EnergyTargets targets = EnergyTargets.read(text, people);
         if (targets.unclear()) {
             questions.add(new Question(Topic.TARGETS, "Ile kcal dziennie ma jeść każda osoba? Wpisz od "
@@ -76,7 +81,7 @@ class RequestInterpreter {
                         reading.query().isEmpty() ? DEFAULT_QUERY : reading.query(),
                         days,
                         people,
-                        reading.meals().isEmpty() ? EnumSet.allOf(MealType.class) : EnumSet.copyOf(reading.meals()),
+                        meals.meals(),
                         reading.maxTimeMinutes() != null && reading.maxTimeMinutes() > 0 ? reading.maxTimeMinutes() : null,
                         reading.diet(),
                         exclusions.allergens,

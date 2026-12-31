@@ -24,7 +24,7 @@ import pl.mpospieszynski.mealplanner.catalog.Unit;
 
 class NutritionGoalTests {
 
-    private static final Set<MealType> WHOLE_DAY = EnumSet.allOf(MealType.class);
+    private static final Set<MealType> WHOLE_DAY = MealType.MAIN_MEALS;
     private static final NutritionTarget TARGET = new NutritionTarget(2000, 100, 20);
 
     @Test
@@ -40,6 +40,17 @@ class NutritionGoalTests {
         assertThat(goal(Map.of(1L, nutrition(energy, 0, 0))).portions(1, meal)).containsExactly(portion);
     }
 
+    /** Z przekąską dzień dzieli się na 500, 700, 200 i 600 kcal. */
+    @ParameterizedTest
+    @CsvSource({"500, BREAKFAST", "700, LUNCH", "200, SNACK", "600, DINNER"})
+    void snackTakesPartOfLunchAndDinner(double energy, MealType meal) {
+        NutritionGoal goal = new NutritionGoal(
+                List.of(TARGET), EnumSet.allOf(MealType.class), Map.of(1L, nutrition(energy, 0, 0)));
+
+        assertThat(goal.portions(1, meal)).containsExactly(1.0);
+        assertThat(goal.dayGoals().getFirst().energyKcal()).isCloseTo(2000, within(1e-9));
+    }
+
     @Test
     void unknownNutritionKeepsPortionAndCountsAsNothing() {
         NutritionGoal goal = goal(Map.of(1L, new RecipeNutrition(null, List.of("feta"))));
@@ -53,10 +64,11 @@ class NutritionGoalTests {
     void deviationCountsEnergyBothWaysButOnlyShortageOfProteinAndFibre() {
         NutritionGoal goal = goal(Map.of());
 
-        assertThat(goal.forMeals(WHOLE_DAY).getFirst().deviation(2000, 150, 40)).isCloseTo(0, within(1e-9));
-        assertThat(goal.forMeals(WHOLE_DAY).getFirst().deviation(2200, 100, 20)).isCloseTo(0.1, within(1e-9));
-        assertThat(goal.forMeals(WHOLE_DAY).getFirst().deviation(1800, 50, 15)).isCloseTo(0.1 + 0.5 + 0.25, within(1e-9));
-        assertThat(goal.forMeals(Set.of(MealType.DINNER)).getFirst().deviation(700, 35, 7)).isCloseTo(0, within(1e-9));
+        assertThat(goal.dayGoals().getFirst().deviation(2000, 150, 40)).isCloseTo(0, within(1e-9));
+        assertThat(goal.dayGoals().getFirst().deviation(2200, 100, 20)).isCloseTo(0.1, within(1e-9));
+        assertThat(goal.dayGoals().getFirst().deviation(1800, 50, 15)).isCloseTo(0.1 + 0.5 + 0.25, within(1e-9));
+        assertThat(new NutritionGoal(List.of(TARGET), Set.of(MealType.DINNER), Map.of()).dayGoals()
+                .getFirst().deviation(700, 35, 7)).isCloseTo(0, within(1e-9));
     }
 
     /** Pierwszy przepis lepiej pasuje do zapytania, a drugi ma dość białka. Resztki są takie same. */
@@ -72,7 +84,7 @@ class NutritionGoalTests {
 
     @Test
     void shoppingIncludesPortionSize() {
-        NutritionGoal goal = new NutritionGoal(List.of(TARGET, TARGET), Map.of(1L, nutrition(500, 35, 7)));
+        NutritionGoal goal = new NutritionGoal(List.of(TARGET, TARGET), WHOLE_DAY, Map.of(1L, nutrition(500, 35, 7)));
 
         MealPlan plan = plan(List.of(match(1, "feta")), goal, 2);
 
@@ -87,6 +99,7 @@ class NutritionGoalTests {
     void everyPersonGetsOwnPortion() {
         NutritionGoal goal = new NutritionGoal(
                 List.of(new NutritionTarget(1700, null, null), new NutritionTarget(2500, null, null)),
+                WHOLE_DAY,
                 Map.of(1L, nutrition(700, 35, 9)));
 
         MealPlan plan = plan(List.of(match(1, "feta")), goal, 2);
@@ -97,11 +110,11 @@ class NutritionGoalTests {
 
     @Test
     void personWithoutTargetKeepsUsualPortion() {
-        NutritionGoal goal = new NutritionGoal(Arrays.asList(null, TARGET), Map.of(1L, nutrition(500, 35, 7)));
+        NutritionGoal goal = new NutritionGoal(Arrays.asList(null, TARGET), WHOLE_DAY, Map.of(1L, nutrition(500, 35, 7)));
 
         assertThat(goal.portions(1, MealType.DINNER)).containsExactly(1.0, 1.4);
         assertThat(goal.eaten(1, List.of(1.0, 1.4))).extracting(Nutrition::energyKcal).containsExactly(700.0);
-        assertThat(goal.forMeals(WHOLE_DAY)).hasSize(1);
+        assertThat(goal.dayGoals()).hasSize(1);
     }
 
     private static long planned(List<RecipeMatch> dinners, NutritionGoal goal, double nutritionCost) {
@@ -125,7 +138,7 @@ class NutritionGoalTests {
     }
 
     private static NutritionGoal goal(Map<Long, RecipeNutrition> recipes) {
-        return new NutritionGoal(List.of(TARGET), recipes);
+        return new NutritionGoal(List.of(TARGET), WHOLE_DAY, recipes);
     }
 
     private static RecipeNutrition nutrition(double energy, double protein, double fibre) {
