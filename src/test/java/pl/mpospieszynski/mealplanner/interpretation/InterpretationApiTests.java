@@ -118,6 +118,24 @@ class InterpretationApiTests {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"", " ", "brak", "Brak"})
+    void missingWishBecomesDefaultQuery(String query) {
+        modelReads(new Reading(query, 3, 2, List.of(), null, null, List.of()));
+
+        assertThat(json(interpret("Plan na 3 dni dla 2 osób")).get("request").get("query").asString())
+                .isEqualTo("domowe jedzenie");
+    }
+
+    @Test
+    void asksWhenNumberOfMealsDiffersFromReadMeals() {
+        modelReads(new Reading("", 3, 2, List.of(), null, null, List.of()));
+
+        JsonNode body = json(interpret("Dwa posiłki dziennie na 3 dni dla 2 osób"));
+
+        assertThat(body.get("questions").findValuesAsString("topic")).containsExactly("MEALS");
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {
             "dla 3 osób, 1700 kcal i 2500 kcal",
             "dla 3 osób, pierwsza 1700 kcal, pozostałe 2500",

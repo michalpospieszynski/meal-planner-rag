@@ -34,6 +34,9 @@ class RequestInterpreter {
     /** Wyszukiwanie wymaga tekstu, a użytkownik nie zawsze mówi, na co ma ochotę. */
     static final String DEFAULT_QUERY = "domowe jedzenie";
 
+    /** Model czasem wpisuje to zamiast pustego tekstu. */
+    private static final String NO_QUERY = "brak";
+
     /** Słowa, które model czasem przepisuje razem z wykluczeniem. */
     private static final Set<String> NEGATIONS = Set.of("bez", "nie", "zadnych", "zadnego", "zadnej", "zaden");
 
@@ -78,7 +81,9 @@ class RequestInterpreter {
 
         return new Interpretation(
                 new PlanInput(
-                        reading.query().isEmpty() ? DEFAULT_QUERY : reading.query(),
+                        reading.query().isBlank() || reading.query().strip().equalsIgnoreCase(NO_QUERY)
+                                ? DEFAULT_QUERY
+                                : reading.query(),
                         days,
                         people,
                         meals.meals(),
