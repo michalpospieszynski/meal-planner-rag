@@ -113,13 +113,33 @@ Część `test`: 18 zapytań z pasującym przepisem.
 
 | Wariant | Recall@20 | nDCG@10 | MRR@10 | p95 | Koszt / zapytanie |
 |---|---|---|---|---|---|
-| A. tylko pełnotekstowe | | | | | |
-| B. tylko wektorowe (`bge-m3`) | 0,831 | 0,622 | 0,612 | 30 ms | 0 |
+| A. tylko pełnotekstowe | 0,672 | 0,595 | 0,601 | 3 ms | 0 |
+| B. tylko wektorowe (`bge-m3`) | 0,831 | 0,622 | 0,612 | 32 ms | 0 |
 | C. hybrydowe + RRF | | | | | |
 | D. C + reranker 1 | | | | | |
 | E. C + reranker 2 | | | | | |
 
 Puste wiersze czekają na pomiar. Jeśli reranking nie pomoże, też to raportujemy.
+
+### Wnioski z wariantu A (2026-12-31, `evaluation/reports/full-text.md`)
+Porównanie z wariantem B na części `dev`, nDCG@10:
+
+| Zapytania | Liczba | A. pełnotekstowe | B. wektorowe |
+|---|---|---|---|
+| proste | 8 | 0,961 | 0,991 |
+| z kilkoma warunkami | 8 | 0,541 | 0,586 |
+| z negacją | 5 | 0,482 | 0,490 |
+| nieprecyzyjne | 5 | 0,000 | 0,148 |
+
+- A jest słabsze: nDCG@10 o 0,053 (od -0,096 do -0,013), Recall@20 o 0,092 (od -0,168 do -0,023); w nawiasie
+  95-procentowy przedział z bootstrapu, liczony z wyników zaokrąglonych do 0,01
+- A jest wyraźnie lepsze (o ponad 0,05) tylko w jednym z 26 zapytań, B w dziewięciu, więc połączenie obu (wariant C)
+  może dać niewiele; rozstrzygnie pomiar w etapie 4
+- zapytania nieprecyzyjne nie dają żadnego wyniku, bo ich słów nie ma w przepisach
+- cztery zapytania z `dev` bez pasującego przepisu poprawnie nie zwróciły nic, ale tak samo pięć nieprecyzyjnych,
+  więc brak wyników nie dowodzi, że przepisu nie ma
+- jest dużo szybsze (p95 3 ms), bo nie liczy embeddingu zapytania
+- przejście na PostgreSQL 19 nie zmieniło żadnej miary jakości czterech wariantów wektorowych
 
 ### Wnioski z wariantu B (2026-12-30, `evaluation/reports/vector-bge-m3.md`)
 - proste zapytania działają bardzo dobrze (nDCG@10 0,973), z negacją słabo (0,414), a nieprecyzyjne bardzo słabo (0,137)
@@ -150,7 +170,7 @@ O wyborze decyduje część `dev`, część `test` jest tylko do raportu.
 ## Uruchamianie
 Wyszukiwanie: `./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate` (potrzebuje bazy i Ollamy). Raport trafia do
 `evaluation/reports/`. Inny wariant włącza dodatkowy profil,
-np. `evaluate,qwen,ingredients`. Pomiar używa osobnego schematu `evaluation`, więc nie widzi ani nie zmienia zwykłych danych.
+np. `evaluate,full-text` albo `evaluate,qwen,ingredients`. Pomiar używa osobnego schematu `evaluation`, więc nie widzi ani nie zmienia zwykłych danych.
 
 - testy deterministyczne: przy każdym buildzie
 - ewaluacja retrievalu: przy zmianach w wyszukiwaniu, build pada przy spadku poniżej linii bazowej

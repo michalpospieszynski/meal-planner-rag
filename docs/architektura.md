@@ -93,10 +93,11 @@ flowchart LR
 | Embeddingi | `EmbeddingModel`, model `bge-m3` przez Ollamę |
 | Baza wektorowa | własna tabela `recipe_embedding` i SQL zamiast `PgVectorStore` (ADR 0004) |
 | Fuzja RRF | własna implementacja: dokumentacja modułów wymienia tylko `ConcatenationDocumentJoiner` |
-| Wyszukiwanie pełnotekstowe | własne zapytanie SQL |
+| Wyszukiwanie pełnotekstowe | własne zapytanie SQL, konfiguracja `polish` z PostgreSQL 19 (ADR 0006) |
 
 ## Model danych (szkic)
-- `recipe` - id, tytuł, opis, kroki, czas, porcje, posiłki, do których pasuje (co najmniej jeden), klucz importu (NULL = dodany przez API), kuchnia, źródło, licencja
+- `recipe` - id, tytuł, opis, kroki, czas, porcje, posiłki, do których pasuje (co najmniej jeden), klucz importu (NULL = dodany przez API),
+  rdzenie słów do wyszukiwania pełnotekstowego, kuchnia, źródło, licencja
 - `ingredient` - id, nazwa znormalizowana, alergeny (14 grup z rozporządzenia UE 1169/2011; NULL = nieznane),
   waga jednej sztuki w gramach (NULL = nieznana lub niepotrzebna)
 - `ingredient_alias` - odmiana lub synonim nazwy, składnik, model, który ją dodał (NULL = człowiek)

@@ -2,11 +2,11 @@
 
 Plik tworzy profil `evaluate`, nie edytuj go ręcznie. Opis miar: `docs/ewaluacja.md`.
 
-- data: 2026-12-30, commit: d845970
+- data: 2026-12-31, commit: a3aa2a4
 - model embeddingów: `qwen3-embedding:0.6b`
 - wektor przepisu obejmuje: tytuł, składniki i opis
 - tekst przed zapytaniem: `Instruct: Given a request for a meal, retrieve recipes that match the request\nQuery:`
-- czas zapytania razem z embeddingiem: p50 27 ms, p95 29 ms
+- czas całego zapytania: p50 27 ms, p95 29 ms
 
 ## Wyniki
 | Zapytania | Liczba | Recall@20 | nDCG@10 | MRR@10 |
@@ -18,8 +18,9 @@ Plik tworzy profil `evaluate`, nie edytuj go ręcznie. Opis miar: `docs/ewaluacj
 | wszystkie: z negacją | 8 | 0,736 | 0,480 | 0,476 |
 | wszystkie: nieprecyzyjne | 8 | 0,370 | 0,155 | 0,300 |
 
-## Podobieństwo najlepszego wyniku
-Pokazuje, czy po samym podobieństwie da się poznać, że nie mamy pasującego przepisu.
+## Punkty najlepszego wyniku
+Pokazują, czy po samych punktach da się poznać, że nie mamy pasującego przepisu. 0 oznacza brak wyników.
+Skala zależy od sposobu wyszukiwania, więc nie porównuj jej między raportami.
 
 | Zapytania z `dev` | Najniższe | Mediana | Najwyższe |
 |---|---|---|---|
