@@ -59,6 +59,8 @@ mealplanner:
     # Ile opakowań resztek jest wart dzień, w którym jedna z wartości odżywczych mija się z celem o 100%.
     # Działa tylko, gdy prośba o plan zawiera cel.
     nutrition-cost: 5
+    # Ile opakowań resztek jest warte danie ocenione na plus. 0: plusy nie zmieniają planu.
+    liked-bonus: 1
   embedding:
     # Czy wektor przepisu obejmuje też nazwy składników. Po zmianie uruchom profil reindex.
     include-ingredients: false

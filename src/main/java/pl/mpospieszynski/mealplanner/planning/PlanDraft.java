@@ -7,14 +7,17 @@ class PlanDraft {
 
     // Każda kara jest większa niż suma mniejszych w całym planie, więc rozstrzyga ważniejsza zasada.
 
+    /** Za danie ocenione na minus. */
+    static final double DISLIKED = 100;
+
     /** Za każdy produkt z drugiego sklepu. */
-    static final double SECOND_STORE = 1000;
+    static final double SECOND_STORE = 10_000;
 
     /** Za przepis z ostrzeżeniem o alergenie. */
-    static final double WARNING = 100_000;
+    static final double WARNING = 1_000_000;
 
     /** Za złamanie reguły różnorodności. Plan z taką karą jest odrzucany. */
-    static final double VIOLATION = 10_000_000;
+    static final double VIOLATION = 100_000_000;
 
     /** Chroni przed kupnem opakowania z powodu błędu zaokrąglenia, np. przy 3 razy 1/3. */
     private static final double EPSILON = 1e-9;
@@ -61,9 +64,9 @@ class PlanDraft {
         return stock + packagesFor(used, stock) - used;
     }
 
-    /** O ile wzrosną resztki, niedopasowanie do zapytania, odchylenie od celu dziennego i kary. Wynik jest ujemny, gdy przepis zużywa resztki innych. */
+    /** O ile wzrosną resztki, niedopasowanie do zapytania i ocen, odchylenie od celu dziennego i kary. Wynik jest ujemny, gdy przepis zużywa resztki innych. */
     double costOfAdding(PlannedRecipe recipe, int day) {
-        double cost = recipe.mismatchCost() + VIOLATION * timesUsed[recipe.index()];
+        double cost = recipe.ownCost() + VIOLATION * timesUsed[recipe.index()];
         cost += recipe.match().warnings().isEmpty() ? 0 : WARNING;
         for (int person = 0; person < goals.length; person++) {
             NutritionGoal.DayGoal goal = goals[person];

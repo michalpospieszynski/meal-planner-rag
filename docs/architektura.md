@@ -156,6 +156,9 @@ Odpowiedź zawiera listę zakupów (`shoppingList`), nietrwałe resztki (`leftov
 mają tę samą postać co zapasy w prośbie, więc można je podać w następnej. Zapasów jeszcze nie zapisujemy w bazie.
 Każde miejsce niżej w wynikach wyszukiwania kosztuje tyle, co 0,2 opakowania resztek (`position-cost`), więc plan godzi
 małe resztki z dopasowaniem do zapytania. Liczy się miejsce, a nie punkty, bo ich skala zależy od rodzaju wyszukiwania.
+Danie ocenione na plus ma premię wartą 1 opakowanie resztek (`liked-bonus`). Danie z minusem trafia do planu tylko
+z konieczności, ale drugi sklep, ostrzeżenie o alergenie i złamana różnorodność są gorsze. Ocena działa po twardych filtrach,
+a danie spoza wyników wyszukiwania nie trafi do planu nawet z plusem.
 
 ### Wymiana posiłku
 `POST /api/plans/swaps` dostaje prośbę, główny sklep, wszystkie posiłki i miejsce do zmiany, bo planów nie zapisujemy.

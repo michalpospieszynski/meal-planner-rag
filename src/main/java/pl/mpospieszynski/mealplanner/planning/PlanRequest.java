@@ -13,6 +13,7 @@ import pl.mpospieszynski.mealplanner.catalog.Store;
  * {@code pantry} to zapasy z domu, zużywane przed zakupami, z nazwami składników takimi jak w produktach.
  * {@code kept} to miejsca z ustalonym już przepisem. Przepisy na pozostałe wybiera algorytm.
  * {@code goal} to {@code null}, gdy wartości odżywcze nie mają wpływać na plan.
+ * {@code ratings} to oceny użytkownika według id przepisu: {@code true} to plus, {@code false} to minus.
  */
 record PlanRequest(
         int days,
@@ -22,7 +23,8 @@ record PlanRequest(
         List<Product> products,
         List<StockItem> pantry,
         List<KeptMeal> kept,
-        NutritionGoal goal) {
+        NutritionGoal goal,
+        Map<Long, Boolean> ratings) {
 
     /** Dni są liczone od 1. */
     record KeptMeal(int day, MealType type, long recipeId) {
@@ -36,7 +38,7 @@ record PlanRequest(
             List<Product> products,
             List<StockItem> pantry,
             List<KeptMeal> kept) {
-        this(days, people, candidates, mainStore, products, pantry, kept, null);
+        this(days, people, candidates, mainStore, products, pantry, kept, null, Map.of());
     }
 
     PlanRequest {

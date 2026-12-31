@@ -33,6 +33,7 @@ import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 import pl.mpospieszynski.mealplanner.catalog.RecipeNutrition;
 import pl.mpospieszynski.mealplanner.catalog.RecipeService;
 import pl.mpospieszynski.mealplanner.catalog.Store;
+import pl.mpospieszynski.mealplanner.rating.RatingService;
 
 @Service
 class PlanService {
@@ -44,6 +45,7 @@ class PlanService {
     private final IngredientService ingredientService;
     private final ProductService productService;
     private final NutritionService nutritionService;
+    private final RatingService ratingService;
     private final MealPlanner mealPlanner;
 
     PlanService(
@@ -51,11 +53,13 @@ class PlanService {
             IngredientService ingredientService,
             ProductService productService,
             NutritionService nutritionService,
+            RatingService ratingService,
             MealPlanner mealPlanner) {
         this.recipeService = recipeService;
         this.ingredientService = ingredientService;
         this.productService = productService;
         this.nutritionService = nutritionService;
+        this.ratingService = ratingService;
         this.mealPlanner = mealPlanner;
     }
 
@@ -65,7 +69,7 @@ class PlanService {
      */
     StorePlan plan(long userId, NewPlan request) {
         Map<MealType, List<RecipeMatch>> candidates = findCandidates(userId, request);
-        return findBest(request, candidates, List.of(Store.values()), List.of())
+        return findBest(userId, request, candidates, List.of(Store.values()), List.of())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,
                         "No plan follows the rules, even with two stores. Recipes found: " + count(candidates)));
     }
@@ -92,7 +96,7 @@ class PlanService {
             }
             kept.add(new PlanRequest.KeptMeal(place.day(), place.type(), recipeId));
         });
-        return findBest(request, candidates, List.of(swap.store()), kept)
+        return findBest(userId, request, candidates, List.of(swap.store()), kept)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,
                         "No other recipe fits this meal. Recipes checked: " + count(candidates)));
     }
@@ -126,6 +130,7 @@ class PlanService {
 
     /** Dwa sklepy próbuje tylko wtedy, gdy żaden z {@code mainStores} sam nie wystarcza. */
     private Optional<StorePlan> findBest(
+            long userId,
             NewPlan request,
             Map<MealType, List<RecipeMatch>> candidates,
             List<Store> mainStores,
@@ -140,10 +145,12 @@ class PlanService {
         }
 
         NutritionGoal goal = goal(request, candidates);
+        Map<Long, Boolean> ratings = ratingService.findByRecipe(userId);
         List<StorePlan> plans = new ArrayList<>();
         for (Store main : mainStores) {
             mealPlanner.plan(new PlanRequest(
-                            request.days(), request.people(), candidates, main, products.get(main), pantry, kept, goal))
+                            request.days(), request.people(), candidates, main, products.get(main), pantry, kept, goal,
+                            ratings))
                     .ifPresent(plan -> plans.add(new StorePlan(main, null, plan, null)));
         }
         if (plans.isEmpty()) {
@@ -152,7 +159,8 @@ class PlanService {
                     if (main != second) {
                         List<Product> available = withMissing(products.get(main), secondProducts);
                         mealPlanner.plan(new PlanRequest(
-                                        request.days(), request.people(), candidates, main, available, pantry, kept, goal))
+                                        request.days(), request.people(), candidates, main, available, pantry, kept, goal,
+                                        ratings))
                                 .ifPresent(plan -> plans.add(new StorePlan(main, second, plan, null)));
                     }
                 });

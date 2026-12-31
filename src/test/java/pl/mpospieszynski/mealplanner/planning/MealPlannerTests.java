@@ -23,7 +23,7 @@ import pl.mpospieszynski.mealplanner.catalog.Unit;
 
 class MealPlannerTests {
 
-    private final MealPlanner planner = new MealPlanner(0, 2);
+    private final MealPlanner planner = new MealPlanner(0, 2, 1);
 
     @Test
     void prefersRecipesThatUseUpWholePackages() {
@@ -162,8 +162,8 @@ class MealPlannerTests {
         Recipe second = recipe(2, 2, grams("feta", 200));
         PlanRequest request = request(1, 2, List.of(best, second), perishable("feta", 200));
 
-        MealPlan cheap = new MealPlanner(0.2, 2).plan(request).orElseThrow();
-        MealPlan matching = new MealPlanner(0.3, 2).plan(request).orElseThrow();
+        MealPlan cheap = new MealPlanner(0.2, 2, 1).plan(request).orElseThrow();
+        MealPlan matching = new MealPlanner(0.3, 2, 1).plan(request).orElseThrow();
 
         assertThat(ids(cheap)).containsExactly(2L);
         assertThat(cheap.cost()).isEqualTo(0.2, within(1e-9));
@@ -177,7 +177,7 @@ class MealPlannerTests {
         Recipe first = recipe(1, 2, grams("ryż", 100));
         Recipe second = recipe(2, 2, grams("ryż", 100));
 
-        MealPlan plan = new MealPlanner(0.1, 2).plan(new PlanRequest(1, 2,
+        MealPlan plan = new MealPlanner(0.1, 2, 1).plan(new PlanRequest(1, 2,
                 Map.of(MealType.LUNCH, certain(List.of(second, first)), MealType.DINNER, certain(List.of(first, second))),
                 Store.LIDL, List.of(durable("ryż", 1000)), List.of(), List.of())).orElseThrow();
 
@@ -273,6 +273,30 @@ class MealPlannerTests {
 
     private static StockItem stock(String ingredient, String grams) {
         return new StockItem(ingredient, new BigDecimal(grams), Unit.GRAM);
+    }
+
+    /** Oba dania zostawiają tyle samo resztek, więc rozstrzyga ocena, a bez niej miejsce w wynikach. */
+    @Test
+    void ratingsDecideBetweenSimilarDishes() {
+        List<Recipe> dinners = List.of(recipe(1, 2, grams("feta", 100)), recipe(2, 2, grams("feta", 100)));
+
+        assertThat(ids(ratedPlan(1, dinners, Map.of()))).containsExactly(1L);
+        assertThat(ids(ratedPlan(1, dinners, Map.of(2L, true)))).containsExactly(2L);
+        assertThat(ids(ratedPlan(1, dinners, Map.of(1L, false)))).containsExactly(2L);
+    }
+
+    @Test
+    void dislikedDishIsUsedOnlyWhenNecessary() {
+        List<Recipe> dinners = List.of(recipe(1, 2, grams("feta", 200)), recipe(2, 2, grams("jajko", 10)));
+
+        assertThat(ids(ratedPlan(1, dinners, Map.of(1L, false)))).containsExactly(2L);
+        assertThat(ids(ratedPlan(2, dinners, Map.of(1L, false)))).containsExactlyInAnyOrder(1L, 2L);
+    }
+
+    private static MealPlan ratedPlan(int days, List<Recipe> dinners, Map<Long, Boolean> ratings) {
+        return new MealPlanner(0.2, 2, 1).plan(new PlanRequest(days, 2, Map.of(MealType.DINNER, certain(dinners)),
+                Store.LIDL, List.of(perishable("feta", 200), perishable("jajko", 200)), List.of(), List.of(), null,
+                ratings)).orElseThrow();
     }
 
     @Test

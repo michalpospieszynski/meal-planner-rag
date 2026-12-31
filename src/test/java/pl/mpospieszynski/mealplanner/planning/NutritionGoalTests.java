@@ -123,8 +123,8 @@ class NutritionGoalTests {
 
     private static MealPlan plan(List<RecipeMatch> dinners, NutritionGoal goal, double nutritionCost) {
         List<Product> products = List.of(product("ryż", true), product("feta", false));
-        return new MealPlanner(0.2, nutritionCost).plan(new PlanRequest(1, 2, Map.of(MealType.DINNER, dinners),
-                Store.LIDL, products, List.of(), List.of(), goal)).orElseThrow();
+        return new MealPlanner(0.2, nutritionCost, 1).plan(new PlanRequest(1, 2, Map.of(MealType.DINNER, dinners),
+                Store.LIDL, products, List.of(), List.of(), goal, Map.of())).orElseThrow();
     }
 
     /** Przepis na 2 porcje, po 100 g składnika na porcję. */

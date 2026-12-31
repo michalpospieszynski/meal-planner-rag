@@ -2,6 +2,15 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 6.5b, oceny wpływają na plan
+
+### Ustalone przez autora
+- etap 6 do końca, a przed etapem 7 redesign strony: intuicyjna, nowoczesna, zgodna z dobrymi praktykami UI/UX
+
+### Zrobione
+- danie z plusem ma premię w algorytmie, a z minusem trafia do planu tylko z konieczności
+- pomiar pięciu wielkości premii; wybrana 1: lubianych dań jest ponad dwa razy więcej, a nielubianych prawie nie ma
+
 ## 2026-12-31: krok 6.5a, oceny dań
 
 ### Zrobione

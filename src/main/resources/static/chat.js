@@ -359,7 +359,8 @@ function ratingButtons(recipeId, title) {
 /** Lista ocen, bo danie z minusem może się już nie pojawić w planie, a ocenę trzeba móc cofnąć. */
 function ratingsView(saved) {
   return el('details', {}, el('summary', {}, `Ocenione dania (${saved.length})`),
-    saved.length === 0 ? el('p', {className: 'muted'}, 'Dania ocenisz w gotowym planie.')
+    el('p', {className: 'muted'}, 'Dania ocenisz w gotowym planie. Lubiane proponuję częściej, a nielubiane tylko, gdy nie ma innych.'),
+    saved.length === 0 ? null
       : el('ul', {}, saved.map(({recipeId, title}) => el('li', {}, el('span', {}, title), ratingButtons(recipeId, title)))));
 }
 
