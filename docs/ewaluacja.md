@@ -253,6 +253,28 @@ Te same polecenia i zbiory, `claude-haiku-5-5` przez API. Wynik gemmy z wcześni
 - opisy przeczytał Claude: poprawne po polsku i naturalniejsze niż z gemmy, z pojedynczymi potknięciami
 - każdy wariant zmierzyliśmy raz, a wyniki różnią się między przebiegami; prośby z drugiego zbioru też napisał Claude
 
+## Odczyt przepisu z tekstu (krok 7.1)
+Zbiór: 20 tekstów napisanych przez Claude, 119 składników, 32 celowe braki (czas, porcje lub ilość). Są w nim listy, zwykła
+proza i udawane strony z reklamami. Na pierwszych 10 tekstach poprawialiśmy reguły, drugie 10 zmierzyliśmy raz, na końcu.
+Uruchomienie: `python evaluation/recipe-texts/run.py [ADRES] [dev|test]`.
+
+| Część testowa, 10 przepisów | `gemma4:e4b` lokalnie | Claude Haiku 5.5 |
+|---|---|---|
+| Znalezione składniki | 64/65 | 65/65 |
+| Składnik z poprawną ilością i jednostką albo z wykrytym brakiem | 61/65 | 65/65 |
+| Podane wartości odczytane poprawnie | 63/66 | 66/66 |
+| Wykryte braki | 13/19 | 17/19 |
+| Zmyślone wartości | 2 | 0 |
+| Czas odpowiedzi, mediana | 4,0 s | 5,5 s |
+
+- część robocza, składniki poprawne: 49/54 i 52/54, zmyślone wartości: 0 i 0
+- dwa niewykryte przez Haiku braki to odpowiedzi dopuszczone w zbiorze, np. „piecz godzinę” jako czas całości
+- obie zmyślone wartości modelu lokalnego to czas jednej czynności podany jako czas całego przepisu
+- pozostałe błędy to głównie ilości odrzucone przez kontrolę, więc użytkownik dostaje pytanie, a nie złą liczbę
+- pierwsza wersja kontroli przyjmowała liczbę z dowolnego miejsca tekstu; teraz musi ona stać przy nazwie składnika
+- przy tekście na prawie 6000 znaków odpowiedź obu modeli była ucięta, dlatego limit to 4000
+- to łatwiejsze teksty niż prawdziwe strony i skany, a poprawne odpowiedzi też przygotował Claude
+
 ## Metryki odczytu przepisu z pliku lub linku (propozycja)
 Zbiór: zdjęcia, skany, PDF-y i strony po polsku z ręcznie przygotowanym poprawnym wynikiem.
 

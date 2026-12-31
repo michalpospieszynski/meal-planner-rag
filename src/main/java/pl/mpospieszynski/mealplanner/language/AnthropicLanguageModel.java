@@ -12,7 +12,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Płatny model Anthropic. Do dostawcy trafia treść prośby albo planu, ale nie dane konta. */
+/** Płatny model Anthropic. Do dostawcy trafia treść prośby, przepisu albo planu, ale nie dane konta. */
 class AnthropicLanguageModel implements LanguageModel {
 
     private final ChatClient chatClient;

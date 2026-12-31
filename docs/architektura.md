@@ -208,6 +208,19 @@ jak został zrozumiany, a potem te same pola trafiają do `POST /api/plans`.
 
 Pominięcie pojedynczego składnika, który nie jest alergenem, nie budzi pytania. Widać je tylko w odczytanej prośbie.
 
+## Odczyt przepisu z tekstu
+`POST /api/recipe-drafts` zamienia tekst (do 4000 znaków) na szkic: pola przepisu i pytania. Niczego nie zapisuje.
+1. Model przepisuje fragmenty tekstu: tytuł, czas, porcje, składniki z ilościami i przygotowanie. Niczego nie przelicza.
+   Sam proponuje tylko posiłki, do których danie pasuje.
+2. Kod sprawdza, czy czas i porcje są w tekście, a ilość stoi przy nazwie składnika (`SourceText`). Czego nie znajdzie,
+   tego nie przyjmuje i o to pyta.
+3. Kod zamienia słowa na liczby i jednostki (`Numbers`, `Quantity`). Łyżkę liczy jako 15 ml, łyżeczkę 5 ml, szklankę
+   250 ml, szczyptę 1 g, a ząbek czosnku 4 g. Taka ilość ma oznaczenie `estimated`, żeby użytkownik mógł ją sprawdzić.
+4. Kod pyta o braki, o miary bez wagi („garść”, „puszka”), o przedziały („1-2 łyżki”) i o znane z bazy składniki, które są
+   w tekście, a model je pominął. Pyta też, gdy przygotowanie różni się od tekstu.
+
+Kontrola nie zauważy ilości zamienionych między sąsiednimi składnikami ani czasu jednej czynności podanego jako czas całości.
+
 ## Strona
 Pliki `index.html`, `app.css` i `app.js` w `src/main/resources/static`, które podaje sama aplikacja. Bez bibliotek
 i osobnego budowania.
@@ -231,7 +244,7 @@ i osobnego budowania.
 Kontrola porównuje rdzenie słów, więc nie rozpozna mocno zmienionej nazwy dania i nie ocenia stylu.
 
 ## Moduły
-`ingestion`, `catalog`, `retrieval`, `interpretation`, `planning`, `description`, `text`, `evaluation`, `api`
+`ingestion`, `catalog`, `retrieval`, `interpretation`, `extraction`, `planning`, `description`, `text`, `evaluation`, `api`
 
 ## Obserwowalność
 Micrometer i OpenTelemetry: czas każdego etapu, tokeny, koszt, liczba ponowień.

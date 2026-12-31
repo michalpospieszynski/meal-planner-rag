@@ -1,0 +1,32 @@
+package pl.mpospieszynski.mealplanner.extraction;
+
+import java.util.List;
+import pl.mpospieszynski.mealplanner.catalog.MealType;
+
+/** Model, który znajduje przepis w tekście. Jego odpowiedź zawsze sprawdza kod. */
+interface RecipeReader {
+
+    Reading read(String text);
+
+    /**
+     * Czasy, porcje i ilości to słowa przepisane z tekstu, a na liczby zamienia je kod.
+     * Pole {@code null} albo pusta lista oznacza, że w tekście tego nie ma.
+     */
+    record Reading(
+            String title,
+            List<String> times,
+            String servings,
+            List<MealType> mealTypes,
+            List<Item> ingredients,
+            String instructions) {
+
+        public Reading {
+            times = times == null ? List.of() : times;
+            mealTypes = mealTypes == null ? List.of() : mealTypes;
+            ingredients = ingredients == null ? List.of() : ingredients;
+        }
+    }
+
+    record Item(String name, String quantity) {
+    }
+}

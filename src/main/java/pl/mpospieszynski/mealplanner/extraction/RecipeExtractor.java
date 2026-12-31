@@ -1,0 +1,159 @@
+package pl.mpospieszynski.mealplanner.extraction;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
+import org.springframework.stereotype.Service;
+import pl.mpospieszynski.mealplanner.catalog.IngredientService;
+import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.extraction.RecipeDraft.Ingredient;
+import pl.mpospieszynski.mealplanner.extraction.RecipeDraft.Question;
+import pl.mpospieszynski.mealplanner.extraction.RecipeDraft.Topic;
+import pl.mpospieszynski.mealplanner.extraction.RecipeReader.Item;
+import pl.mpospieszynski.mealplanner.extraction.RecipeReader.Reading;
+import pl.mpospieszynski.mealplanner.text.PolishWords;
+
+/**
+ * Model tylko przepisuje fragmenty tekstu. Na liczby i jednostki zamienia je kod, a czego w tekście nie znajdzie,
+ * tego nie przyjmuje. O brakach decyduje kod, nie model. Niczego nie zapisuje w bazie.
+ */
+@Service
+class RecipeExtractor {
+
+    /** Woda jest prawie w każdym opisie gotowania, więc pytanie o nią tylko by przeszkadzało. */
+    private static final String WATER = "woda";
+
+    /** Poprawiona literówka nie jest powodem do pytania, ale dopisane zdanie już tak. */
+    private static final double ALLOWED_NEW_WORDS = 0.05;
+
+    private final RecipeReader recipeReader;
+    private final IngredientService ingredientService;
+
+    RecipeExtractor(RecipeReader recipeReader, IngredientService ingredientService) {
+        this.recipeReader = recipeReader;
+        this.ingredientService = ingredientService;
+    }
+
+    RecipeDraft extract(String text) {
+        Reading reading = recipeReader.read(text);
+        SourceText source = new SourceText(text);
+        List<Question> questions = new ArrayList<>();
+        String title = blankToNull(reading.title());
+        if (title == null) {
+            questions.add(new Question(Topic.TITLE, "Jak nazywa się danie?"));
+        }
+        Integer minutes = readMinutes(reading.times(), source);
+        if (minutes == null) {
+            questions.add(new Question(Topic.TIME, "Ile minut zajmuje całe przygotowanie?"));
+        }
+        Integer servings = readServings(blankToNull(reading.servings()), source);
+        if (servings == null) {
+            questions.add(new Question(Topic.SERVINGS, "Na ile porcji jest ten przepis?"));
+        }
+        Set<MealType> mealTypes = EnumSet.noneOf(MealType.class);
+        reading.mealTypes().stream().filter(Objects::nonNull).forEach(mealTypes::add);
+        if (mealTypes.isEmpty()) {
+            questions.add(new Question(Topic.MEALS, "Do jakich posiłków pasuje to danie?"));
+        }
+        List<Ingredient> ingredients = readIngredients(reading.ingredients(), source, questions);
+        askAboutMissed(ingredients, text, questions);
+        String instructions = blankToNull(reading.instructions());
+        if (instructions == null) {
+            questions.add(new Question(Topic.INSTRUCTIONS, "Jak przygotować to danie?"));
+        } else if (!isCopied(instructions, text)) {
+            questions.add(new Question(Topic.INSTRUCTIONS, "Sprawdź przygotowanie, bo różni się od tekstu."));
+        }
+        return new RecipeDraft(title, instructions, minutes, servings, mealTypes, ingredients, questions);
+    }
+
+    /** Suma, bo przepisy podają osobno przygotowanie i pieczenie. Jeden niejasny czas unieważnia całość. */
+    private static Integer readMinutes(List<String> times, SourceText source) {
+        int sum = 0;
+        for (String time : times) {
+            Integer minutes = time != null && source.contains(time) ? Numbers.readMinutes(time) : null;
+            if (minutes == null) {
+                return null;
+            }
+            sum += minutes;
+        }
+        return sum == 0 ? null : sum;
+    }
+
+    private static List<Ingredient> readIngredients(List<Item> items, SourceText source, List<Question> questions) {
+        List<Ingredient> ingredients = new ArrayList<>();
+        for (Item item : items) {
+            String name = item == null ? null : blankToNull(item.name());
+            if (name == null) {
+                continue;
+            }
+            String quote = blankToNull(item.quantity());
+            if (quote != null && !source.containsNear(quote, name)) {
+                quote = null;
+            }
+            Optional<Quantity> quantity = quote == null ? Optional.empty() : Quantity.read(quote, name);
+            ingredients.add(new Ingredient(
+                    name,
+                    quantity.map(Quantity::amount).orElse(null),
+                    quantity.map(Quantity::unit).orElse(null),
+                    quote,
+                    quantity.map(Quantity::estimated).orElse(false)));
+            if (PolishWords.split(name).stream().noneMatch(source::contains)) {
+                questions.add(new Question(Topic.INGREDIENTS, "Czy przepis zawiera „" + name + "”? Nie widzę tego w tekście."));
+            }
+            if (quantity.isEmpty()) {
+                questions.add(new Question(Topic.INGREDIENTS, "Ile potrzeba: „" + name + "”?"
+                        + (quote == null ? "" : " W tekście jest „" + quote + "”.")));
+            }
+        }
+        if (ingredients.isEmpty()) {
+            questions.add(new Question(Topic.INGREDIENTS, "Jakie składniki są potrzebne?"));
+        }
+        return ingredients;
+    }
+
+    /** Pominięty składnik mógłby ukryć alergen, więc kod sam szuka w tekście składników znanych z bazy. */
+    private void askAboutMissed(List<Ingredient> ingredients, String text, List<Question> questions) {
+        List<String> textStems = PolishWords.stems(text);
+        List<Set<String>> found = ingredients.stream()
+                .map(ingredient -> Set.copyOf(PolishWords.stems(ingredient.name())))
+                .toList();
+        Set<String> missed = new TreeSet<>();
+        ingredientService.findNamesByNameOrAlias().forEach((nameOrAlias, name) -> {
+            List<String> stems = PolishWords.stems(nameOrAlias);
+            if (!name.equals(WATER)
+                    && Collections.indexOfSubList(textStems, stems) >= 0
+                    && found.stream().noneMatch(ingredient -> ingredient.containsAll(stems))) {
+                missed.add(name);
+            }
+        });
+        missed.forEach(name -> questions.add(new Question(
+                Topic.INGREDIENTS, "Czy potrzebny jest składnik „" + name + "”? Jest o nim mowa w tekście.")));
+    }
+
+    /** "Liczba porcji: 3" model zapisuje jako "3 porcje". */
+    private static Integer readServings(String quote, SourceText source) {
+        if (quote == null) {
+            return null;
+        }
+        String reversed = String.join(" ", PolishWords.split(quote).reversed());
+        return source.contains(quote) || source.contains(reversed) ? Numbers.readServings(quote) : null;
+    }
+
+    private static boolean isCopied(String instructions, String text) {
+        Set<String> known = Set.copyOf(PolishWords.split(text));
+        List<String> words = PolishWords.split(instructions);
+        List<String> added = words.stream().filter(word -> !known.contains(word)).toList();
+        return added.size() <= words.size() * ALLOWED_NEW_WORDS
+                && added.stream().noneMatch(word -> Character.isDigit(word.charAt(0)));
+    }
+
+    /** Model lokalny czasem wpisuje słowo "null" zamiast pustej wartości. */
+    private static String blankToNull(String text) {
+        return text == null || text.isBlank() || text.strip().equals("null") ? null : text.strip();
+    }
+}
