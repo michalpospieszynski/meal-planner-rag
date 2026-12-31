@@ -2,6 +2,22 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 8.2, lista zakupów w PDF
+
+### Ustalone przez autora
+- PDF tworzy serwer, a nie drukowanie z przeglądarki
+
+### Zrobione
+- przycisk „Pobierz PDF” pod listą zakupów i `POST /api/plans/shopping-list/pdf`, bez nowej biblioteki
+- PR 68 (krok 7.6) scalił się przez pomyłkę mimo nieudanego CI; zawiódł zajęty port na maszynie GitHuba, a nie testy. Wdrożenie
+  zostało zatrzymane przed serwerem i ruszyło dopiero po udanym CI na `main`
+
+### Otwarte
+- pobieranie PDF na prawdziwym telefonie, zwłaszcza w aplikacji zainstalowanej na iPhonie
+
+### Następny krok
+8.3, sprawdzenie planu, PDF-u i dodawania przepisu na prawdziwym telefonie przez autora.
+
 ## 2026-12-31: krok 7.6, własne dania w planach
 
 ### Ustalone przez autora

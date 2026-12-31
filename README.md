@@ -62,6 +62,8 @@ Every plan includes `nutrition`: estimated energy, protein, fat, carbohydrates (
 
 `POST /api/plans/swaps` replaces one meal in a plan, keeps the others and the main store, and recalculates the shopping. The plan is not stored, so the request carries the original request, the meals and the place to change; `rejectedRecipeIds` lists recipes not to be proposed again.
 
+`POST /api/plans/shopping-list/pdf` turns a shopping list into a printable A4 PDF. The plan is not stored, so the page sends the list it shows.
+
 `POST /api/plan-descriptions` describes a finished plan in a few sentences. Code rejects a description that mentions a recipe outside the plan, an ingredient missing from a dish it names, digits, or health and allergy claims. After one retry the plan is returned without a description.
 
 Example plan request (`days` up to 7, `people` up to 20; `meals` defaults to all three and accepts the same filters as search):

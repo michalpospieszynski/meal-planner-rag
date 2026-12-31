@@ -222,6 +222,26 @@ class PlanApiTests {
                 .bodyJson().extractingPath("$.errors").asMap().containsOnlyKeys(field);
     }
 
+    @Test
+    void shoppingListIsReturnedAsPdf() {
+        MvcTestResult result = shoppingListPdf("[{\"name\": \"Lidl\", \"items\": [{\"name\": \"Feta\", \"amount\": \"1 × 200 g\"}]}]");
+
+        assertThat(result).hasStatusOk().hasContentType(MediaType.APPLICATION_PDF);
+        assertThat(result.getResponse().getContentAsByteArray()).startsWith("%PDF-".getBytes());
+    }
+
+    @Test
+    void emptyShoppingListIsRejected() {
+        assertThat(shoppingListPdf("[]")).hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson().extractingPath("$.errors").asMap().containsOnlyKeys("sections");
+        assertThat(shoppingListPdf("[{\"name\": \"Lidl\", \"items\": []}]")).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    private MvcTestResult shoppingListPdf(String sections) {
+        return mvc.post().uri("/api/plans/shopping-list/pdf").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"title\": \"Zakupy\", \"sections\": " + sections + "}").exchange();
+    }
+
     private MvcTestResult plan(String fields) {
         return mvc.post().uri("/api/plans").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"query\": \"coś dobrego\", " + fields + "}").exchange();
