@@ -1,6 +1,6 @@
 # ADR 0007: Reranker domyślnie wyłączony
 
-Status: zaproponowane (2026-12-31), przyjęte po scaleniu pull requestu kroku 4.4
+Status: przyjęte (2026-12-31)
 
 ## Kontekst
 Reranker czyta zapytanie razem z przepisem i porządkuje 20 kandydatów z wyszukiwania. Porównaliśmy dwa modele

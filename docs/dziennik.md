@@ -2,6 +2,24 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5.1, algorytm planu
+
+### Ustalone przez autora
+- reranker domyślnie wyłączony (ADR 0007)
+
+### Zrobione
+- próba czterech sposobów układania planu na naszych danych: `evaluation/planning-sample/run.py`
+- ADR 0008: przeszukiwanie lokalne z wieloma startami; obowiązuje po scaleniu PR przez autora
+- plan z najmniejszymi resztkami jest monotonny (5 puszek pomidorów w 3 dni)
+
+### Zaproponowane, jeszcze niezaakceptowane
+- resztki liczone w opakowaniach, dopóki nie ma cen, dzięki czemu 5.2 nie musi na nie czekać
+- reguła różnorodności: jej treść trzeba ustalić przed 5.2
+
+### Następny krok
+5.2: plan z jednego sklepu.
+Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
+
 ## 2026-12-31: krok 4.4, drugi reranker i wybór
 
 ### Ustalone przez autora
@@ -13,10 +31,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - na procesorze 20 ocen trwa około 34 s (`d1:3b`) i 2,4 s (polski)
 - ADR 0007: reranker domyślnie wyłączony; obowiązuje po scaleniu PR przez autora
 - kryteria etapu 4 są spełnione: tabela wypełniona, wybór wynika z danych
-
-### Następny krok
-Etap 5, krok 5.1: wybór algorytmu planu opisany w ADR.
-Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów (potrzebne przed 5.2).
 
 ## 2026-12-31: krok 4.3, pierwszy reranker
 
