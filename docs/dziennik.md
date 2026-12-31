@@ -2,6 +2,24 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 2.4b, pomiar agenta składników przez API
+
+### Ustalone przez autora
+- waga `position-cost` 0,2 (krok 5.2c)
+- klucz `MEALPLANNER_ANTHROPIC_API_KEY` jest w zmiennej środowiskowej; zgoda na pomiar do 3 USD
+
+### Zrobione
+- profil `evaluate-recognizer` z limitem kosztu; agent zapisuje zużycie tokenów w metrykach Micrometer
+- Opus 5.6: 0 błędnych połączeń na 139 nazw, 68 z 70 odmian, 0,59 USD; próg spełniony
+
+### Zaproponowane, jeszcze niezaakceptowane
+- agent zostaje domyślnie wyłączony, bo bez klucza aplikacja by nie wystartowała;
+  autor włącza go u siebie zmienną `MEALPLANNER_INGREDIENTRECOGNIZER_ENABLED=true`
+
+### Następny krok
+5.3: podział na dwa sklepy tylko z konieczności.
+Nadal otwarte: ceny produktów.
+
 ## 2026-12-31: krok 5.2c, dopasowanie do zapytania
 
 ### Ustalone przez autora
@@ -12,10 +30,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - wybrana waga 0,2, obowiązuje po scaleniu PR przez autora: dopasowanie na `dev` 0,348 -> 0,592, resztki 4,70 -> 7,18 opakowania
 - "kurczak", 5 obiadów do 30 minut: plan ma teraz oba pasujące dania (wcześniej żadnego)
 - zapytania nieprecyzyjne się nie poprawiły
-
-### Następny krok
-5.3: podział na dwa sklepy tylko z konieczności.
-Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
 
 ## 2026-12-31: krok 5.2b, endpoint planu
 

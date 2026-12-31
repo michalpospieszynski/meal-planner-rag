@@ -93,6 +93,23 @@ Próg do budowy podpowiedzi: najwyżej 1 błędne połączenie i co najmniej 80%
 
 Uruchomienie: `python evaluation/ingredient-aliases/run.py gemma4:e4b`
 
+### Opus 5.6 przez API (krok 2.4b, 2026-12-31)
+Ta sama klasa i to samo polecenie, których używa aplikacja, jedno pytanie na nazwę, 41 znanych składników.
+
+| Zbiór | Rozpoznane odmiany | Rozpoznane nowe | Błędne połączenia | Niepewne |
+|---|---|---|---|---|
+| `cases.csv` | 35/37 | 30/31 | 0 | 2 |
+| `cases-2.csv` (nowe nazwy) | 33/33 | 38/38 | 0 | 0 |
+
+- próg (0 błędnych połączeń) spełniony; przy 139 nazwach prawdziwy odsetek może jednak sięgać około 2%
+- "cebula czerwona" i "pomidorki koktajlowe": niepewne, więc decyduje człowiek; "sok z cytryny": uznany za nowy składnik
+- koszt całości 0,59 USD, czyli około 0,004 USD za nazwę; aplikacja zwykle pyta o każdą nazwę raz
+- pomiar wykonany raz, a odpowiedzi modelu mogą się różnić między uruchomieniami
+- polecenie zawiera 41 składników, a nasza baza ma ich 85, więc w aplikacji pytanie będzie trochę droższe
+- raport: `evaluation/reports/recognizer-claude-opus-5-6.md`
+
+Uruchomienie (płatne, przerywa po 3 USD): `./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate-recognizer`
+
 ### Wstępna próba Sonneta 5.6 i Opusa 5.6 (2026-12-30)
 Próba w Claude Code, bez API: każdy model, bez narzędzi, dostał naraz 139 nazw i mógł odpowiedzieć `NIEPEWNE`.
 Warunki są inne niż w tabeli wyżej i w aplikacji, więc próba nie zastępuje pomiaru przez API.

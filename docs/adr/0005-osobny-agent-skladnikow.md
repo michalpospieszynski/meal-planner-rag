@@ -1,6 +1,6 @@
 # ADR 0005: Osobny agent rozpoznawania składników
 
-Status: przyjęte (2026-12-30), włączenie agenta zależy od pomiaru przez API
+Status: przyjęte (2026-12-30), pomiar przez API spełnił próg (2026-12-31)
 
 ## Kontekst
 Ten sam składnik ma wiele nazw. Darmowe modele lokalne robiły 2 i 5 błędnych połączeń na 68 nazw
@@ -14,7 +14,7 @@ Ten sam składnik ma wiele nazw. Darmowe modele lokalne robiły 2 i 5 błędnych
 ## Decyzja
 Osobny agent za interfejsem `IngredientRecognizer`, z modelem `claude-opus-5-6`. Autor wybrał go zamiast
 tańszego Sonneta 5.6, bo najważniejszy jest brak błędów. We wstępnej próbie oba nie zrobiły błędnych połączeń
-(`docs/ewaluacja.md`), pomiaru przez API jeszcze nie było.
+(`docs/ewaluacja.md`), a w pomiarze przez API Opus nie zrobił żadnego na 139 nazw.
 
 Agent sam łączy składniki, gdy wynik nie budzi wątpliwości: model odpowiada `SAME`, wskazany składnik istnieje,
 a znane alergeny się nie różnią. Pozostałe wyniki inne niż `NEW` czekają na człowieka. To również decyzja autora.
@@ -26,7 +26,7 @@ Używamy samej biblioteki: agent ma własny klucz i nie wystawia ogólnego `Chat
 - plus: znana odmiana jest w słowniku i w ogóle nie trafia do modelu
 - plus: człowiek zajmuje się tylko wątpliwymi nazwami
 - minus: pewna siebie pomyłka modelu połączy składniki bez kontroli, a połączenia nie da się cofnąć;
-  dlatego agenta włączamy dopiero, gdy pomiar przez API pokaże 0 błędnych połączeń
+  0 błędów na 139 nazw nie wyklucza błędów rzadszych niż około 2%
 - kolumna `ingredient_alias.model` pokazuje, które połączenia zrobił model
 - Anthropic przechowuje zapytania do Opusa 5.6 przez 30 dni
 - kod nie dowie się o różnicy, gdy alergeny łączonego składnika są nieznane; przejmie on alergeny wskazanego

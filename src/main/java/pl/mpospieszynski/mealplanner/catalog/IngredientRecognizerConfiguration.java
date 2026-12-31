@@ -1,5 +1,6 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
+import io.micrometer.observation.ObservationRegistry;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
@@ -18,9 +19,11 @@ class IngredientRecognizerConfiguration {
     @ConditionalOnBooleanProperty("mealplanner.ingredient-recognizer.enabled")
     IngredientRecognizer ingredientRecognizer(
             @Value("${mealplanner.ingredient-recognizer.model}") String model,
-            @Value("${mealplanner.ingredient-recognizer.api-key}") String apiKey) {
+            @Value("${mealplanner.ingredient-recognizer.api-key}") String apiKey,
+            ObservationRegistry observationRegistry) {
         Assert.hasText(apiKey, "Set MEALPLANNER_ANTHROPIC_API_KEY to use the ingredient recognizer");
         return new AnthropicIngredientRecognizer(
-                AnthropicChatOptions.builder().model(model).apiKey(apiKey).baseUrl(BASE_URL).build());
+                AnthropicChatOptions.builder().model(model).apiKey(apiKey).baseUrl(BASE_URL).build(),
+                observationRegistry);
     }
 }

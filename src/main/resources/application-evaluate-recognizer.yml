@@ -1,0 +1,25 @@
+# Płatny pomiar agenta składników. Wymaga MEALPLANNER_ANTHROPIC_API_KEY. Zapisuje raport i kończy pracę.
+spring:
+  main:
+    web-application-type: none
+  # Osobny schemat, żeby pomiar nie zmieniał zwykłych danych.
+  flyway:
+    default-schema: evaluation
+    locations: classpath:db/migration, classpath:db/evaluation
+  datasource:
+    hikari:
+      connection-init-sql: set search_path to evaluation, public
+
+mealplanner:
+  ingredient-recognizer:
+    enabled: true
+  evaluation:
+    aliases-directory: evaluation/ingredient-aliases
+    reports-directory: evaluation/reports
+    # Mniejsza liczba to próba bez raportu, np. 1, żeby sprawdzić klucz i koszt.
+    max-questions: 1000
+    # Po dojściu do limitu pomiar przestaje pytać.
+    max-cost-usd: 3
+    # Ceny Opusa 5.6 za milion tokenów z cennika Anthropic, stan na 2026-12-10.
+    input-price-usd: 4
+    output-price-usd: 20
