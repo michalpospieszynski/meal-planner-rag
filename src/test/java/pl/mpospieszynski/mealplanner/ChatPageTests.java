@@ -31,6 +31,18 @@ class ChatPageTests {
         assertThat(mvc.get().uri("/index.html")).hasStatusOk().bodyText().contains("chat.js", "chat.css", "privacy.html");
     }
 
+    /** Bez tych pól i typu przeglądarka nie zaproponuje instalacji na telefonie. */
+    @Test
+    void pageCanBeInstalled() {
+        assertThat(mvc.get().uri("/index.html")).bodyText().contains("rel=\"manifest\" href=\"manifest.json\"");
+        assertThat(mvc.get().uri("/manifest.json")).hasStatusOk()
+                .hasContentTypeCompatibleWith("application/json")
+                .bodyJson().isLenientlyEqualTo("""
+                        {"start_url": "/", "display": "standalone",
+                         "icons": [{"sizes": "192x192"}, {"sizes": "512x512"}, {"purpose": "maskable"}]}
+                        """);
+    }
+
     @ParameterizedTest
     @EnumSource(Allergen.class)
     void everyAllergenHasName(Allergen allergen) {

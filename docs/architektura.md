@@ -40,7 +40,7 @@ flowchart TD
 ```
 
 ## Wdrożenie
-Uruchomienie opisuje [wdrozenie.md](wdrozenie.md). PWA i kopii bazy jeszcze nie ma.
+Uruchomienie opisuje [wdrozenie.md](wdrozenie.md). Stronę można zainstalować na telefonie. Kopii bazy jeszcze nie ma.
 ```mermaid
 flowchart LR
   U[Telefon lub przeglądarka: PWA] -->|HTTPS| R[Reverse proxy]
