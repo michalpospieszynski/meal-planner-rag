@@ -1,0 +1,107 @@
+name: Deploy
+
+# Tylko ręcznie: Actions > Deploy > Run workflow.
+on:
+  workflow_dispatch:
+
+# Wdrożenia czekają na siebie. Przerwane w połowie mogłoby zostawić serwer bez aplikacji.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  DOMAIN: meal-planner.mpospieszynski.pl
+
+jobs:
+  deploy:
+    # Na serwer trafia tylko kod scalony do main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: production
+      url: https://meal-planner.mpospieszynski.pl
+    steps:
+      - name: Check DNS
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          # Bez rekordu nie powstanie certyfikat, a nieudane próby są limitowane.
+          address=$(getent ahostsv4 "$DOMAIN" | awk 'NR == 1 {print $1}' || true)
+          if [ "$address" != "$HOST" ]; then
+            echo "::error::$DOMAIN wskazuje na '${address:-nic}', a nie na serwer. Sprawdź rekord A (DNS only) w Cloudflare."
+            exit 1
+          fi
+
+      - name: Connect to the server
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          PORT: ${{ vars.DEPLOY_PORT }}
+          SSH_USER: ${{ vars.DEPLOY_USER }}
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/key
+          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<CONFIG
+          Host server
+            HostName $HOST
+            Port $PORT
+            User $SSH_USER
+            IdentityFile ~/.ssh/key
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            BatchMode yes
+            ServerAliveInterval 30
+          CONFIG
+          ssh server 'set -e; echo "procesory: $(nproc)"; free -h; df -h /; docker version --format "Docker {{.Server.Version}}"; docker compose version; mkdir -p meal-planner'
+
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: 25
+          cache: maven
+      - name: Test and build
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Build image
+        run: docker build -t meal-planner .
+
+      # Prosto przez SSH, bez rejestru obrazów i bez hasła do niego na serwerze.
+      - name: Copy to the server
+        env:
+          MEALPLANNER_ADMIN_EMAIL: ${{ vars.MEALPLANNER_ADMIN_EMAIL }}
+          MEALPLANNER_AUTH0_ISSUER: ${{ vars.MEALPLANNER_AUTH0_ISSUER }}
+          MEALPLANNER_AUTH0_CLIENT_ID: ${{ vars.MEALPLANNER_AUTH0_CLIENT_ID }}
+          MEALPLANNER_AUTH0_CLIENT_SECRET: ${{ secrets.MEALPLANNER_AUTH0_CLIENT_SECRET }}
+        run: |
+          names="DOMAIN MEALPLANNER_ADMIN_EMAIL MEALPLANNER_AUTH0_ISSUER MEALPLANNER_AUTH0_CLIENT_ID MEALPLANNER_AUTH0_CLIENT_SECRET"
+          for name in $names; do
+            if [ -z "${!name}" ]; then echo "::error::Brakuje $name w środowisku production"; exit 1; fi
+          done
+          docker save meal-planner | gzip | ssh server 'gunzip | docker load'
+          scp -q deploy/compose.yml deploy/deploy.sh server:meal-planner/
+          # Apostrofy, żeby znak $ w wartości nie został potraktowany jak zmienna.
+          for name in $names; do
+            printf "%s='%s'\n" "$name" "${!name}"
+          done | ssh server 'umask 077; cat > meal-planner/app.env'
+
+      - name: Start
+        run: ssh server 'bash meal-planner/deploy.sh'
+
+      - name: Check the page
+        run: |
+          curl -fsS --retry 12 --retry-delay 5 --retry-all-errors "https://$DOMAIN/actuator/health"
+          login=$(curl -fsS -o /dev/null -w '%{redirect_url}' "https://$DOMAIN/oauth2/authorization/auth0")
+          [[ "$login" == *"redirect_uri=https://$DOMAIN/login/oauth2/code/auth0"* ]]
+
+      # Procesor bez karty graficznej może być za wolny. "eval rate" to tokeny na sekundę.
+      - name: Measure models
+        run: |
+          ssh server 'cd meal-planner && docker compose --env-file db.env --env-file app.env exec -T ollama \
+            ollama run gemma4:e4b --think=false --verbose "Wypisz pięć zup, po jednej w wierszu." < /dev/null; free -h'

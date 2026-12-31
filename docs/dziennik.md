@@ -2,6 +2,24 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 10.1, wdrożenie na VPS
+
+### Ustalone przez autora
+- wdrożenie przed ocenami dań (6.5), choć etapy 7-9 nie są zrobione
+
+### Zrobione
+- `Dockerfile`, `deploy/compose.yml` (Caddy, aplikacja, baza, Ollama), `deploy/deploy.sh` i workflow Deploy
+- CI uruchamia ten sam układ bez modeli i sprawdza HTTPS oraz adres powrotu do Auth0
+- rekord DNS w Cloudflare wskazuje na serwer
+
+### Otwarte
+- workflow można uruchomić dopiero po scaleniu; dostępu SSH i pamięci serwera nikt jeszcze nie sprawdził
+- szybkość `gemma4:e4b` na procesorze pokaże pierwsze wdrożenie
+- przed zaproszeniem innych osób: kopie zapasowe, własne klucze Google i SMTP w Auth0
+
+### Następny krok
+Pierwsze wdrożenie i pomiar, potem kopie zapasowe.
+
 ## 2026-12-31: krok 6.4b, usuwanie konta
 
 ### Ustalone przez autora

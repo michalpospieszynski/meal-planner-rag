@@ -1,0 +1,82 @@
+# Serwer. Wartości pochodzą z app.env (z GitHuba) i db.env (hasło wygenerowane na serwerze).
+name: meal-planner
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "3" }
+
+services:
+  # Jedyna usługa widoczna z internetu. Sama pobiera i odnawia certyfikat HTTPS.
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *logging
+    command: caddy reverse-proxy --from ${DOMAIN} --to app:8080
+    ports: ["80:80", "443:443"]
+    volumes:
+      # Certyfikaty muszą przetrwać aktualizację, bo Let's Encrypt ogranicza ich liczbę.
+      - caddy-data:/data
+    depends_on:
+      app: { condition: service_healthy }
+
+  app:
+    image: meal-planner
+    restart: unless-stopped
+    logging: *logging
+    mem_limit: 1g
+    environment:
+      SPRING_PROFILES_ACTIVE: auth0
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/mealplanner
+      SPRING_DATASOURCE_USERNAME: mealplanner
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      SPRING_AI_OLLAMA_BASE_URL: http://ollama:11434
+      # Aplikacja stoi za proxy i bez tego wysłałaby do Auth0 adres powrotu z http.
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      MEALPLANNER_ADMIN_EMAIL: ${MEALPLANNER_ADMIN_EMAIL}
+      MEALPLANNER_AUTH0_ISSUER: ${MEALPLANNER_AUTH0_ISSUER}
+      MEALPLANNER_AUTH0_CLIENT_ID: ${MEALPLANNER_AUTH0_CLIENT_ID}
+      MEALPLANNER_AUTH0_CLIENT_SECRET: ${MEALPLANNER_AUTH0_CLIENT_SECRET}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      db: { condition: service_healthy }
+
+  db:
+    image: pgvector/pgvector:0.8.7-pg19
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      POSTGRES_DB: mealplanner
+      POSTGRES_USER: mealplanner
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data-19:/var/lib/postgresql
+    healthcheck:
+      # Przez TCP, bo przy pierwszym uruchomieniu baza przez chwilę odpowiada tylko lokalnie.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U mealplanner -d mealplanner"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ollama:
+    image: ollama/ollama:0.40.26
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      # Modele zostają w pamięci, bo wczytywanie przy każdej prośbie trwałoby długo.
+      OLLAMA_KEEP_ALIVE: "-1"
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  caddy-data:
+  db-data-19:
+  ollama-models:
