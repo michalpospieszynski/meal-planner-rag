@@ -20,6 +20,12 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 ### Następny krok
 7.2, przepis z linku. Najpierw propozycja i zgoda autora.
 
+### Poprawka: warzywa i owoce na sztuki
+- autor zgłosił, że lista każe kupić 1000 g cebuli, z czego 850 g zostaje
+- osiem produktów jest teraz na sztuki, a lista pokazuje np. „2 szt. (ok. 200 g)”; resztki tych produktów spadły średnio
+  z 2421 g do 175 g na plan (`ewaluacja.md`)
+- wagi sztuk są szacunkowe; do sprawdzenia przez autora
+
 ## 2026-12-31: krok 6.6, redesign strony
 
 ### Zrobione

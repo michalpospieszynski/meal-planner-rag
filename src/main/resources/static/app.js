@@ -429,6 +429,14 @@ function stock(name, entries, hint) {
     el('p', {className: 'muted'}, hint), items(entries.map(item => [item.ingredient, amount(item.amount, item.unit)])));
 }
 
+/** Produkty na sztuki, np. cebula, mają też przybliżoną wagę, bo sztuki bywają różnej wielkości. */
+function purchase({packageAmount, packageUnit, gramsPerPiece}, packages) {
+  if (packageUnit !== 'PIECE' || packageAmount !== 1) {
+    return `${packages} × ${amount(packageAmount, packageUnit)}`;
+  }
+  return amount(packages, 'PIECE') + (gramsPerPiece ? ` (ok.\u00a0${amount(Math.round(packages * gramsPerPiece / 10) * 10, 'GRAM')})` : '');
+}
+
 function shoppingView(plan, stores) {
   return el('aside', {className: 'card shopping', ariaLabel: 'Zakupy'},
     el('h2', {tabIndex: -1}, 'Lista zakupów'),
@@ -436,7 +444,7 @@ function shoppingView(plan, stores) {
     plan.shoppingList.length === 0 ? el('p', {}, 'Nic nie trzeba kupować.')
       : stores.map(store => [el('h3', {}, STORES[store]),
         items(plan.shoppingList.filter(({product}) => product.store === store).map(({product, packages}) =>
-          [product.name, `${packages} × ${amount(product.packageAmount, product.packageUnit)}`]))]).flat(),
+          [product.name, purchase(product, packages)]))]).flat(),
     stock('Resztki do zużycia', plan.leftovers, 'Otwarte produkty, które szybko się psują.'),
     stock('Zostaje w spiżarni', plan.pantry, 'Produkty trwałe na kolejne plany.'),
     plan.sharedProducts.length === 0 ? null : el('details', {}, el('summary', {}, 'Produkty użyte w kilku daniach'),
