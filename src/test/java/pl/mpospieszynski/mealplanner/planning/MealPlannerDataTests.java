@@ -21,6 +21,7 @@ import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.Recipe;
 import pl.mpospieszynski.mealplanner.catalog.RecipeIngredient;
+import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 import pl.mpospieszynski.mealplanner.catalog.Store;
 import pl.mpospieszynski.mealplanner.catalog.Unit;
 import tools.jackson.databind.JsonNode;
@@ -37,9 +38,9 @@ class MealPlannerDataTests {
     void findsBestPlanForOneDay(Store store) {
         PlanRequest request = request(1, store);
         double optimum = Double.MAX_VALUE;
-        for (Recipe breakfast : request.candidates().get(MealType.BREAKFAST)) {
-            for (Recipe lunch : request.candidates().get(MealType.LUNCH)) {
-                for (Recipe dinner : request.candidates().get(MealType.DINNER)) {
+        for (Recipe breakfast : recipes(request, MealType.BREAKFAST)) {
+            for (Recipe lunch : recipes(request, MealType.LUNCH)) {
+                for (Recipe dinner : recipes(request, MealType.DINNER)) {
                     List<Recipe> day = List.of(breakfast, lunch, dinner);
                     if (followsRules(day, 1, request.products())) {
                         optimum = Math.min(optimum, waste(day, request.products()));
@@ -127,7 +128,7 @@ class MealPlannerDataTests {
                         node.get("durable").asBoolean(), ingredient.has("staple")));
             }
         }
-        Map<MealType, List<Recipe>> candidates = new EnumMap<>(MealType.class);
+        Map<MealType, List<RecipeMatch>> candidates = new EnumMap<>(MealType.class);
         long id = 0;
         for (JsonNode node : read("recipes")) {
             Set<MealType> types = EnumSet.noneOf(MealType.class);
@@ -137,9 +138,13 @@ class MealPlannerDataTests {
                     decimal(item.get("amount")), Unit.valueOf(item.get("unit").asString()), null, null)));
             Recipe recipe = new Recipe(++id, node.get("title").asString(), "", node.get("totalTimeMinutes").asInt(),
                     node.get("servings").asInt(), types, used);
-            types.forEach(type -> candidates.computeIfAbsent(type, key -> new ArrayList<>()).add(recipe));
+            types.forEach(type -> candidates.computeIfAbsent(type, key -> new ArrayList<>()).add(new RecipeMatch(recipe, 0, List.of())));
         }
         return new PlanRequest(days, PEOPLE, candidates, products);
+    }
+
+    private static List<Recipe> recipes(PlanRequest request, MealType type) {
+        return request.candidates().get(type).stream().map(RecipeMatch::recipe).toList();
     }
 
     private static JsonNode read(String name) {

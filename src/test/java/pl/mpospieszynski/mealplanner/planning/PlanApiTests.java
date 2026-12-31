@@ -1,0 +1,170 @@
+package pl.mpospieszynski.mealplanner.planning;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+
+import java.math.BigDecimal;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.transaction.annotation.Transactional;
+import pl.mpospieszynski.mealplanner.TestcontainersConfiguration;
+import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.NewRecipe;
+import pl.mpospieszynski.mealplanner.catalog.NewRecipeIngredient;
+import pl.mpospieszynski.mealplanner.catalog.RecipeService;
+import pl.mpospieszynski.mealplanner.catalog.Unit;
+
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class PlanApiTests {
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @Autowired
+    private RecipeService recipeService;
+
+    @Autowired
+    private JdbcClient jdbcClient;
+
+    @MockitoBean
+    private EmbeddingModel embeddingModel;
+
+    @BeforeEach
+    void setUp() {
+        float[] embedding = new float[1024];
+        embedding[0] = 1;
+        given(embeddingModel.embed(anyString())).willReturn(embedding);
+        jdbcClient.sql("""
+                insert into ingredient (name, allergens, possible_allergens, staple) values
+                    ('feta', '{MILK}', '{}', false), ('tofu', '{SOYBEANS}', '{}', false),
+                    ('ryż', '{}', '{}', false), ('chleb', '{GLUTEN}', '{MILK}', true)
+                """).update();
+        // W Lidlu feta pasuje do jednego przepisu bez resztek, w Biedronce nie ma tofu.
+        product("feta", "LIDL", 100, false);
+        product("feta", "BIEDRONKA", 400, false);
+        product("tofu", "LIDL", 400, false);
+        for (String store : List.of("LIDL", "BIEDRONKA")) {
+            product("ryż", store, 1000, true);
+            product("chleb", store, 100, false);
+        }
+    }
+
+    @Test
+    void choosesStoreWithSmallerLeftovers() {
+        save("Ryż z fetą", EnumSet.allOf(MealType.class), "ryż", "feta");
+
+        MvcTestResult result = plan("\"days\": 1, \"people\": 2, \"meals\": [\"DINNER\"]");
+
+        assertThat(result).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {
+                  "store": "LIDL",
+                  "wastedPackages": 0.0,
+                  "meals": [{"day": 1, "type": "DINNER", "recipe": {"title": "Ryż z fetą"}, "warnings": []}],
+                  "purchases": [
+                    {"product": {"ingredient": "feta"}, "packages": 1, "used": 100.00, "leftover": 0.00},
+                    {"product": {"ingredient": "ryż"}, "packages": 1, "used": 100.00, "leftover": 900.00}
+                  ]
+                }
+                """);
+    }
+
+    @Test
+    void plansThreeMealsByDefault() {
+        save("Owsianka", Set.of(MealType.BREAKFAST), "ryż");
+        save("Zupa", Set.of(MealType.LUNCH), "ryż");
+        save("Kolacja", Set.of(MealType.DINNER), "ryż");
+
+        assertThat(plan("\"days\": 1, \"people\": 2")).hasStatusOk().bodyJson()
+                .extractingPath("$.meals[*].recipe.title").asArray().containsExactly("Owsianka", "Zupa", "Kolacja");
+    }
+
+    @Test
+    void excludedAllergenNeverEntersThePlan() {
+        save("Ryż z fetą", Set.of(MealType.DINNER), "feta");
+
+        assertThat(plan("\"days\": 1, \"people\": 2, \"meals\": [\"DINNER\"], \"withoutAllergens\": [\"MILK\"]"))
+                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson().extractingPath("$.detail").asString().contains("DINNER 0");
+    }
+
+    @Test
+    void uncertainRecipeIsUsedOnlyWhenNecessaryAndHasWarning() {
+        save("Kanapka", Set.of(MealType.DINNER), "chleb");
+        save("Tofu", Set.of(MealType.DINNER), "tofu");
+        String filter = "\"people\": 2, \"meals\": [\"DINNER\"], \"withoutAllergens\": [\"MILK\"]";
+
+        assertThat(plan("\"days\": 1, " + filter)).hasStatusOk().bodyJson()
+                .extractingPath("$.meals[*].recipe.title").asArray().containsExactly("Tofu");
+        assertThat(plan("\"days\": 2, " + filter)).hasStatusOk().bodyJson()
+                .extractingPath("$.meals[*].warnings[*].ingredient").asArray().containsExactly("chleb");
+    }
+
+    @Test
+    void doesNotSplitShoppingBetweenStores() {
+        jdbcClient.sql("delete from product where store = 'LIDL' and name = 'feta'").update();
+        save("Feta", Set.of(MealType.LUNCH), "feta");
+        save("Tofu", Set.of(MealType.DINNER), "tofu");
+
+        assertThat(plan("\"days\": 1, \"people\": 2, \"meals\": [\"LUNCH\", \"DINNER\"]"))
+                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '\'', textBlock = """
+            days             | "days": 0, "people": 2
+            days             | "days": 8, "people": 2
+            days             | "people": 2
+            people           | "days": 1, "people": 21
+            meals            | "days": 1, "people": 2, "meals": []
+            meals            | "days": 1, "people": 2, "meals": ["SNACK"]
+            maxTimeMinutes   | "days": 1, "people": 2, "maxTimeMinutes": 0
+            withoutAllergens | "days": 1, "people": 2, "withoutAllergens": ["MLEKO"]
+            unknownFields    | "days": 1, "people": 2, "withoutAllergen": ["MILK"]
+            """)
+    void invalidFieldIsRejectedAndNamed(String field, String body) {
+        assertThat(plan(body)).hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson().extractingPath("$.errors").asMap().containsOnlyKeys(field);
+    }
+
+    private MvcTestResult plan(String fields) {
+        return mvc.post().uri("/api/plans").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"query\": \"coś dobrego\", " + fields + "}").exchange();
+    }
+
+    private void product(String ingredient, String store, int grams, boolean durable) {
+        jdbcClient.sql("""
+                        insert into product (ingredient_id, store, name, package_amount, package_unit, durable, estimated)
+                        select id, :store, name, :grams, 'GRAM', :durable, false from ingredient where name = :ingredient
+                        """)
+                .param("ingredient", ingredient).param("store", store).param("grams", grams).param("durable", durable)
+                .update();
+    }
+
+    /** Przepis na 2 porcje, po 100 g każdego składnika. */
+    private void save(String title, Set<MealType> meals, String... ingredients) {
+        List<NewRecipeIngredient> amounts = List.of(ingredients).stream()
+                .map(name -> new NewRecipeIngredient(name, new BigDecimal(100), Unit.GRAM)).toList();
+        recipeService.save(null, new NewRecipe(title, "Ugotuj.", 20, 2, meals, amounts));
+    }
+}

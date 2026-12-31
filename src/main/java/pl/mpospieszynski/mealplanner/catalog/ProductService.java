@@ -20,6 +20,11 @@ public class ProductService {
         return products.stream().filter(product -> !productRepository.insert(product)).toList();
     }
 
+    /** Po jednym produkcie na składnik. */
+    public List<Product> findByStore(Store store) {
+        return productRepository.findByStore(store);
+    }
+
     public List<String> findIngredientsNotConvertibleIn(Store store) {
         return productRepository.findIngredientsNotConvertibleIn(store);
     }

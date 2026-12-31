@@ -2,6 +2,23 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5.2b, endpoint planu
+
+### Zrobione
+- `POST /api/plans`: do 7 dni i 20 osób, domyślnie trzy posiłki, te same filtry co w wyszukiwaniu
+- przepis z ostrzeżeniem o alergenie wchodzi do planu tylko z konieczności; decyduje o tym algorytm
+- próba na prawdziwych danych i `bge-m3`: plan na 3 dni w 0,5-1,6 s, na 7 dni w 1,2 s
+- za mało przepisów na 3 dni bez glutenu i mleka (1 śniadanie) oraz na 7 dni wegańskich (5 śniadań): odpowiedź 422
+- słabość: na zapytanie "kurczak" (5 obiadów do 30 minut) plan nie miał żadnego dania z kurczakiem,
+  bo algorytm patrzy tylko na resztki, a nie na dopasowanie do zapytania
+
+### Zaproponowane, jeszcze niezaakceptowane
+- 5.2c: miejsce przepisu w wynikach wyszukiwania jako składnik kosztu planu
+
+### Następny krok
+Decyzja autora o 5.2c, potem 5.3.
+Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
+
 ## 2026-12-31: krok 5.2a, układanie planu
 
 ### Ustalone przez autora
@@ -14,10 +31,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - dla jednego dnia wynik algorytmu jest równy optimum w obu sklepach (test sprawdza wszystkie kombinacje)
 - wszystkie 60 przepisów, 2 osoby, 3 posiłki: resztki w Lidlu 4,78 na 3 dni i 5,68 na 7 dni, w Biedronce 4,49 i 5,36
 - 10 000 startów zamiast 1000: na 3 dni bez różnicy, na 7 dni w Biedronce 5,36 zamiast 6,14; trwa 0,2-0,5 s
-
-### Następny krok
-5.2b: endpoint `POST /api/plans`.
-Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
 
 ## 2026-12-31: krok 5.1, algorytm planu
 

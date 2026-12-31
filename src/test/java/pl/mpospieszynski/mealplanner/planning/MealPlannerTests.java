@@ -11,10 +11,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
+import pl.mpospieszynski.mealplanner.catalog.Allergen;
+import pl.mpospieszynski.mealplanner.catalog.AllergenWarning;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.Recipe;
 import pl.mpospieszynski.mealplanner.catalog.RecipeIngredient;
+import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 import pl.mpospieszynski.mealplanner.catalog.Unit;
 
 class MealPlannerTests {
@@ -90,10 +93,10 @@ class MealPlannerTests {
         List<Product> products = List.of(perishable("feta", 200), perishable("tofu", 200));
 
         assertThat(ids(planner.plan(new PlanRequest(1, 2,
-                Map.of(MealType.LUNCH, List.of(lunch), MealType.DINNER, List.of(dinnerWithFeta, dinner)),
+                Map.of(MealType.LUNCH, certain(List.of(lunch)), MealType.DINNER, certain(List.of(dinnerWithFeta, dinner))),
                 products)).orElseThrow())).containsExactly(1L, 3L);
         assertThat(planner.plan(new PlanRequest(1, 2,
-                Map.of(MealType.LUNCH, List.of(lunch), MealType.DINNER, List.of(dinnerWithFeta)), products))).isEmpty();
+                Map.of(MealType.LUNCH, certain(List.of(lunch)), MealType.DINNER, certain(List.of(dinnerWithFeta))), products))).isEmpty();
     }
 
     @Test
@@ -136,6 +139,23 @@ class MealPlannerTests {
     }
 
     @Test
+    void recipesWithWarningsAreUsedOnlyWhenNecessary() {
+        List<AllergenWarning> warnings = List.of(new AllergenWarning("chleb", Set.of(Allergen.MILK)));
+        RecipeMatch uncertain = new RecipeMatch(recipe(1, 2, grams("chleb", 500)), 1, warnings);
+        RecipeMatch wasteful = new RecipeMatch(recipe(2, 2, grams("feta", 20)), 0, List.of());
+        List<Product> products = List.of(staple("chleb", 500), perishable("feta", 200));
+        Map<MealType, List<RecipeMatch>> dinners = Map.of(MealType.DINNER, List.of(uncertain, wasteful));
+
+        MealPlan oneDay = planner.plan(new PlanRequest(1, 2, dinners, products)).orElseThrow();
+        MealPlan twoDays = planner.plan(new PlanRequest(2, 2, dinners, products)).orElseThrow();
+
+        assertThat(ids(oneDay)).containsExactly(2L);
+        assertThat(ids(twoDays)).containsExactlyInAnyOrder(1L, 2L);
+        assertThat(twoDays.meals()).filteredOn(meal -> meal.recipe().id() == 1)
+                .extracting(MealPlan.Meal::warnings).containsExactly(warnings);
+    }
+
+    @Test
     void rejectsInvalidRequests() {
         assertThatIllegalArgumentException().isThrownBy(() -> request(0, 2, List.of(), durable("ryż", 1000)));
         assertThatIllegalArgumentException().isThrownBy(() -> planner.plan(
@@ -147,7 +167,11 @@ class MealPlannerTests {
     }
 
     private static PlanRequest request(int days, int people, List<Recipe> dinners, Product... products) {
-        return new PlanRequest(days, people, Map.of(MealType.DINNER, dinners), Arrays.asList(products));
+        return new PlanRequest(days, people, Map.of(MealType.DINNER, certain(dinners)), Arrays.asList(products));
+    }
+
+    private static List<RecipeMatch> certain(List<Recipe> recipes) {
+        return recipes.stream().map(recipe -> new RecipeMatch(recipe, 0, List.of())).toList();
     }
 
     private static List<Long> ids(MealPlan plan) {
