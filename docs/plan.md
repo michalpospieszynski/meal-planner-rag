@@ -105,7 +105,7 @@ Gotowe, gdy: testy potwierdzają, że użytkownik nie zobaczy cudzych przepisów
 - [x] 7.1: tekst przepisu zamieniony na pola, wykrywanie braków, zbiór testowy tekstów i pomiar
 - [x] 7.2: link do strony: bezpieczne pobranie, dane schema.org/Recipe, a gdy ich brak, tekst strony i model; prawdziwe strony w zbiorze testowym
 - [x] 7.3: zdjęcie i PDF, także kilka przepisów na jednym zdjęciu; prawdziwe i udawane zdjęcia, skany i PDF-y w zbiorze testowym
-- [ ] 7.4: prosty ekran: dodanie pliku lub linku, pytania o braki, poprawki i zatwierdzenie; zdjęcie widoczne obok
+- [x] 7.4: prosty ekran: dodanie pliku lub linku, pytania o braki, poprawki i zatwierdzenie; zdjęcie widoczne obok
   odczytanego przepisu, bo tylko człowiek wykryje pomyloną literę lub cyfrę
 - [ ] 7.5: składniki spoza katalogu produktów; przepis z takim składnikiem nie znika z planów (decyzja autora)
 - [ ] 7.6: dania dodane przez użytkownika mają w planie premię podobną do polubionych; użytkownik może też wybrać plan

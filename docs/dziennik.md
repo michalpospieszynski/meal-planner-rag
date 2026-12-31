@@ -2,6 +2,22 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 7.4, ekran dodawania przepisu
+
+### Zrobione
+- widok „Dodaj przepis”: zdjęcie, PDF, link albo tekst, potem formularz do poprawienia i zapis; przepis widzi tylko jego autor
+- zdjęcie stoi obok formularza, a przy kilku przepisach na zdjęciu każdy ma własny formularz
+- szkic używa nazw składników ze słownika; ponowny pomiar Haiku bez zmian (`ewaluacja.md`)
+- zdjęcia w formacie, którego serwer nie czyta, przeglądarka zamienia na JPEG; sprawdzone na WebP w Chromium
+
+### Otwarte
+- HEIC na prawdziwym iPhonie nie jest sprawdzony; według zgłoszeń WebKit Safari samo zamienia go na JPEG
+- danie ze składnikiem, którego nie ma w katalogu produktów, nadal nie trafia do planów; strona mówi o tym po zapisie (krok 7.5)
+- listy własnych przepisów z poprawianiem i usuwaniem nie ma; do decyzji autora
+
+### Następny krok
+7.5, składniki spoza katalogu produktów. Najpierw propozycja i zgoda autora.
+
 ## 2026-12-31: krok 7.3, przepis ze zdjęcia i PDF
 
 ### Zrobione

@@ -219,6 +219,9 @@ Pominięcie pojedynczego składnika, który nie jest alergenem, nie budzi pytani
 4. Kod pyta o braki, o miary bez wagi („garść”, „puszka”), o przedziały („1-2 łyżki”) i o znane z bazy składniki, które są
    w tekście, a model je pominął. Pyta też, gdy przygotowanie różni się od tekstu.
 
+Nazwę składnika kod zamienia na nazwę ze słownika, gdy ma te same rdzenie słów („piersi z kurczaka” to „pierś z kurczaka”).
+Bez tego zapis utworzyłby nowy składnik, bez produktu i alergenów. Gdy pasuje kilka nazw albo żadna, zostaje nazwa z przepisu.
+
 Kontrola nie zauważy ilości zamienionych między sąsiednimi składnikami ani czasu jednej czynności podanego jako czas całości.
 
 `POST /api/recipe-drafts/from-link` robi to samo ze stroną spod linku:
@@ -251,7 +254,11 @@ i osobnego budowania.
 - prowadzi przez trzy kroki: prośba, sprawdzenie, plan; osobne widoki to preferencje i konta
 - każdy widok ma własny adres (`#plan`), więc działa przycisk „Wstecz”, a krok bez danych nie jest odnośnikiem
 - zwinięta część formularza nadal pokazuje dietę i wykluczenia, żeby nie przeoczyć alergenu
-- korzysta tylko z API: `plan-requests`, `plans`, `plans/swaps`, `ratings`, `preferences`, `account`, a u administratora także `admin/accounts`
+- „Dodaj przepis” przyjmuje zdjęcie, PDF, link albo tekst i pokazuje szkic do poprawienia obok zdjęcia. Puste pola są
+  wyróżnione, a zgodność z oryginałem trzeba potwierdzić. Dopiero przycisk „Zapisz przepis” wysyła go do bazy
+- zdjęcie w innym formacie niż JPEG i PNG albo za duże przeglądarka zamienia na JPEG, jeśli potrafi je otworzyć. HEIC
+  z iPhone'a otwiera Safari, a serwer go nie czyta, bo wymagałoby to osobnej biblioteki
+- korzysta tylko z API: `recipe-drafts`, `recipes`, `ingredients`, `plan-requests`, `plans`, `plans/swaps`, `ratings`, `preferences`, `account`, a u administratora także `admin/accounts`
 - plan powstaje dopiero po potwierdzeniu odczytanej prośby; pytania o wykluczenia i dietę trzeba osobno potwierdzić
 - teksty wstawia przez `textContent`, więc treść przepisu nie uruchomi kodu na stronie
 - planu nie zapisuje: odświeżenie go usuwa, a każda prośba jest czytana osobno

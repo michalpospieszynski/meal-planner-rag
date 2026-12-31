@@ -289,6 +289,7 @@ Uruchomienie: `python evaluation/recipe-texts/run.py [ADRES] [dev|test]`.
 - pierwsza wersja kontroli przyjmowała liczbę z dowolnego miejsca tekstu; teraz musi ona stać przy nazwie składnika
 - przy tekście na prawie 6000 znaków odpowiedź obu modeli była ucięta, dlatego limit to 4000
 - to łatwiejsze teksty niż prawdziwe strony i skany, a poprawne odpowiedzi też przygotował Claude
+- po kroku 7.4, w którym szkic używa nazw składników ze słownika, Haiku ma ten sam wynik: 65/65 i 52/54
 
 ## Odczyt przepisu z linku (krok 7.2)
 Zbiór: 12 prawdziwych stron z 6 blogów, w tym 7 z `pysznieczyprzepysznie.pl`, 152 składniki. W repozytorium są tylko adresy
