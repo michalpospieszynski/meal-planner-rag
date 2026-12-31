@@ -1,18 +1,21 @@
 package pl.mpospieszynski.mealplanner.account;
 
 import jakarta.servlet.DispatcherType;
+import java.util.function.Predicate;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
 import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
@@ -36,8 +39,8 @@ class SecurityConfiguration {
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/", "/index.html", "/chat.css", "/chat.js", "/actuator/health").permitAll()
                 .requestMatchers("/api/account").authenticated()
-                .anyRequest().access((authentication, request) -> new AuthorizationDecision(
-                        authentication.get().getPrincipal() instanceof OidcUser user && accountService.isApproved(user))));
+                .requestMatchers("/api/admin/**").access(onlyWhen(accountService::isAdmin))
+                .anyRequest().access(onlyWhen(accountService::isApproved)));
         // Strona sama pokazuje przycisk logowania, więc API odpowiada kodem 401, a nie przekierowaniem.
         http.exceptionHandling(errors ->
                 errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
@@ -73,6 +76,11 @@ class SecurityConfiguration {
             http.addFilterBefore(localLoginFilter, AnonymousAuthenticationFilter.class);
         }
         return http.build();
+    }
+
+    private static AuthorizationManager<RequestAuthorizationContext> onlyWhen(Predicate<OidcUser> allowed) {
+        return (authentication, request) -> new AuthorizationDecision(
+                authentication.get().getPrincipal() instanceof OidcUser user && allowed.test(user));
     }
 
     /**

@@ -2,6 +2,18 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 6.1b, ekran administratora
+
+### Zrobione
+- lista kont, zatwierdzenie, odrzucenie i odebranie dostępu (`/api/admin/accounts` i przycisk „Konta” na stronie)
+- administrator to konto z potwierdzonym adresem z `MEALPLANNER_ADMIN_EMAIL`; nie zmieni własnego dostępu
+
+### Otwarte
+- logowanie przez prawdziwe Auth0 sprawdza autor po założeniu konta
+
+### Następny krok
+6.2: własne przepisy widoczne tylko dla właściciela.
+
 ## 2026-12-31: krok 6.1a, logowanie
 
 ### Ustalone przez autora
