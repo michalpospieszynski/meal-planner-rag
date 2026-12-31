@@ -23,6 +23,7 @@ const COMMON_PROBLEMS = {
   503: 'Część serwera chwilowo nie działa (kod 503). Spróbuj ponownie za minutę.',
   504: 'Serwer nie odpowiedział na czas (kod 504). Spróbuj ponownie za minutę.',
   401: 'Sesja wygasła. Odśwież stronę i zaloguj się ponownie.',
+  429: 'Dzisiejszy limit zapytań do AI jest wykorzystany. Odnowi się o północy.',
   403: 'Brak dostępu. Odśwież stronę, żeby sprawdzić stan konta.',
 };
 
@@ -889,7 +890,10 @@ function draftForm(draft, known) {
       status.textContent = recipe.ingredients.length === 0 ? 'Dodaj co najmniej jeden składnik.' : 'Zaznacz co najmniej jeden posiłek.';
       return;
     }
-    busy(button, 'Zapisuję…', status, {400: 'Nie zapisano. Któreś pole ma złą wartość.'}, async () => {
+    busy(button, 'Zapisuję…', status, {
+      400: 'Nie zapisano. Któreś pole ma złą wartość.',
+      429: 'Nie zapisano. Dzisiejszy limit nowych przepisów jest wykorzystany. Odnowi się o północy.',
+    }, async () => {
       await post('/api/recipes', recipe);
       const saved = savedView(recipe, known);
       form.replaceWith(saved);

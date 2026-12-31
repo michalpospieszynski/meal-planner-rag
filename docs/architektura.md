@@ -117,6 +117,7 @@ flowchart LR
 - `pantry_item` - użytkownik, składnik, ilość pozostała w spiżarni
 - `user_preference` - użytkownik, liczba osób, cele w kcal kolejnych osób, dieta, wykluczenia, alergeny i data zgody na ich zapis (bez niej alergenów być nie może)
 - `recipe_rating` - użytkownik, przepis i ocena na plus albo minus; znika razem z kontem albo przepisem
+- `daily_usage` - użytkownik, rodzaj (zapytanie do AI, zapisany przepis), dzień i liczba użyć; nowy dzień nadpisuje poprzedni
 - `recipe` dostaje właściciela; brak właściciela oznacza przepis wspólny
 
 Jeden przepis = jeden dokument na start. Dzielenie na fragmenty tylko, jeśli pomiar pokaże zysk.
@@ -297,6 +298,14 @@ i osobnego budowania.
 3. Po błędzie model próbuje jeszcze raz, z listą błędów. Po drugim błędzie odpowiedź nie ma zdań.
 
 Kontrola porównuje rdzenie słów, więc nie rozpozna mocno zmienionej nazwy dania i nie ocenia stylu.
+
+## Dzienne limity
+Każde konto ma 50 zapytań do AI (odczyt przepisu, odczyt prośby, opis planu) i 20 zapisanych przepisów dziennie
+(`mealplanner.daily-limits`). Po przekroczeniu serwer odpowiada 429, zanim zapyta model. Dzień zmienia się o północy w Polsce.
+- licznik jest w bazie, więc przetrwa wdrożenie; sprawdza go i zwiększa jedno polecenie SQL, więc żądania naraz go nie ominą
+- nieudane zapytanie do AI też się liczy, bo mogło kosztować; nieudany zapis przepisu nie
+- przepis ma najwyżej 50 składników, bo o każdą nową nazwę płatne modele pytamy osobno
+- jedno zapytanie to nie zawsze jedno wywołanie modelu: plik z kilkoma przepisami to najwyżej 6, a opis planu 2
 
 ## Moduły
 `ingestion`, `catalog`, `retrieval`, `interpretation`, `extraction`, `estimation`, `planning`, `description`, `text`, `evaluation`, `api`

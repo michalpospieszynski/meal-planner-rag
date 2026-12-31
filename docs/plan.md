@@ -128,9 +128,10 @@ Gotowe, gdy: jakość odczytu jest zmierzona, a żaden przepis nie trafia do baz
 Gotowe, gdy: oba scenariusze, plan i dodanie przepisu, działają na prawdziwym telefonie.
 
 ## Etap 9. Jakość produkcyjna
-- [ ] metryki i ślady, limity czasu, obsługa awarii modelu i rerankera
-- [ ] limit zapytań na użytkownika, limit rozmiaru plików
-- [ ] testy na prompt injection w treści przepisu, także w dodanym pliku
+- [x] 9.1: dzienny limit zapytań na użytkownika; limit rozmiaru plików (10 MB) jest od etapu 7
+- [ ] 9.2: plan mimo awarii rerankera i wyszukiwania wektorowego, limity czasu
+- [ ] 9.3: testy na prompt injection w treści przepisu, także na stronie i w dodanym pliku
+- [ ] 9.4: metryki i ślady: koszt, czas i błędy modelu
 
 Gotowe, gdy: awaria rerankera obniża jakość, ale nie blokuje odpowiedzi.
 

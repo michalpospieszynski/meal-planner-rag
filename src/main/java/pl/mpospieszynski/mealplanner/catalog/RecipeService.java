@@ -7,6 +7,8 @@ import java.util.Set;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import pl.mpospieszynski.mealplanner.usage.UsageKind;
+import pl.mpospieszynski.mealplanner.usage.UsageLimiter;
 
 @Service
 public class RecipeService {
@@ -18,6 +20,7 @@ public class RecipeService {
 
     private final RecipeRepository recipeRepository;
     private final IngredientService ingredientService;
+    private final UsageLimiter usageLimiter;
     private final EmbeddingModel embeddingModel;
     private final Optional<RecipeReranker> reranker;
     private final SearchMode searchMode;
@@ -28,6 +31,7 @@ public class RecipeService {
     RecipeService(
             RecipeRepository recipeRepository,
             IngredientService ingredientService,
+            UsageLimiter usageLimiter,
             EmbeddingModel embeddingModel,
             Optional<RecipeReranker> reranker,
             @Value("${mealplanner.search.mode}") SearchMode searchMode,
@@ -36,6 +40,7 @@ public class RecipeService {
             @Value("${mealplanner.embedding.query-prefix}") String queryPrefix) {
         this.recipeRepository = recipeRepository;
         this.ingredientService = ingredientService;
+        this.usageLimiter = usageLimiter;
         this.embeddingModel = embeddingModel;
         this.reranker = reranker;
         this.searchMode = searchMode;
@@ -44,9 +49,11 @@ public class RecipeService {
         this.queryPrefix = queryPrefix;
     }
 
-    /** Liczy embedding przed zapisem, więc gdy model nie działa, do bazy nic nie trafia. */
+    /** Liczy embedding przed zapisem, więc gdy model nie działa, do bazy nic nie trafia i limit się nie zmniejsza. */
     Recipe addOwn(long userId, NewRecipe newRecipe) {
-        return recipeRepository.save(null, userId, newRecipe, embed(textOf(newRecipe)));
+        RecipeEmbedding embedding = embed(textOf(newRecipe));
+        usageLimiter.use(userId, UsageKind.SAVED_RECIPE);
+        return recipeRepository.save(null, userId, newRecipe, embedding);
     }
 
     /**
