@@ -2,6 +2,20 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 4.1b, diety i grupy składników
+
+### Ustalone przez autora
+- 4.1b przed 4.2
+
+### Zrobione
+- grupy składników i diety (wegetariańska, wegańska) jako filtr SQL; nDCG@10 na `test` wzrosło z 0,772 do 0,798
+- `foodGroups` 85 składników w `data/ingredients.json` przypisał Claude; obowiązują po sprawdzeniu przez autora w PR
+- kod 4.2 (RRF) czeka na lokalnej gałęzi `krok-4.2-rrf`: testy przechodzą, pomiaru jeszcze nie było
+
+### Następny krok
+4.2: przenieść gałąź na nowy `main`, zmierzyć wariant C i otworzyć PR.
+Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
+
 ## 2026-12-31: krok 4.1, filtry SQL
 
 ### Ustalone przez autora
@@ -12,13 +26,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - filtr alergenów, składników, czasu i posiłku w obu wyszukiwaniach; nDCG@10 na `test` wzrosło z 0,622 do 0,772
 - `possibleAllergens` 16 składników w `data/ingredients.json`, przepisane z notatek; obowiązują po sprawdzeniu przez autora w PR
 - "za mało" oznacza dziś mniej przepisów niż limit wyników (10 w API); w etapie 5 zdecyduje o tym algorytm planu
-
-### Zaproponowane, jeszcze niezaakceptowane
-- krok 4.1b: diety, czyli dane o mięsie i produktach odzwierzęcych
-
-### Następny krok
-4.1b albo 4.2 (RRF), do wyboru przez autora.
-Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
 
 ## 2026-12-31: krok 3.4, wyszukiwanie pełnotekstowe
 

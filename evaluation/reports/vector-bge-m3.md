@@ -2,21 +2,21 @@
 
 Plik tworzy profil `evaluate`, nie edytuj go ręcznie. Opis miar: `docs/ewaluacja.md`.
 
-- data: 2026-12-31, commit: ccce068
+- data: 2026-12-31, commit: fefc8e7
 - filtr SQL: warunki z `queries.json`, odczytane z zapytań przez człowieka
 - model embeddingów: `bge-m3`
 - wektor przepisu obejmuje: tytuł i opis
 - tekst przed zapytaniem: brak
-- czas całego zapytania: p50 24 ms, p95 29 ms
+- czas całego zapytania: p50 26 ms, p95 31 ms
 
 ## Wyniki
 | Zapytania | Liczba | Recall@20 | nDCG@10 | MRR@10 |
 |---|---|---|---|---|
-| część `test` (do raportu) | 18 | 0,855 | 0,772 | 0,809 |
-| część `dev` (do ulepszania) | 26 | 0,865 | 0,739 | 0,831 |
+| część `test` (do raportu) | 18 | 0,855 | 0,798 | 0,846 |
+| część `dev` (do ulepszania) | 26 | 0,888 | 0,785 | 0,881 |
 | wszystkie: proste | 14 | 0,962 | 0,973 | 1,000 |
-| wszystkie: z kilkoma warunkami | 14 | 0,964 | 0,806 | 0,833 |
-| wszystkie: z negacją | 8 | 0,956 | 0,859 | 0,900 |
+| wszystkie: z kilkoma warunkami | 14 | 0,982 | 0,873 | 0,917 |
+| wszystkie: z negacją | 8 | 1,000 | 0,948 | 1,000 |
 | wszystkie: nieprecyzyjne | 8 | 0,407 | 0,167 | 0,413 |
 
 ## Punkty najlepszego wyniku
@@ -25,7 +25,7 @@ Skala zależy od sposobu wyszukiwania, więc nie porównuj jej między raportami
 
 | Zapytania z `dev` | Najniższe | Mediana | Najwyższe |
 |---|---|---|---|
-| z pasującym przepisem | 0,444 | 0,542 | 0,691 |
+| z pasującym przepisem | 0,430 | 0,535 | 0,691 |
 | bez pasującego przepisu | 0,321 | 0,438 | 0,464 |
 
 ## Zapytania z części `dev`
@@ -42,14 +42,14 @@ Szczegółów części `test` celowo nie ma, żeby niczego pod nią nie stroić.
 | owsianka | 1,00 | 0,98 | owsianka-z-bananem-i-kakao (3), owsianka-z-jablkiem (3), owsianka-z-jagodami (3) |
 | krewetki | 1,00 | 1,00 | makaron-z-krewetkami (3), twarozek-z-rzodkiewka (0), klopsiki-w-sosie-pomidorowym (0) |
 | szybki obiad z rybą | 0,75 | 0,44 | dorsz-pieczony-z-ziemniakami (1), makaron-z-krewetkami (1), makaron-z-lososiem-i-szpinakiem (3) |
-| wegańska zupa | 0,75 | 0,61 | zupa-ogorkowa (0), kapusniak (3), zupa-z-czerwonej-soczewicy (3) |
-| makaron z warzywami, bezmięsny | 1,00 | 0,78 | lazanki-z-kapusta-i-pieczarkami (3), makaron-z-kurczakiem-i-brokulem (0), makaron-z-lososiem-i-szpinakiem (1) |
+| wegańska zupa | 1,00 | 0,95 | kapusniak (3), zupa-z-czerwonej-soczewicy (3), zupa-pomidorowa-z-ryzem (3) |
+| makaron z warzywami, bezmięsny | 1,00 | 0,82 | lazanki-z-kapusta-i-pieczarkami (3), makaron-z-lososiem-i-szpinakiem (1), makaron-z-krewetkami (1) |
 | kolacja z jajkami w 15 minut | 1,00 | 1,00 | tosty-z-awokado-i-jajkiem (3), jajecznica-z-pieczarkami (3), jajecznica-ze-szczypiorkiem (3) |
 | zupa krem na kolację | 1,00 | 0,90 | krem-z-burakow (3), zupa-pomidorowa-z-ryzem (2), zupa-z-czerwonej-soczewicy (1) |
 | sałatka z fetą | 1,00 | 0,97 | salatka-z-pieczona-dynia (3), salatka-z-burakiem-i-orzechami (3), salatka-grecka (3) |
-| ciepła kolacja wegetariańska do 30 minut | 1,00 | 0,62 | szakszuka (3), tortilla-z-kurczakiem (0), kanapki-z-pasta-jajeczna (0) |
+| ciepła kolacja wegetariańska do 30 minut | 1,00 | 0,73 | szakszuka (3), kanapki-z-pasta-jajeczna (0), tosty-z-awokado-i-jajkiem (2) |
 | obiad z wołowiną dla czterech osób | 1,00 | 0,92 | chili-z-fasola (3), gulasz-wolowy (3), kurczak-z-ryzem-i-brokulem (0) |
-| obiad bez mięsa i ryb | 0,65 | 0,29 | chili-z-fasola (0), kurczak-z-ryzem-i-brokulem (0), makaron-z-kurczakiem-i-brokulem (0) |
+| obiad bez mięsa i ryb | 1,00 | 1,00 | kuskus-z-warzywami-i-ciecierzyca (3), spaghetti-z-soczewica (3), tofu-z-warzywami-i-ryzem (3) |
 | makaron bez śmietany | 1,00 | 0,99 | lazanki-z-kapusta-i-pieczarkami (3), makaron-z-cukinia-i-feta (3), makaron-z-krewetkami (3) |
 | sałatka bez sera | 1,00 | 1,00 | salatka-ziemniaczana-z-makrela (3), salatka-z-tunczykiem-i-fasola (3), tortilla-z-kurczakiem (0) |
 | obiad z kurczakiem bez glutenu | 1,00 | 1,00 | kurczak-pieczony-z-warzywami (3), kurczak-w-mleku-kokosowym (3), gulasz-wolowy (0) |
