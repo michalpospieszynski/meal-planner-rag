@@ -842,7 +842,15 @@ function showDrafts(drafts, original, ingredients) {
       el('div', {className: 'days'}, drafts.map(draft => draftForm(draft, known)))].filter(Boolean)));
 }
 
+/** Pole, którego nie było w przepisie. Oznaczenie znika, gdy użytkownik poda własną wartość. */
+function estimatedField(label, input, isEstimated) {
+  const hint = isEstimated ? el('span', {className: 'estimate'}, 'Szacunek AI') : null;
+  input.addEventListener('input', () => hint?.remove());
+  return el('label', {}, label, input, hint);
+}
+
 function draftForm(draft, known) {
+  const isEstimated = topic => draft.estimated.includes(topic);
   // Pytania o puste pola zastępuje oznaczenie tych pól.
   const questions = draft.questions.filter(({topic}) => ['SOURCE', 'INGREDIENTS', 'INSTRUCTIONS'].includes(topic));
   const hasGaps = draft.questions.length > questions.length;
@@ -855,15 +863,17 @@ function draftForm(draft, known) {
     rows.lastElementChild.querySelector('input').focus();
   });
   const form = el('form', {className: 'card draft'},
-    questions.length === 0 && !hasGaps ? null : el('div', {className: 'notice'}, el('ul', {},
+    questions.length === 0 && !hasGaps && draft.estimated.length === 0 ? null : el('div', {className: 'notice'}, el('ul', {},
       hasGaps ? el('li', {}, 'Uzupełnij zaznaczone pola, bo nie ma ich w przepisie albo są niejasne.') : null,
+      draft.estimated.length > 0 ? el('li', {}, `${draft.estimated.map(topic => ({TIME: 'czas', SERVINGS: 'porcje'})[topic]).join(' i ')
+        .replace(/^./, letter => letter.toUpperCase())} oszacowało AI, bo przepis tego jasno nie podaje. Popraw, jeśli trzeba.`) : null,
       questions.map(question => el('li', {}, question.text)))),
     field('Nazwa', el('input', {name: 'title', value: draft.title ?? '', required: true})),
     el('div', {className: 'fields'},
-      field('Czas w minutach', el('input', {name: 'totalTimeMinutes', type: 'number', inputMode: 'numeric', min: 1, required: true,
-        value: draft.totalTimeMinutes ?? ''})),
-      field('Porcje', el('input', {name: 'servings', type: 'number', inputMode: 'numeric', min: 1, required: true,
-        value: draft.servings ?? ''}))),
+      estimatedField('Czas w minutach', el('input', {name: 'totalTimeMinutes', type: 'number', inputMode: 'numeric', min: 1, required: true,
+        value: draft.totalTimeMinutes ?? ''}), isEstimated('TIME')),
+      estimatedField('Porcje', el('input', {name: 'servings', type: 'number', inputMode: 'numeric', min: 1, required: true,
+        value: draft.servings ?? ''}), isEstimated('SERVINGS'))),
     choices('Do jakich posiłków pasuje?', 'mealTypes', MEALS, draft.mealTypes),
     el('fieldset', {}, el('legend', {}, 'Składniki na wszystkie porcje'), rows, add),
     field('Przygotowanie', el('textarea', {name: 'instructions', rows: 8, required: true, value: draft.instructions ?? ''})),
@@ -905,7 +915,7 @@ function ingredientRow({name, amount: value, unit, text, estimated}) {
   const row = el('li', {},
     el('input', {name: 'name', value: name, required: true, ariaLabel: 'Składnik'}),
     amountInput, unitSelect, remove,
-    text && (estimated || value === null) ? el('p', {className: 'muted'}, `W przepisie: ${text}`) : null,
+    text && (estimated || value === null) ? el('p', {className: 'muted'}, `W przepisie: ${text}${estimated ? ' (wartość przybliżona)' : ''}`) : null,
     value === null && !text ? pinch : null);
   row.querySelector('input').setAttribute('list', 'ingredient-names');
   remove.addEventListener('click', () => {

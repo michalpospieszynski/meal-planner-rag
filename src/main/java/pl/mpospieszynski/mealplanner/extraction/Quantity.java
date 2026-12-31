@@ -13,7 +13,8 @@ import pl.mpospieszynski.mealplanner.catalog.Unit;
 import pl.mpospieszynski.mealplanner.text.PolishWords;
 
 /**
- * Ilość z przepisu w jednostkach bazy. {@code estimated} oznacza przeliczoną miarę domową, np. łyżkę na mililitry.
+ * Ilość z przepisu w jednostkach bazy. {@code estimated} oznacza przeliczoną miarę domową, np. łyżkę na mililitry,
+ * albo środek zakresu, np. 5 sztuk z "4-6".
  * Miary, której nie da się przeliczyć, np. garści albo puszki bez wagi, nie zgaduje.
  */
 record Quantity(BigDecimal amount, Unit unit, boolean estimated) {
@@ -52,9 +53,20 @@ record Quantity(BigDecimal amount, Unit unit, boolean estimated) {
     /** {@code name} to nazwa składnika, którą model czasem powtarza w ilości. */
     static Optional<Quantity> read(String text, String name) {
         String normalized = PERCENT.matcher(Numbers.normalize(text)).replaceAll(" ");
-        if (Numbers.hasRange(normalized)) {
-            return Optional.empty();
+        if (!Numbers.hasRange(normalized)) {
+            return readSingle(normalized, name);
         }
+        String averaged = Numbers.averageRanges(normalized);
+        return Numbers.hasRange(averaged) ? Optional.empty() : readSingle(averaged, name).map(Quantity::fromRange);
+    }
+
+    /** Połowy sztuki nie da się kupić, więc "2-3" to 3 sztuki. "1/2-1" zostaje ułamkiem. */
+    private static Quantity fromRange(Quantity average) {
+        boolean whole = average.unit() == Unit.PIECE && average.amount().compareTo(BigDecimal.ONE) > 0;
+        return new Quantity(whole ? average.amount().setScale(0, RoundingMode.HALF_UP) : average.amount(), average.unit(), true);
+    }
+
+    private static Optional<Quantity> readSingle(String normalized, String name) {
         Matcher metric = METRIC_AMOUNT.matcher(normalized);
         if (metric.find()) {
             return readMetric(normalized, metric);

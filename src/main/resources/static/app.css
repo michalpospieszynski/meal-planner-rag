@@ -62,6 +62,7 @@ p { margin: 0; }
 a { color: var(--accent); }
 ul { margin: 0; padding-left: 1.25rem; }
 .muted { color: var(--muted); font-size: .9rem; }
+.estimate { display: block; margin-top: .3rem; color: var(--warning); font-weight: 400; font-size: .9rem; }
 .error { color: var(--error); }
 .error:empty { display: none; }
 .warning { color: var(--warning); font-size: .95rem; }

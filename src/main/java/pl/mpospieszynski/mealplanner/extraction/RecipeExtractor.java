@@ -22,13 +22,17 @@ import pl.mpospieszynski.mealplanner.text.PolishWords;
 
 /**
  * Model tylko przepisuje fragmenty tekstu. Na liczby i jednostki zamienia je kod, a czego w tekście nie znajdzie,
- * tego nie przyjmuje. O brakach decyduje kod, nie model. Niczego nie zapisuje w bazie.
+ * tego nie przyjmuje. O brakach decyduje kod, nie model. Brakujący czas i porcje zastępuje szacunkiem modelu,
+ * który oznacza w szkicu. Niczego nie zapisuje w bazie.
  */
 @Service
 class RecipeExtractor {
 
     /** Model przepisuje całe przygotowanie, więc przy dłuższym tekście jego odpowiedź bywała ucięta. */
     static final int MAX_LENGTH = 4000;
+
+    private static final int MAX_ESTIMATED_MINUTES = 24 * 60;
+    private static final int MAX_ESTIMATED_SERVINGS = 20;
 
     /** Woda jest prawie w każdym opisie gotowania, więc pytanie o nią tylko by przeszkadzało. */
     private static final String WATER = "woda";
@@ -118,16 +122,25 @@ class RecipeExtractor {
         Reading reading = recipeReader.read(text);
         SourceText source = new SourceText(text);
         List<Question> questions = new ArrayList<>();
+        Set<Topic> estimated = EnumSet.noneOf(Topic.class);
+        // Bez składników nie ma czego szacować, bo tekst pewnie nie jest przepisem.
+        boolean canEstimate = !reading.ingredients().isEmpty();
         String title = blankToNull(reading.title());
         if (title == null) {
             questions.add(new Question(Topic.TITLE, "Jak nazywa się danie?"));
         }
         Integer minutes = readMinutes(reading.times(), source);
-        if (minutes == null) {
+        if (minutes == null && canEstimate && isBetweenOneAnd(MAX_ESTIMATED_MINUTES, reading.estimatedMinutes())) {
+            minutes = reading.estimatedMinutes();
+            estimated.add(Topic.TIME);
+        } else if (minutes == null) {
             questions.add(new Question(Topic.TIME, "Ile minut zajmuje całe przygotowanie?"));
         }
         Integer servings = readServings(blankToNull(reading.servings()), source);
-        if (servings == null) {
+        if (servings == null && canEstimate && isBetweenOneAnd(MAX_ESTIMATED_SERVINGS, reading.estimatedServings())) {
+            servings = reading.estimatedServings();
+            estimated.add(Topic.SERVINGS);
+        } else if (servings == null) {
             questions.add(new Question(Topic.SERVINGS, "Na ile porcji jest ten przepis?"));
         }
         Set<MealType> mealTypes = EnumSet.noneOf(MealType.class);
@@ -146,7 +159,11 @@ class RecipeExtractor {
         } else if (!isCopied(instructions, text)) {
             questions.add(new Question(Topic.INSTRUCTIONS, "Sprawdź przygotowanie, bo różni się od tekstu."));
         }
-        return new RecipeDraft(title, instructions, minutes, servings, mealTypes, ingredients, questions);
+        return new RecipeDraft(title, instructions, minutes, servings, mealTypes, ingredients, estimated, questions);
+    }
+
+    private static boolean isBetweenOneAnd(int max, Integer estimate) {
+        return estimate != null && estimate >= 1 && estimate <= max;
     }
 
     /** Suma, bo przepisy podają osobno przygotowanie i pieczenie. Jeden niejasny czas unieważnia całość. */

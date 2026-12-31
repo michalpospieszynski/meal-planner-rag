@@ -6,7 +6,10 @@ import java.util.Set;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.catalog.Unit;
 
-/** Przepis odczytany z tekstu, do sprawdzenia przez użytkownika. Pole {@code null} oznacza brak, o który pytamy. */
+/**
+ * Przepis odczytany z tekstu, do sprawdzenia przez użytkownika. Pole {@code null} oznacza brak, o który pytamy.
+ * {@code estimated} to pola, których nie było w tekście, więc oszacował je model.
+ */
 record RecipeDraft(
         String title,
         String instructions,
@@ -14,9 +17,10 @@ record RecipeDraft(
         Integer servings,
         Set<MealType> mealTypes,
         List<Ingredient> ingredients,
+        Set<Topic> estimated,
         List<Question> questions) {
 
-    /** {@code text} to ilość słowami z przepisu, a {@code estimated} oznacza przeliczoną miarę domową. */
+    /** {@code text} to ilość słowami z przepisu, a {@code estimated} oznacza przeliczoną miarę domową lub środek zakresu. */
     record Ingredient(String name, BigDecimal amount, Unit unit, String text, boolean estimated) {
     }
 

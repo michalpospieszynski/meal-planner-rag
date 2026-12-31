@@ -100,6 +100,7 @@ class RecipeDraftApiTests {
                     {"name": "mleko", "amount": 15, "unit": "MILLILITRE", "text": "1 łyżka", "estimated": true},
                     {"name": "sól", "amount": null, "unit": null, "text": null, "estimated": false}
                   ],
+                  "estimated": [],
                   "questions": [{"topic": "AMOUNT", "text": "Ile potrzeba: „sól”?"}]
                 }
                 """);
@@ -131,6 +132,26 @@ class RecipeDraftApiTests {
                 """);
     }
 
+    /** Szacunek zastępuje tylko brak, a wartość z tekstu ma pierwszeństwo. */
+    @Test
+    void marksEstimatedTimeAndKeepsServingsFromText() {
+        given(recipeReader.read(anyString())).willReturn(new Reading("Omlet", List.of("25 minut"), "porcje: 1",
+                List.of(MealType.BREAKFAST), List.of(new Item("jajka", "2")), STEPS, 15, 4));
+
+        assertThat(extract(TEXT)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {"totalTimeMinutes": 15, "servings": 1, "estimated": ["TIME"]}
+                """);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, 0", "1441, 21"})
+    void asksWhenEstimateIsNotPlausible(int minutes, int servings) {
+        given(recipeReader.read(anyString())).willReturn(new Reading("Omlet", List.of(), null,
+                List.of(MealType.BREAKFAST), List.of(new Item("jajka", "2")), STEPS, minutes, servings));
+
+        assertThat(extract(TEXT)).bodyJson().extractingPath("$.questions[*].topic").asArray().contains("TIME", "SERVINGS");
+    }
+
     /** Pominięte mleko to pominięty alergen. */
     @Test
     void asksAboutIngredientMissedByModel() {
@@ -143,7 +164,7 @@ class RecipeDraftApiTests {
 
     @Test
     void asksAboutEverythingWhenTextHasNoRecipe() {
-        given(recipeReader.read(anyString())).willReturn(new Reading(null, null, null, null, null, null));
+        given(recipeReader.read(anyString())).willReturn(new Reading(null, null, null, null, null, null, 30, 2));
 
         assertThat(extract("Dzień dobry")).hasStatusOk().bodyJson().extractingPath("$.questions[*].topic").asArray()
                 .containsExactly("TITLE", "TIME", "SERVINGS", "MEALS", "INGREDIENTS", "INSTRUCTIONS");
@@ -237,7 +258,7 @@ class RecipeDraftApiTests {
     @Test
     void rejectsPhotoWithoutRecipe() throws IOException {
         given(languageModel.readImages(anyString(), any())).willReturn("[nieczytelne] abc");
-        given(recipeReader.read(anyString())).willReturn(new Reading(null, List.of(), null, List.of(), List.of(), null));
+        given(recipeReader.read(anyString())).willReturn(new Reading(null, List.of(), null, List.of(), List.of(), null, null, null));
 
         assertThat(extractFromFile("file", photo())).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
     }
@@ -250,7 +271,7 @@ class RecipeDraftApiTests {
                 insert into ingredient_alias (name, ingredient_id) select 'kartofel', id from ingredient where name = 'ziemniak'
                 """).update();
         given(recipeReader.read("Obiad i kartofel")).willReturn(new Reading("Obiad", List.of(), null, List.of(MealType.LUNCH),
-                List.of(new Item("Kartofel", null), new Item("piersi z kurczaka", null), new Item("kapusta", null)), STEPS));
+                List.of(new Item("Kartofel", null), new Item("piersi z kurczaka", null), new Item("kapusta", null)), STEPS, null, null));
 
         MvcTestResult result = extract("Obiad i kartofel");
         assertThat(result).bodyJson().extractingPath("$.ingredients[*].name").asArray()
@@ -259,7 +280,7 @@ class RecipeDraftApiTests {
     }
 
     private static Reading reading(String title, Item ingredient, String instructions) {
-        return new Reading(title, List.of(), null, List.of(MealType.LUNCH), List.of(ingredient), instructions);
+        return new Reading(title, List.of(), null, List.of(MealType.LUNCH), List.of(ingredient), instructions, null, null);
     }
 
     @Test
@@ -293,7 +314,7 @@ class RecipeDraftApiTests {
 
     private void modelReads(String title, List<String> times, String servings, List<Item> items, String instructions) {
         given(recipeReader.read(anyString()))
-                .willReturn(new Reading(title, times, servings, List.of(MealType.BREAKFAST), items, instructions));
+                .willReturn(new Reading(title, times, servings, List.of(MealType.BREAKFAST), items, instructions, null, null));
     }
 
     private MvcTestResult extract(String text) {
