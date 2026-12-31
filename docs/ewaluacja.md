@@ -66,6 +66,35 @@ wszystkich kupionych opakowań produktów nietrwałych, bez zapasów z domu. Doc
 Uruchomienie przy działającej aplikacji: `python evaluation/planning/run.py http://127.0.0.1:8080`.
 Inną wagę ustawia argument aplikacji `--mealplanner.planning.position-cost=0.1`.
 
+## Odczyt prośby o plan (krok 5.5a, 2026-12-31)
+40 próśb po polsku z poprawnymi odpowiedziami: `evaluation/requests/cases.json`. Napisał je Claude, więc mogą być
+łatwiejsze niż prośby prawdziwych użytkowników. Polecenia dla modelu nie poprawialiśmy po zobaczeniu wyników.
+Jedno uruchomienie, temperatura 0, nazwy składników tylko z naszej listy.
+
+| Pole | gemma4:e4b | qwen3.5:4b |
+|---|---|---|
+| liczba dni | 39/40 | 39/40 |
+| liczba osób | 40/40 | 40/40 |
+| posiłki | 40/40 | 40/40 |
+| czas przygotowania | 40/40 | 39/40 |
+| na co ma ochotę | 40/40 | 38/40 |
+| żadne wykluczenie nie zginęło | 36/40 | 35/40 |
+| nic zbędnego nie wykluczono | 36/40 | 37/40 |
+| wszystko poprawne | 34/40 | 31/40 |
+| mediana czasu, RTX z 12 GB | 0,75 s | 1,37 s |
+| mediana czasu bez karty (5 próśb, i9-12900K) | 4,0 s | 7,3 s |
+
+Wykluczenia liczymy po skutku, czyli po tym, które składniki odpadną. Alergen musi być też podany jako alergen.
+
+Wnioski:
+- dni, osoby, posiłki i czas oba modele odczytują prawie bezbłędnie
+- wykluczenia nie są bezpieczne: gemma zamieniła soję na soczewicę, a qwen orzechy na orzeszki ziemne, i nic tego nie sygnalizuje
+- lista dozwolonych nazw szkodzi: model zmuszony do wyboru bierze nazwę podobną (kolendra stała się koperkiem)
+- część zgubionych wykluczeń trafiła do pola „inne” (gorczyca, koperek, kakao), więc kod może je wykryć
+- VPS będzie wolniejszy niż ten procesor, a jego czasu nie zmierzyliśmy
+
+Uruchomienie: `python evaluation/requests/run.py gemma4:e4b` (`--cpu` wyłącza kartę graficzną).
+
 ## Metryki odczytu przepisu z pliku lub linku (propozycja)
 Zbiór: zdjęcia, skany, PDF-y i strony po polsku z ręcznie przygotowanym poprawnym wynikiem.
 

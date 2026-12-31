@@ -2,6 +2,23 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5.5a, pomiar lokalnych modeli
+
+### Zrobione
+- 40 próśb i skrypt `evaluation/requests/run.py`; w całości poprawnie: gemma4:e4b 34/40, qwen3.5:4b 31/40
+- oba modele gubią część wykluczeń, także alergeny; szczegóły w `docs/ewaluacja.md`
+
+### Zaproponowane, jeszcze niezaakceptowane
+- gemma4:e4b do odczytu prośby
+- model tylko przepisuje wykluczenia słowami użytkownika, a na alergeny, grupy i składniki zamienia je kod;
+  nierozpoznane słowo oznacza pytanie do użytkownika, a nie zgadywanie
+- nowe podejście mierzymy także na nowych prośbach, bo obecne już znamy
+- gdy to nie wystarczy: płatny model, za osobną zgodą
+
+### Następny krok
+5.5: model odczytuje prośbę.
+Nadal otwarte: ceny produktów.
+
 ## 2026-12-31: krok 5.4, lista zakupów, resztki i spiżarnia
 
 ### Ustalone przez autora
@@ -13,10 +30,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - odsetek resztek zmierzony pierwszy raz: 37,6% na `dev` (3 dni, 2 osoby, bez zapasów)
 - próba: resztki i spiżarnia z jednego planu podane w następnej prośbie skróciły listę zakupów z 15 do 4 pozycji
 - mały zapas nie zawsze jest zużywany: 100 g fety nie zmieniło planu, bo lepiej pasowały inne przepisy
-
-### Następny krok
-Pomiar małych modeli Ollamy, a potem 5.5: model odczytuje prośbę.
-Nadal otwarte: ceny produktów.
 
 ## 2026-12-31: krok 5.3, dwa sklepy tylko z konieczności
 
