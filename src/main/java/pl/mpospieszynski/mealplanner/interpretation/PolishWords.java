@@ -1,0 +1,50 @@
+package pl.mpospieszynski.mealplanner.interpretation;
+
+import java.text.Normalizer;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Sprowadza odmienione słowa do wspólnego rdzenia, np. "koperek" i "koperku" do "koperk". Rdzeń służy tylko
+ * do porównywania. Stemmer PostgreSQL nie łączy takich par, a pominięte wykluczenie jest groźniejsze niż gorszy wynik.
+ */
+final class PolishWords {
+
+    /** Od najdłuższych, bo obcinamy tylko jedną końcówkę. */
+    private static final List<String> ENDINGS = List.of(
+            "ami", "ych", "ich", "ymi", "ego", "ach", "ow", "om", "em", "ej", "a", "e", "i", "o", "u", "y");
+
+    private static final int SHORTEST_STEM = 3;
+
+    private PolishWords() {
+    }
+
+    /** Małe litery bez polskich znaków, podzielone na słowa i liczby. */
+    static List<String> split(String text) {
+        String plain = Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .replace('ł', 'l');
+        return Arrays.stream(plain.split("[^\\p{L}\\p{N}]+")).filter(word -> !word.isEmpty()).toList();
+    }
+
+    static List<String> stems(String text) {
+        return split(text).stream().map(PolishWords::stem).toList();
+    }
+
+    private static String stem(String word) {
+        String stem = word;
+        for (String ending : ENDINGS) {
+            if (word.endsWith(ending) && word.length() - ending.length() >= SHORTEST_STEM) {
+                stem = word.substring(0, word.length() - ending.length());
+                break;
+            }
+        }
+        // cukini-a i cukini-i, kurczaki-em i kurczak-a
+        if (stem.endsWith("i") && stem.length() > SHORTEST_STEM) {
+            stem = stem.substring(0, stem.length() - 1);
+        }
+        // koper-ek i koper-ku
+        return stem.endsWith("ek") && stem.length() > SHORTEST_STEM ? stem.substring(0, stem.length() - 2) + "k" : stem;
+    }
+}

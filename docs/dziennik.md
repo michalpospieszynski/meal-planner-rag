@@ -2,22 +2,29 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5.5, odczyt prośby
+
+### Ustalone przez autora
+- gemma4:e4b za interfejsem odczytuje prośbę
+- model tylko przepisuje wykluczenia, a zamienia je kod; nieznane słowo albo brak dni lub osób oznacza pytanie
+
+### Zrobione
+- `POST /api/plan-requests`; na 20 nowych prośbach w całości poprawnie 17, żaden alergen nie zginął
+- dodatkowe zabezpieczenie: kod sam szuka alergenów w zdaniu i pyta o te, które model pominął
+
+### Zaproponowane, jeszcze niezaakceptowane
+- „orzechy” nie obejmują orzeszków ziemnych, bo to osobny alergen
+- gdy użytkownik nie mówi, na co ma ochotę, szukamy „domowe jedzenie”
+
+### Następny krok
+5.6: model opisuje plan, a kod sprawdza opis.
+Nadal otwarte: ceny produktów.
+
 ## 2026-12-31: krok 5.5a, pomiar lokalnych modeli
 
 ### Zrobione
 - 40 próśb i skrypt `evaluation/requests/run.py`; w całości poprawnie: gemma4:e4b 34/40, qwen3.5:4b 31/40
 - oba modele gubią część wykluczeń, także alergeny; szczegóły w `docs/ewaluacja.md`
-
-### Zaproponowane, jeszcze niezaakceptowane
-- gemma4:e4b do odczytu prośby
-- model tylko przepisuje wykluczenia słowami użytkownika, a na alergeny, grupy i składniki zamienia je kod;
-  nierozpoznane słowo oznacza pytanie do użytkownika, a nie zgadywanie
-- nowe podejście mierzymy także na nowych prośbach, bo obecne już znamy
-- gdy to nie wystarczy: płatny model, za osobną zgodą
-
-### Następny krok
-5.5: model odczytuje prośbę.
-Nadal otwarte: ceny produktów.
 
 ## 2026-12-31: krok 5.4, lista zakupów, resztki i spiżarnia
 

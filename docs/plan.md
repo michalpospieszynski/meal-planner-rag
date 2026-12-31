@@ -62,7 +62,7 @@ Najpierw algorytm bez modelu, z parametrami podanymi wprost. Model dochodzi na k
 - [x] 5.3 podział na dwa sklepy tylko z konieczności
 - [x] 5.4 lista zakupów, resztki, spiżarnia (zapasy podawane w prośbie; zapis w bazie po dodaniu kont)
 - [x] 5.5a pomiar małych modeli przez Ollamę: odczyt prośby po polsku i czas bez karty graficznej (opis planu zmierzymy w 5.6)
-- [ ] 5.5 model odczytuje prośbę: dni, posiłki (domyślnie cały dzień), liczba osób, ograniczenia
+- [x] 5.5 model odczytuje prośbę: dni, posiłki (domyślnie cały dzień), liczba osób, ograniczenia
 - [ ] 5.6 model opisuje plan, kod sprawdza opis, ponowienia
 - [ ] 5.7 wymiana pojedynczego posiłku z ponownym przeliczeniem zakupów
 

@@ -1,0 +1,22 @@
+[
+  {"id": 101, "type": "simple", "request": "Cześć, ułóż mi proszę obiady i kolacje na najbliższe cztery dni, jemy we dwoje.", "days": 4, "people": 2, "meals": ["LUNCH", "DINNER"]},
+  {"id": 102, "type": "simple", "request": "sniadania na 3 dni 2 osoby cos z jajkami", "days": 3, "people": 2, "meals": ["BREAKFAST"], "words": ["jaj"]},
+  {"id": 103, "type": "missing", "request": "Kolacje dla trzech osób, mogą być ryby", "days": null, "people": 3, "meals": ["DINNER"], "words": ["ryb"]},
+  {"id": 104, "type": "indirect", "request": "Przyjeżdżają teściowie, będzie nas sześcioro przez cały weekend. Same obiady.", "days": 2, "people": 6, "meals": ["LUNCH"]},
+  {"id": 105, "type": "indirect", "request": "Gotuję tylko dla siebie, plan na 5 dni, w kuchni wytrzymam góra 20 minut", "days": 5, "people": 1, "minutes": 20},
+  {"id": 106, "type": "allergy", "request": "Obiady na 3 dni, 4 osoby. Dziecko nie może jeść orzechów, ani włoskich, ani żadnych innych, orzeszków ziemnych też nie.", "days": 3, "people": 4, "meals": ["LUNCH"], "allergens": ["NUTS", "PEANUTS"]},
+  {"id": 107, "type": "allergy", "request": "Mam alergię na soję i gluten, zaplanuj 2 dni dla jednej osoby", "days": 2, "people": 1, "allergens": ["SOYBEANS", "GLUTEN"]},
+  {"id": 108, "type": "allergy", "request": "Kolacje na 4 dni dla dwóch osób. Żona jest uczulona na ryby i skorupiaki.", "days": 4, "people": 2, "meals": ["DINNER"], "allergens": ["FISH", "CRUSTACEANS"]},
+  {"id": 109, "type": "allergy", "request": "Bez laktozy i bez jaj, śniadania na tydzień dla 2 osób", "days": 7, "people": 2, "meals": ["BREAKFAST"], "allergens": ["MILK", "EGGS"]},
+  {"id": 110, "type": "allergy", "request": "Po selerze i gorczycy puchnę. Obiady na 3 dni, 2 osoby.", "days": 3, "people": 2, "meals": ["LUNCH"], "allergens": ["CELERY", "MUSTARD"]},
+  {"id": 111, "type": "allergy", "request": "Makaron w każdej postaci na 3 dni dla 2 osób, ale bezglutenowo", "days": 3, "people": 2, "allergens": ["GLUTEN"], "words": ["makaron"]},
+  {"id": 112, "type": "allergy", "request": "Plan na 3 dni dla 3 osób, córka nie toleruje sezamu, a syn mleka", "days": 3, "people": 3, "allergens": ["SESAME", "MILK"]},
+  {"id": 113, "type": "exclusion", "request": "Obiady na 5 dni dla 2 osób, bez kurczaka, bo już nam się znudził", "days": 5, "people": 2, "meals": ["LUNCH"], "ingredients": ["pierś z kurczaka"]},
+  {"id": 114, "type": "exclusion", "request": "Dwie osoby, trzy dni, nie jemy wieprzowiny", "days": 3, "people": 2, "other": ["wieprzowin"]},
+  {"id": 115, "type": "exclusion", "request": "Kolacje na 2 dni dla 4 osób, tylko nie znowu tofu i ciecierzyca", "days": 2, "people": 4, "meals": ["DINNER"], "ingredients": ["tofu", "ciecierzyca z puszki"]},
+  {"id": 116, "type": "exclusion", "request": "Nie przepadam za owocami morza i awokado. Plan na 4 dni dla jednej osoby.", "days": 4, "people": 1, "groups": ["SEAFOOD"], "ingredients": ["awokado"]},
+  {"id": 117, "type": "exclusion", "request": "Zupy na 3 dni dla 2 osób bez dyni i bez bakłażana", "days": 3, "people": 2, "ingredients": ["dynia"], "other": ["bakłażan"], "words": ["zup"]},
+  {"id": 118, "type": "multi", "request": "Roślinne obiady na 6 dni dla 2 osób, do 45 minut, bez soi", "days": 6, "people": 2, "meals": ["LUNCH"], "minutes": 45, "diet": "VEGAN", "allergens": ["SOYBEANS"]},
+  {"id": 119, "type": "multi", "request": "Coś z kaszą na obiad i kolację, 3 dni, 5 osób, jeden z gości ma celiakię, a drugi nie je mięsa", "days": 3, "people": 5, "meals": ["LUNCH", "DINNER"], "allergens": ["GLUTEN"], "groups": ["MEAT"], "words": ["kasz"]},
+  {"id": 120, "type": "multi", "request": "Jestem weganką uczuloną na orzechy, śniadania na 4 dni tylko dla mnie, maks 10 minut", "days": 4, "people": 1, "meals": ["BREAKFAST"], "minutes": 10, "diet": "VEGAN", "allergens": ["NUTS"]}
+]

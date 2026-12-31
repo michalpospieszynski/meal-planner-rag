@@ -13,7 +13,7 @@ public enum Diet {
         this.excludedGroups = Set.of(excludedGroups);
     }
 
-    Set<FoodGroup> excludedGroups() {
+    public Set<FoodGroup> excludedGroups() {
         return excludedGroups;
     }
 }

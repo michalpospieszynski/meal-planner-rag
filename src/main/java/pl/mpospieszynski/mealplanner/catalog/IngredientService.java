@@ -1,6 +1,8 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,16 @@ public class IngredientService {
 
     List<Ingredient> findAll() {
         return ingredientRepository.findAll();
+    }
+
+    /** Każda nazwa i odmiana wskazuje nazwę składnika. */
+    public Map<String, String> findNamesByNameOrAlias() {
+        Map<String, String> names = new HashMap<>();
+        for (Ingredient ingredient : ingredientRepository.findAll()) {
+            names.put(ingredient.name(), ingredient.name());
+            ingredient.aliases().forEach(alias -> names.put(alias, ingredient.name()));
+        }
+        return names;
     }
 
     /** Nieznana nazwa to błąd: ciche pominięcie, np. po literówce, zmieniłoby wynik bez wiedzy użytkownika. */

@@ -151,8 +151,20 @@ mają tę samą postać co zapasy w prośbie, więc można je podać w następne
 Każde miejsce niżej w wynikach wyszukiwania kosztuje tyle, co 0,2 opakowania resztek (`position-cost`), więc plan godzi
 małe resztki z dopasowaniem do zapytania. Liczy się miejsce, a nie punkty, bo ich skala zależy od rodzaju wyszukiwania.
 
+## Odczyt prośby
+`POST /api/plan-requests` zamienia zdanie na pola prośby o plan. Nic jeszcze nie planuje: użytkownik najpierw widzi,
+jak został zrozumiany, a potem te same pola trafiają do `POST /api/plans`.
+1. Lokalny model (`spring.ai.ollama.chat.model`) odczytuje dni, osoby, posiłki, czas, dietę i ochotę na dania.
+   Wykluczenia tylko przepisuje słowami użytkownika. Może odpowiedzieć „nie podano”, więc nie musi zgadywać.
+2. Kod zamienia wykluczenia na alergeny i grupy (słownik `FoodTerm`) albo składniki i odmiany nazw z bazy.
+   Słowa porównuje po rdzeniu (`PolishWords`), bo stemmer PostgreSQL nie łączy np. „koperek” i „koperku”.
+3. Kod pyta, zamiast zgadywać, gdy: brakuje dni lub osób, wykluczenia nie zna, wykluczenia nie ma w zdaniu
+   albo zdanie wspomina alergen, grupę lub dietę, a model je pominął.
+
+Pominięcie pojedynczego składnika, który nie jest alergenem, nie budzi pytania. Widać je tylko w odczytanej prośbie.
+
 ## Moduły
-`ingestion`, `catalog`, `retrieval`, `planning`, `evaluation`, `api`
+`ingestion`, `catalog`, `retrieval`, `interpretation`, `planning`, `evaluation`, `api`
 
 ## Obserwowalność
 Micrometer i OpenTelemetry: czas każdego etapu, tokeny, koszt, liczba ponowień.
