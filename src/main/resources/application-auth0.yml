@@ -1,0 +1,18 @@
+# Logowanie przez Auth0. Wartości z ustawień aplikacji w Auth0, tylko w zmiennych środowiskowych.
+spring:
+  security:
+    oauth2:
+      client:
+        registration:
+          auth0:
+            client-id: ${MEALPLANNER_AUTH0_CLIENT_ID}
+            client-secret: ${MEALPLANNER_AUTH0_CLIENT_SECRET}
+            # openid: numer konta, profile: nazwa, email: adres dla administratora.
+            scope: openid, profile, email
+        provider:
+          auth0:
+            # Np. https://TWOJA-DOMENA.eu.auth0.com/, z ukośnikiem na końcu.
+            issuer-uri: ${MEALPLANNER_AUTH0_ISSUER}
+
+mealplanner:
+  admin-email: ${MEALPLANNER_ADMIN_EMAIL}

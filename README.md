@@ -3,7 +3,7 @@
 A retrieval-augmented meal planner: it stores recipes and builds a multi-day meal plan
 that respects dietary constraints, using only recipes that exist in the database.
 
-> **Status:** early development. A local web page turns a plain sentence into a meal plan with a shopping list; there are no accounts yet, so it is for local use only.
+> **Status:** early development. A local web page turns a plain sentence into a meal plan with a shopping list; users sign in through Auth0 and an administrator must approve each account, though the approval screen is not built yet.
 
 ## Planned design
 - **Hard constraints in SQL and code**, not in the prompt (search filters are done)
@@ -26,8 +26,10 @@ Requires Docker, [Ollama](https://ollama.com) and JDK 25, with `JAVA_HOME` point
 ollama pull bge-m3
 ollama pull gemma4:e4b
 docker compose up -d
-./mvnw spring-boot:run
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local-login
 ```
+
+The `local-login` profile signs in a fixed test user and listens on 127.0.0.1 only. For real sign-in use the `auth0` profile, configured as described in [`docs/logowanie.md`](docs/logowanie.md) (in Polish). Without either profile nobody can get in.
 
 Load the sample recipes from `data/recipes.json`, ingredient allergens from `data/ingredients.json`, nutrition values from `data/nutrition.json` and shop products from `data/products.json` (safe to run again: recipes are updated by `key`, only unknown allergens are filled in, and the product and nutrition tables are replaced):
 
@@ -44,7 +46,7 @@ After changing the embedding model or the text used for embeddings, update the o
 After starting the application, open http://localhost:8080 and describe the plan you want in Polish. The page shows how the request was understood, builds the plan after you confirm it, and lets you swap single meals. Health check: http://localhost:8080/actuator/health.
 The database listens on `localhost:5433`, so it does not clash with a local PostgreSQL on 5432.
 
-Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/{id}/nutrition`, `GET /api/recipes/search?query=...` (optional filters: `withoutAllergens`, `withoutIngredients`, `maxTimeMinutes`, `mealType`, `withoutGroups`, `diet`), `GET /api/ingredients`, `PUT /api/ingredients/{id}/allergens`, `PUT /api/ingredients/{id}/possible-allergens`, `PUT /api/ingredients/{id}/food-groups`, `PUT /api/ingredients/{id}/aliases/{alias}`, `GET /api/ingredients/recognitions`, `POST /api/ingredients/{id}/recognition` and `PUT /api/ingredients/{id}/recognition/separate`. `POST /api/plans` builds a meal plan with shopping from a single store, or from two only when no single store is enough. It uses up what you already have (`pantry`) first and returns the shopping list, leftovers and what goes to the pantry. Ingredient recognition uses a paid Anthropic model and is off by default. There is no authentication yet, so run it locally only.
+Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/{id}/nutrition`, `GET /api/recipes/search?query=...` (optional filters: `withoutAllergens`, `withoutIngredients`, `maxTimeMinutes`, `mealType`, `withoutGroups`, `diet`), `GET /api/ingredients`, `PUT /api/ingredients/{id}/allergens`, `PUT /api/ingredients/{id}/possible-allergens`, `PUT /api/ingredients/{id}/food-groups`, `PUT /api/ingredients/{id}/aliases/{alias}`, `GET /api/ingredients/recognitions`, `POST /api/ingredients/{id}/recognition` and `PUT /api/ingredients/{id}/recognition/separate`. `POST /api/plans` builds a meal plan with shopping from a single store, or from two only when no single store is enough. It uses up what you already have (`pantry`) first and returns the shopping list, leftovers and what goes to the pantry. Ingredient recognition uses a paid Anthropic model and is off by default. Every endpoint except the health check needs a signed-in, approved account ([ADR 0009](docs/adr/0009-logowanie-przez-auth0.md)), and requests that change data need the `XSRF-TOKEN` cookie value in the `X-XSRF-TOKEN` header.
 
 Plans have breakfast, lunch and dinner by default. A snack is planned only on request: add `"SNACK"` to `meals`, or write e.g. "z przekąską" or "4 posiłki" in the sentence.
 

@@ -2,6 +2,24 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 6.1a, logowanie
+
+### Ustalone przez autora
+- Auth0: konto Google albo e-mail z hasłem
+- nowe konto działa dopiero po zatwierdzeniu przez administratora
+
+### Zrobione
+- ADR 0009, logowanie, konta ze statusem (V17), blokada całego API bez zatwierdzonego konta, ochrona CSRF, wylogowanie
+- profil `local-login` do prób i pomiarów, instrukcja w `docs/logowanie.md`
+- cała droga sprawdzona w przeglądarce z atrapą dostawcy
+
+### Otwarte
+- logowanie przez prawdziwe Auth0 sprawdza autor po założeniu konta
+- do kroku 6.1b wejdzie tylko administrator
+
+### Następny krok
+6.1b: ekran administratora.
+
 ## 2026-12-31: krok 5b.4, witaminy i składniki mineralne
 
 ### Ustalone przez autora

@@ -16,6 +16,9 @@ MEALS = ["BREAKFAST", "LUNCH", "DINNER"]
 GROUPS = ["MEAT", "FISH", "SEAFOOD", "DAIRY", "CHEESE", "EGGS", "HONEY"]
 DIETS = {"VEGETARIAN": ["MEAT", "FISH", "SEAFOOD"], "VEGAN": GROUPS}
 
+# Aplikacja musi działać z profilem local-login. Serwer porównuje token z ciasteczka z tokenem z nagłówka.
+HEADERS = {"Content-Type": "application/json", "Cookie": "XSRF-TOKEN=pomiar", "X-XSRF-TOKEN": "pomiar"}
+
 
 def load(path):
     with open(path, encoding="utf8") as file:
@@ -24,7 +27,7 @@ def load(path):
 
 def ask(address, request):
     call = urllib.request.Request(
-        f"{address}/api/plan-requests", json.dumps({"text": request}).encode(), {"Content-Type": "application/json"})
+        f"{address}/api/plan-requests", json.dumps({"text": request}).encode(), HEADERS)
     start = time.perf_counter()
     with urllib.request.urlopen(call, timeout=120) as response:
         answer = json.load(response)

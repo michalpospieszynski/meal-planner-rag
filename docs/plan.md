@@ -89,7 +89,8 @@ Przed 5b.4 i kontami, żeby autor mógł sam wypróbować to, co już działa.
 **Gotowe, gdy:** cały scenariusz da się przejść w przeglądarce na przykładowych przepisach.
 
 ## Etap 6. Konta i dane użytkownika
-- [ ] wybór dostawcy tożsamości opisany w ADR, logowanie
+- [x] 6.1a: logowanie przez Auth0 (ADR 0009), nowe konto czeka na zatwierdzenie i niczego nie widzi
+- [ ] 6.1b: ekran administratora: zatwierdzenie, odrzucenie i odebranie dostępu
 - [ ] właściciel przepisu i preferencje, filtr użytkownika w każdym zapytaniu
 - [ ] zmiana alergenów i odmian składnika tylko dla uprawnionych osób
 - [ ] zgoda na dane o alergiach, usuwanie konta z danymi

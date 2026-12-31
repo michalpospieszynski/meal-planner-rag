@@ -1,0 +1,44 @@
+# Konfiguracja logowania
+
+Decyzja i powody: [ADR 0009](adr/0009-logowanie-przez-auth0.md).
+
+## Próby bez Auth0
+Profil `local-login` loguje stałego użytkownika testowego, a serwer słucha tylko na 127.0.0.1:
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local-login"
+```
+
+Tego profilu wymagają też skrypty pomiarowe `evaluation/*/run.py`, które łączą się z aplikacją.
+
+## Auth0
+1. Załóż konto na https://auth0.com. Przy tworzeniu dzierżawy (tenant) wybierz region Europe. Nazwy nie da się później zmienić.
+2. Applications > Create Application > **Regular Web Application**.
+3. W zakładce Settings aplikacji wpisz i zapisz:
+   - Allowed Callback URLs: `http://localhost:8080/login/oauth2/code/auth0`
+   - Allowed Logout URLs: `http://localhost:8080/`
+4. W zakładce Connections aplikacji włącz bazę z hasłami (Username-Password-Authentication) i Google (google-oauth2).
+   Na próbę wystarczą wbudowane klucze Google.
+5. Ustaw zmienne środowiskowe. Domain, Client ID i Client Secret są w zakładce Settings.
+   Sekretu nie wpisuj do repozytorium ani do rozmowy.
+
+| Zmienna | Wartość |
+|---|---|
+| `MEALPLANNER_AUTH0_ISSUER` | `https://DOMAIN/`, z `https://` i ukośnikiem na końcu |
+| `MEALPLANNER_AUTH0_CLIENT_ID` | Client ID |
+| `MEALPLANNER_AUTH0_CLIENT_SECRET` | Client Secret |
+| `MEALPLANNER_ADMIN_EMAIL` | adres, którym zaloguje się administrator |
+
+6. W nowym terminalu uruchom aplikację i otwórz http://localhost:8080 (nie `127.0.0.1`, bo adres powrotu musi się zgadzać):
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=auth0"
+```
+
+Rejestrując się hasłem, administrator musi najpierw kliknąć link z wiadomości od Auth0 i zalogować się ponownie.
+Wcześniej jego konto też czeka na zatwierdzenie.
+
+## Przed publicznym uruchomieniem
+- własne klucze Google (adres powrotu w Google Cloud: `https://DOMAIN/login/callback`)
+- własny serwer SMTP w Auth0, bo wbudowany służy tylko do prób
+- adresy powrotu i wylogowania z prawdziwą domeną i HTTPS

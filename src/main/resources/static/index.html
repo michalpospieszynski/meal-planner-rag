@@ -12,16 +12,17 @@
   <header>
     <h1>Plan posiłków</h1>
     <p>Wersja testowa na przykładowych przepisach</p>
+    <div id="account"></div>
   </header>
   <main id="messages" aria-live="polite">
-    <article class="message app">
+    <article class="message app" id="intro" hidden>
       <p>Napisz, na co masz ochotę, na ile dni i dla ilu osób, na przykład:
         „Szybkie obiady na 3 dni dla dwóch osób, bez soi”.</p>
       <p>Pokażę, jak rozumiem prośbę, a plan ułożę dopiero po Twoim potwierdzeniu.
         Każdą wiadomość czytam osobno, bez pamięci o poprzednich.</p>
     </article>
   </main>
-  <form id="ask">
+  <form id="ask" hidden>
     <label for="text">Twoja prośba</label>
     <div>
       <textarea id="text" rows="2" maxlength="1000" required></textarea>

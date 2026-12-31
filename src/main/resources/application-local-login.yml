@@ -1,0 +1,6 @@
+# Próby na własnym komputerze: stały użytkownik testowy zamiast logowania. Nigdy na serwerze.
+server:
+  address: 127.0.0.1
+
+mealplanner:
+  admin-email: test@localhost

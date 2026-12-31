@@ -23,7 +23,16 @@ spring:
       decision:
         model: d1:3b
 
+server:
+  servlet:
+    session:
+      cookie:
+        # Przeglądarka nie wyśle sesji z żądaniem formularza z obcej strony, ale wyśle ją po powrocie z Auth0.
+        same-site: lax
+
 mealplanner:
+  # Konto z tym potwierdzonym adresem jest zatwierdzone od razu. Pusty: nikt.
+  admin-email: ""
   search:
     # vector: podobne znaczenie, full-text: te same słowa, także odmienione, hybrid: oba naraz.
     mode: vector
