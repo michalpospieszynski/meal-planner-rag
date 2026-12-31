@@ -88,7 +88,10 @@ class IngredientRepository {
         jdbcClient.sql("lock table ingredient in share row exclusive mode").update();
     }
 
-    /** Przenosi przepisy, odmiany i produkty na składnik docelowy, uzupełnia mu wagę sztuki, a zbędny składnik usuwa. */
+    /**
+     * Przenosi przepisy, odmiany i produkty na składnik docelowy, uzupełnia mu wagę sztuki, a zbędny składnik usuwa.
+     * Przepisy da się potem znaleźć po nowej nazwie składnika.
+     */
     void merge(long duplicateId, long targetId) {
         for (String table : List.of("recipe_ingredient", "ingredient_alias", "product")) {
             jdbcClient.sql("update " + table + " set ingredient_id = :targetId where ingredient_id = :duplicateId")
@@ -104,6 +107,13 @@ class IngredientRepository {
                         """)
                 .param("targetId", targetId)
                 .param("duplicateId", duplicateId)
+                .update();
+        jdbcClient.sql("""
+                        update recipe
+                        set search_vector = recipe_search_vector(id)
+                        where id in (select recipe_id from recipe_ingredient where ingredient_id = :targetId)
+                        """)
+                .param("targetId", targetId)
                 .update();
         jdbcClient.sql("delete from ingredient where id = :duplicateId")
                 .param("duplicateId", duplicateId)

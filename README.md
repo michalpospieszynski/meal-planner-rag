@@ -3,7 +3,7 @@
 A retrieval-augmented meal planner: it stores recipes and builds a multi-day meal plan
 that respects dietary constraints, using only recipes that exist in the database.
 
-> **Status:** early development. Recipes can be saved, read and found by meaning over REST; no meal planning or benchmark results yet.
+> **Status:** early development. Recipes can be saved, read and found by meaning or by words over REST; no meal planning or benchmark results yet.
 
 ## Planned design
 - **Hard constraints in SQL and code**, not in the prompt
@@ -17,7 +17,7 @@ that respects dietary constraints, using only recipes that exist in the database
 - **Measured quality**: retrieval and generation evaluated separately
 
 ## Stack
-Java 25, Spring Boot 4.2, Spring AI 2.1, PostgreSQL + pgvector, Testcontainers
+Java 25, Spring Boot 4.2, Spring AI 2.1, PostgreSQL 19 + pgvector, Testcontainers
 
 ## Running locally
 Requires Docker, [Ollama](https://ollama.com) and JDK 25, with `JAVA_HOME` pointing to it.
@@ -48,13 +48,16 @@ Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/searc
 Tests (`./mvnw verify`) start their own temporary database, so they need Docker, but not Ollama.
 
 ## Results
-Baseline: vector search only (`bge-m3`), measured on 2026-12-30 with 60 recipes and 18 held-out queries that have a matching recipe.
+Baselines: full-text search with Polish stemming and vector search (`bge-m3`), measured on 2026-12-31 with 60 recipes and 18 held-out queries that have a matching recipe.
 
 | Variant | Recall@20 | nDCG@10 | MRR@10 | p95 latency |
 |---|---|---|---|---|
-| Vector only | 0.831 | 0.622 | 0.612 | 30 ms |
+| Full-text only | 0.672 | 0.595 | 0.601 | 3 ms |
+| Vector only | 0.831 | 0.622 | 0.612 | 32 ms |
 
-Simple queries work well (nDCG@10 0.973), but negations (0.414) and vague requests (0.137) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full report: [`evaluation/reports/vector-bge-m3.md`](evaluation/reports/vector-bge-m3.md).
+Vector search is the default. On the development queries full-text search scores lower (nDCG@10 -0.053, 95% bootstrap interval -0.096 to -0.013) and finds nothing for vague requests, but it is faster because it needs no query embedding.
+
+With vector search, simple queries work well (nDCG@10 0.973), but negations (0.414) and vague requests (0.137) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full reports: [full-text](evaluation/reports/full-text.md), [vector](evaluation/reports/vector-bge-m3.md).
 
 Replacing `bge-m3` with `qwen3-embedding:0.6b`, or adding ingredient names to the embedded text, made no difference beyond noise (at most 0.010 nDCG@10 on the development queries), so the simplest variant stays.
 
@@ -62,6 +65,7 @@ Run the evaluation (it uses a separate database schema, so your data stays untou
 
 ```
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate
+./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate,full-text
 ```
 
 ## Data

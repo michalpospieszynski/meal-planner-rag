@@ -5,7 +5,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,6 +15,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+import pl.mpospieszynski.mealplanner.catalog.SearchMode;
 
 /** Mierzy wyszukiwanie po starcie aplikacji i zapisuje raport, tylko w profilu {@code evaluate}. */
 @Component
@@ -25,6 +28,7 @@ class SearchEvaluationRunner implements ApplicationRunner {
     private final Path recipesFile;
     private final Path queriesFile;
     private final Path reportsDirectory;
+    private final SearchMode searchMode;
     private final String model;
     private final boolean includeIngredients;
     private final String queryPrefix;
@@ -34,6 +38,7 @@ class SearchEvaluationRunner implements ApplicationRunner {
             @Value("${mealplanner.evaluation.recipes-file}") Path recipesFile,
             @Value("${mealplanner.evaluation.queries-file}") Path queriesFile,
             @Value("${mealplanner.evaluation.reports-directory}") Path reportsDirectory,
+            @Value("${mealplanner.search.mode}") SearchMode searchMode,
             @Value("${spring.ai.ollama.embedding.model}") String model,
             @Value("${mealplanner.embedding.include-ingredients}") boolean includeIngredients,
             @Value("${mealplanner.embedding.query-prefix}") String queryPrefix) {
@@ -41,6 +46,7 @@ class SearchEvaluationRunner implements ApplicationRunner {
         this.recipesFile = recipesFile;
         this.queriesFile = queriesFile;
         this.reportsDirectory = reportsDirectory;
+        this.searchMode = searchMode;
         this.model = model;
         this.includeIngredients = includeIngredients;
         this.queryPrefix = queryPrefix;
@@ -51,9 +57,8 @@ class SearchEvaluationRunner implements ApplicationRunner {
         String commit = currentCommit();
         String report = SearchReport.render(
                 evaluator.evaluate(recipesFile, queriesFile),
-                model,
-                includeIngredients ? "tytuł, składniki i opis" : "tytuł i opis",
-                queryPrefix,
+                searchMode == SearchMode.VECTOR ? "Wyszukiwanie wektorowe" : "Wyszukiwanie pełnotekstowe",
+                settings(),
                 LocalDate.now().toString(),
                 commit);
         Path reportFile = reportsDirectory.resolve(reportName());
@@ -62,8 +67,24 @@ class SearchEvaluationRunner implements ApplicationRunner {
         log.info("Evaluation finished, report saved in {}", reportFile);
     }
 
-    /** Osobny plik dla każdego wariantu, np. {@code vector-bge-m3-ingredients.md}. */
+    private Map<String, String> settings() {
+        Map<String, String> settings = new LinkedHashMap<>();
+        if (searchMode == SearchMode.FULL_TEXT) {
+            settings.put("szukane w", "tytule, składnikach i opisie, w tej kolejności ważności");
+            return settings;
+        }
+        settings.put("model embeddingów", "`" + model + "`");
+        settings.put("wektor przepisu obejmuje", includeIngredients ? "tytuł, składniki i opis" : "tytuł i opis");
+        settings.put("tekst przed zapytaniem",
+                queryPrefix.isEmpty() ? "brak" : "`" + queryPrefix.replace("\n", "\\n") + "`");
+        return settings;
+    }
+
+    /** Osobny plik dla każdego wariantu, np. {@code full-text.md} albo {@code vector-bge-m3-ingredients.md}. */
     private String reportName() {
+        if (searchMode == SearchMode.FULL_TEXT) {
+            return "full-text.md";
+        }
         return "vector-" + model.replaceAll("[^a-zA-Z0-9.]+", "-") + (includeIngredients ? "-ingredients" : "") + ".md";
     }
 

@@ -12,7 +12,7 @@
 - [x] 1.5a embedding liczony i zapisywany razem z przepisem (ADR 0004)
 - [x] 1.5b najprostsze wyszukiwanie wektorowe
 - [x] 1.6 CI (plik scalony)
-- [ ] pierwsze zielone CI: 2026-12-30 GitHub nie przydzielał maszyn, zadania stały w kolejce
+- [x] pierwsze zielone CI: gałąź `main` po kroku 3.3 (2026-12-30)
 
 Gotowe, gdy: świeży klon wstaje według krótkiej instrukcji, CI jest zielone,
 a autor potrafi wyjaśnić każdą linię konfiguracji.
@@ -36,11 +36,11 @@ a autor potrafi wyjaśnić każdą linię konfiguracji.
 Gotowe, gdy: ponowny import nie tworzy duplikatów, każdy posiłek ma pasujące przepisy, a ilości
 ze wszystkich przepisów dają się przeliczyć na opakowania produktów.
 
-## Etap 3. Zbiór testowy i punkt odniesienia (bieżący)
+## Etap 3. Zbiór testowy i punkt odniesienia
 - [x] 3.1 50 ocenionych zapytań (`evaluation/search/`)
 - [x] 3.2 polecenie, które liczy metryki i tworzy raport; zmierzony wariant B z `bge-m3`
 - [x] 3.3 modele `bge-m3` i `qwen3-embedding:0.6b`, tekst ze składnikami i bez: bez istotnej różnicy
-- [ ] zmierzony wariant A (pełnotekstowy)
+- [x] 3.4 zmierzony wariant A (pełnotekstowy) na PostgreSQL 19 (ADR 0006)
 
 Gotowe, gdy: jedna komenda generuje raport. Celowo przed rozbudową, żeby widzieć efekt zmian.
 

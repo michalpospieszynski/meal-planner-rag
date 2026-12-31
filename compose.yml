@@ -1,6 +1,6 @@
 services:
   db:
-    image: pgvector/pgvector:0.8.7-pg18
+    image: pgvector/pgvector:0.8.7-pg19
     environment:
       POSTGRES_DB: mealplanner
       POSTGRES_USER: mealplanner
@@ -8,7 +8,8 @@ services:
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
-      - db-data:/var/lib/postgresql
+      # Każda główna wersja PostgreSQL potrzebuje własnego wolumenu, bo nie odczyta danych starszej.
+      - db-data-19:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mealplanner -d mealplanner"]
       interval: 5s
@@ -16,4 +17,4 @@ services:
       retries: 10
 
 volumes:
-  db-data:
+  db-data-19:
