@@ -58,7 +58,7 @@ Every plan includes `nutrition`: estimated energy, protein, fat, carbohydrates (
 
 `POST /api/plan-requests` reads a request written as a plain sentence, e.g. `{"text": "Obiady na 3 dni dla dwóch osób, bez soi"}`. It returns `request`, ready to be sent to `POST /api/plans`, and `questions` about anything missing or unclear. A local model (`gemma4:e4b`) only copies the user's words; code maps them to allergens, food groups and ingredients, and asks when it cannot or when the model skipped an allergen mentioned in the text. Daily energy targets such as "1700 kcal i 2500 kcal" are read by code, not by the model.
 
-`POST /api/recipe-drafts` reads a recipe pasted as text, e.g. `{"text": "Omlet\n2 jajka\n1 łyżka mleka\n..."}`. It returns the recipe fields and `questions` about anything missing or unclear, and saves nothing. The model only copies fragments of the text; code checks that they are really there and converts them to grams, millilitres or pieces.
+`POST /api/recipe-drafts` reads a recipe pasted as text, e.g. `{"text": "Omlet\n2 jajka\n1 łyżka mleka\n..."}`. It returns the recipe fields and `questions` about anything missing or unclear, and saves nothing. The model only copies fragments of the text; code checks that they are really there and converts them to grams, millilitres or pieces. `POST /api/recipe-drafts/from-link` does the same for a web page, e.g. `{"url": "https://..."}`; it connects only to public addresses over HTTPS.
 
 `POST /api/plans/swaps` replaces one meal in a plan, keeps the others and the main store, and recalculates the shopping. The plan is not stored, so the request carries the original request, the meals and the place to change; `rejectedRecipeIds` lists recipes not to be proposed again.
 

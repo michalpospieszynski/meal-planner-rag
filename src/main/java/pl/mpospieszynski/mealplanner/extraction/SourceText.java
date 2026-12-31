@@ -31,7 +31,7 @@ final class SourceText {
     /** Ilość musi stać przy nazwie, bo sama liczba, np. "2", jest zwykle w wielu miejscach tekstu. */
     boolean containsNear(String quote, String name) {
         Set<String> nameStems = Set.copyOf(toStems(name));
-        if (stems.stream().noneMatch(nameStems::contains)) {
+        if (stems.stream().noneMatch(stem -> isName(stem, nameStems))) {
             return contains(quote);
         }
         List<String> wanted = toStems(quote);
@@ -46,8 +46,14 @@ final class SourceText {
                 .anyMatch(start -> {
                     int end = findEnd(wanted, start);
                     return end >= 0 && stems.subList(Math.max(0, start - NEAR), Math.min(stems.size(), end + NEAR))
-                            .stream().anyMatch(nameStems::contains);
+                            .stream().anyMatch(stem -> isName(stem, nameStems));
                 });
+    }
+
+    /** Rdzenie „cukier” i „cukr” (cukru) różnią się, więc wystarczą trzy wspólne litery i podobna długość. */
+    private static boolean isName(String stem, Set<String> nameStems) {
+        return nameStems.contains(stem) || stem.length() >= 3 && nameStems.stream().anyMatch(name ->
+                name.length() >= 3 && Math.abs(name.length() - stem.length()) <= 2 && name.startsWith(stem.substring(0, 3)));
     }
 
     /** Miejsce za ostatnim słowem cytatu albo -1. Pominąć można słowa, ale nie liczby. */
