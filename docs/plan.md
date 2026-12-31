@@ -56,7 +56,8 @@ Gotowe, gdy: tabela porównawcza jest wypełniona, a wybór wynika z danych.
 ## Etap 5. Planowanie posiłków (bieżący)
 Najpierw algorytm bez modelu, z parametrami podanymi wprost. Model dochodzi na końcu (ADR 0002).
 - [x] 5.1 wybór algorytmu: przeszukiwanie lokalne z wieloma startami (ADR 0008)
-- [ ] 5.2 plan z jednego sklepu: przepisy, porcje, opakowania, najmniejsze resztki, reguła różnorodności
+- [x] 5.2a algorytm: przepisy, porcje, opakowania, najmniejsze resztki, reguła różnorodności
+- [ ] 5.2b `POST /api/plans`: kandydaci z wyszukiwania, plan dla każdego sklepu, wybór tego z mniejszymi resztkami
 - [ ] 5.3 podział na dwa sklepy tylko z konieczności
 - [ ] 5.4 lista zakupów, resztki, spiżarnia
 - [ ] pomiar małych modeli przez Ollamę przed 5.5 i 5.6: jakość po polsku i czas bez karty graficznej

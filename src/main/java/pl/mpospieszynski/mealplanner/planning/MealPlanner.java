@@ -1,0 +1,168 @@
+package pl.mpospieszynski.mealplanner.planning;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
+import org.springframework.stereotype.Component;
+import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.Product;
+import pl.mpospieszynski.mealplanner.catalog.Recipe;
+
+/**
+ * Układa plan z najmniejszymi resztkami przeszukiwaniem lokalnym z wieloma startami (ADR 0008).
+ * Przepisy się nie powtarzają. Produkt nietrwały, który nie jest podstawowy, może być najwyżej w jednym posiłku
+ * dziennie i w dwóch na każde rozpoczęte 3 dni.
+ */
+@Component
+public class MealPlanner {
+
+    /** Dla 3 dni wystarcza 1000, ale plan na 7 dni przy 10 000 ma wyraźnie mniej resztek. */
+    private static final int STARTS = 10_000;
+
+    /** Stałe ziarno: te same dane dają ten sam plan. */
+    private static final long SEED = 1;
+
+    /** Mniejsza zmiana to błąd zaokrąglenia, a nie poprawa. */
+    private static final double MIN_IMPROVEMENT = 1e-9;
+
+    /** Miejsce w planie i przepisy, które mogą je zająć. */
+    private record Slot(int day, MealType type, List<PlannedRecipe> options) {
+    }
+
+    private record Solution(PlannedRecipe[] recipes, double cost) {
+    }
+
+    /** Zwraca pusty wynik, gdy z podanych przepisów i produktów nie udało się ułożyć planu zgodnego z regułami. */
+    public Optional<MealPlan> plan(PlanRequest request) {
+        Map<String, Integer> productNumbers = new HashMap<>();
+        for (int i = 0; i < request.products().size(); i++) {
+            if (productNumbers.put(request.products().get(i).ingredient(), i) != null) {
+                throw new IllegalArgumentException(
+                        "More than one product for " + request.products().get(i).ingredient());
+            }
+        }
+        Map<Long, PlannedRecipe> recipes = new HashMap<>();
+        Map<MealType, List<PlannedRecipe>> options = new EnumMap<>(MealType.class);
+        request.candidates().forEach((type, candidates) -> {
+            List<PlannedRecipe> available = new ArrayList<>();
+            for (Recipe candidate : candidates) {
+                PlannedRecipe known = recipes.get(candidate.id());
+                Optional<PlannedRecipe> planned = known != null
+                        ? Optional.of(known)
+                        : PlannedRecipe.of(recipes.size(), candidate, request.people(), request.products(), productNumbers);
+                planned.ifPresent(recipe -> {
+                    recipes.put(candidate.id(), recipe);
+                    available.add(recipe);
+                });
+            }
+            options.put(type, available);
+        });
+        if (options.values().stream().anyMatch(List::isEmpty)) {
+            return Optional.empty();
+        }
+
+        List<Slot> slots = new ArrayList<>();
+        for (int day = 0; day < request.days(); day++) {
+            for (Map.Entry<MealType, List<PlannedRecipe>> meal : options.entrySet()) {
+                slots.add(new Slot(day, meal.getKey(), meal.getValue()));
+            }
+        }
+        Solution best = search(slots, request, recipes.size());
+        return best.cost() >= PlanDraft.VIOLATION ? Optional.empty() : Optional.of(toPlan(best, slots, request.products()));
+    }
+
+    private static Solution search(List<Slot> slots, PlanRequest request, int recipeCount) {
+        int maxPerPlan = 2 * Math.ceilDiv(request.days(), 3);
+        Random random = new Random(SEED);
+        Solution best = null;
+        for (int start = 0; start < STARTS; start++) {
+            PlanDraft draft = new PlanDraft(request.days(), request.products().size(), recipeCount, maxPerPlan);
+            PlannedRecipe[] chosen = new PlannedRecipe[slots.size()];
+            for (int i = 0; i < chosen.length; i++) {
+                Slot slot = slots.get(i);
+                chosen[i] = start == 0
+                        ? cheapest(draft, slot, slot.options().getFirst())
+                        : slot.options().get(random.nextInt(slot.options().size()));
+                draft.add(chosen[i], slot.day());
+            }
+            improve(draft, slots, chosen);
+            double cost = cost(slots, chosen, request, recipeCount, maxPerPlan);
+            if (best == null || cost < best.cost() - MIN_IMPROVEMENT) {
+                best = new Solution(chosen, cost);
+            }
+        }
+        return best;
+    }
+
+    /** Wymienia po jednym przepisie na tańszy, dopóki da się coś poprawić. */
+    private static void improve(PlanDraft draft, List<Slot> slots, PlannedRecipe[] chosen) {
+        boolean improved = true;
+        while (improved) {
+            improved = false;
+            for (int i = 0; i < chosen.length; i++) {
+                Slot slot = slots.get(i);
+                draft.remove(chosen[i], slot.day());
+                PlannedRecipe cheapest = cheapest(draft, slot, chosen[i]);
+                improved |= cheapest != chosen[i];
+                chosen[i] = cheapest;
+                draft.add(cheapest, slot.day());
+            }
+        }
+    }
+
+    /** Przy równym koszcie zostaje {@code current}, a potem wygrywa przepis lepiej pasujący do zapytania. */
+    private static PlannedRecipe cheapest(PlanDraft draft, Slot slot, PlannedRecipe current) {
+        PlannedRecipe best = current;
+        double bestCost = draft.costOfAdding(current, slot.day());
+        for (PlannedRecipe option : slot.options()) {
+            double cost = draft.costOfAdding(option, slot.day());
+            if (cost < bestCost - MIN_IMPROVEMENT) {
+                best = option;
+                bestCost = cost;
+            }
+        }
+        return best;
+    }
+
+    /** Liczy koszt od zera, bez błędów zaokrągleń nagromadzonych podczas wymian. */
+    private static double cost(
+            List<Slot> slots, PlannedRecipe[] chosen, PlanRequest request, int recipeCount, int maxPerPlan) {
+        PlanDraft draft = new PlanDraft(request.days(), request.products().size(), recipeCount, maxPerPlan);
+        double cost = 0;
+        for (int i = 0; i < chosen.length; i++) {
+            cost += draft.costOfAdding(chosen[i], slots.get(i).day());
+            draft.add(chosen[i], slots.get(i).day());
+        }
+        return cost;
+    }
+
+    private static MealPlan toPlan(Solution solution, List<Slot> slots, List<Product> products) {
+        List<MealPlan.Meal> meals = new ArrayList<>();
+        double[] used = new double[products.size()];
+        for (int i = 0; i < slots.size(); i++) {
+            PlannedRecipe recipe = solution.recipes()[i];
+            meals.add(new MealPlan.Meal(slots.get(i).day() + 1, slots.get(i).type(), recipe.recipe()));
+            recipe.usages().forEach(usage -> used[usage.product()] += usage.packages());
+        }
+        List<MealPlan.Purchase> purchases = new ArrayList<>();
+        double wasted = 0;
+        for (int i = 0; i < used.length; i++) {
+            if (used[i] > 0) {
+                Product product = products.get(i);
+                int packages = PlanDraft.packagesFor(used[i]);
+                BigDecimal amount = product.packageAmount().multiply(BigDecimal.valueOf(used[i]))
+                        .setScale(2, RoundingMode.HALF_UP);
+                BigDecimal bought = product.packageAmount().multiply(BigDecimal.valueOf(packages));
+                purchases.add(new MealPlan.Purchase(product, packages, amount, bought.subtract(amount)));
+                wasted += product.durable() ? 0 : PlanDraft.waste(used[i]);
+            }
+        }
+        return new MealPlan(meals, purchases, wasted);
+    }
+}

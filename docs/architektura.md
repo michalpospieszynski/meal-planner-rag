@@ -99,7 +99,8 @@ flowchart LR
   rdzenie słów do wyszukiwania pełnotekstowego, kuchnia, źródło, licencja
 - `ingredient` - id, nazwa znormalizowana, alergeny (14 grup z rozporządzenia UE 1169/2011; NULL = nieznane),
   alergeny zależne od producenta (NULL = niesprawdzone),
-  grupy: mięso, ryby, owoce morza, nabiał, sery, jajka, miód (NULL = nieznane), waga jednej sztuki w gramach (NULL = nieznana lub niepotrzebna)
+  grupy: mięso, ryby, owoce morza, nabiał, sery, jajka, miód (NULL = nieznane), waga jednej sztuki w gramach (NULL = nieznana lub niepotrzebna),
+  czy jest podstawowy (np. cebula, może powtarzać się w planie)
 - `ingredient_alias` - odmiana lub synonim nazwy, składnik, model, który ją dodał (NULL = człowiek)
 - `ingredient_recognition` - składnik, wynik agenta (ten sam, nowy, niepewny), wskazany składnik, model
 - `recipe_ingredient` - przepis, pozycja, składnik, ilość, jednostka (gram, mililitr, sztuka)
@@ -123,6 +124,16 @@ Nieznana nazwa wykluczonego składnika to błąd 400, a nie ciche pominięcie.
 Alergeny składników są w `data/ingredients.json`. Import uzupełnia tylko nieznane i nie zmienia ustawionych ręcznie.
 Plik opisuje typowy skład, bez śladowych ilości ("może zawierać") i różnic między producentami.
 Wykrywanie alergenów nie daje gwarancji i interfejs ma o tym informować.
+
+## Układanie planu
+Moduł `planning` dostaje przepisy po twardych filtrach i produkty jednego sklepu, a zwraca przepisy, zakupy i resztki
+(ADR 0008). Reguły:
+- przepis występuje w planie najwyżej raz
+- ten sam składnik jest najwyżej w jednym posiłku dziennie i w dwóch na każde rozpoczęte 3 dni;
+  nie dotyczy to produktów trwałych i składników podstawowych (`staple`: cebula, czosnek, masło, mleko, pieczywo, bułka tarta)
+- przepis odpada, gdy sklep nie ma któregoś składnika albo ilości nie da się przeliczyć na opakowania; wody się nie kupuje
+- produkty trwałe trafiają na listę zakupów, ale nie do resztek
+- gdy nie udało się ułożyć planu zgodnego z regułami, wynik jest pusty, a reguły nie są po cichu łamane
 
 ## Moduły
 `ingestion`, `catalog`, `retrieval`, `planning`, `evaluation`, `api`

@@ -1,6 +1,6 @@
 # ADR 0008: Plan układa przeszukiwanie lokalne
 
-Status: zaproponowane (2026-12-31), przyjęte po scaleniu pull requestu kroku 5.1
+Status: przyjęte (2026-12-31)
 
 ## Kontekst
 Algorytm wybiera przepisy spośród znalezionych (ADR 0002) tak, żeby po zakupie całych opakowań zostało jak najmniej

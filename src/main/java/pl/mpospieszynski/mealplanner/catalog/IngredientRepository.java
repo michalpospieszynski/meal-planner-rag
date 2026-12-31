@@ -118,6 +118,13 @@ class IngredientRepository {
                 .update();
     }
 
+    void updateStaple(String name, boolean staple) {
+        jdbcClient.sql("update ingredient set staple = :staple where name = :name")
+                .param("staple", staple)
+                .param("name", name)
+                .update();
+    }
+
     /**
      * Do końca transakcji wstrzymuje inne zmiany składników, także zapisy przepisów. Odczyty działają.
      * Bez tego równoległy zapis mógłby utworzyć składnik o nazwie właśnie dodawanej odmiany.
