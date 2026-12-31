@@ -29,7 +29,7 @@ docker compose up -d
 ./mvnw spring-boot:run
 ```
 
-Load the sample recipes from `data/recipes.json`, ingredient allergens from `data/ingredients.json` and shop products from `data/products.json` (safe to run again: recipes are updated by `key`, and only unknown allergens are filled in, and the product table is replaced):
+Load the sample recipes from `data/recipes.json`, ingredient allergens from `data/ingredients.json`, nutrition values from `data/nutrition.json` and shop products from `data/products.json` (safe to run again: recipes are updated by `key`, only unknown allergens are filled in, and the product and nutrition tables are replaced):
 
 ```
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=import
@@ -44,7 +44,9 @@ After changing the embedding model or the text used for embeddings, update the o
 After starting the application, open http://localhost:8080/actuator/health, which should report `UP`.
 The database listens on `localhost:5433`, so it does not clash with a local PostgreSQL on 5432.
 
-Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/search?query=...` (optional filters: `withoutAllergens`, `withoutIngredients`, `maxTimeMinutes`, `mealType`, `withoutGroups`, `diet`), `GET /api/ingredients`, `PUT /api/ingredients/{id}/allergens`, `PUT /api/ingredients/{id}/possible-allergens`, `PUT /api/ingredients/{id}/food-groups`, `PUT /api/ingredients/{id}/aliases/{alias}`, `GET /api/ingredients/recognitions`, `POST /api/ingredients/{id}/recognition` and `PUT /api/ingredients/{id}/recognition/separate`. `POST /api/plans` builds a meal plan with shopping from a single store, or from two only when no single store is enough. It uses up what you already have (`pantry`) first and returns the shopping list, leftovers and what goes to the pantry. Ingredient recognition uses a paid Anthropic model and is off by default. There is no authentication yet, so run it locally only.
+Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/{id}/nutrition`, `GET /api/recipes/search?query=...` (optional filters: `withoutAllergens`, `withoutIngredients`, `maxTimeMinutes`, `mealType`, `withoutGroups`, `diet`), `GET /api/ingredients`, `PUT /api/ingredients/{id}/allergens`, `PUT /api/ingredients/{id}/possible-allergens`, `PUT /api/ingredients/{id}/food-groups`, `PUT /api/ingredients/{id}/aliases/{alias}`, `GET /api/ingredients/recognitions`, `POST /api/ingredients/{id}/recognition` and `PUT /api/ingredients/{id}/recognition/separate`. `POST /api/plans` builds a meal plan with shopping from a single store, or from two only when no single store is enough. It uses up what you already have (`pantry`) first and returns the shopping list, leftovers and what goes to the pantry. Ingredient recognition uses a paid Anthropic model and is off by default. There is no authentication yet, so run it locally only.
+
+Every plan includes `nutrition`: estimated energy, protein, fat, carbohydrates (without fibre) and fibre per person for each day and meal. Values come from raw ingredients, so treat them as an estimate, not dietary advice. When a value of any ingredient is unknown, the sum is `null` and `missingIngredients` names it. Nutrition does not affect the choice of recipes yet.
 
 `POST /api/plan-requests` reads a request written as a plain sentence, e.g. `{"text": "Obiady na 3 dni dla dwóch osób, bez soi"}`. It returns `request`, ready to be sent to `POST /api/plans`, and `questions` about anything missing or unclear. A local model (`gemma4:e4b`) only copies the user's words; code maps them to allergens, food groups and ingredients, and asks when it cannot or when the model skipped an allergen mentioned in the text.
 
@@ -97,7 +99,7 @@ Run the evaluation (it uses a separate database schema, so your data stays untou
 The `rerank` profile needs `ollama pull d1:3b` (3.7 GB). The `cross-encoder` profile needs `docker compose --profile rerank up -d`, which downloads about 2 GB on first use.
 
 ## Data
-Product data in `data/products.json` contains information from [Open Food Facts](https://world.openfoodfacts.org), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). See [`data/README.md`](data/README.md).
+Product data in `data/products.json` contains information from [Open Food Facts](https://world.openfoodfacts.org), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Nutrition values come from USDA FoodData Central (public domain) and, for two ingredients, from Open Food Facts. See [`data/README.md`](data/README.md).
 
 ## Documentation
 Design notes (in Polish) are in [`docs/`](docs/).

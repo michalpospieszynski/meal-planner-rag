@@ -134,7 +134,7 @@ class IngredientRepository {
     }
 
     /**
-     * Przenosi przepisy, odmiany i produkty na składnik docelowy, uzupełnia mu wagę sztuki
+     * Przenosi przepisy, odmiany i produkty na składnik docelowy, uzupełnia mu wagę sztuki, wartości odżywcze
      * oraz alergeny zależne od producenta i grupy, a zbędny składnik usuwa.
      * Przepisy da się potem znaleźć po nowej nazwie składnika.
      */
@@ -145,6 +145,15 @@ class IngredientRepository {
                     .param("duplicateId", duplicateId)
                     .update();
         }
+        // Gdy składnik docelowy ma własne wartości odżywcze, te zbędnego znikają razem z nim.
+        jdbcClient.sql("""
+                        update ingredient_nutrition set ingredient_id = :targetId
+                        where ingredient_id = :duplicateId
+                          and not exists (select 1 from ingredient_nutrition where ingredient_id = :targetId)
+                        """)
+                .param("targetId", targetId)
+                .param("duplicateId", duplicateId)
+                .update();
         // Złączenie list pomija NULL, więc sprawdzone dane jednego składnika nie giną.
         jdbcClient.sql("""
                         update ingredient target

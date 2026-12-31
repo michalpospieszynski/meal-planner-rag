@@ -91,6 +91,29 @@ class SwapApiTests {
                 """.formatted(soup, salad));
     }
 
+    /** W obu daniach jest po 50 g składnika na osobę. Fety brakuje w danych, więc dzień z nią nie ma sumy. */
+    @Test
+    void givesNutritionOfEachDayPerPerson() {
+        jdbcClient.sql("""
+                insert into ingredient_nutrition
+                    (ingredient_id, energy_kcal, protein, fat, carbohydrates, fibre, source, source_id)
+                select id, 26, 1, 0.1, 6, 0.5, 'USDA', '1' from ingredient where name = 'dynia'
+                """).update();
+        save("Ryż z fetą", "ryż", "feta");
+
+        assertThat(swap("LIDL", "", risotto, salad)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {
+                  "nutrition": [
+                    {"day": 1, "perPerson": null,
+                     "meals": {"DINNER": {"perServing": null, "missingIngredients": ["ryż", "feta"]}}},
+                    {"day": 2,
+                     "perPerson": {"energyKcal": 13.0, "protein": 0.5, "fat": 0.1, "carbohydrates": 3.0, "fibre": 0.3},
+                     "meals": {"DINNER": {"perServing": {"energyKcal": 13.0}, "missingIngredients": []}}}
+                  ]
+                }
+                """);
+    }
+
     @Test
     void doesNotProposeRejectedRecipes() {
         long soup = save("Zupa z dyni", "dynia");

@@ -10,6 +10,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 import pl.mpospieszynski.mealplanner.catalog.IngredientService;
+import pl.mpospieszynski.mealplanner.catalog.NutritionService;
 import pl.mpospieszynski.mealplanner.catalog.ProductService;
 import pl.mpospieszynski.mealplanner.catalog.Store;
 
@@ -23,29 +24,38 @@ class RecipeImportRunner implements ApplicationRunner {
     private final RecipeImporter importer;
     private final IngredientImporter ingredientImporter;
     private final ProductImporter productImporter;
+    private final NutritionImporter nutritionImporter;
     private final IngredientService ingredientService;
     private final ProductService productService;
+    private final NutritionService nutritionService;
     private final Path file;
     private final Path ingredientsFile;
     private final Path productsFile;
+    private final Path nutritionFile;
 
     RecipeImportRunner(
             RecipeImporter importer,
             IngredientImporter ingredientImporter,
             ProductImporter productImporter,
+            NutritionImporter nutritionImporter,
             IngredientService ingredientService,
             ProductService productService,
+            NutritionService nutritionService,
             @Value("${mealplanner.import-file}") Path file,
             @Value("${mealplanner.import-ingredients-file}") Path ingredientsFile,
-            @Value("${mealplanner.import-products-file}") Path productsFile) {
+            @Value("${mealplanner.import-products-file}") Path productsFile,
+            @Value("${mealplanner.import-nutrition-file}") Path nutritionFile) {
         this.importer = importer;
         this.ingredientImporter = ingredientImporter;
         this.productImporter = productImporter;
+        this.nutritionImporter = nutritionImporter;
         this.ingredientService = ingredientService;
         this.productService = productService;
+        this.nutritionService = nutritionService;
         this.file = file;
         this.ingredientsFile = ingredientsFile;
         this.productsFile = productsFile;
+        this.nutritionFile = nutritionFile;
     }
 
     @Override
@@ -59,6 +69,14 @@ class RecipeImportRunner implements ApplicationRunner {
         List<String> unknown = ingredientService.findNamesWithUnknownAllergens();
         if (!unknown.isEmpty()) {
             log.warn("Ingredients with unknown allergens: {}", String.join(", ", unknown));
+        }
+
+        NutritionImporter.Report nutrition = nutritionImporter.importFile(nutritionFile);
+        nutrition.skipped().forEach(item -> log.warn("Skipped nutrition: unknown ingredient {}", item.ingredient()));
+        log.info("Import of {} finished: nutrition of {} ingredients saved", nutritionFile, nutrition.saved());
+        List<String> withoutNutrition = nutritionService.findIngredientsWithoutNutrition();
+        if (!withoutNutrition.isEmpty()) {
+            log.warn("Ingredients without nutrition: {}", String.join(", ", withoutNutrition));
         }
 
         ProductImporter.Report products = productImporter.importFile(productsFile);

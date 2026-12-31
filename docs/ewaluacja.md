@@ -64,6 +64,19 @@ Kryteria etapu 5 (krok 5.7, 2026-12-31), 44 plany: 0 naruszeń twardych ogranicz
 0 powtórzonych przepisów. Naruszenia liczy skrypt z plików z danymi, a nie z odpowiedzi aplikacji. Tylko 22 z 50 zapytań
 mają filtry, w tym 3 alergen.
 
+Wartości odżywcze planów przed dodaniem celu (krok 5b.2, 2026-12-31): zapytania `dev`, całe dni, 81 dni, na osobę.
+Trzy zapytania nie mają planu na całe dni.
+
+| | 10. percentyl | Mediana | 90. percentyl |
+|---|---|---|---|
+| Energia (kcal) | 1127 | 1441 | 1833 |
+| Białko (g) | 43 | 75 | 102 |
+| Tłuszcz (g) | 41 | 56 | 73 |
+| Węglowodany (g) | 102 | 144 | 202 |
+| Błonnik (g) | 17 | 24 | 30 |
+
+Resztki, dopasowanie i naruszenia są takie same jak w kroku 5.7, bo wybór dań się nie zmienił.
+
 Pierwszy pomiar odsetka resztek (krok 5.4, 2026-12-31, waga 0,2): 37,6% na `dev` i 35,3% na `test`. To niezużyta część
 wszystkich kupionych opakowań produktów nietrwałych, bez zapasów z domu. Docelowo liczymy go w złotówkach, gdy będą ceny.
 

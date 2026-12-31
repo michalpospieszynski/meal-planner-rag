@@ -21,9 +21,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 class RecipeController {
 
     private final RecipeService recipeService;
+    private final NutritionService nutritionService;
 
-    RecipeController(RecipeService recipeService) {
+    RecipeController(RecipeService recipeService, NutritionService nutritionService) {
         this.recipeService = recipeService;
+        this.nutritionService = nutritionService;
     }
 
     @PostMapping
@@ -44,5 +46,11 @@ class RecipeController {
     Recipe get(@PathVariable long id) {
         return recipeService.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipe " + id + " not found"));
+    }
+
+    /** Szacunkowe wartości odżywcze jednej porcji. */
+    @GetMapping("/{id}/nutrition")
+    RecipeNutrition getNutrition(@PathVariable long id) {
+        return nutritionService.calculate(List.of(get(id))).get(id).rounded();
     }
 }

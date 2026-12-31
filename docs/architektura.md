@@ -107,6 +107,8 @@ flowchart LR
 - `recipe_embedding` - przepis, wektor, model, skrót tekstu, z którego powstał (NULL = do przeliczenia)
 - `product` - składnik, sklep, nazwa, wielkość opakowania, jednostka, trwały czy nie, szacunek czy prawdziwy produkt,
   cena i data ceny (NULL = nieznana); źródłem jest `data/products.json`, import zastępuje całą tabelę
+- `ingredient_nutrition` - składnik, energia, białko, tłuszcz, węglowodany bez błonnika i błonnik w 100 g, waga mililitra
+  (NULL = niepotrzebna), źródło; pochodzi z `data/nutrition.json`, import zastępuje całą tabelę
 - osobna tabela przeliczników (szklanka, łyżka) dopiero, gdy będzie potrzebna, np. przy odczycie zdjęć (etap 7)
 - `pantry_item` - użytkownik, składnik, ilość pozostała w spiżarni
 - `app_user` - id, identyfikator od dostawcy tożsamości
@@ -160,6 +162,13 @@ małe resztki z dopasowaniem do zapytania. Liczy się miejsce, a nie punkty, bo 
 - wymieniany przepis i te z `rejectedRecipeIds` nie są proponowane
 
 Plan podaje też `sharedProducts`: nietrwałe produkty użyte w kilku daniach. Wylicza je kod, a nie model.
+
+### Wartości odżywcze
+Kod liczy je z surowych składników przepisu i dzieli przez liczbę porcji. Plan podaje `nutrition`: wartości każdego posiłku
+i sumę dnia dla osoby, która zjada po jednej porcji. To szacunek, a nie porada dietetyczna.
+- gdy brakuje wartości lub wagi choć jednego składnika, suma to `null`, a `missingIngredients` podaje jego nazwę
+- sumujemy wartości przed zaokrągleniem, więc suma dnia może się minimalnie różnić od sumy pokazanych posiłków
+- na wybór dań wartości jeszcze nie wpływają (krok 5b.3)
 
 ## Odczyt prośby
 `POST /api/plan-requests` zamienia zdanie na pola prośby o plan. Nic jeszcze nie planuje: użytkownik najpierw widzi,
