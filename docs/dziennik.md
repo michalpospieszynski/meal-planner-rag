@@ -2,6 +2,24 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 4.1, filtry SQL
+
+### Ustalone przez autora
+- kolejność etapu 4: filtry, RRF, pierwszy reranker, drugi reranker
+- alergeny zależne od producenta: najpierw przepisy pewne, a gdy jest ich za mało, także niepewne z ostrzeżeniem
+
+### Zrobione
+- filtr alergenów, składników, czasu i posiłku w obu wyszukiwaniach; nDCG@10 na `test` wzrosło z 0,622 do 0,772
+- `possibleAllergens` 16 składników w `data/ingredients.json`, przepisane z notatek; obowiązują po sprawdzeniu przez autora w PR
+- "za mało" oznacza dziś mniej przepisów niż limit wyników (10 w API); w etapie 5 zdecyduje o tym algorytm planu
+
+### Zaproponowane, jeszcze niezaakceptowane
+- krok 4.1b: diety, czyli dane o mięsie i produktach odzwierzęcych
+
+### Następny krok
+4.1b albo 4.2 (RRF), do wyboru przez autora.
+Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
+
 ## 2026-12-31: krok 3.4, wyszukiwanie pełnotekstowe
 
 ### Ustalone przez autora
@@ -13,10 +31,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - Flyway ostrzega przy starcie, że nie był jeszcze sprawdzany z PostgreSQL 19; migracje i testy przechodzą
 - pierwsze zielone CI: `main` po kroku 3.3, około 24 minut razem z czekaniem na maszynę
 
-### Następny krok
-Po scaleniu etap 3 jest ukończony. Etap 4: filtry SQL, RRF i rerankery, zaczynając od ustalenia kolejności kroków.
-Przed filtrem alergenów trzeba rozstrzygnąć, co ze składnikami, których skład zależy od producenta (pole `note`).
-Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
+Etap 3 jest ukończony.
 
 ## 2026-12-30: przegląd dokumentacji, nowe wymagania
 
