@@ -67,7 +67,7 @@ class RecipeHybridSearchTests {
 
     @Test
     void appliesFilterToBothSearches() {
-        assertThat(titles(recipeService.search("grzyby", new RecipeFilter(null, Set.of("kasza"), null, null))))
+        assertThat(titles(recipeService.search("grzyby", new RecipeFilter(null, Set.of("kasza"), null, null, null, null))))
                 .containsExactly("Zupa", "Placki");
     }
 
