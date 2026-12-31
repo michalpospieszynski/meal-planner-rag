@@ -15,6 +15,8 @@ import urllib.request
 DAYS = 3
 PEOPLE = 2
 MEALS = ["BREAKFAST", "LUNCH", "DINNER"]
+DIETS = {"VEGETARIAN": ["MEAT", "FISH", "SEAFOOD"],
+         "VEGAN": ["MEAT", "FISH", "SEAFOOD", "DAIRY", "CHEESE", "EGGS", "HONEY"]}
 
 
 def load(path):
@@ -35,10 +37,30 @@ def ask(url, body):
         raise RuntimeError(error.read().decode()) from error
 
 
+def violations(plan, meals, filters, recipes, ingredients):
+    """Liczy naruszenia twardych ograniczeń na podstawie plików z danymi, a nie odpowiedzi aplikacji."""
+    groups = set(filters.get("withoutGroups", [])) | set(DIETS.get(filters.get("diet"), []))
+    count = 0
+    for meal in plan["meals"]:
+        recipe = recipes[meal["recipe"]["title"]]
+        count += meal["type"] not in recipe["mealTypes"] or meal["type"] not in meals
+        count += recipe["totalTimeMinutes"] > filters.get("maxTimeMinutes", 10_000)
+        for item in recipe["ingredients"]:
+            details = ingredients[item["name"]]
+            count += bool(set(details["allergens"]) & set(filters.get("withoutAllergens", [])))
+            count += bool(set(details["foodGroups"]) & groups)
+            count += item["name"] in filters.get("withoutIngredients", [])
+            possible = set(details.get("possibleAllergens", [])) & set(filters.get("withoutAllergens", []))
+            count += bool(possible) and not meal["warnings"]
+    return count
+
+
 def measure(url):
     recipes = load("data/recipes.json")
     keys = {recipe["title"]: recipe["key"] for recipe in recipes}
     types = {recipe["key"]: set(recipe["mealTypes"]) for recipe in recipes}
+    by_title = {recipe["title"]: recipe for recipe in recipes}
+    ingredients = {item["name"]: item for item in load("data/ingredients.json")}
     results = []
     for query in load("evaluation/search/queries.json"):
         filters = dict(query.get("filter", {}))
@@ -50,6 +72,9 @@ def measure(url):
         result = {"id": query["id"], "split": query["split"], "type": query["type"], "waste": None, "bought": None, "match": None}
         if plan:
             best = sum(sorted(grades.values(), reverse=True)[:DAYS * len(meals)])
+            result["violations"] = violations(plan, meals, filters, by_title, ingredients)
+            result["split_shopping"] = plan["secondStore"] is not None
+            result["repeated"] = len(plan["meals"]) - len({meal["recipe"]["id"] for meal in plan["meals"]})
             result["waste"] = plan["wastedPackages"]
             result["bought"] = sum(item["packages"] for item in plan["shoppingList"] if not item["product"]["durable"])
             result["match"] = sum(grades.get(keys[meal["recipe"]["title"]], 0) for meal in plan["meals"]) / best
@@ -69,6 +94,10 @@ def main():
               f"| {statistics.mean(result['waste'] for result in planned):.2f} "
               f"| {sum(result['waste'] for result in planned) / sum(result['bought'] for result in planned):.1%} "
               f"| {statistics.mean(result['match'] for result in planned):.3f} |")
+    planned = [result for result in results if result["match"] is not None]
+    print(f"\nNaruszenia ograniczeń: {sum(result['violations'] for result in planned)}, "
+          f"plany z dwóch sklepów: {sum(result['split_shopping'] for result in planned)}, "
+          f"powtórzone przepisy: {sum(result['repeated'] for result in planned)}")
     print(json.dumps(results))
 
 

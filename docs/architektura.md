@@ -151,6 +151,16 @@ mają tę samą postać co zapasy w prośbie, więc można je podać w następne
 Każde miejsce niżej w wynikach wyszukiwania kosztuje tyle, co 0,2 opakowania resztek (`position-cost`), więc plan godzi
 małe resztki z dopasowaniem do zapytania. Liczy się miejsce, a nie punkty, bo ich skala zależy od rodzaju wyszukiwania.
 
+### Wymiana posiłku
+`POST /api/plans/swaps` dostaje prośbę, główny sklep, wszystkie posiłki i miejsce do zmiany, bo planów nie zapisujemy.
+- przepisy są wyszukiwane od nowa z tymi samymi filtrami, więc nowy spełnia ograniczenia, a zostawione są sprawdzane;
+  gdy któryś nie pasuje do prośby, odpowiedź to 409
+- pozostałe miejsca mają po jednym przepisie, więc algorytm sprawdza wszystkie możliwości dla zmienianego
+- główny sklep zostaje; drugi dochodzi tylko z konieczności
+- wymieniany przepis i te z `rejectedRecipeIds` nie są proponowane
+
+Plan podaje też `sharedProducts`: nietrwałe produkty użyte w kilku daniach. Wylicza je kod, a nie model.
+
 ## Odczyt prośby
 `POST /api/plan-requests` zamienia zdanie na pola prośby o plan. Nic jeszcze nie planuje: użytkownik najpierw widzi,
 jak został zrozumiany, a potem te same pola trafiają do `POST /api/plans`.

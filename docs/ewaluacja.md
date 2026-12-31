@@ -60,6 +60,10 @@ Koszt miejsca to liczba opakowań resztek, którą algorytm odda za przepis o je
 - zapytania nieprecyzyjne się nie poprawiły (0,307 -> 0,192, 5 zapytań), bo samo wyszukiwanie słabo je porządkuje;
   tam mógłby pomóc reranker, ale z planem go nie mierzyliśmy
 
+Kryteria etapu 5 (krok 5.7, 2026-12-31), 44 plany: 0 naruszeń twardych ograniczeń, 0 podziałów na dwa sklepy,
+0 powtórzonych przepisów. Naruszenia liczy skrypt z plików z danymi, a nie z odpowiedzi aplikacji. Tylko 22 z 50 zapytań
+mają filtry, w tym 3 alergen.
+
 Pierwszy pomiar odsetka resztek (krok 5.4, 2026-12-31, waga 0,2): 37,6% na `dev` i 35,3% na `test`. To niezużyta część
 wszystkich kupionych opakowań produktów nietrwałych, bez zapasów z domu. Docelowo liczymy go w złotówkach, gdy będą ceny.
 

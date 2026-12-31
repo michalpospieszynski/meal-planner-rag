@@ -64,7 +64,7 @@ Najpierw algorytm bez modelu, z parametrami podanymi wprost. Model dochodzi na k
 - [x] 5.5a pomiar małych modeli przez Ollamę: odczyt prośby po polsku i czas bez karty graficznej (opis planu zmierzymy w 5.6)
 - [x] 5.5 model odczytuje prośbę: dni, posiłki (domyślnie cały dzień), liczba osób, ograniczenia
 - [x] 5.6 model opisuje plan, kod sprawdza opis, ponowienia
-- [ ] 5.7 wymiana pojedynczego posiłku z ponownym przeliczeniem zakupów
+- [x] 5.7 wymiana pojedynczego posiłku z ponownym przeliczeniem zakupów, lista produktów wspólnych dla kilku dań
 
 Gotowe, gdy: zero naruszeń twardych ograniczeń i zero zbędnych podziałów na dwa sklepy
 na zbiorze testowym, a procent resztek jest zmierzony.
@@ -88,6 +88,7 @@ Gotowe, gdy: jakość odczytu jest zmierzona, a żaden przepis nie trafia do baz
 ## Etap 8. Aplikacja na telefon
 - [ ] PWA: logowanie, prośba o plan, plan z listą zakupów, preferencje
 - [ ] dodawanie przepisu aparatem lub z pliku
+- [ ] na życzenie PDF z listą zakupów do wydruku, z podziałem na sklepy; sposób tworzenia PDF wybierzemy wtedy
 
 Gotowe, gdy: oba scenariusze, plan i dodanie przepisu, działają na prawdziwym telefonie.
 

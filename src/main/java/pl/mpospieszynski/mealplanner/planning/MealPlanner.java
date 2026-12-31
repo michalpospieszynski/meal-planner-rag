@@ -9,11 +9,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.catalog.Product;
+import pl.mpospieszynski.mealplanner.catalog.Recipe;
 import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
+import pl.mpospieszynski.mealplanner.catalog.SharedIngredients;
 
 /**
  * Układa plan z małymi resztkami i przepisami dobrze pasującymi do zapytania, przeszukiwaniem lokalnym z wieloma startami (ADR 0008).
@@ -74,7 +78,11 @@ public class MealPlanner {
         List<Slot> slots = new ArrayList<>();
         for (int day = 0; day < request.days(); day++) {
             for (Map.Entry<MealType, List<PlannedRecipe>> meal : options.entrySet()) {
-                slots.add(new Slot(day, meal.getKey(), meal.getValue()));
+                List<PlannedRecipe> recipes = keptOnly(request.kept(), day + 1, meal.getKey(), meal.getValue());
+                if (recipes.isEmpty()) {
+                    return Optional.empty();
+                }
+                slots.add(new Slot(day, meal.getKey(), recipes));
             }
         }
         double[] stock = new double[request.products().size()];
@@ -96,11 +104,25 @@ public class MealPlanner {
                 : Optional.of(toPlan(best, slots, request.products(), stock, unusable));
     }
 
+    /** Gdy przepis na to miejsce jest ustalony, zostaje tylko on. Pusta lista oznacza, że nie da się go użyć. */
+    private static List<PlannedRecipe> keptOnly(
+            List<PlanRequest.KeptMeal> kept, int day, MealType type, List<PlannedRecipe> options) {
+        return kept.stream()
+                .filter(meal -> meal.day() == day && meal.type() == type)
+                .findFirst()
+                .map(meal -> options.stream()
+                        .filter(option -> option.match().recipe().id() == meal.recipeId())
+                        .toList())
+                .orElse(options);
+    }
+
     private static Solution search(List<Slot> slots, PlanRequest request, double[] stock, int recipeCount) {
         int maxPerPlan = 2 * Math.ceilDiv(request.days(), 3);
         Random random = new Random(SEED);
         Solution best = null;
-        for (int start = 0; start < STARTS; start++) {
+        // Gdy wybieramy jeden przepis, już pierwsza próba sprawdza wszystkie możliwości.
+        int starts = slots.stream().filter(slot -> slot.options().size() > 1).count() > 1 ? STARTS : 1;
+        for (int start = 0; start < starts; start++) {
             PlanDraft draft = new PlanDraft(request.days(), stock, recipeCount, maxPerPlan);
             PlannedRecipe[] chosen = new PlannedRecipe[slots.size()];
             for (int i = 0; i < chosen.length; i++) {
@@ -201,6 +223,19 @@ public class MealPlanner {
             unusedStock += product.durable() ? 0 : stock[i];
         }
         // Koszt z wyszukiwania liczy zmianę względem pustego planu, w którym zostają całe zapasy.
-        return new MealPlan(meals, shoppingList, leftovers, pantry, wasted, solution.cost() + unusedStock);
+        return new MealPlan(meals, shoppingList, sharedProducts(meals, products), leftovers, pantry, wasted,
+                solution.cost() + unusedStock);
+    }
+
+    private static List<MealPlan.SharedProduct> sharedProducts(List<MealPlan.Meal> meals, List<Product> products) {
+        Set<String> perishable = products.stream()
+                .filter(product -> !product.durable())
+                .map(Product::ingredient)
+                .collect(Collectors.toSet());
+        return SharedIngredients.find(meals.stream().map(MealPlan.Meal::recipe).toList(), perishable)
+                .entrySet().stream()
+                .map(shared -> new MealPlan.SharedProduct(
+                        shared.getKey(), shared.getValue().stream().map(Recipe::title).toList()))
+                .toList();
     }
 }

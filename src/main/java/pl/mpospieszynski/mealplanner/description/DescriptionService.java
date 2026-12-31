@@ -5,8 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeMap;
-import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
@@ -21,6 +19,7 @@ import pl.mpospieszynski.mealplanner.catalog.ProductService;
 import pl.mpospieszynski.mealplanner.catalog.Recipe;
 import pl.mpospieszynski.mealplanner.catalog.RecipeIngredient;
 import pl.mpospieszynski.mealplanner.catalog.RecipeService;
+import pl.mpospieszynski.mealplanner.catalog.SharedIngredients;
 import pl.mpospieszynski.mealplanner.catalog.Store;
 import pl.mpospieszynski.mealplanner.description.PlanDescriber.Sentence;
 
@@ -85,25 +84,18 @@ class DescriptionService {
                 .collect(Collectors.joining("\n"));
         String shared = sharedPerishables(planned).entrySet().stream()
                 .map(product -> "- " + product.getKey() + ": id " + product.getValue().stream()
-                        .map(String::valueOf).collect(Collectors.joining(", ")))
+                        .map(recipe -> String.valueOf(recipe.id())).collect(Collectors.joining(", ")))
                 .collect(Collectors.joining("\n"));
         return "Plan:\n" + dishes + "\n\nNietrwałe produkty użyte w kilku daniach:\n" + (shared.isEmpty() ? "- brak" : shared);
     }
 
     /** Liczy je kod, a nie model. Trwałych, np. soli, nie trzeba szybko zużywać, więc nie są warte wzmianki. */
-    private Map<String, Set<Long>> sharedPerishables(Map<Long, Recipe> planned) {
+    private Map<String, List<Recipe>> sharedPerishables(Map<Long, Recipe> planned) {
         Set<String> perishable = Stream.of(Store.values())
                 .flatMap(store -> productService.findByStore(store).stream())
                 .filter(product -> !product.durable())
                 .map(Product::ingredient)
                 .collect(Collectors.toSet());
-        Map<String, Set<Long>> recipesByIngredient = new TreeMap<>();
-        planned.values().forEach(recipe -> recipe.ingredients().stream()
-                .filter(ingredient -> perishable.contains(ingredient.name()))
-                .forEach(ingredient -> recipesByIngredient
-                        .computeIfAbsent(ingredient.name(), name -> new TreeSet<>())
-                        .add(recipe.id())));
-        recipesByIngredient.values().removeIf(recipes -> recipes.size() < 2);
-        return recipesByIngredient;
+        return SharedIngredients.find(planned.values(), perishable);
     }
 }
