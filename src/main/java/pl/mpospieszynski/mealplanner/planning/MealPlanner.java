@@ -12,12 +12,12 @@ import java.util.Random;
 import org.springframework.stereotype.Component;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.catalog.Product;
-import pl.mpospieszynski.mealplanner.catalog.Recipe;
+import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 
 /**
  * Układa plan z najmniejszymi resztkami przeszukiwaniem lokalnym z wieloma startami (ADR 0008).
  * Przepisy się nie powtarzają. Produkt nietrwały, który nie jest podstawowy, może być najwyżej w jednym posiłku
- * dziennie i w dwóch na każde rozpoczęte 3 dni.
+ * dziennie i w dwóch na każde rozpoczęte 3 dni. Przepis z ostrzeżeniem o alergenie jest w planie tylko z konieczności.
  */
 @Component
 public class MealPlanner {
@@ -51,13 +51,13 @@ public class MealPlanner {
         Map<MealType, List<PlannedRecipe>> options = new EnumMap<>(MealType.class);
         request.candidates().forEach((type, candidates) -> {
             List<PlannedRecipe> available = new ArrayList<>();
-            for (Recipe candidate : candidates) {
-                PlannedRecipe known = recipes.get(candidate.id());
+            for (RecipeMatch candidate : candidates) {
+                PlannedRecipe known = recipes.get(candidate.recipe().id());
                 Optional<PlannedRecipe> planned = known != null
                         ? Optional.of(known)
                         : PlannedRecipe.of(recipes.size(), candidate, request.people(), request.products(), productNumbers);
                 planned.ifPresent(recipe -> {
-                    recipes.put(candidate.id(), recipe);
+                    recipes.put(candidate.recipe().id(), recipe);
                     available.add(recipe);
                 });
             }
@@ -147,7 +147,8 @@ public class MealPlanner {
         double[] used = new double[products.size()];
         for (int i = 0; i < slots.size(); i++) {
             PlannedRecipe recipe = solution.recipes()[i];
-            meals.add(new MealPlan.Meal(slots.get(i).day() + 1, slots.get(i).type(), recipe.recipe()));
+            meals.add(new MealPlan.Meal(slots.get(i).day() + 1, slots.get(i).type(),
+                    recipe.match().recipe(), recipe.match().warnings()));
             recipe.usages().forEach(usage -> used[usage.product()] += usage.packages());
         }
         List<MealPlan.Purchase> purchases = new ArrayList<>();

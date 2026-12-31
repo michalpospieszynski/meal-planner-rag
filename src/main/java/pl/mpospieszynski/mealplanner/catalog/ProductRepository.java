@@ -40,6 +40,29 @@ class ProductRepository {
                 .update() == 1;
     }
 
+    /** Po jednym produkcie na składnik: prawdziwy przed szacunkiem, potem najmniejsze opakowanie. */
+    List<Product> findByStore(Store store) {
+        return jdbcClient.sql("""
+                        select distinct on (i.name)
+                               i.name as ingredient, p.name, trim_scale(p.package_amount) as package_amount,
+                               p.package_unit, i.grams_per_piece, p.durable, i.staple
+                        from product p
+                        join ingredient i on i.id = p.ingredient_id
+                        where p.store = :store
+                        order by i.name, p.estimated, p.package_amount, p.id
+                        """)
+                .param("store", store.name())
+                .query((row, rowNumber) -> new Product(
+                        row.getString("ingredient"),
+                        row.getString("name"),
+                        row.getBigDecimal("package_amount"),
+                        Unit.valueOf(row.getString("package_unit")),
+                        row.getBigDecimal("grams_per_piece"),
+                        row.getBoolean("durable"),
+                        row.getBoolean("staple")))
+                .list();
+    }
+
     /**
      * Składniki, które mają produkt w sklepie, ale ilości z jakiegoś przepisu nie da się przeliczyć na opakowania.
      * Pasuje ta sama jednostka, a gramy i sztuki także wtedy, gdy znana jest waga sztuki.
