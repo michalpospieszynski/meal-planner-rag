@@ -92,7 +92,7 @@ flowchart LR
 | Rozpoznawanie składników | `ChatClient` z `spring-ai-anthropic` za własnym interfejsem `IngredientRecognizer` (ADR 0005) |
 | Embeddingi | `EmbeddingModel`, model `bge-m3` przez Ollamę |
 | Baza wektorowa | własna tabela `recipe_embedding` i SQL zamiast `PgVectorStore` (ADR 0004) |
-| Fuzja RRF | własna implementacja: dokumentacja modułów wymienia tylko `ConcatenationDocumentJoiner` |
+| Fuzja RRF | własna implementacja (`RankFusion`), włączana przez `mealplanner.search.mode: hybrid`: dokumentacja modułów wymienia tylko `ConcatenationDocumentJoiner` |
 | Wyszukiwanie pełnotekstowe | własne zapytanie SQL, konfiguracja `polish` z PostgreSQL 19 (ADR 0006) |
 
 ## Model danych (szkic)

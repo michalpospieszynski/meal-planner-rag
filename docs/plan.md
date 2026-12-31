@@ -47,7 +47,7 @@ Gotowe, gdy: jedna komenda generuje raport. Celowo przed rozbudową, żeby widzi
 ## Etap 4. Wyszukiwanie hybrydowe i reranking (bieżący)
 - [x] 4.1 filtry SQL: alergeny, składniki, czas, posiłek; ostrzeżenie przy alergenach zależnych od producenta
 - [x] 4.1b grupy składników (np. mięso, nabiał, sery) i diety: wegetariańska, wegańska
-- [ ] 4.2 RRF i pomiar wariantu C
+- [x] 4.2 RRF i pomiar wariantu C: na `dev` bez różnicy wobec wektorów, więc domyślne zostają wektory
 - [ ] 4.3 pierwszy reranker i pomiar wariantu D
 - [ ] 4.4 drugi reranker, pomiar wariantu E, wybór opisany w ADR
 
