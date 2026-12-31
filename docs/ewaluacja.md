@@ -117,10 +117,29 @@ odczytał człowiek, więc wyniki zakładają bezbłędny odczyt. Filtr zmniejsz
 | A. tylko pełnotekstowe | 0,728 | 0,708 | 0,722 | 4 ms | 0 |
 | B. tylko wektorowe (`bge-m3`) | 0,855 | 0,798 | 0,846 | 26 ms | 0 |
 | C. hybrydowe + RRF | 0,864 | 0,827 | 0,873 | 28 ms | 0 |
-| D. C + reranker 1 | | | | | |
+| D. C + reranker `d1:3b` | 0,864 | 0,856 | 0,944 | 1362 ms | 0 |
 | E. C + reranker 2 | | | | | |
 
 Puste wiersze czekają na pomiar. Jeśli reranking nie pomoże, też to raportujemy.
+
+### Reranker `d1:3b` (krok 4.3, 2026-12-31)
+Model decyzyjny ocenia w skali 0-3 każdy z 20 kandydatów osobno, a kod układa przepisy według oceny.
+
+| nDCG@10 | B | C | D | B + reranker |
+|---|---|---|---|---|
+| `test` | 0,798 | 0,827 | 0,856 | 0,853 |
+| `dev` | 0,785 | 0,785 | 0,832 | 0,832 |
+
+- na `dev` D zyskało 0,047 wobec C, ale 95-procentowy przedział (od -0,010 do 0,110) zawiera zero, więc poprawa jest
+  prawdopodobna, lecz niewykazana; 10 zapytań na plus, 5 na minus
+- zapytania nieprecyzyjne (8, cały zbiór): z 0,167 do 0,374, np. "tradycyjny polski obiad" 0,18 -> 0,69
+- zapytania z negacją (8, cały zbiór): z 0,960 do 0,906; "obiad z kurczakiem bez glutenu" 1,00 -> 0,69,
+  bo na pierwszym miejscu jest curry z ciecierzycą
+- p95 rośnie z 28 do 1362 ms na RTX 3060; bez karty graficznej nie mierzyliśmy
+- pytanie po polsku zamiast po angielsku: na `dev` różnica 0,002 (od -0,008 do 0,011), zostaje angielskie
+- z rerankerem RRF nic nie wnosi na `dev`: B + reranker ma tam ten sam wynik w każdym zapytaniu
+- pytania równoległe (4 naraz) skracają czas 20 ocen tylko z około 0,85 do 0,70 s, więc kod pyta po kolei
+- reranker nie dodaje przepisów, a w zapytaniach nieprecyzyjnych wyszukiwanie znajduje tylko 41% pasujących
 
 ### RRF (krok 4.2, 2026-12-31)
 Każde wyszukiwanie daje co najmniej 20 kandydatów, a przepis dostaje `1 / (60 + miejsce)` punktów z każdej listy.
@@ -214,7 +233,7 @@ O wyborze decyduje część `dev`, część `test` jest tylko do raportu.
 ## Uruchamianie
 Wyszukiwanie: `./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate` (potrzebuje bazy i Ollamy). Raport trafia do
 `evaluation/reports/`. Inny wariant włącza dodatkowy profil,
-np. `evaluate,full-text` albo `evaluate,qwen,ingredients`. Pomiar używa osobnego schematu `evaluation`, więc nie widzi ani nie zmienia zwykłych danych.
+np. `evaluate,full-text`, `evaluate,hybrid,rerank` albo `evaluate,qwen,ingredients`. Pomiar używa osobnego schematu `evaluation`, więc nie widzi ani nie zmienia zwykłych danych.
 
 - testy deterministyczne: przy każdym buildzie
 - ewaluacja retrievalu: przy zmianach w wyszukiwaniu, build pada przy spadku poniżej linii bazowej

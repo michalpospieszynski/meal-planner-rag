@@ -30,6 +30,8 @@ class SearchEvaluationRunner implements ApplicationRunner {
     private final Path queriesFile;
     private final Path reportsDirectory;
     private final SearchMode searchMode;
+    private final String reranker;
+    private final String rerankerModel;
     private final String model;
     private final boolean includeIngredients;
     private final String queryPrefix;
@@ -41,6 +43,8 @@ class SearchEvaluationRunner implements ApplicationRunner {
             @Value("${mealplanner.evaluation.queries-file}") Path queriesFile,
             @Value("${mealplanner.evaluation.reports-directory}") Path reportsDirectory,
             @Value("${mealplanner.search.mode}") SearchMode searchMode,
+            @Value("${mealplanner.search.reranker}") String reranker,
+            @Value("${spring.ai.ollama.decision.model}") String rerankerModel,
             @Value("${spring.ai.ollama.embedding.model}") String model,
             @Value("${mealplanner.embedding.include-ingredients}") boolean includeIngredients,
             @Value("${mealplanner.embedding.query-prefix}") String queryPrefix) {
@@ -50,6 +54,8 @@ class SearchEvaluationRunner implements ApplicationRunner {
         this.queriesFile = queriesFile;
         this.reportsDirectory = reportsDirectory;
         this.searchMode = searchMode;
+        this.reranker = reranker;
+        this.rerankerModel = rerankerModel;
         this.model = model;
         this.includeIngredients = includeIngredients;
         this.queryPrefix = queryPrefix;
@@ -64,7 +70,7 @@ class SearchEvaluationRunner implements ApplicationRunner {
                     case VECTOR -> "Wyszukiwanie wektorowe";
                     case FULL_TEXT -> "Wyszukiwanie pełnotekstowe";
                     case HYBRID -> "Wyszukiwanie hybrydowe (RRF)";
-                },
+                } + (reranks() ? " i reranking" : ""),
                 settings(),
                 LocalDate.now().toString(),
                 commit);
@@ -86,16 +92,31 @@ class SearchEvaluationRunner implements ApplicationRunner {
             settings.put("tekst przed zapytaniem",
                     queryPrefix.isEmpty() ? "brak" : "`" + queryPrefix.replace("\n", "\\n") + "`");
         }
+        if (reranks()) {
+            settings.put("reranker", "model decyzyjny `" + rerankerModel + "`");
+        }
         return settings;
+    }
+
+    private boolean reranks() {
+        return !reranker.equals("none");
     }
 
     /** Osobny plik dla każdego wariantu, np. {@code full-text.md} albo {@code vector-bge-m3-ingredients.md}. */
     private String reportName() {
+        return searchName() + (reranks() ? "-rerank-" + fileName(rerankerModel) : "") + ".md";
+    }
+
+    private String searchName() {
         if (searchMode == SearchMode.FULL_TEXT) {
-            return "full-text.md";
+            return "full-text";
         }
         return (searchMode == SearchMode.HYBRID ? "hybrid-" : "vector-")
-                + model.replaceAll("[^a-zA-Z0-9.]+", "-") + (includeIngredients ? "-ingredients" : "") + ".md";
+                + fileName(model) + (includeIngredients ? "-ingredients" : "");
+    }
+
+    private static String fileName(String model) {
+        return model.replaceAll("[^a-zA-Z0-9.]+", "-");
     }
 
     /** Zaznacza niezapisane zmiany, bo wtedy sam commit nie wystarczy do powtórzenia pomiaru. */

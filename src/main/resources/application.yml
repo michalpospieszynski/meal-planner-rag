@@ -10,11 +10,16 @@ spring:
     ollama:
       embedding:
         model: bge-m3
+      # Model decyzyjny rerankera, potrzebny tylko przy reranker: decision.
+      decision:
+        model: d1:3b
 
 mealplanner:
   search:
     # vector: podobne znaczenie, full-text: te same słowa, także odmienione, hybrid: oba naraz.
     mode: vector
+    # none: kolejność z wyszukiwania, decision: przepisy porządkuje model decyzyjny.
+    reranker: none
   embedding:
     # Czy wektor przepisu obejmuje też nazwy składników. Po zmianie uruchom profil reindex.
     include-ingredients: false

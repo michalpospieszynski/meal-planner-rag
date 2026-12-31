@@ -48,7 +48,7 @@ Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/searc
 Tests (`./mvnw verify`) start their own temporary database, so they need Docker, but not Ollama.
 
 ## Results
-Full-text search with Polish stemming, vector search (`bge-m3`) and both merged with RRF, measured on 2026-12-31 with 60 recipes and 18 held-out queries that have a matching recipe.
+Full-text search with Polish stemming, vector search (`bge-m3`), both merged with RRF, and reranking with a local decision model (`d1:3b`), measured on 2026-12-31 with 60 recipes and 18 held-out queries that have a matching recipe.
 
 | Variant | Recall@20 | nDCG@10 | MRR@10 | p95 latency |
 |---|---|---|---|---|
@@ -57,12 +57,15 @@ Full-text search with Polish stemming, vector search (`bge-m3`) and both merged 
 | Full-text + SQL filters | 0.728 | 0.708 | 0.722 | 4 ms |
 | Vector + SQL filters | 0.855 | 0.798 | 0.846 | 26 ms |
 | Hybrid (RRF) + SQL filters | 0.864 | 0.827 | 0.873 | 28 ms |
+| Hybrid + SQL filters + reranker `d1:3b` | 0.864 | 0.856 | 0.944 | 1362 ms |
 
 SQL filters reject recipes that break an allergen, ingredient, food group, diet, time or meal constraint. On the development queries the first filters raised nDCG@10 of vector search by 0.131 (95% bootstrap interval 0.065 to 0.208), and food groups and diets by another 0.046 (0.002 to 0.112). The constraints were read from the queries by hand, so these figures assume perfect extraction, which a model will have to do later.
 
 Vector search is the default: hybrid search is ahead on the held-out queries but ties with it on the development queries (nDCG@10 difference 0.000, 95% interval -0.014 to 0.015), and variants are chosen on the development queries only. With filters, full-text search scores lower on the development queries (nDCG@10 -0.118, 95% interval -0.209 to -0.047) and finds nothing for vague requests, but it is faster because it needs no query embedding.
 
-With filtered vector search, simple queries (nDCG@10 0.973) and negations (0.948, up from 0.414 without filters) work well, but vague requests (0.167) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full reports: [full-text](evaluation/reports/full-text.md), [vector](evaluation/reports/vector-bge-m3.md), [hybrid](evaluation/reports/hybrid-bge-m3.md).
+The reranker is off by default for now. On the development queries it raises nDCG@10 from 0.785 to 0.832, but the 95% interval of the difference (-0.010 to 0.110) includes zero, and it makes a search about 50 times slower on an RTX 3060. It helps vague requests most (0.167 to 0.374 over all 8 of them) and slightly hurts negations (0.960 to 0.906).
+
+With filtered vector search, simple queries (nDCG@10 0.973) and negations (0.948, up from 0.414 without filters) work well, but vague requests (0.167) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full reports: [full-text](evaluation/reports/full-text.md), [vector](evaluation/reports/vector-bge-m3.md), [hybrid](evaluation/reports/hybrid-bge-m3.md), [hybrid with reranker](evaluation/reports/hybrid-bge-m3-rerank-d1-3b.md), [vector with reranker](evaluation/reports/vector-bge-m3-rerank-d1-3b.md).
 
 Replacing `bge-m3` with `qwen3-embedding:0.6b`, or adding ingredient names to the embedded text, made no difference beyond noise without filters (at most 0.010 nDCG@10 on the development queries), so the simplest variant stays.
 
@@ -71,7 +74,10 @@ Run the evaluation (it uses a separate database schema, so your data stays untou
 ```
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate,full-text
+./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate,hybrid,rerank
 ```
+
+The `rerank` profile needs `ollama pull d1:3b` (3.7 GB).
 
 ## Data
 Product data in `data/products.json` contains information from [Open Food Facts](https://world.openfoodfacts.org), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). See [`data/README.md`](data/README.md).

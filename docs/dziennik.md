@@ -2,16 +2,27 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 4.3, pierwszy reranker
+
+### Ustalone przez autora
+- pierwszy reranker to `d1:3b`, lokalnie przez Ollamę
+
+### Zrobione
+- `RecipeReranker` i profil `rerank`; wariant D: nDCG@10 na `dev` 0,832 wobec 0,785, na `test` 0,856 wobec 0,827
+- poprawa na `dev` nie jest wykazana (przedział od -0,010 do 0,110), a p95 rośnie z 28 do 1362 ms,
+  więc reranker jest domyślnie wyłączony do decyzji w 4.4
+- licencja `d1` (LFM 1.0) nie pozwala na użycie komercyjne firmom z przychodem od 10 mln USD rocznie
+
+### Następny krok
+4.4: drugi reranker i ADR z wyborem. Propozycja: `polish-reranker-roberta-v3`, najpierw ustalić, jak go uruchomić.
+Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
+
 ## 2026-12-31: krok 4.2, RRF
 
 ### Zrobione
 - tryb `hybrid` łączy oba wyszukiwania metodą RRF; przepisy z ostrzeżeniem zostają za pewnymi
 - wariant C: nDCG@10 na `test` 0,827 wobec 0,798 dla wektorów, ale na `dev` tyle samo (0,785)
 - domyślne zostaje wyszukiwanie wektorowe, bo wariant wybieramy na `dev`
-
-### Następny krok
-4.3: pierwszy reranker. Najpierw propozycja modelu i alternatyw, potem zgoda autora.
-Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
 
 ## 2026-12-31: krok 4.1b, diety i grupy składników
 

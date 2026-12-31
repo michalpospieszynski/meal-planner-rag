@@ -48,7 +48,7 @@ Gotowe, gdy: jedna komenda generuje raport. Celowo przed rozbudową, żeby widzi
 - [x] 4.1 filtry SQL: alergeny, składniki, czas, posiłek; ostrzeżenie przy alergenach zależnych od producenta
 - [x] 4.1b grupy składników (np. mięso, nabiał, sery) i diety: wegetariańska, wegańska
 - [x] 4.2 RRF i pomiar wariantu C: na `dev` bez różnicy wobec wektorów, więc domyślne zostają wektory
-- [ ] 4.3 pierwszy reranker i pomiar wariantu D
+- [x] 4.3 pierwszy reranker (`d1:3b` przez Ollamę) i pomiar wariantu D; domyślnie wyłączony do decyzji w 4.4
 - [ ] 4.4 drugi reranker, pomiar wariantu E, wybór opisany w ADR
 
 Gotowe, gdy: tabela porównawcza jest wypełniona, a wybór wynika z danych.
