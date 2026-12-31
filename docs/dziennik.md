@@ -11,11 +11,12 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - wariant A zmierzony: na części `test` nDCG@10 0,595 wobec 0,622 dla wektorów; domyślne zostaje wyszukiwanie wektorowe
 - wersja 19 ma osobny wolumen `db-data-19`; stary `db-data` został, był w nim klaster bez tabel aplikacji
 - Flyway ostrzega przy starcie, że nie był jeszcze sprawdzany z PostgreSQL 19; migracje i testy przechodzą
+- pierwsze zielone CI: `main` po kroku 3.3, około 24 minut razem z czekaniem na maszynę
 
 ### Następny krok
 Po scaleniu etap 3 jest ukończony. Etap 4: filtry SQL, RRF i rerankery, zaczynając od ustalenia kolejności kroków.
 Przed filtrem alergenów trzeba rozstrzygnąć, co ze składnikami, których skład zależy od producenta (pole `note`).
-Nadal otwarte: pierwsze zielone CI, pomiar 2.4b (czeka na klucz API), ceny produktów.
+Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
 
 ## 2026-12-30: przegląd dokumentacji, nowe wymagania
 
