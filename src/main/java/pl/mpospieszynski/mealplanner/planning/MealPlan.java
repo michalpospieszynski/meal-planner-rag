@@ -15,6 +15,7 @@ import pl.mpospieszynski.mealplanner.catalog.Recipe;
 public record MealPlan(
         List<Meal> meals,
         List<Purchase> shoppingList,
+        List<SharedProduct> sharedProducts,
         List<StockItem> leftovers,
         List<StockItem> pantry,
         double wastedPackages,
@@ -25,5 +26,9 @@ public record MealPlan(
     }
 
     public record Purchase(Product product, int packages) {
+    }
+
+    /** Nietrwały produkt użyty w kilku daniach, w kolejności gotowania. */
+    public record SharedProduct(String ingredient, List<String> recipes) {
     }
 }

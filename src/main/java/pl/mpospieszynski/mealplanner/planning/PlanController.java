@@ -21,4 +21,10 @@ class PlanController {
     StorePlan plan(@Valid @RequestBody NewPlan request) {
         return planService.plan(request);
     }
+
+    /** Zwraca cały nowy plan: zmienia jeden posiłek i przelicza zakupy. Też niczego nie zapisuje. */
+    @PostMapping("/swaps")
+    StorePlan swap(@Valid @RequestBody MealSwap swap) {
+        return planService.swap(swap);
+    }
 }

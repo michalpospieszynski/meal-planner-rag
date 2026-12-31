@@ -1,0 +1,163 @@
+package pl.mpospieszynski.mealplanner.planning;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+
+import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import org.springframework.transaction.annotation.Transactional;
+import pl.mpospieszynski.mealplanner.TestcontainersConfiguration;
+import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.NewRecipe;
+import pl.mpospieszynski.mealplanner.catalog.NewRecipeIngredient;
+import pl.mpospieszynski.mealplanner.catalog.RecipeService;
+import pl.mpospieszynski.mealplanner.catalog.Unit;
+
+/** Plan na 2 dni, same kolacje. Zmieniamy kolację pierwszego dnia, a druga zostaje. */
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class SwapApiTests {
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @Autowired
+    private RecipeService recipeService;
+
+    @Autowired
+    private JdbcClient jdbcClient;
+
+    @MockitoBean
+    private EmbeddingModel embeddingModel;
+
+    private long risotto;
+    private long salad;
+
+    @BeforeEach
+    void setUp() {
+        float[] embedding = new float[1024];
+        embedding[0] = 1;
+        given(embeddingModel.embed(anyString())).willReturn(embedding);
+        jdbcClient.sql("""
+                insert into ingredient (name, allergens, possible_allergens) values
+                    ('dynia', '{}', '{}'), ('feta', '{MILK}', '{}'), ('tofu', '{SOYBEANS}', '{}'), ('ryż', '{}', '{}')
+                """).update();
+        jdbcClient.sql("""
+                insert into product (ingredient_id, store, name, package_amount, package_unit, durable, estimated)
+                select id, store, name, 200, 'GRAM', name = 'ryż', false
+                from ingredient cross join (values ('LIDL'), ('BIEDRONKA')) stores (store)
+                where name <> 'tofu' or store = 'BIEDRONKA'
+                """).update();
+        risotto = save("Risotto", "ryż");
+        salad = save("Sałatka z dynią", "dynia");
+    }
+
+    @Test
+    void changesOnlyChosenMealAndRecalculatesShopping() {
+        long soup = save("Zupa z dyni", "dynia");
+        save("Ryż z fetą", "ryż", "feta");
+
+        // Zupa zużywa drugie pół dyni z sałatki, więc nie zostają resztki.
+        assertThat(swap("LIDL", "", risotto, salad)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {
+                  "store": "LIDL",
+                  "meals": [
+                    {"day": 1, "type": "DINNER", "recipe": {"id": %d}},
+                    {"day": 2, "type": "DINNER", "recipe": {"id": %d}}
+                  ],
+                  "shoppingList": [{"product": {"ingredient": "dynia"}, "packages": 1}],
+                  "sharedProducts": [{"ingredient": "dynia", "recipes": ["Zupa z dyni", "Sałatka z dynią"]}],
+                  "leftovers": [],
+                  "wastedPackages": 0.0
+                }
+                """.formatted(soup, salad));
+    }
+
+    @Test
+    void doesNotProposeRejectedRecipes() {
+        long soup = save("Zupa z dyni", "dynia");
+        long feta = save("Ryż z fetą", "ryż", "feta");
+
+        assertThat(swapRejecting(soup, risotto, salad)).hasStatusOk().bodyJson()
+                .extractingPath("$.meals[0].recipe.id").asNumber().isEqualTo((int) feta);
+    }
+
+    @Test
+    void newRecipeFollowsRestrictionsOfRequest() {
+        save("Ryż z fetą", "ryż", "feta");
+
+        assertThat(swap("LIDL", "\"withoutAllergens\": [\"MILK\"],", risotto, salad))
+                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    @Test
+    void keepsMainStoreAndUsesSecondOnlyWhenNecessary() {
+        save("Ryż z tofu", "ryż", "tofu");
+
+        assertThat(swap("BIEDRONKA", "", risotto, salad)).hasStatusOk().bodyJson()
+                .extractingPath("$.secondStore").isNull();
+        assertThat(swap("LIDL", "", risotto, salad)).hasStatusOk().bodyJson()
+                .isLenientlyEqualTo("{\"store\": \"LIDL\", \"secondStore\": \"BIEDRONKA\"}");
+    }
+
+    @Test
+    void refusesWhenKeptRecipeBreaksRequest() {
+        long feta = save("Ryż z fetą", "ryż", "feta");
+
+        assertThat(swap("LIDL", "\"withoutAllergens\": [\"MILK\"],", risotto, feta)).hasStatus(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void rejectsIncompletePlan() {
+        assertThat(swap("LIDL", "", risotto)).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(swap("LIDL", "\"withoutAlergens\": [\"MILK\"],", risotto, salad)).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    private MvcTestResult swap(String store, String filter, long... recipeIds) {
+        return swap(store, filter, "", recipeIds);
+    }
+
+    private MvcTestResult swapRejecting(long rejected, long... recipeIds) {
+        return swap("LIDL", "", ", \"rejectedRecipeIds\": [" + rejected + "]", recipeIds);
+    }
+
+    /** {@code recipeIds} to kolacje kolejnych dni. */
+    private MvcTestResult swap(String store, String filter, String rejected, long... recipeIds) {
+        StringBuilder meals = new StringBuilder();
+        for (int i = 0; i < recipeIds.length; i++) {
+            meals.append(i == 0 ? "" : ", ")
+                    .append("{\"day\": %d, \"type\": \"DINNER\", \"recipeId\": %d}".formatted(i + 1, recipeIds[i]));
+        }
+        return mvc.post().uri("/api/plans/swaps").contentType(MediaType.APPLICATION_JSON).content("""
+                {
+                  "request": {%s "query": "coś dobrego", "days": 2, "people": 2, "meals": ["DINNER"]},
+                  "store": "%s", "meals": [%s], "swap": {"day": 1, "type": "DINNER"}%s
+                }
+                """.formatted(filter, store, meals, rejected)).exchange();
+    }
+
+    /** Przepis na 2 porcje, po 100 g każdego składnika. */
+    private long save(String title, String... ingredients) {
+        List<NewRecipeIngredient> amounts = Arrays.stream(ingredients)
+                .map(name -> new NewRecipeIngredient(name, new BigDecimal(100), Unit.GRAM)).toList();
+        return recipeService.save(null, new NewRecipe(title, "Ugotuj.", 20, 2, Set.of(MealType.DINNER), amounts)).id();
+    }
+}

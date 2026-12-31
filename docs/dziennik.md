@@ -2,6 +2,25 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5.7, wymiana posiłku
+
+### Ustalone przez autora
+- wymiana jednego posiłku zostawia resztę planu, a wykluczenia nadal obowiązują
+- plan podaje listę produktów wspólnych dla kilku dań, wyliczoną przez kod
+- docelowo na życzenie PDF z listą zakupów do wydruku; dopisany do etapu 8
+
+### Zrobione
+- `POST /api/plans/swaps` i `sharedProducts` w planie
+- kryteria etapu 5 sprawdzone na 44 planach: 0 naruszeń, 0 podziałów na dwa sklepy, resztki 37,6% (`dev`) i 35,3% (`test`)
+
+### Zaproponowane, jeszcze niezaakceptowane
+- etap o wartościach odżywczych jako następny, przed kontami (`docs/zalozenia.md`, decyzja 14)
+- „orzechy” nie obejmują orzeszków ziemnych; bez podanej ochoty na dania szukamy „domowe jedzenie”
+
+### Następny krok
+Wybór autora: wartości odżywcze albo etap 6 (konta).
+Nadal otwarte: ceny produktów.
+
 ## 2026-12-31: krok 5.6, opis planu
 
 ### Ustalone przez autora
@@ -14,14 +33,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 
 ### Pytanie autora
 Czy plany będą zdrowe i zbilansowane pod kątem makro- i mikroskładników? Dziś nie. Propozycja: `docs/zalozenia.md`, decyzja 14.
-
-### Zaproponowane, jeszcze niezaakceptowane
-- etap o wartościach odżywczych po etapie 5
-- „orzechy” nie obejmują orzeszków ziemnych; bez podanej ochoty na dania szukamy „domowe jedzenie”
-
-### Następny krok
-5.7: wymiana pojedynczego posiłku.
-Nadal otwarte: ceny produktów.
 
 ## 2026-12-31: krok 5.5, odczyt prośby
 

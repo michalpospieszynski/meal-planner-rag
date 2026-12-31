@@ -3,8 +3,11 @@ package pl.mpospieszynski.mealplanner.planning;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -46,10 +49,71 @@ class PlanService {
      * z mniejszymi resztkami i lepszym dopasowaniem. Dopiero gdy żaden sklep nie wystarcza, dzieli zakupy na dwa.
      */
     StorePlan plan(NewPlan request) {
+        Map<MealType, List<RecipeMatch>> candidates = findCandidates(request);
+        return findBest(request, candidates, List.of(Store.values()), List.of())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,
+                        "No plan follows the rules, even with two stores. Recipes found: " + count(candidates)));
+    }
+
+    /**
+     * Zmienia przepis w jednym miejscu, a resztę planu i główny sklep zostawia. Przepisy wyszukuje od nowa,
+     * więc nowy spełnia wszystkie ograniczenia prośby, a zostawione są sprawdzane jeszcze raz.
+     */
+    StorePlan swap(MealSwap swap) {
+        NewPlan request = swap.request();
+        Map<MealSwap.Place, Long> recipes = recipesByPlace(swap);
+        Set<Long> rejected = new HashSet<>(swap.rejectedRecipeIds());
+        rejected.add(recipes.remove(swap.swap()));
+
+        Map<MealType, List<RecipeMatch>> candidates = findCandidates(request);
+        candidates.replaceAll((meal, matches) -> matches.stream()
+                .filter(match -> !rejected.contains(match.recipe().id()))
+                .toList());
+        List<PlanRequest.KeptMeal> kept = new ArrayList<>();
+        recipes.forEach((place, recipeId) -> {
+            if (candidates.get(place.type()).stream().noneMatch(match -> match.recipe().id() == recipeId)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Recipe " + recipeId + " does not match the request, make a new plan");
+            }
+            kept.add(new PlanRequest.KeptMeal(place.day(), place.type(), recipeId));
+        });
+        return findBest(request, candidates, List.of(swap.store()), kept)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,
+                        "No other recipe fits this meal. Recipes checked: " + count(candidates)));
+    }
+
+    /** Sprawdza, że plan ma po jednym przepisie na każdy posiłek z prośby. */
+    private static Map<MealSwap.Place, Long> recipesByPlace(MealSwap swap) {
+        Map<MealSwap.Place, Long> recipes = new LinkedHashMap<>();
+        swap.meals().forEach(meal -> recipes.put(meal.place(), meal.recipeId()));
+        Set<MealSwap.Place> expected = new HashSet<>();
+        for (int day = 1; day <= swap.request().days(); day++) {
+            for (MealType meal : swap.request().meals()) {
+                expected.add(new MealSwap.Place(day, meal));
+            }
+        }
+        if (swap.meals().size() != expected.size() || !recipes.keySet().equals(expected)
+                || !expected.contains(swap.swap())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Meals must contain every requested meal once, and swap must be one of them");
+        }
+        return recipes;
+    }
+
+    private Map<MealType, List<RecipeMatch>> findCandidates(NewPlan request) {
         Map<MealType, List<RecipeMatch>> candidates = new EnumMap<>(MealType.class);
         for (MealType meal : request.meals()) {
             candidates.put(meal, recipeService.search(request.query(), request.filterFor(meal), CANDIDATES_PER_MEAL));
         }
+        return candidates;
+    }
+
+    /** Dwa sklepy próbuje tylko wtedy, gdy żaden z {@code mainStores} sam nie wystarcza. */
+    private Optional<StorePlan> findBest(
+            NewPlan request,
+            Map<MealType, List<RecipeMatch>> candidates,
+            List<Store> mainStores,
+            List<PlanRequest.KeptMeal> kept) {
         List<StockItem> pantry = request.pantry().stream()
                 .map(item -> new StockItem(
                         ingredientService.getByNameOrAlias(item.ingredient()).name(), item.amount(), item.unit()))
@@ -60,21 +124,24 @@ class PlanService {
         }
 
         List<StorePlan> plans = new ArrayList<>();
-        products.forEach((store, available) ->
-                mealPlanner.plan(new PlanRequest(request.days(), request.people(), candidates, store, available, pantry))
-                        .ifPresent(plan -> plans.add(new StorePlan(store, null, plan))));
-        if (plans.isEmpty()) {
-            products.forEach((main, mainProducts) -> products.forEach((second, secondProducts) -> {
-                if (main != second) {
-                    List<Product> available = withMissing(mainProducts, secondProducts);
-                    mealPlanner.plan(new PlanRequest(request.days(), request.people(), candidates, main, available, pantry))
-                            .ifPresent(plan -> plans.add(new StorePlan(main, second, plan)));
-                }
-            }));
+        for (Store main : mainStores) {
+            mealPlanner.plan(new PlanRequest(
+                            request.days(), request.people(), candidates, main, products.get(main), pantry, kept))
+                    .ifPresent(plan -> plans.add(new StorePlan(main, null, plan)));
         }
-        return plans.stream()
-                .min(Comparator.comparingDouble(result -> result.plan().cost()))
-                .orElseThrow(() -> noPlan(candidates));
+        if (plans.isEmpty()) {
+            for (Store main : mainStores) {
+                products.forEach((second, secondProducts) -> {
+                    if (main != second) {
+                        List<Product> available = withMissing(products.get(main), secondProducts);
+                        mealPlanner.plan(new PlanRequest(
+                                        request.days(), request.people(), candidates, main, available, pantry, kept))
+                                .ifPresent(plan -> plans.add(new StorePlan(main, second, plan)));
+                    }
+                });
+            }
+        }
+        return plans.stream().min(Comparator.comparingDouble(result -> result.plan().cost()));
     }
 
     /** Produkty głównego sklepu i te z drugiego, których w głównym nie ma. */
@@ -86,11 +153,9 @@ class PlanService {
                 .toList();
     }
 
-    private static ResponseStatusException noPlan(Map<MealType, List<RecipeMatch>> candidates) {
-        String found = candidates.entrySet().stream()
+    private static String count(Map<MealType, List<RecipeMatch>> candidates) {
+        return candidates.entrySet().stream()
                 .map(meal -> meal.getKey() + " " + meal.getValue().size())
                 .collect(Collectors.joining(", "));
-        return new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,
-                "No plan follows the rules, even with two stores. Recipes found: " + found);
     }
 }
