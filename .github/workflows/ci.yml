@@ -38,6 +38,7 @@ jobs:
           MEALPLANNER_AUTH0_CLIENT_ID=ci
           MEALPLANNER_AUTH0_CLIENT_SECRET=ci
           MEALPLANNER_ANTHROPIC_API_KEY=ci
+          MEALPLANNER_RESEND_API_KEY=
           ENV
           compose="docker compose -f deploy/compose.yml --env-file deploy/app.env"
           $compose up -d --wait proxy || { $compose logs; exit 1; }

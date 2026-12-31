@@ -39,6 +39,8 @@ services:
       # Lokalny model językowy nie mieści się w pamięci serwera (ADR 0011).
       MEALPLANNER_LANGUAGE_MODEL_PROVIDER: anthropic
       MEALPLANNER_ANTHROPIC_API_KEY: ${MEALPLANNER_ANTHROPIC_API_KEY}
+      MEALPLANNER_RESEND_API_KEY: ${MEALPLANNER_RESEND_API_KEY}
+      MEALPLANNER_NOTIFICATIONS_PAGE_URL: https://${DOMAIN}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
       interval: 5s

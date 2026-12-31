@@ -47,7 +47,9 @@ Wcześniej jego konto też czeka na zatwierdzenie.
 
 ## Zatwierdzanie kont
 Administrator widzi u góry strony przycisk „Konta” z liczbą czekających osób. Może zatwierdzić konto, odrzucić je
-albo później odebrać dostęp; zmiana działa od razu. Powiadomień nie ma. Przy koncie z niepotwierdzonym adresem strona
+albo później odebrać dostęp; zmiana działa od razu. Gdy nowa osoba
+zaloguje się pierwszy raz, administrator dostaje e-mail przez Resend (zmienna `MEALPLANNER_RESEND_API_KEY`; bez niej
+nic nie wychodzi). Przy koncie z niepotwierdzonym adresem strona
 ostrzega, bo ktoś mógł wpisać cudzy e-mail.
 
 Administratorem jest tylko konto z potwierdzonym adresem z `MEALPLANNER_ADMIN_EMAIL`. Własnego dostępu nie może odebrać.
