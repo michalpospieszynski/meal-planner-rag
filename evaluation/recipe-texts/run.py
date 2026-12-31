@@ -3,6 +3,7 @@
 Wymaga działającej aplikacji z profilem local-login i zaimportowanymi składnikami. Niczego nie zapisuje w bazie.
 Uruchomienie z katalogu projektu: python evaluation/recipe-texts/run.py [ADRES] [dev|test] [PLIK]
 cases.json to teksty, a links.json to adresy prawdziwych stron. Treści stron nie zapisujemy, więc mogą się zmienić.
+Zdjęcia i skany robi make_files.py, a ich lista to target/recipe-files/files.json.
 W cases.json null to brak, który trzeba wykryć, a pole z dopiskiem Optional podaje drugą dopuszczalną odpowiedź.
 """
 import json
@@ -17,11 +18,24 @@ HEADERS = {"Content-Type": "application/json", "Cookie": "XSRF-TOKEN=pomiar", "X
 
 
 def ask(address, case):
-    path, body = ("/from-link", {"url": case["url"]}) if "url" in case else ("", {"text": case["text"]})
-    call = urllib.request.Request(f"{address}/api/recipe-drafts{path}", json.dumps(body).encode(), HEADERS)
+    headers = HEADERS
+    if "file" in case:
+        with open(case["file"], "rb") as file:
+            path, data = "/from-file", (b'--granica\r\nContent-Disposition: form-data; name="file"; filename="przepis"\r\n\r\n'
+                                        + file.read() + b"\r\n--granica--\r\n")
+        headers = HEADERS | {"Content-Type": "multipart/form-data; boundary=granica"}
+    elif "url" in case:
+        path, data = "/from-link", json.dumps({"url": case["url"]}).encode()
+    else:
+        path, data = "", json.dumps({"text": case["text"]}).encode()
+    call = urllib.request.Request(f"{address}/api/recipe-drafts{path}", data, headers)
     start = time.perf_counter()
     with urllib.request.urlopen(call, timeout=180) as response:
-        return json.load(response), time.perf_counter() - start
+        answer = json.load(response)
+    # Z pliku może powstać kilka przepisów.
+    drafts = answer if isinstance(answer, list) else [answer]
+    chosen = next((draft for draft in drafts if draft["title"] and similar(case["title"], draft["title"])), drafts[0])
+    return chosen, time.perf_counter() - start
 
 
 def words(text):
@@ -107,7 +121,7 @@ def main():
             if missed or question["topic"] == "INSTRUCTIONS":
                 notes.append(f"pytanie: {question['text']}")
         if notes:
-            print(f"{case['id']}. {case['title']}")
+            print(f"{case['id']}. {case['title']}" + (f" ({case['kind']})" if "kind" in case else ""))
             for note in notes:
                 print(f"   {note}")
 

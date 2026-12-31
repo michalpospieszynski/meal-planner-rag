@@ -22,6 +22,11 @@ spring:
       # Model decyzyjny rerankera, potrzebny tylko przy reranker: decision.
       decision:
         model: d1:3b
+  servlet:
+    multipart:
+      # Zdjęcie lub PDF z przepisem. Domyślnie 1 MB, a zdjęcie z telefonu ma zwykle kilka.
+      max-file-size: 10MB
+      max-request-size: 11MB
 
 server:
   servlet:

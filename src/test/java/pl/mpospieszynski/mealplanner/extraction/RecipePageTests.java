@@ -61,7 +61,7 @@ class RecipePageTests {
 
     @Test
     void longPageStartsNearIngredients() {
-        RecipePage.Text text = recipePage.read(page("<div>Składniki</div><h1>Zupa</h1><p>Składniki są tanie</p>" + "<p>Wspomnienia z wakacji</p>".repeat(50)
+        RecipeText text = recipePage.read(page("<div>Składniki</div><h1>Zupa</h1><p>Składniki są tanie</p>" + "<p>Wspomnienia z wakacji</p>".repeat(50)
                 + "<p>Składniki:</p><p>1 kg dyni</p>", StandardCharsets.UTF_8, "utf-8"), 300);
 
         assertThat(text.value()).startsWith("Zupa\nWspomnienia").endsWith("Składniki:\n1 kg dyni");
@@ -70,7 +70,7 @@ class RecipePageTests {
 
     @Test
     void tellsWhenEndWasCut() {
-        RecipePage.Text text = recipePage.read(
+        RecipeText text = recipePage.read(
                 page("<h1>Zupa</h1><p>Składniki:</p>" + "<p>Mieszaj</p>".repeat(100), StandardCharsets.UTF_8, null), 200);
 
         assertThat(text.value()).hasSize(200);

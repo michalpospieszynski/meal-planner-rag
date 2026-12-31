@@ -17,6 +17,8 @@ final class SourceText {
     /** Ile słów można pominąć w środku cytatu, np. nazwę w "1 puszka krojonych pomidorów (400 g)". */
     private static final int MAX_GAP = 3;
 
+    private static final List<String> UNREADABLE = PolishWords.stems(RecipeFile.UNREADABLE);
+
     private final List<String> stems;
 
     SourceText(String text) {
@@ -42,7 +44,7 @@ final class SourceText {
 
     private boolean isNear(List<String> wanted, Set<String> nameStems, boolean withoutNumberBefore) {
         return IntStream.range(0, stems.size())
-                .filter(start -> !withoutNumberBefore || start == 0 || !isNumber(stems.get(start - 1)))
+                .filter(start -> !withoutNumberBefore || start == 0 || !isAmount(stems.get(start - 1)))
                 .anyMatch(start -> {
                     int end = findEnd(wanted, start);
                     return end >= 0 && stems.subList(Math.max(0, start - NEAR), Math.min(stems.size(), end + NEAR))
@@ -73,6 +75,11 @@ final class SourceText {
             position++;
         }
         return wanted.isEmpty() ? -1 : position;
+    }
+
+    /** Miejsce oznaczone jako nieczytelne mogło być liczbą, więc nie wolno przyjąć, że chodzi o jedną sztukę. */
+    private static boolean isAmount(String stem) {
+        return isNumber(stem) || UNREADABLE.contains(stem);
     }
 
     private static boolean isNumber(String word) {

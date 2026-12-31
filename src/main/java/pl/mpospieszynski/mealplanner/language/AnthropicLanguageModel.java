@@ -3,6 +3,7 @@ package pl.mpospieszynski.mealplanner.language;
 import com.anthropic.errors.AnthropicException;
 import com.anthropic.models.messages.OutputConfig;
 import io.micrometer.observation.ObservationRegistry;
+import java.util.List;
 import org.springframework.ai.anthropic.AnthropicChatModel;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.client.ChatClient;
@@ -12,7 +13,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
-/** Płatny model Anthropic. Do dostawcy trafia treść prośby, przepisu albo planu, ale nie dane konta. */
+/** Płatny model Anthropic. Do dostawcy trafia treść prośby, przepisu, planu albo zdjęcie, ale nie dane konta. */
 class AnthropicLanguageModel implements LanguageModel {
 
     private final ChatClient chatClient;
@@ -41,6 +42,15 @@ class AnthropicLanguageModel implements LanguageModel {
                             .outputSchema(supported.toString()))
                     .call()
                     .content();
+        } catch (AnthropicException exception) {
+            throw new NonTransientAiException("Anthropic model call failed", exception);
+        }
+    }
+
+    @Override
+    public String readImages(String instructions, List<byte[]> jpegs) {
+        try {
+            return chatClient.prompt().system(instructions).messages(LanguageModel.toMessage(jpegs)).call().content();
         } catch (AnthropicException exception) {
             throw new NonTransientAiException("Anthropic model call failed", exception);
         }

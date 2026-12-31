@@ -49,6 +49,8 @@ public final class PolishWords {
             stem = stem.substring(0, stem.length() - 1);
         }
         // koper-ek i koper-ku
-        return stem.endsWith("ek") && stem.length() > SHORTEST_STEM ? stem.substring(0, stem.length() - 2) + "k" : stem;
+        stem = stem.endsWith("ek") && stem.length() > SHORTEST_STEM ? stem.substring(0, stem.length() - 2) + "k" : stem;
+        // jajk-o i jaj-a to ten sam alergen
+        return stem.equals("jajk") ? "jaj" : stem;
     }
 }

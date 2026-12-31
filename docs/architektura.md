@@ -230,6 +230,21 @@ Kontrola nie zauważy ilości zamienionych między sąsiednimi składnikami ani 
 3. W obu przypadkach powstaje tekst, który przechodzi tę samą drogę co wklejony. Dane schema.org też, bo składnik
    jest tam jednym napisem, np. „400 g mąki pszennej”.
 
+`POST /api/recipe-drafts/from-file` robi to samo ze zdjęciem (JPEG, PNG) lub PDF-em, najwyżej 10 MB. Pliku nie zapisuje:
+1. Rodzaj pliku rozpoznaje po treści, a nie po nazwie. Odrzuca obraz powyżej 50 milionów pikseli, zanim go rozpakuje.
+2. Z PDF-a z tekstem (`PdfFile`, biblioteka PDFBox) bierze tekst z pierwszych 10 stron, bez modelu. PDF bez tekstu to skan,
+   więc zamienia na obrazy jego pierwsze 3 strony.
+3. Zdjęcie (`ImageFile`) obraca według danych aparatu, zmniejsza do 2000 pikseli i zapisuje od nowa. Do dostawcy modelu nie
+   trafia więc miejsce zrobienia zdjęcia.
+4. Model tylko przepisuje tekst z obrazu, a nieczytelne miejsca oznacza. Dalej jest ta sama droga co dla tekstu, więc kod
+   nadal sprawdza, czy wartości są w tekście. Koszt to jedno wywołanie modelu więcej.
+5. Odpowiedź to lista szkiców, bo na jednym zdjęciu bywa kilka przepisów (najwyżej 5). Model oddziela je linią `=====`.
+   Przepis bez nazwy, składników lub przygotowania kod pomija, gdy obok jest pełny, i mówi o tym w pytaniach.
+   Z PDF-a z tekstem powstaje zawsze jeden szkic.
+
+Kod nie wykryje, że model źle przeczytał obraz, bo sprawdza odczyt z tekstem, który przepisał model. Dlatego szkic
+z obrazu zawsze ma na początku prośbę o porównanie ze zdjęciem (`SOURCE`).
+
 ## Strona
 Pliki `index.html`, `app.css` i `app.js` w `src/main/resources/static`, które podaje sama aplikacja. Bez bibliotek
 i osobnego budowania.

@@ -1,12 +1,17 @@
 package pl.mpospieszynski.mealplanner.extraction;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -21,6 +26,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -31,6 +37,7 @@ import pl.mpospieszynski.mealplanner.extraction.PageFetcher.Page;
 import pl.mpospieszynski.mealplanner.extraction.PageFetcher.PageUnavailableException;
 import pl.mpospieszynski.mealplanner.extraction.RecipeReader.Item;
 import pl.mpospieszynski.mealplanner.extraction.RecipeReader.Reading;
+import pl.mpospieszynski.mealplanner.language.LanguageModel;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Model jest podstawiony, więc testy sprawdzają, co z jego odczytem robi kod. */
@@ -61,6 +68,9 @@ class RecipeDraftApiTests {
 
     @MockitoBean
     private RecipeReader recipeReader;
+
+    @MockitoBean
+    private LanguageModel languageModel;
 
     @MockitoBean
     private PageFetcher pageFetcher;
@@ -175,7 +185,7 @@ class RecipeDraftApiTests {
         modelReads("Zupa", List.of(), null, List.of(), steps);
 
         assertThat(extractFromLink("example.com").getResponse().getContentAsByteArray())
-                .satisfies(body -> assertThat(new String(body, StandardCharsets.UTF_8).contains("Strona jest długa")).isEqualTo(asks));
+                .satisfies(body -> assertThat(new String(body, StandardCharsets.UTF_8).contains("Tekst jest długi")).isEqualTo(asks));
     }
 
     /** Odpowiedź nie zdradza powodu, bo mógłby opisywać sieć serwera. */
@@ -185,6 +195,79 @@ class RecipeDraftApiTests {
 
         assertThat(extractFromLink("https://10.0.0.5/")).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
                 .bodyText().contains("Page cannot be read").doesNotContain("public");
+    }
+
+    @Test
+    void readsRecipeFromPhoto() throws IOException {
+        given(languageModel.readImages(anyString(), any())).willReturn(TEXT.replace("1 łyżka", "[nieczytelne] łyżka"));
+        modelReads("Omlet", List.of("10 minut"), "porcje: 1", List.of(new Item("jajka", "2"), new Item("mleko", "1 łyżka"),
+                new Item("sól", null)), STEPS);
+
+        assertThat(extractFromFile("file", photo())).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                [{"title": "Omlet", "ingredients": [{"name": "jajka", "amount": 2}, {"name": "mleko", "amount": null}, {}],
+                 "questions": [
+                   {"topic": "SOURCE", "text": "Część tekstu jest nieczytelna. Porównaj cały przepis ze zdjęciem."},
+                   {"text": "Ile potrzeba: „mleko”?"}, {"text": "Ile potrzeba: „sól”?"}]}]
+                """);
+    }
+
+    @Test
+    void alwaysAsksToCompareWithPhoto() throws IOException {
+        given(languageModel.readImages(anyString(), any())).willReturn(TEXT);
+        modelReads("Omlet", List.of("10 minut"), "porcje: 1", List.of(new Item("jajka", "2")), STEPS);
+
+        assertThat(extractFromFile("file", photo())).bodyJson()
+                .extractingPath("$[0].questions[0].text").isEqualTo("Porównaj składniki i ilości ze zdjęciem.");
+    }
+
+    /** Zdjęcie obejmuje dwa całe przepisy i początek trzeciego. */
+    @Test
+    void readsSeveralRecipesAndSkipsFragment() throws IOException {
+        given(languageModel.readImages(anyString(), any())).willReturn("Omlet\n2 jajka\nUsmaż\n=====\nZupa\n1 dynia\nUgotuj\n=====\nSos\n1 cebula");
+        given(recipeReader.read("Omlet\n2 jajka\nUsmaż")).willReturn(reading("Omlet", new Item("jajka", "2"), "Usmaż"));
+        given(recipeReader.read("Zupa\n1 dynia\nUgotuj")).willReturn(reading("Zupa", new Item("dynia", "1"), "Ugotuj"));
+        given(recipeReader.read("Sos\n1 cebula")).willReturn(reading("Sos", new Item("cebula", "1"), null));
+
+        MvcTestResult result = extractFromFile("file", photo());
+        assertThat(result).bodyJson().extractingPath("$[*].title").asArray().containsExactly("Omlet", "Zupa");
+        assertThat(result).bodyJson().extractingPath("$[0].questions[*].text").asArray()
+                .contains("Na zdjęciu jest też niepełny przepis „Sos”. Pominąłem go.");
+    }
+
+    @Test
+    void rejectsPhotoWithoutRecipe() throws IOException {
+        given(languageModel.readImages(anyString(), any())).willReturn("[nieczytelne] abc");
+        given(recipeReader.read(anyString())).willReturn(new Reading(null, List.of(), null, List.of(), List.of(), null));
+
+        assertThat(extractFromFile("file", photo())).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    private static Reading reading(String title, Item ingredient, String instructions) {
+        return new Reading(title, List.of(), null, List.of(MealType.LUNCH), List.of(ingredient), instructions);
+    }
+
+    @Test
+    void rejectsUnreadableAndMissingFile() throws IOException {
+        assertThat(extractFromFile("file", "tekst".getBytes(StandardCharsets.UTF_8)))
+                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT).bodyText().contains("File cannot be read");
+        assertThat(extractFromFile("plik", photo())).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void unavailableModelForPhotoIsServiceUnavailable() throws IOException {
+        given(languageModel.readImages(anyString(), any())).willThrow(new NonTransientAiException("down"));
+
+        assertThat(extractFromFile("file", photo())).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    private static byte[] photo() throws IOException {
+        ByteArrayOutputStream file = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(10, 10, BufferedImage.TYPE_INT_RGB), "png", file);
+        return file.toByteArray();
+    }
+
+    private MvcTestResult extractFromFile(String part, byte[] file) {
+        return mvc.post().uri("/api/recipe-drafts/from-file").multipart().file(new MockMultipartFile(part, file)).exchange();
     }
 
     private MvcTestResult extractFromLink(String url) {

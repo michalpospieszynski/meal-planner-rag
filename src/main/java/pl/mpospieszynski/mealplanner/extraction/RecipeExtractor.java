@@ -38,24 +38,66 @@ class RecipeExtractor {
     private final IngredientService ingredientService;
     private final PageFetcher pageFetcher;
     private final RecipePage recipePage;
+    private final RecipeFile recipeFile;
 
     RecipeExtractor(
             RecipeReader recipeReader,
             IngredientService ingredientService,
             PageFetcher pageFetcher,
-            RecipePage recipePage) {
+            RecipePage recipePage,
+            RecipeFile recipeFile) {
         this.recipeReader = recipeReader;
         this.ingredientService = ingredientService;
         this.pageFetcher = pageFetcher;
         this.recipePage = recipePage;
+        this.recipeFile = recipeFile;
     }
 
     RecipeDraft extractFromLink(String link) {
-        RecipePage.Text text = recipePage.read(pageFetcher.fetch(link), MAX_LENGTH);
+        return extract(recipePage.read(pageFetcher.fetch(link), MAX_LENGTH));
+    }
+
+    /** Na jednym zdjęciu bywa kilka przepisów. Z PDF-a z tekstem powstaje zawsze jeden szkic. */
+    List<RecipeDraft> extractFromFile(byte[] file) {
+        RecipeFile.Content content = recipeFile.read(file, MAX_LENGTH);
+        List<RecipeDraft> drafts = content.recipes().stream()
+                .map(text -> content.fromImage() ? extractFromImage(text) : extract(text))
+                .filter(draft -> draft.title() != null || !draft.ingredients().isEmpty())
+                .toList();
+        if (drafts.isEmpty()) {
+            throw new UnreadableFileException("File has no recipe");
+        }
+        return withoutFragments(drafts);
+    }
+
+    private RecipeDraft extractFromImage(RecipeText text) {
+        RecipeDraft draft = extract(text);
+        // Kod nie wykryje, że model pomylił litery lub cyfry na obrazie, np. „łosoś” z „kurczakiem”.
+        draft.questions().addFirst(new Question(Topic.SOURCE, text.value().contains(RecipeFile.UNREADABLE)
+                ? "Część tekstu jest nieczytelna. Porównaj cały przepis ze zdjęciem."
+                : "Porównaj składniki i ilości ze zdjęciem."));
+        return draft;
+    }
+
+    /** Na zdjęciu strony z zeszytu widać często początek lub koniec sąsiedniego przepisu. */
+    private static List<RecipeDraft> withoutFragments(List<RecipeDraft> drafts) {
+        List<RecipeDraft> complete = drafts.stream()
+                .filter(draft -> draft.title() != null && !draft.ingredients().isEmpty() && draft.instructions() != null)
+                .toList();
+        if (complete.isEmpty() || complete.size() == drafts.size()) {
+            return drafts;
+        }
+        drafts.stream().filter(draft -> !complete.contains(draft)).forEach(fragment ->
+                complete.getFirst().questions().add(new Question(Topic.SOURCE, "Na zdjęciu jest też niepełny przepis"
+                        + (fragment.title() == null ? "" : " „" + fragment.title() + "”") + ". Pominąłem go.")));
+        return complete;
+    }
+
+    private RecipeDraft extract(RecipeText text) {
         RecipeDraft draft = extract(text.value());
         if (text.cut() && reachesEnd(draft.instructions(), text.value())) {
             draft.questions().add(new Question(
-                    Topic.INSTRUCTIONS, "Strona jest długa. Sprawdź, czy przygotowanie jest kompletne."));
+                    Topic.INSTRUCTIONS, "Tekst jest długi. Sprawdź, czy przygotowanie jest kompletne."));
         }
         return draft;
     }

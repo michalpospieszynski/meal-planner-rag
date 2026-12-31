@@ -2,6 +2,25 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 7.3, przepis ze zdjęcia i PDF
+
+### Zrobione
+- `POST /api/recipe-drafts/from-file`: zdjęcie JPEG lub PNG albo PDF, do 10 MB; niczego nie zapisuje
+- PDF z tekstem czyta biblioteka PDFBox 3.0.8, a zdjęcia i skany model, który tylko przepisuje z nich tekst
+- pomiar na udawanych zdjęciach: Haiku 65 z 65 składników części testowej, `gemma4:e4b` 61 z 65 (`ewaluacja.md`)
+- próba na 3 zdjęciach zeszytu od autora: po poprawkach Haiku 40-43 z 44 składników, gemma 31 z 44
+- z jednego zdjęcia może powstać kilka szkiców, a niepełny sąsiedni przepis jest pomijany z informacją
+- „jajko” i „jaja” mają teraz wspólny rdzeń, więc kod łączy je także przy szukaniu pominiętych składników
+- na rozmytym zdjęciu Haiku pomylił łososia z kurczakiem, więc szkic z obrazu zawsze prosi o porównanie ze zdjęciem
+
+### Otwarte
+- pomiar na innym piśmie ręcznym; polecenie dla modelu poprawialiśmy na zdjęciach jednego zeszytu
+- iPhone zapisuje zdjęcia jako HEIC, a tego formatu aplikacja nie czyta; w kroku 7.4 trzeba sprawdzić, czy przeglądarka
+  sama zamieni je na JPEG
+
+### Następny krok
+7.4, ekran dodawania przepisu. Najpierw propozycja i zgoda autora.
+
 ## 2026-12-31: kalorie osób w preferencjach
 
 ### Zrobione

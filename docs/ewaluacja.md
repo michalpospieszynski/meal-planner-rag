@@ -310,6 +310,45 @@ Uruchomienie: `python evaluation/recipe-texts/run.py [ADRES] test evaluation/rec
 - dane schema.org w JSON-LD miała tylko 1 z 12 stron, więc zwykle decyduje odczyt tekstu
 - strony mogą się zmienić, więc późniejszy pomiar może dać inny wynik
 
+## Odczyt przepisu ze zdjęcia i skanu (krok 7.3)
+Zbiór: te same 20 tekstów co w kroku 7.1, zamienione na obrazy: wydruk, zdjęcie, ciemne i nieostre zdjęcie, czcionka
+naśladująca pismo ręczne i skan w PDF. Zdjęcia są udawane: przekrzywione, z cieniem i szumem, ale nie z telefonu.
+Uruchomienie: `python evaluation/recipe-texts/make_files.py`, potem
+`python evaluation/recipe-texts/run.py [ADRES] test target/recipe-files/files.json`.
+
+| Część testowa, 10 przepisów | `gemma4:e4b` lokalnie | Claude Haiku 5.5 |
+|---|---|---|
+| Znalezione składniki | 64/65 | 65/65 |
+| Składnik z poprawną ilością i jednostką albo z wykrytym brakiem | 61/65 | 65/65 |
+| Podane wartości odczytane poprawnie | 63/66 | 65/66 |
+| Wykryte braki | 13/19 | 18/19 |
+| Zmyślone wartości | 2 | 0 |
+| Czas odpowiedzi, mediana | 5,2 s | 8,0 s |
+
+- część robocza, składniki poprawne: 51/54 i 52/54, zmyślone wartości: 0 i 0
+- wynik jest prawie taki jak dla samego tekstu, więc te obrazy są łatwe
+- koszt Haiku: średnio 3365 tokenów wejścia i 1211 wyjścia na przepis, czyli około 0,001 USD
+- próba na 4 mocno rozmytych zdjęciach: Haiku przeczytał „łosoś” jako „kurczak” i 100 g ryżu jako 200 g, a gemma 500 ml
+  passaty jako 300 ml. Kod tego nie wykryje, stąd stała prośba o porównanie ze zdjęciem
+- przy jeszcze mocniejszym rozmyciu Haiku oznaczał tekst jako nieczytelny, a gemma w 3 z 4 prób nie znalazła tekstu
+
+### Prawdziwe zdjęcia zeszytu
+Trzy zdjęcia z telefonu od autora, pismo ręczne: dwa z jednym całym przepisem i kawałkiem sąsiedniego, jedno z dwoma
+przepisami. Zdjęć nie ma w repozytorium. Pierwsza próba wykryła dwa błędy, których udawane zdjęcia nie pokazały:
+Haiku przepisywał osobno kolumnę nazw i kolumnę ilości, a dwa przepisy łączyły się w jeden. Zmieniliśmy polecenie, a kod
+dzieli tekst na przepisy i pomija niepełne. Powyższa tabela pochodzi już z wersji po tej zmianie.
+
+| 4 przepisy, 44 składniki, po poprawce | `gemma4:e4b`, 1 raz | Claude Haiku 5.5, 3 razy |
+|---|---|---|
+| Znalezione składniki | 36 | 44, 42, 44 |
+| Składnik z poprawną ilością i jednostką albo z wykrytym brakiem | 31 | 42, 40, 43 |
+| Zmyślone wartości | 4 | 2, 2, 1 |
+
+- wszystkie zmyślone wartości Haiku to ten sam błąd: „3 słoiczki” koncentratu odczytane jako łyżki
+- gemma czytała też „czosnek” jako „grozek” i „jaja” jako „jogurt”, więc do pisma ręcznego się nie nadaje
+- polecenie poprawialiśmy na tych samych zdjęciach, więc na innym piśmie wynik może być gorszy
+- koszt Haiku to około 0,002 USD za zdjęcie, a czas około 16 s, bo każdy przepis to osobne wywołanie
+
 ## Metryki odczytu przepisu z pliku lub linku (propozycja)
 Zbiór: zdjęcia, skany, PDF-y i strony po polsku z ręcznie przygotowanym poprawnym wynikiem.
 

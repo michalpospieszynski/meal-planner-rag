@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -86,6 +87,20 @@ class AnthropicLanguageModelTests {
         assertThat(sentences.path("minItems").asInt()).isEqualTo(1);
         assertThat(sentences.has("maxItems")).isFalse();
         assertThat(sentences.path("items").path("additionalProperties").toString()).isEqualTo("false");
+    }
+
+    @Test
+    void sendsImages() {
+        modelAnswers("end_turn", "Omlet");
+
+        assertThat(model.readImages("Przepisz", List.of(new byte[] {1, 2, 3}, new byte[] {4}))).isEqualTo("Omlet");
+
+        JsonNode request = JSON.readTree(requestBody);
+        assertThat(request.path("system").toString()).contains("Przepisz");
+        assertThat(request.findValues("source")).extracting(JsonNode::toString)
+                .satisfiesExactly(
+                        image -> assertThat(image).contains("base64", "image/jpeg", "AQID"),
+                        image -> assertThat(image).contains("BA=="));
     }
 
     @Test
