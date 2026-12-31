@@ -108,6 +108,7 @@ Gotowe, gdy: testy potwierdzają, że użytkownik nie zobaczy cudzych przepisów
 Gotowe, gdy: jakość odczytu jest zmierzona, a żaden przepis nie trafia do bazy bez zatwierdzenia.
 
 ## Etap 8. Aplikacja na telefon
+- [x] 8.1: instalacja strony na telefonie: manifest i ikony (na życzenie autora wcześniej niż reszta etapu)
 - [ ] PWA: logowanie, prośba o plan, plan z listą zakupów, preferencje
 - [ ] dodawanie przepisu aparatem lub z pliku
 - [ ] na życzenie PDF z listą zakupów do wydruku, z podziałem na sklepy; sposób tworzenia PDF wybierzemy wtedy

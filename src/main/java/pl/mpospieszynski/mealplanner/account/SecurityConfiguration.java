@@ -38,7 +38,8 @@ class SecurityConfiguration {
             ObjectProvider<LocalLoginFilter> localLogin) throws Exception {
         http.authorizeHttpRequests(requests -> requests
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers("/", "/index.html", "/privacy.html", "/chat.css", "/chat.js", "/actuator/health")
+                .requestMatchers("/", "/index.html", "/privacy.html", "/chat.css", "/chat.js",
+                        "/manifest.json", "/icons/*", "/actuator/health")
                 .permitAll()
                 .requestMatchers("/api/account").authenticated()
                 // Słownik składników jest wspólny, a jego błąd może ukryć alergen przed wszystkimi.

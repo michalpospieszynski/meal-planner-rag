@@ -2,6 +2,15 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 8.1, instalacja na telefonie
+
+### Zrobione
+- manifest i ikony, więc przeglądarka może zainstalować stronę jako aplikację z własną ikoną i bez paska adresu
+- bez service workera: aplikacja i tak wymaga internetu, a Chrome nie potrzebuje go do instalacji
+
+### Otwarte
+- instalację i logowanie w zainstalowanej aplikacji trzeba sprawdzić na telefonie, po wdrożeniu
+
 ## 2026-12-31: krok 10.1d, e-mail o nowym koncie
 
 ### Zrobione
