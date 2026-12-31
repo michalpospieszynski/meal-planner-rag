@@ -1,6 +1,7 @@
 package pl.mpospieszynski.mealplanner.planning;
 
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,5 +32,11 @@ class PlanController {
     @PostMapping("/swaps")
     StorePlan swap(@Valid @RequestBody MealSwap swap, @AuthenticationPrincipal OidcUser user) {
         return planService.swap(accountService.getId(user), swap);
+    }
+
+    /** Lista zakupów do wydruku. Pliku też nie zapisuje. */
+    @PostMapping(value = "/shopping-list/pdf", produces = MediaType.APPLICATION_PDF_VALUE)
+    byte[] shoppingListPdf(@Valid @RequestBody ShoppingDocument list) {
+        return ShoppingPdf.write(list);
     }
 }

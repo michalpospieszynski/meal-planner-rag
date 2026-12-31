@@ -451,17 +451,46 @@ function purchase({packageAmount, packageUnit, gramsPerPiece}, packages) {
   return amount(packages, 'PIECE') + (gramsPerPiece ? ` (ok.\u00a0${amount(Math.round(packages * gramsPerPiece / 10) * 10, 'GRAM')})` : '');
 }
 
-function shoppingView(plan, stores) {
+/** Zakupy z podziałem na sklepy, takie same na stronie i w PDF. */
+function shoppingSections(plan, stores) {
+  return [
+    ...stores.map(store => ({
+      name: STORES[store],
+      items: plan.shoppingList.filter(({product}) => product.store === store)
+        .map(({product, packages}) => ({name: product.name, amount: purchase(product, packages)})),
+    })),
+    {
+      name: 'Kup samodzielnie',
+      hint: 'Nie mam tych składników w katalogu Lidla ani Biedronki, więc podaję ilość z przepisu.',
+      items: plan.buyElsewhere.map(item => ({name: item.ingredient, amount: amount(item.amount, item.unit)})),
+    },
+  ].filter(({items}) => items.length > 0);
+}
+
+function pdfButton(title, sections) {
+  const status = alertLine();
+  const button = el('button', {type: 'button', className: 'secondary'}, 'Pobierz PDF');
+  button.addEventListener('click', () => busy(button, 'Tworzę PDF…', status, {}, async () => {
+    const response = await send('POST', '/api/plans/shopping-list/pdf',
+      {title, sections: sections.map(({name, items}) => ({name, items}))});
+    const url = URL.createObjectURL(await response.blob());
+    el('a', {href: url, download: 'lista-zakupow.pdf'}).click();
+    // Przeglądarka czyta plik już po kliknięciu, więc adres nie może zniknąć od razu.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  }));
+  return [button, status];
+}
+
+function shoppingView(request, plan, stores) {
+  const sections = shoppingSections(plan, stores);
   return el('aside', {className: 'card shopping', ariaLabel: 'Zakupy'},
     el('h2', {tabIndex: -1}, 'Lista zakupów'),
     stores.length === 1 ? null : el('p', {className: 'warning'}, 'Jeden sklep nie wystarcza na ten plan.'),
-    plan.shoppingList.length + plan.buyElsewhere.length === 0 ? el('p', {}, 'Nic nie trzeba kupować.')
-      : stores.filter(store => plan.shoppingList.some(({product}) => product.store === store)).map(store => [el('h3', {}, STORES[store]),
-        items(plan.shoppingList.filter(({product}) => product.store === store).map(({product, packages}) =>
-          [product.name, purchase(product, packages)]))]).flat(),
-    plan.buyElsewhere.length === 0 ? null : [el('h3', {}, 'Kup samodzielnie'),
-      el('p', {className: 'muted'}, 'Nie mam tych składników w katalogu Lidla ani Biedronki, więc podaję ilość z przepisu.'),
-      items(plan.buyElsewhere.map(item => [item.ingredient, amount(item.amount, item.unit)]))],
+    sections.length === 0 ? el('p', {}, 'Nic nie trzeba kupować.')
+      : [...sections.map(({name, hint, items: products}) => [el('h3', {}, name),
+        hint ? el('p', {className: 'muted'}, hint) : null,
+        items(products.map(product => [product.name, product.amount]))]).flat(),
+      ...pdfButton(`Zakupy na ${days(request.days)}, osoby: ${request.people}`, sections)],
     stock('Resztki do zużycia', plan.leftovers, 'Otwarte produkty, które szybko się psują.'),
     stock('Zostaje w spiżarni', plan.pantry, 'Produkty trwałe na kolejne plany.'),
     plan.sharedProducts.length === 0 ? null : el('details', {}, el('summary', {}, 'Produkty użyte w kilku daniach'),
@@ -471,7 +500,7 @@ function shoppingView(plan, stores) {
 /** `rejected` to przepisy już wymienione, żeby kolejna wymiana ich nie proponowała. */
 function renderPlan(request, plan, rejected) {
   const stores = [plan.store, plan.secondStore].filter(Boolean);
-  const shopping = shoppingView(plan, stores);
+  const shopping = shoppingView(request, plan, stores);
   const toShopping = el('button', {type: 'button', className: 'secondary to-shopping'}, 'Lista zakupów');
   toShopping.addEventListener('click', () => {
     shopping.scrollIntoView();

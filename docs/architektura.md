@@ -167,6 +167,12 @@ Danie dodane przez użytkownika ma taką samą premię (`own-bonus`), która sum
 zostawia tylko jego przepisy. To warunek w SQL, więc obowiązuje też przy wymianie. Gdy przepisów jest za mało, odpowiedź to 422,
 a wspólne dania nie uzupełniają planu.
 
+### Lista zakupów w PDF
+`POST /api/plans/shopping-list/pdf` dostaje tytuł i sekcje z gotowymi tekstami, takimi jak na stronie, bo planów nie zapisujemy.
+Zwraca dokument A4 z kratką przy każdej pozycji. Rysuje go `ShoppingPdf` biblioteką PDFBox, tą samą, która czyta PDF-y z przepisami,
+i jej czcionką Liberation Sans, bo standardowe czcionki PDF nie mają polskich liter. Znak spoza czcionki, np. emoji, zamienia się
+na znak zapytania. Rozmiar listy jest ograniczony, a pliku nie zapisujemy.
+
 ### Wymiana posiłku
 `POST /api/plans/swaps` dostaje prośbę, główny sklep, wszystkie posiłki i miejsce do zmiany, bo planów nie zapisujemy.
 - przepisy są wyszukiwane od nowa z tymi samymi filtrami, więc nowy spełnia ograniczenia, a zostawione są sprawdzane;
