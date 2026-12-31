@@ -15,9 +15,13 @@ import pl.mpospieszynski.mealplanner.text.PolishWords;
 /**
  * Ilość z przepisu w jednostkach bazy. {@code estimated} oznacza przeliczoną miarę domową, np. łyżkę na mililitry,
  * albo środek zakresu, np. 5 sztuk z "4-6".
- * Miary, której nie da się przeliczyć, np. garści albo puszki bez wagi, nie zgaduje.
+ * Miary, której nie da się przeliczyć, np. garści albo puszki bez wagi, kod nie zgaduje. Szacuje ją model.
  */
 record Quantity(BigDecimal amount, Unit unit, boolean estimated) {
+
+    /** Więcej w przepisie domowym to raczej pomyłka modelu. */
+    private static final BigDecimal MAX_GRAMS = BigDecimal.valueOf(5000);
+    private static final BigDecimal MAX_PIECES = BigDecimal.valueOf(50);
 
     private record Measure(BigDecimal amount, Unit unit) {
 
@@ -58,6 +62,14 @@ record Quantity(BigDecimal amount, Unit unit, boolean estimated) {
         }
         String averaged = Numbers.averageRanges(normalized);
         return Numbers.hasRange(averaged) ? Optional.empty() : readSingle(averaged, name).map(Quantity::fromRange);
+    }
+
+    /** Szacunek modelu dla miary, której nie da się przeliczyć. Pusty, gdy liczba jest niewiarygodna. */
+    static Optional<Quantity> fromModel(BigDecimal amount, Unit unit) {
+        if (amount == null || unit == null || amount.compareTo(unit == Unit.PIECE ? MAX_PIECES : MAX_GRAMS) > 0) {
+            return Optional.empty();
+        }
+        return create(amount, Measure.of(1, unit), true);
     }
 
     /** Połowy sztuki nie da się kupić, więc "2-3" to 3 sztuki. "1/2-1" zostaje ułamkiem. */

@@ -230,14 +230,16 @@ Pominięcie pojedynczego składnika, który nie jest alergenem, nie budzi pytani
 ## Odczyt przepisu z tekstu
 `POST /api/recipe-drafts` zamienia tekst (do 4000 znaków) na szkic: pola przepisu i pytania. Niczego nie zapisuje.
 1. Model przepisuje fragmenty tekstu: tytuł, czas, porcje, składniki z ilościami i przygotowanie. Niczego nie przelicza.
-   Sam proponuje posiłki, do których danie pasuje, oraz szacuje czas i porcje.
+   Sam proponuje posiłki, do których danie pasuje, oraz szacuje czas, porcje i ilości.
 2. Kod sprawdza, czy czas i porcje są w tekście, a ilość stoi przy nazwie składnika (`SourceText`). Czego nie znajdzie,
    tego nie przyjmuje. Brakujący czas i porcje zastępuje szacunkiem modelu, a w szkicu wymienia je w `estimated`.
    Szacunek poza zakresem (do 24 godzin, do 20 porcji) odrzuca i wtedy pyta.
 3. Kod zamienia słowa na liczby i jednostki (`Numbers`, `Quantity`). Łyżkę liczy jako 15 ml, łyżeczkę 5 ml, szklankę
    250 ml, szczyptę 1 g, a ząbek czosnku 4 g. Z zakresu bierze środek, a sztuki zaokrągla w górę
    od połowy: „4-6” to 5 sztuk. Zakresu szerszego niż trzykrotność nie przyjmuje. Taka ilość ma oznaczenie `estimated`, żeby użytkownik mógł ją sprawdzić.
-4. Kod pyta o braki, o miary bez wagi („garść”, „puszka”) i o znane z bazy składniki, które są
+4. Gdy kod nie umie przeliczyć miary („słoik”, „do smaku”) albo ilości brakuje, bierze szacunek modelu i oznacza go
+   `estimatedByModel`. Powyżej 5 kg lub 50 sztuk kod go odrzuca i pyta.
+5. Kod pyta o pozostałe braki i o znane z bazy składniki, które są
    w tekście, a model je pominął. Pyta też, gdy przygotowanie różni się od tekstu.
 
 Nazwę składnika kod zamienia na nazwę ze słownika, gdy ma te same rdzenie słów („piersi z kurczaka” to „pierś z kurczaka”).

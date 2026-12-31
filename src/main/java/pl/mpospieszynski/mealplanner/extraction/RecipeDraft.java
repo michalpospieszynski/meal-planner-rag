@@ -20,8 +20,11 @@ record RecipeDraft(
         Set<Topic> estimated,
         List<Question> questions) {
 
-    /** {@code text} to ilość słowami z przepisu, a {@code estimated} oznacza przeliczoną miarę domową lub środek zakresu. */
-    record Ingredient(String name, BigDecimal amount, Unit unit, String text, boolean estimated) {
+    /**
+     * {@code text} to ilość słowami z przepisu, a {@code estimated} oznacza przeliczoną miarę domową lub środek zakresu,
+     * a {@code estimatedByModel} szacunek modelu, np. dla „1 słoik” albo „do smaku”.
+     */
+    record Ingredient(String name, BigDecimal amount, Unit unit, String text, boolean estimated, boolean estimatedByModel) {
     }
 
     record Question(Topic topic, String text) {
