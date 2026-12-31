@@ -114,7 +114,6 @@ flowchart LR
   (NULL = niepotrzebna), osiem witamin i składników mineralnych (NULL = źródło nie podaje), źródło; pochodzi z `data/nutrition.json`, import zastępuje całą tabelę
 - osobna tabela przeliczników (szklanka, łyżka) dopiero, gdy będzie potrzebna, np. przy odczycie zdjęć (etap 7)
 - `pantry_item` - użytkownik, składnik, ilość pozostała w spiżarni
-- `app_user` - id, identyfikator od dostawcy tożsamości
 - `user_preference` - użytkownik, alergeny, wykluczenia, domyślna liczba osób
 - `recipe` dostaje właściciela; brak właściciela oznacza przepis wspólny
 

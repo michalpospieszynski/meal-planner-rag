@@ -310,8 +310,8 @@ odczytał człowiek, więc wyniki zakładają bezbłędny odczyt. Filtr zmniejsz
 | Wariant | Recall@20 | nDCG@10 | MRR@10 | p95 | Koszt / zapytanie |
 |---|---|---|---|---|---|
 | A. tylko pełnotekstowe | 0,722 | 0,705 | 0,722 | 4 ms | 0 |
-| B. tylko wektorowe (`bge-m3`) | 0,838 | 0,772 | 0,806 | 32 ms | 0 |
-| C. hybrydowe + RRF | 0,847 | 0,822 | 0,852 | 30 ms | 0 |
+| B. tylko wektorowe (`bge-m3`) | 0,838 | 0,772 | 0,806 | 26 ms | 0 |
+| C. hybrydowe + RRF | 0,847 | 0,822 | 0,852 | 37 ms | 0 |
 | D. C + reranker `d1:3b` | 0,847 | 0,868 | 0,944 | 1415 ms (karta graficzna) | 0 |
 | E. C + reranker `polish-reranker-roberta-v3` | 0,847 | 0,824 | 0,906 | 4472 ms (procesor) | 0 |
 
