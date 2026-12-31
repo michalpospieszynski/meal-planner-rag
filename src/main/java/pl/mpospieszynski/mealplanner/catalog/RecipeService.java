@@ -1,5 +1,7 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
+import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -18,12 +20,19 @@ public class RecipeService {
     /** Co najmniej tyle wyników trafia do RRF i rerankera, żeby krótki wynik nie zależał od ucięcia list. */
     private static final int CANDIDATES = 20;
 
+    /** Zwykle wystarcza ułamek sekundy, ale po dłuższej przerwie Ollama najpierw wczytuje model. */
+    private static final Duration EMBEDDING_LIMIT = Duration.ofSeconds(10);
+
+    /** W pomiarach najwolniejszy reranker potrzebował do 4,5 s. */
+    private static final Duration RERANKER_LIMIT = Duration.ofSeconds(15);
+
     private final RecipeRepository recipeRepository;
     private final IngredientService ingredientService;
     private final UsageLimiter usageLimiter;
     private final EmbeddingModel embeddingModel;
     private final Optional<RecipeReranker> reranker;
     private final SearchMode searchMode;
+    private final boolean fallback;
     private final String embeddingModelName;
     private final boolean includeIngredients;
     private final String queryPrefix;
@@ -35,6 +44,7 @@ public class RecipeService {
             EmbeddingModel embeddingModel,
             Optional<RecipeReranker> reranker,
             @Value("${mealplanner.search.mode}") SearchMode searchMode,
+            @Value("${mealplanner.search.fallback}") boolean fallback,
             @Value("${spring.ai.ollama.embedding.model}") String embeddingModelName,
             @Value("${mealplanner.embedding.include-ingredients}") boolean includeIngredients,
             @Value("${mealplanner.embedding.query-prefix}") String queryPrefix) {
@@ -44,6 +54,7 @@ public class RecipeService {
         this.embeddingModel = embeddingModel;
         this.reranker = reranker;
         this.searchMode = searchMode;
+        this.fallback = fallback;
         this.embeddingModelName = embeddingModelName;
         this.includeIngredients = includeIngredients;
         this.queryPrefix = queryPrefix;
@@ -106,35 +117,70 @@ public class RecipeService {
      * i mają ostrzeżenie, więc trafiają do wyniku dopiero, gdy pewnych jest mniej niż {@code limit}.
      */
     public List<RecipeMatch> search(Long userId, String query, RecipeFilter filter, int limit) {
-        Long[] withoutIngredients = filter.withoutIngredients().stream()
-                .map(name -> ingredientService.getByNameOrAlias(name).id())
-                .toArray(Long[]::new);
-        if (reranker.isEmpty()) {
-            return find(userId, query, filter, withoutIngredients, limit);
+        return search(userId, query, List.of(filter), limit).getFirst();
+    }
+
+    /**
+     * Osobny wynik dla każdego filtra, np. dla każdego posiłku. O embedding zapytania pyta tylko raz.
+     * Gdy model embeddingów nie działa, szuka po słowach, a gdy zawiedzie reranker, zostawia kolejność z wyszukiwania.
+     */
+    public List<List<RecipeMatch>> search(Long userId, String query, List<RecipeFilter> filters, int limit) {
+        float[] embedding = searchMode == SearchMode.FULL_TEXT ? null : embedQuery(query);
+        boolean rerank = reranker.isPresent();
+        List<List<RecipeMatch>> results = new ArrayList<>();
+        for (RecipeFilter filter : filters) {
+            Long[] withoutIngredients = filter.withoutIngredients().stream()
+                    .map(name -> ingredientService.getByNameOrAlias(name).id())
+                    .toArray(Long[]::new);
+            List<RecipeMatch> found = find(
+                    userId, query, embedding, filter, withoutIngredients, rerank ? Math.max(limit, CANDIDATES) : limit);
+            if (rerank) {
+                Optional<List<RecipeMatch>> reranked = rerank(query, found);
+                // Po awarii nie czeka na reranker przy kolejnych posiłkach.
+                rerank = reranked.isPresent();
+                found = reranked.orElse(found).stream().limit(limit).toList();
+            }
+            results.add(found);
         }
-        List<RecipeMatch> candidates = find(userId, query, filter, withoutIngredients, Math.max(limit, CANDIDATES));
-        return reranker.get().rerank(query, candidates).stream().limit(limit).toList();
+        return results;
+    }
+
+    /** Zwraca {@code null}, gdy model nie działa. */
+    private float[] embedQuery(String query) {
+        if (!fallback) {
+            return embeddingModel.embed(queryPrefix + query);
+        }
+        return ModelCall.within(EMBEDDING_LIMIT, "embedding", () -> embeddingModel.embed(queryPrefix + query)).orElse(null);
+    }
+
+    private Optional<List<RecipeMatch>> rerank(String query, List<RecipeMatch> candidates) {
+        RecipeReranker active = reranker.orElseThrow();
+        return fallback
+                ? ModelCall.within(RERANKER_LIMIT, "reranker", () -> active.rerank(query, candidates))
+                : Optional.of(active.rerank(query, candidates));
     }
 
     private List<RecipeMatch> find(
-            Long userId, String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
-        return switch (searchMode) {
-            case VECTOR -> findNearest(userId, query, filter, withoutIngredients, limit);
-            case FULL_TEXT -> findByWords(userId, query, filter, withoutIngredients, limit);
-            case HYBRID -> {
-                int candidates = Math.max(limit, CANDIDATES);
-                yield RankFusion.fuse(
-                        List.of(findNearest(userId, query, filter, withoutIngredients, candidates),
-                                findByWords(userId, query, filter, withoutIngredients, candidates)),
-                        limit);
-            }
-        };
+            Long userId, String query, float[] embedding, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+        if (searchMode == SearchMode.FULL_TEXT) {
+            return findByWords(userId, query, filter, withoutIngredients, limit);
+        }
+        if (embedding == null) {
+            return recipeRepository.findAllByWords(userId, FullTextQuery.of(query), filter, withoutIngredients, limit);
+        }
+        if (searchMode == SearchMode.VECTOR) {
+            return findNearest(userId, embedding, filter, withoutIngredients, limit);
+        }
+        int candidates = Math.max(limit, CANDIDATES);
+        return RankFusion.fuse(
+                List.of(findNearest(userId, embedding, filter, withoutIngredients, candidates),
+                        findByWords(userId, query, filter, withoutIngredients, candidates)),
+                limit);
     }
 
     private List<RecipeMatch> findNearest(
-            Long userId, String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
-        return recipeRepository.findNearest(
-                userId, embeddingModel.embed(queryPrefix + query), embeddingModelName, filter, withoutIngredients, limit);
+            Long userId, float[] embedding, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+        return recipeRepository.findNearest(userId, embedding, embeddingModelName, filter, withoutIngredients, limit);
     }
 
     private List<RecipeMatch> findByWords(

@@ -11,6 +11,9 @@ spring:
       connection-init-sql: set search_path to evaluation, public
 
 mealplanner:
+  search:
+    # Awaria modelu ma przerwać pomiar, a nie po cichu zmienić to, co mierzymy.
+    fallback: false
   evaluation:
     recipes-file: data/recipes.json
     ingredients-file: data/ingredients.json

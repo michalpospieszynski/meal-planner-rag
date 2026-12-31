@@ -264,6 +264,22 @@ class RecipeRepository {
                 Map.of("query", query), userId, filter, withoutIngredients, limit);
     }
 
+    /**
+     * Najpierw przepisy ze słowami z zapytania, a za nimi pozostałe, które spełniają filtr. Bez nich prośba,
+     * której słów nie ma w żadnym przepisie, nie dałaby planu.
+     */
+    List<RecipeMatch> findAllByWords(
+            Long userId, String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+        return search("""
+                        select r.id, r.title, r.instructions, r.total_time_minutes, r.servings, r.meal_types,
+                               ts_rank(r.search_vector, q.words) as score
+                        from recipe r
+                        cross join to_tsquery('polish', :query) as q(words)
+                        where
+                        """,
+                Map.of("query", query), userId, filter, withoutIngredients, limit);
+    }
+
     private List<RecipeMatch> search(
             String select, Map<String, ?> params,
             Long userId, RecipeFilter filter, Long[] withoutIngredients, int limit) {

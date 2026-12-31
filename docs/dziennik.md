@@ -2,6 +2,18 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 9.2, plan mimo awarii
+
+### Zrobione
+- bez Ollamy szukamy po słowach, bez rerankera zostaje kolejność z wyszukiwania; pomiar w `ewaluacja.md`
+- kryterium etapu 9 spełnione dla rerankera, potwierdza je `RecipeSearchFallbackTests`
+
+### Otwarte
+- propozycja: przycisk „Wypełnij ręcznie”, żeby dało się zacząć plan bez modelu językowego albo po wykorzystaniu limitu
+
+### Następny krok
+9.3, testy na prompt injection.
+
 ## 2026-12-31: krok 9.1, dzienne limity
 
 ### Ustalone z autorem
