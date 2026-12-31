@@ -49,6 +49,8 @@ class SecurityConfiguration {
         // Strona sama pokazuje przycisk logowania, więc API odpowiada kodem 401, a nie przekierowaniem.
         http.exceptionHandling(errors ->
                 errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
+        // Po zalogowaniu zawsze otwieramy stronę główną. Zapamiętany adres tworzyłby sesję przy każdym wejściu bez logowania.
+        http.requestCache(cache -> cache.disable());
         http.csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(csrfTokenHandler()));

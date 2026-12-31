@@ -55,3 +55,8 @@ jobs:
           echo "$login"
           [[ "$login" == *"redirect_uri=https://localhost/login/oauth2/code/auth0"* ]]
           test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/api/recipes/1)" = 401
+          # Żądanie wysłane w czasie ponownego uruchamiania aplikacji ma na nią zaczekać.
+          $compose stop app
+          (sleep 3; $compose start app) &
+          curl -fsSk --max-time 60 https://localhost/actuator/health
+          wait

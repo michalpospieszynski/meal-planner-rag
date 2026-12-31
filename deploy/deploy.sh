@@ -19,5 +19,7 @@ compose exec -T ollama ollama pull bge-m3 < /dev/null
 # Bezpieczne do powtarzania: aktualizuje wspólne przepisy i produkty, a przepisów użytkowników nie rusza.
 compose run --rm -T app --spring.profiles.active=import < /dev/null
 compose up -d --wait --remove-orphans
+# Zmiana samego pliku nie uruchamia proxy ponownie, więc wczytuje go tu bez przerwy w działaniu.
+compose exec -T proxy caddy reload --config /etc/caddy/Caddyfile < /dev/null
 docker image prune -f --filter label=app=meal-planner
 compose ps

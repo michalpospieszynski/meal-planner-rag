@@ -1,0 +1,7 @@
+# Proxy sam pobiera i odnawia certyfikat HTTPS dla tej domeny.
+{$DOMAIN} {
+	reverse_proxy app:8080 {
+		# Podczas wdrożenia aplikacja uruchamia się ponownie. Żądanie czeka na nią do minuty, zamiast od razu dostać błąd.
+		lb_try_duration 60s
+	}
+}

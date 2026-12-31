@@ -29,6 +29,7 @@ zatwierdzeniu.
 - plus: nie przechowujemy haseł, a zmiana dostawcy to głównie inna konfiguracja (istniejące konta trzeba by wtedy powiązać)
 - minus: zależność od zewnętrznej usługi; bez niej nikt nowy się nie zaloguje
 - minus: ta sama osoba przez Google i przez hasło to dwa konta, każde do zatwierdzenia
-- minus: sesje są w pamięci, więc restart aplikacji wylogowuje wszystkich
+- sesje były w pamięci, więc restart wylogowywał wszystkich; od kroku 8.3 są w bazie (Spring Session JDBC) i wygasają
+  po 30 minutach bez użycia; są w nich dane z logowania, w tym adres e-mail
 - przed publicznym uruchomieniem potrzebne są własne klucze Google i własny serwer SMTP w Auth0;
   wbudowane służą tylko do prób
