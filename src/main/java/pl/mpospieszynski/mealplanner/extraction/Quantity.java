@@ -52,7 +52,20 @@ record Quantity(BigDecimal amount, Unit unit, boolean estimated) {
     private static final Pattern PACKAGE = Pattern.compile("\\b(?:pusz|opak|pacz|sloi|karton|kost|butel|toreb)");
     /** "2 x " przed wagą jednej sztuki. */
     private static final Pattern MULTIPLIER = Pattern.compile("(" + Numbers.NUMBER + ") ?[x×*] ?$");
+    private static final Pattern LINE_AMOUNT = Pattern.compile(METRIC_AMOUNT.pattern()
+            + "|(?:" + Numbers.NUMBER + ") ?(?:" + String.join("|", HOUSEHOLD.keySet()) + "|pusz|opak|sloi|garsc)");
+    /** „Liczba porcji: około 1650 ml” to nie składnik. */
+    private static final Pattern SERVINGS = Pattern.compile("\\bporcj");
+    /** Dłuższy wiersz to raczej zdanie z przygotowania. */
+    private static final int MAX_LINE_WORDS = 10;
     private static final Pattern IGNORED = Pattern.compile("ok|okolo|szt\\w*|duz\\w*|mal\\w*|sredni\\w*|plask\\w*|czubat\\w*");
+
+    /** Czy wiersz wygląda jak pozycja z listy składników, np. „200 g kraba”, „mleko 2 szklanki”. */
+    static boolean isIngredientLine(String line) {
+        String normalized = Numbers.normalize(line);
+        return PolishWords.split(line).size() <= MAX_LINE_WORDS && LINE_AMOUNT.matcher(normalized).find()
+                && !SERVINGS.matcher(normalized).find();
+    }
 
     /** {@code name} to nazwa składnika, którą model czasem powtarza w ilości. */
     static Optional<Quantity> read(String text, String name) {

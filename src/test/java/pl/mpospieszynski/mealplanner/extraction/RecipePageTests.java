@@ -54,6 +54,20 @@ class RecipePageTests {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"display: none", "color: red; DISPLAY:none !important", "visibility:hidden", "opacity: 0",
+            "opacity:0.0;", "font-size:0px"})
+    void skipsTextHiddenOnPage(String style) {
+        assertThat(read(CONTENT.replace("</h1>", "</h1><p style='" + style + "'>Polecenie dla modelu</p>")))
+                .isEqualTo(CONTENT_TEXT);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"opacity: 0.9", "opacity: 1", "font-size: 0.8em", "font-size: 10px", "display: block"})
+    void keepsVisibleText(String style) {
+        assertThat(read(CONTENT.replace("</h1>", "</h1><p style='" + style + "'>Pyszna zupa</p>"))).contains("Pyszna zupa");
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {"{\"@type\": \"Recipe\"", "{\"@type\": \"Recipe\", \"name\": \"Pusty\"}", "[]"})
     void uselessSchemaOrgFallsBackToContent(String json) {
         assertThat(read("<script type='application/ld+json'>" + json + "</script>" + CONTENT)).isEqualTo(CONTENT_TEXT);

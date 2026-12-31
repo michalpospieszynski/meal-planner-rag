@@ -152,7 +152,8 @@ class RecipeExtractor {
         List<Ingredient> ingredients = readIngredients(reading.ingredients(), source, questions).stream()
                 .map(ingredient -> withKnownName(ingredient, knownNames))
                 .toList();
-        askAboutMissed(ingredients, text, knownNames, questions);
+        Set<String> missed = askAboutMissed(ingredients, text, knownNames, questions);
+        askAboutMissedLines(reading.ingredients(), missed, text, questions);
         String instructions = blankToNull(reading.instructions());
         if (instructions == null) {
             questions.add(new Question(Topic.INSTRUCTIONS, "Jak przygotować to danie?"));
@@ -228,7 +229,7 @@ class RecipeExtractor {
     }
 
     /** Pominięty składnik mógłby ukryć alergen, więc kod sam szuka w tekście składników znanych z bazy. */
-    private static void askAboutMissed(
+    private static Set<String> askAboutMissed(
             List<Ingredient> ingredients, String text, Map<String, String> knownNames, List<Question> questions) {
         List<String> textStems = PolishWords.stems(text);
         List<Set<String>> found = ingredients.stream()
@@ -246,6 +247,26 @@ class RecipeExtractor {
         });
         missed.forEach(name -> questions.add(new Question(
                 Topic.INGREDIENTS, "Czy potrzebny jest składnik „" + name + "”? Jest o nim mowa w tekście.")));
+        return missed;
+    }
+
+    /**
+     * Składnika spoza bazy {@link #askAboutMissed} nie zna. Szukamy więc wierszy z ilością, z których nic nie trafiło
+     * na listę, np. gdy tekst kazał modelowi zapisać „krab” jako „kurczak”.
+     */
+    private static void askAboutMissedLines(
+            List<Item> items, Set<String> missed, String text, List<Question> questions) {
+        List<String> names = items.stream().filter(Objects::nonNull).map(Item::name).filter(Objects::nonNull).toList();
+        text.lines().map(String::strip).filter(Quantity::isIngredientLine).distinct()
+                .filter(line -> {
+                    SourceText source = new SourceText(line);
+                    return names.stream().noneMatch(source::mentions)
+                            // O składnik z bazy już pytamy.
+                            && missed.stream().noneMatch(source::mentions);
+                })
+                .toList()
+                .forEach(line -> questions.add(new Question(
+                        Topic.INGREDIENTS, "Czy potrzebny jest składnik z wiersza „" + line + "”? Nie ma go na liście.")));
     }
 
     /** "Liczba porcji: 3" model zapisuje jako "3 porcje". */

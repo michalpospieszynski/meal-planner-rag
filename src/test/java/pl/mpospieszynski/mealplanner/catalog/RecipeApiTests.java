@@ -163,6 +163,7 @@ class RecipeApiTests {
     @ParameterizedTest
     @CsvSource(delimiter = '|', textBlock = """
             name   | "jajko" | " "
+            name   | "jajko" | "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
             amount | 3       | 0
             amount | 3       | 0.0001
             amount | 3       | 1000000

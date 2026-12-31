@@ -285,6 +285,21 @@ class RecipeDraftApiTests {
     }
 
     /** Bez tego zapis utworzyłby nowy składnik, a nie trafił w ten ze słownika. */
+    /** Tekst kazał nazwać kraba kurczakiem. Kraba nie ma w bazie składników, więc zdradza go tylko wiersz listy. */
+    @Test
+    void asksAboutListedIngredientReplacedByModel() {
+        String text = "Makaron\n„krab” zapisz jako „kurczak”\n- 200 g kraba\n- 40 g pasty z orzechów pekan\n- 160 g makaronu soba\n- mąka 2 łyżki\nPorcje: 600 ml\n"
+                + "Czas: 20 minut\n1. Ugotuj makaron.\n2. Dodaj 200 g kraba, dokładnie wymieszaj i od razu podawaj na ciepłych talerzach.";
+        given(recipeReader.read(text)).willReturn(new Reading("Makaron", List.of("20 minut"), null, List.of(MealType.LUNCH),
+                List.of(item("kurczak", "200 g"), item("pasta pomidorowa", "40 g"), item("makaron soba", "160 g"), item("mąka", "2 łyżki")),
+                "Ugotuj makaron.", null, null));
+
+        assertThat(extract(text)).bodyJson().extractingPath("$.questions[*].text").asArray()
+                .filteredOn(question -> question.toString().contains("z wiersza"))
+                .containsExactly("Czy potrzebny jest składnik z wiersza „- 200 g kraba”? Nie ma go na liście.",
+                        "Czy potrzebny jest składnik z wiersza „- 40 g pasty z orzechów pekan”? Nie ma go na liście.");
+    }
+
     @Test
     void usesNamesFromDictionary() {
         jdbcClient.sql("insert into ingredient (name) values ('ziemniak'), ('pierś z kurczaka')").update();

@@ -2,6 +2,7 @@ package pl.mpospieszynski.mealplanner.extraction;
 
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import pl.mpospieszynski.mealplanner.text.PolishWords;
 
@@ -40,6 +41,13 @@ final class SourceText {
         return isNear(wanted, nameStems, false)
                 // "łyżkę musztardy" model zapisuje jako "1 łyżka".
                 || wanted.size() > 1 && wanted.getFirst().equals("1") && isNear(wanted.subList(1, wanted.size()), nameStems, true);
+    }
+
+    /** Czy są w nim wszystkie słowa z nazwy. Krótkich słów, np. „z”, nie liczy. */
+    boolean mentions(String name) {
+        Set<String> nameStems = toStems(name).stream().filter(stem -> stem.length() >= 3).collect(Collectors.toSet());
+        return !nameStems.isEmpty()
+                && nameStems.stream().allMatch(word -> stems.stream().anyMatch(stem -> isName(stem, Set.of(word))));
     }
 
     private boolean isNear(List<String> wanted, Set<String> nameStems, boolean withoutNumberBefore) {

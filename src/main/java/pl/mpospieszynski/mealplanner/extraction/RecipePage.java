@@ -29,7 +29,9 @@ import tools.jackson.databind.json.JsonMapper;
 class RecipePage {
 
     private static final String NOT_CONTENT = "script, style, noscript, template, svg, iframe, nav, header:not(:has(h1)),"
-            + " footer, aside, form, button, [hidden], [id*=comment], [class*=comment]";
+            + " footer, aside, form, button, [hidden], [id*=comment], [class*=comment],"
+            // Tego nie widać na stronie, więc mogłoby być poleceniem dla modelu. Ukrycia przez klasę CSS stąd nie widać.
+            + " [style~=(?i)(display\\s*:\\s*none|visibility\\s*:\\s*hidden|(opacity|font-size)\\s*:\\s*0*\\.?0+(px|r?em|%)?\\s*(!|;|$))]";
 
     private final JsonMapper jsonMapper;
 
