@@ -182,6 +182,17 @@ class IngredientApiTests {
     }
 
     @Test
+    void foodGroupsAreReplaced() {
+        long id = insert("feta", "{MILK}");
+
+        assertThat(mvc.put().uri("/api/ingredients/{id}/food-groups", id)
+                        .contentType(MediaType.APPLICATION_JSON).content("[\"DAIRY\", \"CHEESE\"]"))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("{\"allergens\": [\"MILK\"], \"foodGroups\": [\"DAIRY\", \"CHEESE\"]}");
+    }
+
+    @Test
     void mergeKeepsPossibleAllergensOfBothIngredients() {
         long target = insert("chleb", "{GLUTEN}");
         insert("pieczywo", "{GLUTEN}");

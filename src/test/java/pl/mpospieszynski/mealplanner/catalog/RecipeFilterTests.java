@@ -106,14 +106,53 @@ class RecipeFilterTests {
         save("Kanapka", "ryż", "chleb");
         save("Ryżowy", "ryż");
 
-        assertThat(titles(new RecipeFilter(null, Set.of(" Pieczywo "), null, null))).containsExactly("Ryżowy");
+        assertThat(titles(new RecipeFilter(null, Set.of(" Pieczywo "), null, null, null, null))).containsExactly("Ryżowy");
     }
 
     @Test
     void refusesUnknownExcludedIngredient() {
         assertThatExceptionOfType(ResponseStatusException.class)
-                .isThrownBy(() -> search(new RecipeFilter(null, Set.of("chlep"), null, null)))
+                .isThrownBy(() -> search(new RecipeFilter(null, Set.of("chlep"), null, null, null, null)))
                 .withMessageContaining("chlep");
+    }
+
+    @Test
+    void rejectsExcludedAndUnknownGroups() {
+        saveOnePerGroup();
+
+        assertThat(titles(new RecipeFilter(null, null, null, null, Set.of(FoodGroup.CHEESE), null)))
+                .containsExactly("Mięsny", "Miodowy", "Mleczny", "Ryżowy");
+        assertThat(titles(new RecipeFilter(null, null, null, null, Set.of(FoodGroup.DAIRY), null)))
+                .containsExactly("Mięsny", "Miodowy", "Ryżowy");
+    }
+
+    @Test
+    void dietExcludesItsGroupsTogetherWithTheGivenOnes() {
+        saveOnePerGroup();
+
+        assertThat(titles(new RecipeFilter(null, null, null, null, null, Diet.VEGETARIAN)))
+                .containsExactly("Miodowy", "Mleczny", "Serowy", "Ryżowy");
+        assertThat(titles(new RecipeFilter(null, null, null, null, Set.of(FoodGroup.HONEY), Diet.VEGETARIAN)))
+                .containsExactly("Mleczny", "Serowy", "Ryżowy");
+        assertThat(titles(new RecipeFilter(null, null, null, null, null, Diet.VEGAN))).containsExactly("Ryżowy");
+    }
+
+    /** "Nowy" ma składnik o nieznanych grupach. */
+    private void saveOnePerGroup() {
+        jdbcClient.sql("""
+                insert into ingredient (name, food_groups) values
+                    ('schab', '{MEAT}'), ('miód', '{HONEY}'), ('feta', '{DAIRY,CHEESE}')
+                """).update();
+        jdbcClient.sql("""
+                update ingredient set food_groups = case name when 'mleko' then '{DAIRY}'::text[] else '{}' end
+                where name in ('mleko', 'ryż')
+                """).update();
+        save("Mięsny", "ryż", "schab");
+        save("Miodowy", "miód");
+        save("Mleczny", "mleko");
+        save("Serowy", "feta");
+        save("Nowy", "nowość");
+        save("Ryżowy", "ryż");
     }
 
     @Test
@@ -122,14 +161,14 @@ class RecipeFilterTests {
         save("Długi obiad", 16, MealType.LUNCH);
         save("Szybka kolacja", 15, MealType.DINNER);
 
-        assertThat(titles(new RecipeFilter(null, null, 15, null))).containsExactly("Szybki obiad", "Szybka kolacja");
-        assertThat(titles(new RecipeFilter(null, null, null, MealType.LUNCH)))
+        assertThat(titles(new RecipeFilter(null, null, 15, null, null, null))).containsExactly("Szybki obiad", "Szybka kolacja");
+        assertThat(titles(new RecipeFilter(null, null, null, MealType.LUNCH, null, null)))
                 .containsExactly("Szybki obiad", "Długi obiad");
-        assertThat(titles(new RecipeFilter(null, null, 15, MealType.LUNCH))).containsExactly("Szybki obiad");
+        assertThat(titles(new RecipeFilter(null, null, 15, MealType.LUNCH, null, null))).containsExactly("Szybki obiad");
     }
 
     private static RecipeFilter without(Allergen... allergens) {
-        return new RecipeFilter(Set.of(allergens), null, null, null);
+        return new RecipeFilter(Set.of(allergens), null, null, null, null, null);
     }
 
     private List<RecipeMatch> search(RecipeFilter filter) {

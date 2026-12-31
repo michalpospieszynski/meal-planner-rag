@@ -17,8 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 class RecipeRepository {
 
     /**
-     * Twarde warunki, wspólne dla obu wyszukiwań. Alergen nieznany traktujemy jak obecny,
-     * więc składnik z NULL odrzuca przepis, gdy wykluczono jakikolwiek alergen.
+     * Twarde warunki, wspólne dla obu wyszukiwań. Alergeny i grupy nieznane traktujemy jak obecne,
+     * więc składnik z NULL odrzuca przepis, gdy wykluczono jakikolwiek alergen lub jakąkolwiek grupę.
      */
     private static final String FILTER = """
             r.total_time_minutes <= :maxTimeMinutes
@@ -29,7 +29,9 @@ class RecipeRepository {
                 where ri.recipe_id = r.id
                   and (i.id = any (:withoutIngredients)
                        or cardinality(:withoutAllergens) > 0
-                           and (i.allergens is null or i.allergens && cast(:withoutAllergens as text[]))))
+                           and (i.allergens is null or i.allergens && cast(:withoutAllergens as text[]))
+                       or cardinality(:withoutGroups) > 0
+                           and (i.food_groups is null or i.food_groups && cast(:withoutGroups as text[]))))
             """;
 
     /** Przepisy bez wątpliwości są pierwsze. Pozostałe tylko uzupełniają wynik i dostają ostrzeżenie. */
@@ -245,6 +247,7 @@ class RecipeRepository {
                 .param("mealTypes", EnumArrays.toNames(filter.mealType() == null ? Set.of() : Set.of(filter.mealType())))
                 .param("withoutIngredients", withoutIngredients)
                 .param("withoutAllergens", EnumArrays.toNames(filter.withoutAllergens()))
+                .param("withoutGroups", EnumArrays.toNames(filter.allExcludedGroups()))
                 .param("limit", limit)
                 .query((row, rowNumber) -> new Row(toRecipe(row, rowNumber), row.getDouble("score")))
                 .list();
