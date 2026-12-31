@@ -47,8 +47,21 @@ class QuantityTests {
     }
 
     @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            4-6              | 5    | PIECE
+            2 lub 3          | 3    | PIECE
+            1/2 - 1          | 0.75 | PIECE
+            1-2 łyżki        | 22.5 | MILLILITRE
+            200–300 g        | 250  | GRAM
+            od 1 do 1,5 kg   | 1250 | GRAM
+            """)
+    void takesMiddleOfRange(String text, BigDecimal amount, Unit unit) {
+        assertThat(Quantity.read(text, "cebula")).contains(new Quantity(amount, unit, true));
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {
-        "garść", "1 pęczek", "puszka", "do smaku", "1-2 łyżki", "2 lub 3", "2 puszki (400 g)", "3 opakowania (2 x 15 g)", "0 g", "1/0 kg", "9999999 kg"})
+        "garść", "1 pęczek", "puszka", "do smaku", "1-10 łyżek", "3-2", "1 albo 200 g", "2 puszki (400 g)", "3 opakowania (2 x 15 g)", "0 g", "1/0 kg", "9999999 kg"})
     void doesNotGuess(String text) {
         assertThat(Quantity.read(text, "miód")).isEmpty();
     }

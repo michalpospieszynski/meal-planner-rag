@@ -11,6 +11,7 @@ interface RecipeReader {
     /**
      * Czasy, porcje i ilości to słowa przepisane z tekstu, a na liczby zamienia je kod.
      * Pole {@code null} albo pusta lista oznacza, że w tekście tego nie ma.
+     * {@code estimatedMinutes} i {@code estimatedServings} to jedyne szacunki modelu, używane tylko w razie braku.
      */
     record Reading(
             String title,
@@ -18,7 +19,9 @@ interface RecipeReader {
             String servings,
             List<MealType> mealTypes,
             List<Item> ingredients,
-            String instructions) {
+            String instructions,
+            Integer estimatedMinutes,
+            Integer estimatedServings) {
 
         public Reading {
             times = times == null ? List.of() : times;

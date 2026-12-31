@@ -369,6 +369,23 @@ Uruchomienie: `python evaluation/recipe-texts/run.py [ADRES] [dev|test]`.
 - to łatwiejsze teksty niż prawdziwe strony i skany, a poprawne odpowiedzi też przygotował Claude
 - po kroku 7.4, w którym szkic używa nazw składników ze słownika, Haiku ma ten sam wynik: 65/65 i 52/54
 
+### Szacowanie czasu i porcji (krok 8.5, Haiku 5.5)
+70 przepisów z `data/recipes.json` bez czasu i porcji w tekście, zmierzone dwa razy:
+
+| Miara | Pomiar 1 | Pomiar 2 |
+|---|---|---|
+| Czas bliski (do 35% lub 10 minut) | 67/68 | 69/69 |
+| Średni błąd czasu | 4,1 min | 4,5 min |
+| Porcje dokładne | 57/68 | 53/68 |
+| Średni błąd porcji | 0,2 | 0,3 |
+
+- przepisy i ich czasy napisał Claude, więc na przepisach innych autorów wynik może być gorszy
+- w pojedynczych przepisach model podał czas jednej czynności jako czas całości, np. 10 zamiast 40 minut; nie ma wtedy
+  oznaczenia szacunku. To znane wcześniej ograniczenie
+- 20 tekstów z kroku 7.1 przed zmianą i po niej: składniki poprawne 52/54 i 52/54 w części roboczej, 63/65 i 65/65
+  w testowej. Zakres „1-2 łyżki” liczymy teraz jako poprawny odczyt 22,5 ml, a nie brak
+- uruchomienie: `python evaluation/recipe-texts/estimates.py [ADRES]`, około 0,04 USD
+
 ## Odczyt przepisu z linku (krok 7.2)
 Zbiór: 12 prawdziwych stron z 6 blogów, w tym 7 z `pysznieczyprzepysznie.pl`, 152 składniki. W repozytorium są tylko adresy
 i oczekiwane wartości (`links.json`), bez treści stron. Na 6 stronach poprawialiśmy reguły, 6 zmierzyliśmy raz, na końcu.

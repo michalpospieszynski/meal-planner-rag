@@ -24,9 +24,10 @@ class ModelRecipeReaderTests {
     void readsAnswer() {
         assertThat(reader("""
                 {"title": "Omlet", "times": ["10 minut"], "servings": null, "mealTypes": ["BREAKFAST"],
-                 "ingredients": [{"name": "jajko", "quantity": "2"}], "instructions": "Usmaż."}""").read("Omlet"))
+                 "ingredients": [{"name": "jajko", "quantity": "2"}], "instructions": "Usmaż.",
+                 "estimatedMinutes": 12, "estimatedServings": 1}""").read("Omlet"))
                 .isEqualTo(new Reading("Omlet", List.of("10 minut"), null, List.of(MealType.BREAKFAST),
-                        List.of(new Item("jajko", "2")), "Usmaż."));
+                        List.of(new Item("jajko", "2")), "Usmaż.", 12, 1));
     }
 
     /** Pusta odpowiedź to np. odmowa, a urwana to przekroczony limit tokenów. */

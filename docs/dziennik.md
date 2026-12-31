@@ -2,6 +2,20 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 8.5, szacowanie braków w przepisie
+
+### Ustalone z autorem
+- czas i porcje, których nie ma w przepisie, szacuje model, a „4-6” cebul to 5 sztuk; szacunki są oznaczone
+
+### Zrobione
+- szacunek zastępuje tylko brak, wartość z tekstu ma pierwszeństwo; pomiar w `ewaluacja.md`
+- PR 74 wdrożony: 117 żądań w czasie wdrożenia bez błędu, najdłuższe trwało 9,5 s
+- odczyt przepisu ze zdjęcia działa na telefonie autora (zrzut ekranu)
+
+### Otwarte
+- składnik bez żadnej ilości nadal ma puste pole
+- łączenie nazw tego samego składnika („cukier biały” i „cukier”) w tle, do decyzji autora
+
 ## 2026-12-31: krok 8.4, model uzupełnia nowe składniki
 
 ### Ustalone z autorem

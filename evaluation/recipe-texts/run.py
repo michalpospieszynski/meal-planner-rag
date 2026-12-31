@@ -68,11 +68,15 @@ def main():
         cases = [case for case in json.load(file) if len(sys.argv) < 3 or case["split"] == sys.argv[2]]
 
     count = dict.fromkeys(["składniki", "znalezione", "ilości", "zbędne", "podane", "odczytane", "braki", "wykryte",
-                           "zmyślone", "błędne", "tytuły", "pytania o przygotowanie", "pytania o pominięte"], 0)
+                           "oszacowane", "zmyślone", "błędne", "tytuły", "pytania o przygotowanie", "pytania o pominięte"], 0)
     times = []
 
-    def value(label, wanted, got, optional, notes):
-        """Jedna wartość: podana w tekście albo brak, który trzeba wykryć."""
+    def value(label, wanted, got, optional, notes, estimated=False):
+        """Jedna wartość: podana w tekście albo brak, który trzeba wykryć. Oznaczony szacunek to wykryty brak."""
+        if wanted is None and estimated:
+            count["oszacowane"] += 1
+            notes.append(f"oszacowane {label}: {got}")
+            got = None
         if wanted is None:
             count["braki"] += 1
             count["wykryte"] += got is None
@@ -97,8 +101,8 @@ def main():
         count["tytuły"] += bool(title)
         if not title:
             notes.append(f"tytuł: {draft['title']}")
-        value("czas", case["minutes"], draft["totalTimeMinutes"], case.get("minutesOptional"), notes)
-        value("porcje", case["servings"], draft["servings"], case.get("servingsOptional"), notes)
+        value("czas", case["minutes"], draft["totalTimeMinutes"], case.get("minutesOptional"), notes, "TIME" in draft.get("estimated", []))
+        value("porcje", case["servings"], draft["servings"], case.get("servingsOptional"), notes, "SERVINGS" in draft.get("estimated", []))
         pairs, extra = pair(case["ingredients"], draft["ingredients"])
         for index, (name, amount, unit) in enumerate(case["ingredients"]):
             count["składniki"] += 1
@@ -131,7 +135,8 @@ def main():
     print(f"  składnik z poprawną ilością i jednostką albo z wykrytym brakiem: {count['ilości']}/{count['składniki']}")
     print(f"  wartości podane w tekście odczytane poprawnie: {count['odczytane']}/{count['podane']},"
           f" błędne: {count['błędne']}")
-    print(f"  wykryte braki: {count['wykryte']}/{count['braki']}, zmyślone wartości: {count['zmyślone']}")
+    print(f"  wykryte braki: {count['wykryte']}/{count['braki']}, zmyślone wartości: {count['zmyślone']},"
+          f" oznaczone szacunki: {count['oszacowane']}")
     print(f"  pytania o pominięty składnik: {count['pytania o pominięte']},"
           f" o przygotowanie: {count['pytania o przygotowanie']}")
     print(f"  czas: mediana {statistics.median(times):.1f} s, najdłużej {max(times):.1f} s")

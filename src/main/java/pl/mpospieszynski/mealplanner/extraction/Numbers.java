@@ -25,6 +25,9 @@ final class Numbers {
     private static final Pattern WORD = Pattern.compile("\\p{L}+");
     private static final Pattern RANGE = Pattern.compile("\\d\\s*(?:-|–|—|do|lub|albo)\\s*\\d");
 
+    private static final Pattern FULL_RANGE = Pattern.compile(
+            "(" + NUMBER + ")\\s*(?:-|–|—|do|lub|albo)\\s*(" + NUMBER + ")");
+
     private Numbers() {
     }
 
@@ -40,6 +43,20 @@ final class Numbers {
     /** "2-3" nie jest jedną liczbą, więc o wybór trzeba zapytać. */
     static boolean hasRange(String normalized) {
         return RANGE.matcher(normalized).find();
+    }
+
+    /**
+     * Zamienia "4-6" na "5". Szerokiego zakresu nie zamienia, bo "1 albo 200 g" to dwie różne miary,
+     * a środek nie byłby dobrym przybliżeniem.
+     */
+    static String averageRanges(String normalized) {
+        return FULL_RANGE.matcher(normalized).replaceAll(range -> {
+            BigDecimal from = parse(range.group(1));
+            BigDecimal to = parse(range.group(2));
+            return from.compareTo(to) < 0 && to.compareTo(from.multiply(BigDecimal.valueOf(3))) <= 0
+                    ? from.add(to).divide(BigDecimal.TWO, MathContext.DECIMAL64).stripTrailingZeros().toPlainString()
+                    : range.group();
+        });
     }
 
     static BigDecimal parse(String number) {
