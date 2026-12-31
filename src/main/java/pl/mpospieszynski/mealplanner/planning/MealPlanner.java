@@ -22,7 +22,8 @@ import pl.mpospieszynski.mealplanner.catalog.SharedIngredients;
 /**
  * Układa plan z małymi resztkami i przepisami dobrze pasującymi do zapytania, przeszukiwaniem lokalnym z wieloma startami (ADR 0008).
  * Przepisy się nie powtarzają. Produkt nietrwały, który nie jest podstawowy, może być najwyżej w jednym posiłku
- * dziennie i w dwóch na każde rozpoczęte 3 dni. Przepis z ostrzeżeniem o alergenie jest w planie tylko z konieczności.
+ * dziennie i w dwóch na każde rozpoczęte 3 dni. Przepis z ostrzeżeniem o alergenie i danie ocenione na minus są w planie
+ * tylko z konieczności.
  */
 @Component
 public class MealPlanner {
@@ -40,15 +41,20 @@ public class MealPlanner {
 
     private final double nutritionCost;
 
+    private final double likedBonus;
+
     /**
      * {@code positionCost}: ile opakowań resztek jest warte jedno miejsce wyżej w wynikach wyszukiwania.
      * {@code nutritionCost}: ile opakowań resztek jest wart dzień, w którym jedna z wartości mija się z celem o 100%.
+     * {@code likedBonus}: ile opakowań resztek jest warte danie ocenione na plus.
      */
     MealPlanner(
             @Value("${mealplanner.planning.position-cost}") double positionCost,
-            @Value("${mealplanner.planning.nutrition-cost}") double nutritionCost) {
+            @Value("${mealplanner.planning.nutrition-cost}") double nutritionCost,
+            @Value("${mealplanner.planning.liked-bonus}") double likedBonus) {
         this.positionCost = positionCost;
         this.nutritionCost = nutritionCost;
+        this.likedBonus = likedBonus;
     }
 
     /** Miejsce w planie i przepisy, które mogą je zająć. */
@@ -74,7 +80,8 @@ public class MealPlanner {
             for (int position = 0; position < candidates.size(); position++) {
                 RecipeMatch candidate = candidates.get(position);
                 int number = recipeNumbers.computeIfAbsent(candidate.recipe().id(), id -> recipeNumbers.size());
-                PlannedRecipe.of(number, position * positionCost, candidate, type, request, productNumbers)
+                double ownCost = position * positionCost + ratingCost(request.ratings().get(candidate.recipe().id()));
+                PlannedRecipe.of(number, ownCost, candidate, type, request, productNumbers)
                         .ifPresent(available::add);
             }
             options.put(type, available);
@@ -110,6 +117,13 @@ public class MealPlanner {
         return best.cost() >= PlanDraft.VIOLATION
                 ? Optional.empty()
                 : Optional.of(toPlan(best, slots, request.products(), stock, unusable));
+    }
+
+    private double ratingCost(Boolean liked) {
+        if (liked == null) {
+            return 0;
+        }
+        return liked ? -likedBonus : PlanDraft.DISLIKED;
     }
 
     /** Gdy przepis na to miejsce jest ustalony, zostaje tylko on. Pusta lista oznacza, że nie da się go użyć. */

@@ -17,12 +17,13 @@ import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 /**
  * Przepis z ilościami przeliczonymi na liczbę osób i części opakowań, np. 0,4 kostki fety.
  * {@code priced} to zużycie, które zmienia koszt planu: produkty nietrwałe i te z drugiego sklepu.
- * {@code index} jest wspólny dla wszystkich posiłków, a {@code mismatchCost} zależy od miejsca w wynikach dla posiłku.
+ * {@code index} jest wspólny dla wszystkich posiłków, a {@code ownCost} zależy od miejsca w wynikach dla posiłku
+ * i oceny użytkownika. Dla lubianego dania może być ujemny.
  * {@code portions} to porcje kolejnych osób, np. 1,25 zwykłej, a {@code eaten} to wartości porcji osób z celem.
  */
 record PlannedRecipe(
         int index,
-        double mismatchCost,
+        double ownCost,
         RecipeMatch match,
         List<Double> portions,
         List<Nutrition> eaten,
@@ -39,7 +40,7 @@ record PlannedRecipe(
     /** Zwraca pusty wynik, gdy brakuje produktu dla któregoś składnika albo ilości nie da się przeliczyć na opakowania. */
     static Optional<PlannedRecipe> of(
             int index,
-            double mismatchCost,
+            double ownCost,
             RecipeMatch match,
             MealType meal,
             PlanRequest request,
@@ -76,6 +77,6 @@ record PlannedRecipe(
                     product.store() != request.mainStore()));
         });
         List<Usage> priced = usages.stream().filter(usage -> !usage.durable() || usage.fromSecondStore()).toList();
-        return Optional.of(new PlannedRecipe(index, mismatchCost, match, portions, eaten, usages, priced));
+        return Optional.of(new PlannedRecipe(index, ownCost, match, portions, eaten, usages, priced));
     }
 }

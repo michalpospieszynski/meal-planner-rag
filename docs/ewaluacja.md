@@ -60,6 +60,25 @@ Koszt miejsca to liczba opakowań resztek, którą algorytm odda za przepis o je
 - zapytania nieprecyzyjne się nie poprawiły (0,307 -> 0,192, 5 zapytań), bo samo wyszukiwanie słabo je porządkuje;
   tam mógłby pomóc reranker, ale z planem go nie mierzyliśmy
 
+### Oceny dań (krok 6.5b, 2026-12-31)
+`python evaluation/planning/ratings.py`: te same 44 plany dla trzech wymyślonych osób. Każda lubi 15% przepisów i nie lubi
+innych 15%, wylosowanych. Premia to liczba opakowań resztek, którą algorytm odda za danie z plusem. Danie z minusem ma stałą
+karę, więc trafia do planu tylko z konieczności.
+
+| Premia | Lubiane `dev` | Nielubiane `dev` | Resztki `dev` | Dopasowanie `dev` | Różne dania `dev` | Lubiane `test` | Dopasowanie `test` |
+|---|---|---|---|---|---|---|---|
+| bez ocen | 13,6% | 17,0% | 7,18 | 0,592 | 48 | 17,2% | 0,493 |
+| 0 (tylko minusy) | 16,1% | 0,2% | 7,67 | 0,539 | 44 | 22,2% | 0,493 |
+| 0,5 | 21,8% | 0,2% | 7,56 | 0,553 | 44 | 30,7% | 0,510 |
+| **1** | 30,7% | 0,2% | 7,61 | 0,485 | 44 | 34,9% | 0,476 |
+| 2 | 42,9% | 0,2% | 7,65 | 0,447 | 40 | 46,3% | 0,447 |
+| 4 | 55,0% | 0,2% | 8,36 | 0,444 | 37 | 62,2% | 0,398 |
+
+- wybrane na `dev`: 1 ponad dwukrotnie zwiększa udział lubianych dań bez dalszej utraty różnorodności; 2 i 4 ją zmniejszają
+- ceną jest dopasowanie: spada o 0,107, z czego połowa przez same minusy
+- naruszeń ograniczeń, powtórzeń i podziałów na dwa sklepy: 0 w każdym wariancie
+- oceny są losowe; prawdziwe pewnie częściej dotyczą dań, o które dana osoba i tak prosi, więc strata powinna być mniejsza
+
 Kryteria etapu 5 (krok 5.7, 2026-12-31), 44 plany: 0 naruszeń twardych ograniczeń, 0 podziałów na dwa sklepy,
 0 powtórzonych przepisów. Naruszenia liczy skrypt z plików z danymi, a nie z odpowiedzi aplikacji. Tylko 22 z 50 zapytań
 mają filtry, w tym 3 alergen.

@@ -84,6 +84,7 @@ def measure(url, targets):
             if len(meals) == len(MEALS):
                 result["days"] = [day["people"] for day in plan["nutrition"]]
             result["waste"] = plan["wastedPackages"]
+            result["titles"] = [meal["recipe"]["title"] for meal in plan["meals"]]
             result["bought"] = sum(item["packages"] for item in plan["shoppingList"] if not item["product"]["durable"])
             result["match"] = sum(grades.get(keys[meal["recipe"]["title"]], 0) for meal in plan["meals"]) / best
         results.append(result)
