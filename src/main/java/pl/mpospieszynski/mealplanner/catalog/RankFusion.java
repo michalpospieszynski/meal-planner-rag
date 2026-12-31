@@ -1,6 +1,5 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,8 +31,7 @@ final class RankFusion {
             }
         }
         return fused.values().stream()
-                .sorted(Comparator.comparing((RecipeMatch match) -> !match.warnings().isEmpty())
-                        .thenComparing(Comparator.comparingDouble(RecipeMatch::score).reversed()))
+                .sorted(RecipeMatch.BEST_FIRST)
                 .limit(limit)
                 .toList();
     }

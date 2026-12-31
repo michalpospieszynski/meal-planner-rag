@@ -14,12 +14,13 @@ public class RecipeService {
 
     private static final int SEARCH_LIMIT = 10;
 
-    /** Co najmniej tyle wyników każdego wyszukiwania trafia do RRF, żeby krótki wynik nie zależał od ucięcia list. */
-    private static final int FUSION_CANDIDATES = 20;
+    /** Co najmniej tyle wyników trafia do RRF i rerankera, żeby krótki wynik nie zależał od ucięcia list. */
+    private static final int CANDIDATES = 20;
 
     private final RecipeRepository recipeRepository;
     private final IngredientRepository ingredientRepository;
     private final EmbeddingModel embeddingModel;
+    private final Optional<RecipeReranker> reranker;
     private final SearchMode searchMode;
     private final String embeddingModelName;
     private final boolean includeIngredients;
@@ -29,6 +30,7 @@ public class RecipeService {
             RecipeRepository recipeRepository,
             IngredientRepository ingredientRepository,
             EmbeddingModel embeddingModel,
+            Optional<RecipeReranker> reranker,
             @Value("${mealplanner.search.mode}") SearchMode searchMode,
             @Value("${spring.ai.ollama.embedding.model}") String embeddingModelName,
             @Value("${mealplanner.embedding.include-ingredients}") boolean includeIngredients,
@@ -36,6 +38,7 @@ public class RecipeService {
         this.recipeRepository = recipeRepository;
         this.ingredientRepository = ingredientRepository;
         this.embeddingModel = embeddingModel;
+        this.reranker = reranker;
         this.searchMode = searchMode;
         this.embeddingModelName = embeddingModelName;
         this.includeIngredients = includeIngredients;
@@ -97,11 +100,19 @@ public class RecipeService {
         Long[] withoutIngredients = filter.withoutIngredients().stream()
                 .map(this::findIngredientId)
                 .toArray(Long[]::new);
+        if (reranker.isEmpty()) {
+            return find(query, filter, withoutIngredients, limit);
+        }
+        List<RecipeMatch> candidates = find(query, filter, withoutIngredients, Math.max(limit, CANDIDATES));
+        return reranker.get().rerank(query, candidates).stream().limit(limit).toList();
+    }
+
+    private List<RecipeMatch> find(String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
         return switch (searchMode) {
             case VECTOR -> findNearest(query, filter, withoutIngredients, limit);
             case FULL_TEXT -> findByWords(query, filter, withoutIngredients, limit);
             case HYBRID -> {
-                int candidates = Math.max(limit, FUSION_CANDIDATES);
+                int candidates = Math.max(limit, CANDIDATES);
                 yield RankFusion.fuse(
                         List.of(findNearest(query, filter, withoutIngredients, candidates),
                                 findByWords(query, filter, withoutIngredients, candidates)),
