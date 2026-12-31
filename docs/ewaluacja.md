@@ -275,6 +275,26 @@ Uruchomienie: `python evaluation/recipe-texts/run.py [ADRES] [dev|test]`.
 - przy tekście na prawie 6000 znaków odpowiedź obu modeli była ucięta, dlatego limit to 4000
 - to łatwiejsze teksty niż prawdziwe strony i skany, a poprawne odpowiedzi też przygotował Claude
 
+## Odczyt przepisu z linku (krok 7.2)
+Zbiór: 12 prawdziwych stron z 6 blogów, w tym 7 z `pysznieczyprzepysznie.pl`, 152 składniki. W repozytorium są tylko adresy
+i oczekiwane wartości (`links.json`), bez treści stron. Na 6 stronach poprawialiśmy reguły, 6 zmierzyliśmy raz, na końcu.
+Uruchomienie: `python evaluation/recipe-texts/run.py [ADRES] test evaluation/recipe-texts/links.json`.
+
+| Część testowa, 6 stron | `gemma4:e4b` lokalnie | Claude Haiku 5.5 |
+|---|---|---|
+| Znalezione składniki | 78/80 | 79/80 |
+| Składnik z poprawną ilością i jednostką albo z wykrytym brakiem | 62/80 | 78/80 |
+| Podane wartości odczytane poprawnie | 45/62 | 60/62 |
+| Wykryte braki | 23/30 | 29/30 |
+| Zmyślone wartości | 4 | 0 |
+| Pytania o rzekomo pominięty składnik | 15 | 15 |
+| Czas odpowiedzi z pobraniem strony, mediana | 6,5 s | 8,3 s |
+
+- część robocza, składniki poprawne: 60/72 i 71/72, zmyślone wartości: 6 i 1
+- 13 z 15 pytań o pominięty składnik pochodzi z jednej strony, z listy kategorii pod przepisem
+- dane schema.org w JSON-LD miała tylko 1 z 12 stron, więc zwykle decyduje odczyt tekstu
+- strony mogą się zmienić, więc późniejszy pomiar może dać inny wynik
+
 ## Metryki odczytu przepisu z pliku lub linku (propozycja)
 Zbiór: zdjęcia, skany, PDF-y i strony po polsku z ręcznie przygotowanym poprawnym wynikiem.
 

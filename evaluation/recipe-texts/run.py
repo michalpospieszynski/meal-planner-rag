@@ -1,7 +1,8 @@
 """Mierzy, jak aplikacja odczytuje przepis z tekstu: model razem z kontrolą braków w kodzie.
 
 Wymaga działającej aplikacji z profilem local-login i zaimportowanymi składnikami. Niczego nie zapisuje w bazie.
-Uruchomienie z katalogu projektu: python evaluation/recipe-texts/run.py [ADRES] [dev|test]
+Uruchomienie z katalogu projektu: python evaluation/recipe-texts/run.py [ADRES] [dev|test] [PLIK]
+cases.json to teksty, a links.json to adresy prawdziwych stron. Treści stron nie zapisujemy, więc mogą się zmienić.
 W cases.json null to brak, który trzeba wykryć, a pole z dopiskiem Optional podaje drugą dopuszczalną odpowiedź.
 """
 import json
@@ -15,8 +16,9 @@ import urllib.request
 HEADERS = {"Content-Type": "application/json", "Cookie": "XSRF-TOKEN=pomiar", "X-XSRF-TOKEN": "pomiar"}
 
 
-def ask(address, text):
-    call = urllib.request.Request(f"{address}/api/recipe-drafts", json.dumps({"text": text}).encode(), HEADERS)
+def ask(address, case):
+    path, body = ("/from-link", {"url": case["url"]}) if "url" in case else ("", {"text": case["text"]})
+    call = urllib.request.Request(f"{address}/api/recipe-drafts{path}", json.dumps(body).encode(), HEADERS)
     start = time.perf_counter()
     with urllib.request.urlopen(call, timeout=180) as response:
         return json.load(response), time.perf_counter() - start
@@ -47,7 +49,8 @@ def pair(wanted, got):
 def main():
     sys.stdout.reconfigure(encoding="utf8")
     address = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
-    with open("evaluation/recipe-texts/cases.json", encoding="utf8") as file:
+    path = sys.argv[3] if len(sys.argv) > 3 else "evaluation/recipe-texts/cases.json"
+    with open(path, encoding="utf8") as file:
         cases = [case for case in json.load(file) if len(sys.argv) < 3 or case["split"] == sys.argv[2]]
 
     count = dict.fromkeys(["składniki", "znalezione", "ilości", "zbędne", "podane", "odczytane", "braki", "wykryte",
@@ -73,7 +76,7 @@ def main():
         return got == wanted
 
     for case in cases:
-        draft, seconds = ask(address, case["text"])
+        draft, seconds = ask(address, case)
         times.append(seconds)
         notes = []
         title = similar(case["title"], draft["title"]) or case.get("titleOptional") and draft["title"] is None
@@ -93,6 +96,8 @@ def main():
             item = pairs[index]
             got = None if item["amount"] is None else (float(item["amount"]), item["unit"])
             count["ilości"] += value(name, None if amount is None else (float(amount), unit), got, None, notes)
+        # Ten sam składnik w dwóch częściach przepisu, np. sól w cieście i w sosie, nie jest zbędny.
+        extra = [item for item in extra if not any(similar(name, item["name"]) for name, _, _ in case["ingredients"])]
         count["zbędne"] += len(extra)
         notes += [f"zbędny składnik: {item['name']}" for item in extra]
         for question in draft["questions"]:

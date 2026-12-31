@@ -25,6 +25,9 @@ import pl.mpospieszynski.mealplanner.text.PolishWords;
 @Service
 class RecipeExtractor {
 
+    /** Model przepisuje całe przygotowanie, więc przy dłuższym tekście jego odpowiedź bywała ucięta. */
+    static final int MAX_LENGTH = 4000;
+
     /** Woda jest prawie w każdym opisie gotowania, więc pytanie o nią tylko by przeszkadzało. */
     private static final String WATER = "woda";
 
@@ -33,10 +36,38 @@ class RecipeExtractor {
 
     private final RecipeReader recipeReader;
     private final IngredientService ingredientService;
+    private final PageFetcher pageFetcher;
+    private final RecipePage recipePage;
 
-    RecipeExtractor(RecipeReader recipeReader, IngredientService ingredientService) {
+    RecipeExtractor(
+            RecipeReader recipeReader,
+            IngredientService ingredientService,
+            PageFetcher pageFetcher,
+            RecipePage recipePage) {
         this.recipeReader = recipeReader;
         this.ingredientService = ingredientService;
+        this.pageFetcher = pageFetcher;
+        this.recipePage = recipePage;
+    }
+
+    RecipeDraft extractFromLink(String link) {
+        RecipePage.Text text = recipePage.read(pageFetcher.fetch(link), MAX_LENGTH);
+        RecipeDraft draft = extract(text.value());
+        if (text.cut() && reachesEnd(draft.instructions(), text.value())) {
+            draft.questions().add(new Question(
+                    Topic.INSTRUCTIONS, "Strona jest długa. Sprawdź, czy przygotowanie jest kompletne."));
+        }
+        return draft;
+    }
+
+    /** Zwykle ucięte są komentarze i menu, a nie przepis. Wtedy pytanie tylko by przeszkadzało. */
+    private static boolean reachesEnd(String instructions, String text) {
+        if (instructions == null) {
+            return false;
+        }
+        List<String> words = PolishWords.split(instructions);
+        String lastWords = String.join(" ", words.subList(Math.max(0, words.size() - 3), words.size()));
+        return new SourceText(text.substring(Math.max(0, text.length() - 200))).contains(lastWords);
     }
 
     RecipeDraft extract(String text) {

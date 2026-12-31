@@ -4,10 +4,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.retry.NonTransientAiException;
@@ -24,6 +27,8 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.transaction.annotation.Transactional;
 import pl.mpospieszynski.mealplanner.TestcontainersConfiguration;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.extraction.PageFetcher.Page;
+import pl.mpospieszynski.mealplanner.extraction.PageFetcher.PageUnavailableException;
 import pl.mpospieszynski.mealplanner.extraction.RecipeReader.Item;
 import pl.mpospieszynski.mealplanner.extraction.RecipeReader.Reading;
 import tools.jackson.databind.json.JsonMapper;
@@ -56,6 +61,9 @@ class RecipeDraftApiTests {
 
     @MockitoBean
     private RecipeReader recipeReader;
+
+    @MockitoBean
+    private PageFetcher pageFetcher;
 
     @MockitoBean
     private EmbeddingModel embeddingModel;
@@ -142,6 +150,46 @@ class RecipeDraftApiTests {
         given(recipeReader.read(anyString())).willThrow(new NonTransientAiException("down"));
 
         assertThat(extract(TEXT)).hasStatus(HttpStatus.SERVICE_UNAVAILABLE);
+    }
+
+    @Test
+    void readsRecipeFromLink() {
+        given(pageFetcher.fetch("example.com/omlet")).willReturn(new Page(
+                ("<h1>Omlet</h1><p>" + TEXT.replace("\n", "<br>") + "</p>").getBytes(StandardCharsets.UTF_8),
+                "utf-8", URI.create("https://example.com/omlet")));
+        modelReads("Omlet", List.of("10 minut"), "porcje: 1", List.of(new Item("jajka", "2"), new Item("mleko", "1 łyżka"),
+                new Item("sól", null)), STEPS);
+
+        assertThat(extractFromLink("example.com/omlet")).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {"title": "Omlet", "totalTimeMinutes": 10, "servings": 1, "questions": [{"text": "Ile potrzeba: „sól”?"}]}
+                """);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"Zblenduj i podawaj, 0, true", "Zblenduj i podawaj, 500, false"})
+    void asksOnlyWhenInstructionsReachTheCut(String steps, int commentsBefore, boolean asks) {
+        String html = "<h1>Zupa</h1><p>" + "a ".repeat(1800) + "</p><p>" + "b ".repeat(180 - commentsBefore / 5) + steps + "</p><p>"
+                + "Komentarz ".repeat(300) + "</p>";
+        given(pageFetcher.fetch(anyString())).willReturn(
+                new Page(html.getBytes(StandardCharsets.UTF_8), "utf-8", URI.create("https://example.com/")));
+        modelReads("Zupa", List.of(), null, List.of(), steps);
+
+        assertThat(extractFromLink("example.com").getResponse().getContentAsByteArray())
+                .satisfies(body -> assertThat(new String(body, StandardCharsets.UTF_8).contains("Strona jest długa")).isEqualTo(asks));
+    }
+
+    /** Odpowiedź nie zdradza powodu, bo mógłby opisywać sieć serwera. */
+    @Test
+    void unavailablePageIsUnprocessable() {
+        given(pageFetcher.fetch(anyString())).willThrow(new PageUnavailableException("Address is not public"));
+
+        assertThat(extractFromLink("https://10.0.0.5/")).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT)
+                .bodyText().contains("Page cannot be read").doesNotContain("public");
+    }
+
+    private MvcTestResult extractFromLink(String url) {
+        return mvc.post().uri("/api/recipe-drafts/from-link").contentType(MediaType.APPLICATION_JSON)
+                .content(jsonMapper.createObjectNode().put("url", url).toString()).exchange();
     }
 
     private void modelReads(String title, List<String> times, String servings, List<Item> items, String instructions) {

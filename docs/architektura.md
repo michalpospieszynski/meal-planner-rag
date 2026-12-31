@@ -221,6 +221,15 @@ Pominięcie pojedynczego składnika, który nie jest alergenem, nie budzi pytani
 
 Kontrola nie zauważy ilości zamienionych między sąsiednimi składnikami ani czasu jednej czynności podanego jako czas całości.
 
+`POST /api/recipe-drafts/from-link` robi to samo ze stroną spod linku:
+1. `PageFetcher` pobiera stronę. Tylko https i port 443, najwyżej 3 MB, 15 sekund i 5 przekierowań. Przed każdym
+   połączeniem sprawdza, czy adres jest publiczny, żeby link nie sięgnął do bazy ani innych usług na serwerze.
+   Powód niepowodzenia jest tylko w logach.
+2. `RecipePage` szuka danych schema.org/Recipe (JSON-LD). Gdy ich nie ma, bierze treść strony bez menu, komentarzy
+   i odnośników, a na długiej stronie zaczyna przy składnikach. Do czytania HTML służy biblioteka jsoup.
+3. W obu przypadkach powstaje tekst, który przechodzi tę samą drogę co wklejony. Dane schema.org też, bo składnik
+   jest tam jednym napisem, np. „400 g mąki pszennej”.
+
 ## Strona
 Pliki `index.html`, `app.css` i `app.js` w `src/main/resources/static`, które podaje sama aplikacja. Bez bibliotek
 i osobnego budowania.

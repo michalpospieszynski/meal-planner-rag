@@ -2,6 +2,25 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 7.2, przepis z linku
+
+### Ustalone przez autora
+- przykładowa strona to `pysznieczyprzepysznie.pl`; docelowo autor chce zasilać bazę wieloma przepisami z niej
+- dania dodane przez użytkownika mają premię jak polubione, a użytkownik może wybrać plan tylko z własnych (krok 7.6)
+
+### Zrobione
+- `POST /api/recipe-drafts/from-link`: bezpieczne pobranie strony, dane schema.org albo treść strony; niczego nie zapisuje
+- nowa biblioteka jsoup 1.24.1 do czytania HTML
+- pomiar na 12 prawdziwych stronach: Haiku 78 z 80 składników części testowej, `gemma4:e4b` 62 z 80 (`ewaluacja.md`)
+
+### Otwarte
+- strona `pysznieczyprzepysznie.pl` ma w stopce zakaz kopiowania tekstu i zdjęć. Masowe zasilanie wspólnej bazy wymaga zgody
+  jej właściciela; do decyzji autora. Przepis z linku ma być widoczny tylko dla osoby, która go dodała
+- strony, które pokazują przepis dopiero przez JavaScript, i mikrodane schema.org nie są obsługiwane
+
+### Następny krok
+7.3, przepis ze zdjęcia i PDF. Najpierw propozycja i zgoda autora.
+
 ## 2026-12-31: krok 7.1, odczyt przepisu z tekstu
 
 ### Ustalone przez autora
