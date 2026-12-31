@@ -4,8 +4,21 @@
 - `ingredients.json`: alergeny składników, sprawdzone przez autora projektu, bez porównania z etykietami;
   `possibleAllergens` to alergeny, które zawierają tylko produkty niektórych producentów;
   `foodGroups` to grupy wykluczane w dietach (mięso, ryby, owoce morza, nabiał, sery, jajka, miód);
-  `gramsPerPiece` to szacunkowa waga jednej sztuki
+  `gramsPerPiece` to szacunkowa waga jednej sztuki; dla jajka, cytryny, papryki, banana i awokado to waga
+  części jadalnej według USDA
 - `products.json`: produkty z Biedronki i Lidla
+- `nutrition.json`: wartości odżywcze 100 g składnika, tworzone przez `build_nutrition.py`
+
+## Wartości odżywcze
+- źródło 83 składników: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019.
+  [fdc.nal.usda.gov](https://fdc.nal.usda.gov), domena publiczna (CC0 1.0); `sourceId` to numer FDC
+- twaróg i makrela wędzona: etykiety z Open Food Facts (ODbL, jak niżej), bo USDA nie ma ich odpowiedników;
+  dlatego cały `nutrition.json` jest udostępniany na licencji ODbL; `sourceId` to kod kreskowy
+- pozycje USDA wybrał Claude, a sprawdza je autor; to typowe produkty amerykańskie, więc wartości są przybliżone
+- `carbohydrates` nie zawiera błonnika, tak jak na etykietach w UE; USDA go wlicza, więc skrypt go odejmuje
+- brak błonnika w źródle oznacza 0: krewetki, mleko kokosowe, twaróg
+- `gramsPerMillilitre` pochodzi z wagi kubka w USDA; dla napoju owsianego przyjęto 1,0
+- wartości dotyczą produktu przed gotowaniem; mięso, warzywa i owoce to część jadalna
 
 ## Źródło i licencja produktów
 `products.json` zawiera dane z [Open Food Facts](https://world.openfoodfacts.org), udostępnione na licencji
