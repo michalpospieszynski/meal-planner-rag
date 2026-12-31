@@ -53,7 +53,7 @@ Gotowe, gdy: jedna komenda generuje raport. Celowo przed rozbudową, żeby widzi
 
 Gotowe, gdy: tabela porównawcza jest wypełniona, a wybór wynika z danych.
 
-## Etap 5. Planowanie posiłków (bieżący)
+## Etap 5. Planowanie posiłków
 Najpierw algorytm bez modelu, z parametrami podanymi wprost. Model dochodzi na końcu (ADR 0002).
 - [x] 5.1 wybór algorytmu: przeszukiwanie lokalne z wieloma startami (ADR 0008)
 - [x] 5.2a algorytm: przepisy, porcje, opakowania, najmniejsze resztki, reguła różnorodności
@@ -116,9 +116,10 @@ Gotowe, gdy: jakość odczytu jest zmierzona, a żaden przepis nie trafia do baz
 
 ## Etap 8. Aplikacja na telefon
 - [x] 8.1: instalacja strony na telefonie: manifest i ikony (na życzenie autora wcześniej niż reszta etapu)
-- [ ] PWA: logowanie, prośba o plan, plan z listą zakupów, preferencje
-- [ ] dodawanie przepisu aparatem lub z pliku
+- [x] PWA: logowanie, prośba o plan, plan z listą zakupów, preferencje
+- [x] dodawanie przepisu aparatem lub z pliku
 - [x] 8.2: na życzenie PDF z listą zakupów do wydruku, z podziałem na sklepy; tworzy go serwer (decyzja autora)
+- [x] 8.3: próba na telefonie autora (Android)
 - [x] 8.4: nowe składniki z przepisów uzupełnia w tle model (decyzja autora, ADR 0012)
 - [x] 8.5: brakujący czas i porcje szacuje model, a z zakresu ilości powstaje jedna liczba (decyzja autora)
 - [x] 8.6: agent łączy w tle nowe nazwy ze znanymi składnikami (decyzja autora, ADR 0005)
