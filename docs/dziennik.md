@@ -2,6 +2,23 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 7.5, składniki spoza katalogu produktów
+
+### Ustalone przez autora
+- danie ze składnikiem, którego nie ma w Lidlu ani Biedronce, może być w planie, a składnik jest w części „Kup samodzielnie”
+- przy podobnych daniach plan woli te, które da się w całości kupić w wybranym sklepie
+- gdy prośba wyklucza alergen lub grupę, danie z nieznanym składnikiem nadal odpada
+
+### Zrobione
+- pole `buyElsewhere` w planie i nowa właściwość `elsewhere-cost`; wartość 1 z pomiaru (`ewaluacja.md`)
+- danie o nieznanych wartościach odżywczych nie jest już karane w planach z celem kcal
+
+### Otwarte
+- składnik dostępny tylko w drugim sklepie nadal odrzuca danie, dopóki wystarcza jeden sklep
+
+### Następny krok
+7.6, premia dla własnych dań i plan tylko z nich. Najpierw propozycja i zgoda autora.
+
 ## 2026-12-31: krok 7.4, ekran dodawania przepisu
 
 ### Zrobione

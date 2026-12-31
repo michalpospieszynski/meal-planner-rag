@@ -6,6 +6,7 @@ Dopasowanie to suma ocen przepisów z planu podzielona przez najwyższą możliw
 Odsetek resztek to niezużyta część wszystkich kupionych opakowań produktów nietrwałych.
 Kolejne argumenty, np. 1700 2500, to cele w kcal obu osób; jeden dotyczy każdej. Skrypt wypisuje, jak blisko nich są
 dni planów całodziennych. Opcja --snack dodaje do nich przekąskę.
+Kolumna "Dania ze składnikiem spoza katalogu" ma sens po usunięciu części produktów poleceniem z missing.sql.
 Ostatnia linia to wyniki poszczególnych zapytań w JSON, do porównania wariantów.
 """
 import json
@@ -82,8 +83,11 @@ def measure(url, targets):
             result["split_shopping"] = plan["secondStore"] is not None
             result["repeated"] = len(plan["meals"]) - len({meal["recipe"]["id"] for meal in plan["meals"]})
             if len(meals) == len(MEALS):
+                # Dzień z daniem o nieznanych wartościach odżywczych ma tu None.
                 result["days"] = [day["people"] for day in plan["nutrition"]]
             result["waste"] = plan["wastedPackages"]
+            elsewhere = {item["ingredient"] for item in plan["buyElsewhere"]}
+            result["elsewhere"] = [any(item["name"] in elsewhere for item in meal["recipe"]["ingredients"]) for meal in plan["meals"]]
             result["titles"] = [meal["recipe"]["title"] for meal in plan["meals"]]
             result["bought"] = sum(item["packages"] for item in plan["shoppingList"] if not item["product"]["durable"])
             result["match"] = sum(grades.get(keys[meal["recipe"]["title"]], 0) for meal in plan["meals"]) / best
@@ -99,7 +103,8 @@ def print_days(results, person, energy):
           "| Dni z minimum białka | Dni z minimum błonnika |")
     print("|---|---|---|---|---|---|---|")
     for split in ("dev", "test"):
-        days = [day[person] for result in results if result["split"] == split for day in result.get("days", [])]
+        days = [day[person] for result in results if result["split"] == split for day in result.get("days", [])
+                if day is not None]
         errors = [abs(day["energyKcal"] / energy - 1) for day in days]
         print(f"| {split} | {len(days)} | {statistics.median(day['energyKcal'] for day in days):.0f} "
               f"| {statistics.mean(errors):.1%} | {statistics.mean(error <= 0.1 for error in errors):.0%} "
@@ -115,15 +120,17 @@ def main():
     targets = [int(energy) for energy in sys.argv[2:]]
     targets = targets * PEOPLE if len(targets) == 1 else targets
     results = measure(sys.argv[1].rstrip("/"), targets)
-    print("| Zbiór | Plany | Bez planu | Resztki | Odsetek resztek | Dopasowanie |")
-    print("|---|---|---|---|---|---|")
+    print("| Zbiór | Plany | Bez planu | Resztki | Odsetek resztek | Dopasowanie "
+          "| Dania ze składnikiem spoza katalogu |")
+    print("|---|---|---|---|---|---|---|")
     for split in ("dev", "test"):
         chosen = [result for result in results if result["split"] == split]
         planned = [result for result in chosen if result["match"] is not None]
         print(f"| {split} | {len(planned)} | {len(chosen) - len(planned)} "
               f"| {statistics.mean(result['waste'] for result in planned):.2f} "
               f"| {sum(result['waste'] for result in planned) / sum(result['bought'] for result in planned):.1%} "
-              f"| {statistics.mean(result['match'] for result in planned):.3f} |")
+              f"| {statistics.mean(result['match'] for result in planned):.3f} "
+              f"| {statistics.mean(dish for result in planned for dish in result['elsewhere']):.1%} |")
     planned = [result for result in results if result["match"] is not None]
     print(f"\nNaruszenia ograniczeń: {sum(result['violations'] for result in planned)}, "
           f"plany z dwóch sklepów: {sum(result['split_shopping'] for result in planned)}, "
