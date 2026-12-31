@@ -3,10 +3,10 @@
 Decyzje: [ADR 0003](adr/0003-wdrozenie-na-vps.md) i [ADR 0010](adr/0010-wdrozenie-przez-ssh.md).
 
 ## Jak wdrożyć
-GitHub > Actions > Deploy > Run workflow, gałąź `main`. Pierwsze wdrożenie trwa dłużej, bo serwer pobiera około 8 GB modeli.
+GitHub > Actions > Deploy > Run workflow, gałąź `main`. Pierwsze wdrożenie trwa dłużej, bo serwer pobiera model wyszukiwania.
 
 Workflow sprawdza DNS i serwer, uruchamia testy, buduje obraz, wysyła go i uruchamia `deploy/deploy.sh`. Na końcu sprawdza
-stronę przez HTTPS i mierzy szybkość modelu.
+stronę przez HTTPS i klucz do modelu językowego (ADR 0011).
 
 ## Czego potrzebuje
 - DNS: rekord `A` `meal-planner` z adresem serwera, w Cloudflare w trybie **DNS only**
@@ -16,7 +16,7 @@ stronę przez HTTPS i mierzy szybkość modelu.
 | Zmienne | Sekrety |
 |---|---|
 | `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER` | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` |
-| `MEALPLANNER_ADMIN_EMAIL`, `MEALPLANNER_AUTH0_ISSUER`, `MEALPLANNER_AUTH0_CLIENT_ID` | `MEALPLANNER_AUTH0_CLIENT_SECRET` |
+| `MEALPLANNER_ADMIN_EMAIL`, `MEALPLANNER_AUTH0_ISSUER`, `MEALPLANNER_AUTH0_CLIENT_ID` | `MEALPLANNER_AUTH0_CLIENT_SECRET`, `MEALPLANNER_ANTHROPIC_API_KEY` |
 
 - Auth0: adresy produkcyjne z [logowanie.md](logowanie.md)
 

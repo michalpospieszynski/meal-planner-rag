@@ -15,9 +15,7 @@ compose() {
 }
 
 compose up -d --wait db ollama
-for model in bge-m3 gemma4:e4b; do
-  compose exec -T ollama ollama pull "$model" < /dev/null
-done
+compose exec -T ollama ollama pull bge-m3 < /dev/null
 # Bezpieczne do powtarzania: aktualizuje wspólne przepisy i produkty, a przepisów użytkowników nie rusza.
 compose run --rm -T app --spring.profiles.active=import < /dev/null
 compose up -d --wait --remove-orphans

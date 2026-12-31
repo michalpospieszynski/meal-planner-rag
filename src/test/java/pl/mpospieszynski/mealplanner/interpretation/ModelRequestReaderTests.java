@@ -12,17 +12,20 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.ai.retry.NonTransientAiException;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.interpretation.RequestReader.Reading;
+import pl.mpospieszynski.mealplanner.language.OllamaLanguageModel;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Sprawdza prawdziwe żądanie i odpowiedź HTTP na lokalnym serwerze, który udaje Ollamę. */
-class OllamaRequestReaderTests {
+class ModelRequestReaderTests {
 
     private static final JsonMapper JSON = new JsonMapper();
 
@@ -50,7 +53,7 @@ class OllamaRequestReaderTests {
                 .options((OllamaChatOptions) OllamaChatOptions.builder()
                         .model("gemma4:e4b").temperature(0.0).disableThinking().build())
                 .build();
-        reader = new OllamaRequestReader(model, JSON);
+        reader = new ModelRequestReader(new OllamaLanguageModel(model), JSON);
     }
 
     @AfterEach
@@ -76,9 +79,11 @@ class OllamaRequestReaderTests {
         assertThat(request.get("messages").get(1).get("content").asString()).isEqualTo("Zupy {na} 3 dni, bez soi");
     }
 
-    @Test
-    void cutAnswerIsError() {
-        answer = "{\"query\": \"zu";
+    /** Pusta odpowiedź to np. odmowa. */
+    @ParameterizedTest
+    @ValueSource(strings = {"{\"query\": \"zu", ""})
+    void unusableAnswerIsError(String text) {
+        answer = text;
 
         assertThatExceptionOfType(NonTransientAiException.class).isThrownBy(() -> reader.read("Zupa"));
     }

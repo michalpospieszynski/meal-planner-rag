@@ -1,17 +1,14 @@
 package pl.mpospieszynski.mealplanner.description;
 
 import java.util.List;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.ollama.OllamaChatModel;
-import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.stereotype.Component;
+import pl.mpospieszynski.mealplanner.language.LanguageModel;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Pyta ten sam lokalny model, który odczytuje prośbę: {@code spring.ai.ollama.chat.model}. */
+/** Pyta ten sam model, który odczytuje prośbę. */
 @Component
-class OllamaPlanDescriber implements PlanDescriber {
+class ModelPlanDescriber implements PlanDescriber {
 
     private static final String INSTRUCTIONS = """
             Opisz po polsku gotowy plan posiłków. Napisz od 2 do 4 krótkich, naturalnych zdań o tym,
@@ -48,11 +45,11 @@ class OllamaPlanDescriber implements PlanDescriber {
             }
             """;
 
-    private final ChatClient chatClient;
+    private final LanguageModel languageModel;
     private final JsonMapper jsonMapper;
 
-    OllamaPlanDescriber(OllamaChatModel chatModel, JsonMapper jsonMapper) {
-        this.chatClient = ChatClient.create(chatModel);
+    ModelPlanDescriber(LanguageModel languageModel, JsonMapper jsonMapper) {
+        this.languageModel = languageModel;
         this.jsonMapper = jsonMapper;
     }
 
@@ -65,12 +62,7 @@ class OllamaPlanDescriber implements PlanDescriber {
                 ? facts
                 : facts + "\nPoprzedni opis był błędny. Napisz nowy i nie powtórz tych błędów:\n- "
                         + String.join("\n- ", problems);
-        String answer = chatClient.prompt()
-                .system(INSTRUCTIONS)
-                .messages(new UserMessage(question))
-                .options(OllamaChatOptions.builder().outputSchema(SCHEMA))
-                .call()
-                .content();
+        String answer = languageModel.answer(INSTRUCTIONS, question, SCHEMA);
         try {
             Answer description = answer == null ? null : jsonMapper.readValue(answer, Answer.class);
             return description == null || description.sentences() == null ? List.of() : description.sentences();
