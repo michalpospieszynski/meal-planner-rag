@@ -14,6 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -100,6 +101,25 @@ class SecurityTests {
         assertThat(mvc.get().uri("/api/ingredients").with(login(user))).hasStatus(HttpStatus.FORBIDDEN);
     }
 
+    /** Składnika o id -1 nie ma, więc administrator przechodzi blokadę i dostaje 404 albo pustą listę. */
+    @ParameterizedTest
+    @CsvSource({"PUT, /api/ingredients/-1/allergens, []", "PUT, /api/ingredients/-1/possible-allergens, []",
+            "PUT, /api/ingredients/-1/food-groups, []", "PUT, /api/ingredients/-1/aliases/ser,",
+            "GET, /api/ingredients/recognitions,", "POST, /api/ingredients/-1/recognition,",
+            "PUT, /api/ingredients/-1/recognition/separate,"})
+    void onlyAdminChangesSharedIngredients(HttpMethod method, String path, String body) {
+        OidcUser user = TestcontainersConfiguration.user("1", "ola@example.com", true);
+        accountService.signIn(user);
+        setStatus("APPROVED");
+        OidcUser admin = TestcontainersConfiguration.user("2", TestcontainersConfiguration.ADMIN_EMAIL, true);
+        accountService.signIn(admin);
+
+        assertThat(send(method, path, body, user)).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(send(method, path, body, admin))
+                .hasStatus(method == HttpMethod.GET ? HttpStatus.OK : HttpStatus.NOT_FOUND);
+        assertThat(mvc.get().uri("/api/ingredients").with(login(user))).hasStatusOk();
+    }
+
     /** Przy rejestracji hasłem każdy może wpisać adres administratora, dlatego liczy się tylko potwierdzony. */
     @ParameterizedTest
     @CsvSource({"admin@example.com, true, APPROVED", "ADMIN@example.com, true, APPROVED",
@@ -141,6 +161,11 @@ class SecurityTests {
                                 "redirect_uri=http://localhost/login/oauth2/code/auth0"));
         assertThat(mvc.get().uri("/login/oauth2/code/auth0?code=1&state=obcy")).hasRedirectedUrl("/?login=failed");
         assertThat(mvc.post().uri("/logout").with(csrf())).hasStatus(HttpStatus.FOUND);
+    }
+
+    private MockMvcTester.MockMvcRequestBuilder send(HttpMethod method, String path, String body, OidcUser user) {
+        return mvc.method(method).uri(path).with(login(user)).with(csrf())
+                .contentType(MediaType.APPLICATION_JSON).content(body == null ? "" : body);
     }
 
     private MockMvcTester.MockMvcRequestBuilder post(OidcUser user) {

@@ -8,7 +8,10 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Wątpliwą podpowiedź zatwierdza się przez dodanie odmiany: {@code PUT /api/ingredients/{id}/aliases/{alias}}. */
+/**
+ * Tylko dla administratora.
+ * Wątpliwą podpowiedź zatwierdza się przez dodanie odmiany: {@code PUT /api/ingredients/{id}/aliases/{alias}}.
+ */
 @RestController
 @RequestMapping("/api/ingredients")
 class IngredientRecognitionController {

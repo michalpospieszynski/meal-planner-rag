@@ -6,6 +6,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
@@ -39,7 +40,9 @@ class SecurityConfiguration {
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/", "/index.html", "/chat.css", "/chat.js", "/actuator/health").permitAll()
                 .requestMatchers("/api/account").authenticated()
-                .requestMatchers("/api/admin/**").access(onlyWhen(accountService::isAdmin))
+                // Słownik składników jest wspólny, a jego błąd może ukryć alergen przed wszystkimi.
+                .requestMatchers(HttpMethod.GET, "/api/ingredients").access(onlyWhen(accountService::isApproved))
+                .requestMatchers("/api/admin/**", "/api/ingredients/**").access(onlyWhen(accountService::isAdmin))
                 .anyRequest().access(onlyWhen(accountService::isApproved)));
         // Strona sama pokazuje przycisk logowania, więc API odpowiada kodem 401, a nie przekierowaniem.
         http.exceptionHandling(errors ->
