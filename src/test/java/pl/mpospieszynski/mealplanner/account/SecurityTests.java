@@ -61,7 +61,7 @@ class SecurityTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/index.html", "/chat.js", "/chat.css", "/actuator/health"})
+    @ValueSource(strings = {"/", "/index.html", "/privacy.html", "/chat.js", "/chat.css", "/actuator/health"})
     void startPageIsPublic(String path) {
         assertThat(mvc.get().uri(path)).hasStatusOk();
     }

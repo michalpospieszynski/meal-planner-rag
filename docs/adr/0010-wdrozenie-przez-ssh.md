@@ -1,6 +1,6 @@
 # ADR 0010: Wdrożenie z GitHub Actions przez SSH
 
-Status: proponowane (2026-12-31)
+Status: przyjęte (2026-12-31)
 
 ## Kontekst
 Aplikacja ma działać na VPS (ADR 0003) pod `meal-planner.mpospieszynski.pl`. Autor chce wdrażać bez logowania na serwer.

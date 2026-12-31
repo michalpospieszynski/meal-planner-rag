@@ -27,6 +27,8 @@ body {
 }
 
 header { padding: 1.25rem 0 .5rem; }
+a { color: var(--accent); }
+footer { padding: .5rem 0 1rem; font-size: .9rem; }
 h1 { margin: 0; font-size: 1.4rem; }
 h2 { margin: 0 0 .5rem; font-size: 1.15rem; }
 h3 { margin: 1.25rem 0 .25rem; font-size: 1rem; }
@@ -72,7 +74,7 @@ fieldset { margin: 0 0 .75rem; padding: .5rem .75rem; border: 1px solid var(--li
 .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0 1.5rem; }
 summary { cursor: pointer; font-size: .9rem; color: var(--accent); }
 
-.button { display: inline-block; text-decoration: none; }
+.button { display: inline-block; color: var(--on-accent); text-decoration: none; }
 #account { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; overflow-wrap: anywhere; }
 #account:empty { display: none; }
 #account > :first-child { flex: 1 1 8rem; }

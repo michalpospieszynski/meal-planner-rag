@@ -23,7 +23,7 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
 /**
- * Bez logowania dostępna jest tylko strona startowa, a reszta wymaga konta zatwierdzonego przez administratora.
+ * Bez logowania dostępne są tylko strona startowa i polityka prywatności, a reszta wymaga konta zatwierdzonego przez administratora.
  * Gdy nie włączono żadnego sposobu logowania (profil {@code auth0} lub {@code local-login}), nikt nie wejdzie.
  */
 @Configuration(proxyBeanMethods = false)
@@ -38,7 +38,8 @@ class SecurityConfiguration {
             ObjectProvider<LocalLoginFilter> localLogin) throws Exception {
         http.authorizeHttpRequests(requests -> requests
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers("/", "/index.html", "/chat.css", "/chat.js", "/actuator/health").permitAll()
+                .requestMatchers("/", "/index.html", "/privacy.html", "/chat.css", "/chat.js", "/actuator/health")
+                .permitAll()
                 .requestMatchers("/api/account").authenticated()
                 // Słownik składników jest wspólny, a jego błąd może ukryć alergen przed wszystkimi.
                 .requestMatchers(HttpMethod.GET, "/api/ingredients").access(onlyWhen(accountService::isApproved))

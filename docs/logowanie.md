@@ -58,8 +58,10 @@ Konto w Auth0 zostaje; administrator może je skasować w User Management > User
 wraca dopiero po ponownym uruchomieniu aplikacji.
 
 ## Przed publicznym uruchomieniem
-- własne klucze Google (adres powrotu w Google Cloud: `https://DOMAIN/login/callback`)
-- własny serwer SMTP w Auth0, bo wbudowany służy tylko do prób
+- własne klucze Google (adres powrotu w Google Cloud: `https://DOMAIN/login/callback`): ustawione
+- publikacja aplikacji w Google (Odbiorcy > Opublikuj aplikację); bez niej zalogują się tylko osoby z listy testowej.
+  Google wymaga adresu strony głównej i polityki prywatności (`/privacy.html`)
+- własna poczta w Auth0, bo wbudowana służy tylko do prób: ustawiony Resend
 - adresy z prawdziwą domeną (dopisane w Auth0 obok lokalnych):
   - Allowed Callback URLs: `https://meal-planner.mpospieszynski.pl/login/oauth2/code/auth0`
   - Allowed Logout URLs: `https://meal-planner.mpospieszynski.pl/`
