@@ -2,6 +2,22 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 8.3 zamknięty, etap 8 ukończony
+
+### Ustalone z autorem
+- autor sprawdził na swoim telefonie listę z kroku 8.3 i potwierdził, że wszystko działa: zdjęcie przepisu z szacunkami
+  i zapis, plan z wymianą i oceną, PDF, preferencje i logowanie
+
+### Zrobione
+- PR 77 wdrożony
+- kryterium etapu 8 spełnione: plan i dodanie przepisu działają na prawdziwym telefonie
+
+### Otwarte
+- iPhone nie był sprawdzany, a dodawania przepisu z pliku PDF nie było na liście próby
+
+### Następny krok
+Etap 9, jakość produkcyjna. Najpierw propozycja podziału na kroki i zgoda autora.
+
 ## 2026-12-31: krok 8.7, szacowanie ilości
 
 ### Ustalone z autorem
@@ -10,9 +26,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 ### Zrobione
 - szacunek zastępuje tylko to, czego kod nie przeliczy; pomiar w `ewaluacja.md`
 - PR 76 wdrożony z włączonym agentem składników
-
-### Otwarte
-- próba na telefonie z kroku 8.3: plan, wymiana, ocena, PDF i preferencje
 
 ## 2026-12-31: krok 8.6, łączenie nazw składników w tle
 
@@ -53,7 +66,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - przy dietach nie ma ostrzeżenia, że grupy oszacował model
 - witamin i składników mineralnych model nie podaje
 
-## 2026-12-31: krok 8.3, próba na telefonie (w toku)
+## 2026-12-31: krok 8.3, próba na telefonie
 
 ### Zgłoszone przez autora
 - Android: zapis odczytanego przepisu kończy się komunikatem „Coś poszło nie tak”, także po ponownej próbie
