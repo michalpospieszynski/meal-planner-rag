@@ -131,6 +131,8 @@ Alergeny składników są w `data/ingredients.json`. Import dodaje brakujące sk
 Plik opisuje typowy skład, bez śladowych ilości ("może zawierać") i różnic między producentami.
 Składnik, który przyszedł z przepisem, uzupełnia w tle model (ADR 0012): `estimated_by` to jego nazwa. Takie alergeny
 nie są sprawdzone, więc danie bez wykrytego alergenu ma ostrzeżenie. Import zastępuje szacunki.
+Potem agent składników (ADR 0005) sprawdza w tle, czy to inna nazwa znanego składnika. Kod łączy je tylko, gdy alergeny
+i grupy z szacunku są takie same jak u znanego. Przy innych albo przy niepewnej odpowiedzi składnik zostaje osobny.
 Wykrywanie alergenów nie daje gwarancji i interfejs ma o tym informować.
 
 ## Układanie planu

@@ -492,6 +492,24 @@ Ta sama klasa i to samo polecenie, których używa aplikacja, jedno pytanie na n
 
 Uruchomienie (płatne, przerywa po 3 USD): `./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate-recognizer`
 
+### Haiku 5.5 (krok 8.6, 2026-12-31)
+Doszły dwa zbiory z całym słownikiem (178 nazw): `cases-3.csv` i `cases-4.csv`, razem 141 nazw z dopiskami i zamiennikami.
+Nazwy i odpowiedzi ułożył Claude przed pomiarem, autor ich jeszcze nie sprawdził. Tabela to suma czterech zbiorów, 280 nazw.
+
+| Polecenie | Rozpoznane odmiany | Rozpoznane nowe | Błędne połączenia |
+|---|---|---|---|
+| pierwotne, pomiar 1 | 102/135 | 135/145 | 1 |
+| pierwotne, pomiar 2 | 107/135 | 132/145 | 1 |
+| z regułą o dopiskach | 131/135 | 136/145 | 4 |
+| z zawężoną regułą, pomiar 1 | 123/135 | 136/145 | 2 |
+| z zawężoną regułą, pomiar 2 | 121/135 | 138/145 | 2 |
+
+- żadna wersja nie spełniła progu 0 błędnych połączeń, więc polecenie zostaje pierwotne, a modelem jest nadal Opus
+- z pierwotnym poleceniem błąd był za każdym razem ten sam: „pomidorki koktajlowe” połączone z „pomidorem”. We wcześniejszym
+  pomiarze trzech zbiorów (225 nazw) go nie było
+- Opusa nie zmierzono na nowych zbiorach ani z całym słownikiem w poleceniu
+- koszt pięciu pełnych pomiarów i jednego częściowego: około 0,32 USD
+
 ### Wstępna próba Sonneta 5.6 i Opusa 5.6 (2026-12-30)
 Próba w Claude Code, bez API: każdy model, bez narzędzi, dostał naraz 139 nazw i mógł odpowiedzieć `NIEPEWNE`.
 Warunki są inne niż w tabeli wyżej i w aplikacji, więc próba nie zastępuje pomiaru przez API.

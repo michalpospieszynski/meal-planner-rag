@@ -169,7 +169,25 @@ class IngredientRepository {
                 .update() == 1;
     }
 
-    /** Następna próba po 5 minutach, a każda kolejna po czasie 4 razy dłuższym, najwyżej po 2 tygodniach. */
+    /** Składniki z szacunkiem modelu, o których agent składników jeszcze nie zdecydował. */
+    List<Ingredient> findToRecognize(int limit) {
+        return jdbcClient.sql("select " + COLUMNS + """
+                         from ingredient
+                        where estimated_by is not null
+                          and (estimate_after is null or estimate_after <= now())
+                          and not exists (select from ingredient_recognition r where r.ingredient_id = ingredient.id)
+                        order by estimate_attempts, id
+                        limit :limit
+                        """)
+                .param("limit", limit)
+                .query(IngredientRepository::toIngredient)
+                .list();
+    }
+
+    /**
+     * Odkłada kolejne pytanie modelu o ten składnik. Następna próba po 5 minutach,
+     * a każda kolejna po czasie 4 razy dłuższym, najwyżej po 2 tygodniach.
+     */
     void postponeEstimate(String name) {
         jdbcClient.sql("""
                         update ingredient

@@ -2,6 +2,20 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 8.6, łączenie nazw składników w tle
+
+### Ustalone z autorem
+- nowe nazwy znanych składników łączy model, bez pracy ludzi
+
+### Zrobione
+- agent z kroku 2.4 działa w tle po szacowaniu; połączenie wymaga tych samych alergenów i grup w szacunku
+- pomiar Haiku: 1-4 błędne połączenia na 280 nazw, więc zostaje Opus
+- PR 75 wdrożony
+
+### Otwarte
+- Opus niezmierzony na nowych zbiorach, szacowany koszt około 1 USD, do decyzji autora
+- „ziarenka wanilii” nie dostały szacunku, próby są powtarzane
+
 ## 2026-12-31: krok 8.5, szacowanie braków w przepisie
 
 ### Ustalone z autorem
@@ -14,7 +28,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 
 ### Otwarte
 - składnik bez żadnej ilości nadal ma puste pole
-- łączenie nazw tego samego składnika („cukier biały” i „cukier”) w tle, do decyzji autora
 
 ## 2026-12-31: krok 8.4, model uzupełnia nowe składniki
 

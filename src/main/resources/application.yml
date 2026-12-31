@@ -78,7 +78,7 @@ mealplanner:
   # Uzupełnianie w tle nowych składników z przepisów: alergeny, grupy i wartości odżywcze szacuje model z language-model.
   ingredient-estimator:
     enabled: true
-  # Osobny agent składników. Domyślnie wyłączony, bo jest płatny i wymaga klucza.
+  # Osobny agent składników, który łączy nowe nazwy ze znanymi. Domyślnie wyłączony, bo jest płatny i wymaga klucza.
   ingredient-recognizer:
     enabled: false
     model: claude-opus-5-6

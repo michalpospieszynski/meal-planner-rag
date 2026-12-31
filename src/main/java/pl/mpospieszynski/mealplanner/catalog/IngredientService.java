@@ -110,7 +110,8 @@ public class IngredientService {
 
     /**
      * Dodaje odmianę nazwy. Jeśli odmiana jest już osobnym składnikiem, łączy go ze wskazanym.
-     * Odmawia, gdy połączenie zgubiłoby informację o alergenach podaną przez człowieka.
+     * Odmawia, gdy połączenie zgubiłoby informację o alergenach podaną przez człowieka. Gdy łączy model, odmawia też
+     * przy innych alergenach lub grupach z szacunku, bo to druga, niezależna odpowiedź o tym samym składniku.
      * {@code model} to model, który podjął decyzję, albo {@code null}, gdy podjął ją człowiek.
      */
     @Transactional
@@ -128,9 +129,13 @@ public class IngredientService {
             if (!duplicate.name().equals(name)) {
                 throw conflict("'" + name + "' is already an alias of '" + duplicate.name() + "'");
             }
-            if (duplicate.allergens() != null && duplicate.estimatedBy() == null
+            boolean checkEstimate = model != null;
+            if (duplicate.allergens() != null && (duplicate.estimatedBy() == null || checkEstimate)
                     && !duplicate.allergens().equals(target.allergens())) {
                 throw conflict("'" + name + "' and '" + target.name() + "' have different allergens");
+            }
+            if (checkEstimate && duplicate.foodGroups() != null && !duplicate.foodGroups().equals(target.foodGroups())) {
+                throw conflict("'" + name + "' and '" + target.name() + "' have different food groups");
             }
             ingredientRepository.clearEstimate(name);
             ingredientRepository.merge(duplicate.id(), id);

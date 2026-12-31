@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.ai.retry.NonTransientAiException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -37,6 +39,12 @@ class IngredientRecognitionApiTests {
 
     @Autowired
     private JdbcClient jdbcClient;
+
+    @Autowired
+    private IngredientRecognitionService recognitionService;
+
+    @Autowired
+    private IngredientService ingredientService;
 
     @MockitoBean
     private IngredientRecognizer recognizer;
@@ -138,6 +146,60 @@ class IngredientRecognitionApiTests {
         assertPending("[{\"ingredient\": {\"name\": \"mleko\"}, \"suggested\": {\"name\": \"jajko\"}}]");
         assertThat(mvc.put().uri("/api/ingredients/{id}/aliases/{alias}", egg, "mleko")).hasStatus(HttpStatus.CONFLICT);
         assertThat(ingredientNames()).contains("mleko");
+    }
+
+    @Test
+    void jobMergesOnlyEstimatedIngredient() {
+        estimate(eggs, "{EGGS}", "{EGGS}");
+        jdbcClient.sql("update ingredient set food_groups = '{EGGS}' where id = :id").param("id", egg).update();
+        insert("przyprawa", null);
+        modelAnswers(Verdict.SAME, "jajko");
+
+        runJob();
+
+        assertThat(ingredientNames()).containsExactly("jajko", "przyprawa");
+        verify(recognizer, times(1)).recognize(any(), any());
+    }
+
+    /** Mleko kokosowe nie zniknie w mleku, nawet gdy agent się pomyli. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {"{} | {EGGS}", "{EGGS} | {}"})
+    void differentEstimatePreventsMergingAndIsNotAskedAgain(String allergens, String foodGroups) {
+        estimate(eggs, allergens, foodGroups);
+        jdbcClient.sql("update ingredient set food_groups = '{EGGS}' where id = :id").param("id", egg).update();
+        modelAnswers(Verdict.SAME, "jajko");
+
+        runJob();
+        runJob();
+
+        assertThat(ingredientNames()).containsExactly("jajka", "jajko");
+        verify(recognizer, times(1)).recognize(any(), any());
+    }
+
+    @Test
+    void failedQuestionIsRepeatedLater() {
+        estimate(eggs, "{EGGS}", "{EGGS}");
+        given(recognizer.recognize(any(), any())).willThrow(new NonTransientAiException("awaria"));
+
+        runJob();
+        runJob();
+
+        verify(recognizer, times(1)).recognize(any(), any());
+        assertThat(jdbcClient.sql("select estimate_after > now() from ingredient where id = :id").param("id", eggs)
+                .query(Boolean.class).single()).isTrue();
+    }
+
+    private void runJob() {
+        new IngredientRecognitionJob(recognitionService, ingredientService).recognizeNew();
+    }
+
+    private void estimate(long id, String allergens, String foodGroups) {
+        jdbcClient.sql("""
+                        update ingredient set allergens = cast(:allergens as text[]),
+                            food_groups = cast(:foodGroups as text[]), estimated_by = 'model'
+                        where id = :id
+                        """)
+                .param("allergens", allergens).param("foodGroups", foodGroups).param("id", id).update();
     }
 
     @Test
