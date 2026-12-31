@@ -2,6 +2,24 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5b.1, dane o wartościach odżywczych
+
+### Ustalone przez autora
+- następny etap to wartości odżywcze, przed kontami
+- dane z USDA FoodData Central
+
+### Zrobione
+- `data/nutrition.json`: energia, białko, tłuszcz, węglowodany bez błonnika i błonnik dla 85 składników
+- wagi sztuk dla jajka, cytryny, papryki, banana i awokado
+- aplikacja jeszcze tych danych nie używa
+
+### Otwarte
+- dzienny cel (5b.3): oficjalnych wartości nie udało się jeszcze odczytać ze źródła
+- VPS: 8 GB z modelem przez API albo 16 GB z modelem lokalnym; to szacunek, do pomiaru przed wdrożeniem
+
+### Następny krok
+5b.2: wartości przepisu i dnia planu na osobę.
+
 ## 2026-12-31: krok 5.7, wymiana posiłku
 
 ### Ustalone przez autora
