@@ -116,6 +116,7 @@ flowchart LR
 - osobna tabela przeliczników (szklanka, łyżka) dopiero, gdy będzie potrzebna, np. przy odczycie zdjęć (etap 7)
 - `pantry_item` - użytkownik, składnik, ilość pozostała w spiżarni
 - `user_preference` - użytkownik, liczba osób, dieta, wykluczenia, alergeny i data zgody na ich zapis (bez niej alergenów być nie może)
+- `recipe_rating` - użytkownik, przepis i ocena na plus albo minus; znika razem z kontem albo przepisem
 - `recipe` dostaje właściciela; brak właściciela oznacza przepis wspólny
 
 Jeden przepis = jeden dokument na start. Dzielenie na fragmenty tylko, jeśli pomiar pokaże zysk.
