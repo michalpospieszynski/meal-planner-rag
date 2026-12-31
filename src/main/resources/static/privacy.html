@@ -5,20 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Polityka prywatności - Meal Planner</title>
   <link rel="icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="chat.css">
+  <link rel="stylesheet" href="app.css">
 </head>
 <body>
-  <header>
-    <h1>Polityka prywatności</h1>
-    <p>Meal Planner, obowiązuje od 31 grudnia 2026</p>
+  <header class="bar">
+    <a class="brand" href="/"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>Meal Planner</span></a>
   </header>
   <main>
-    <article class="message">
+    <article class="narrow stack text">
+      <h1>Polityka prywatności</h1>
+      <p class="muted">Obowiązuje od 31 grudnia 2026</p>
       <h2>Kto odpowiada za dane</h2>
       <p>Administratorem danych jest Michał Pospieszyński, autor aplikacji.
         Kontakt: <a href="mailto:pospieszynski.michal@gmail.com">pospieszynski.michal@gmail.com</a>.</p>
 
-      <h3>Jakie dane zapisujemy i po co</h3>
+      <h2>Jakie dane zapisujemy i po co</h2>
       <ul>
         <li><strong>Konto:</strong> imię lub nazwa, adres e-mail, informacja, czy jest potwierdzony, i numer konta
           u dostawcy logowania. Potrzebujemy ich, żeby Cię rozpoznać i żeby administrator wiedział, kogo zatwierdza.</li>
@@ -33,19 +34,19 @@
       <p>Konto prowadzimy, żeby świadczyć usługę, o którą prosisz (art. 6 ust. 1 lit. b RODO), a alergeny przetwarzamy
         na podstawie zgody (art. 9 ust. 2 lit. a RODO).</p>
 
-      <h3>Model AI</h3>
+      <h2>Model AI</h2>
       <p>Prośbę odczytuje, a gotowy plan opisuje model Claude firmy Anthropic. Dostaje on treść prośby oraz nazwy dań
         i składników z planu. Nie dostaje Twojego imienia, adresu e-mail ani zapisanych preferencji. Anthropic usuwa te
         dane zwykle w ciągu 30 dni i bez zgody nie używa ich do uczenia modeli. Jeśli napiszesz w prośbie o alergii lub
         chorobie, ta informacja też zostanie przekazana. Alergeny możesz zamiast tego zapisać w „Preferencjach”
         albo zaznaczyć w formularzu po odczytaniu prośby.</p>
 
-      <h3>Logowanie przez Google</h3>
+      <h2>Logowanie przez Google</h2>
       <p>Od Google otrzymujemy tylko imię i nazwisko, adres e-mail, zdjęcie profilowe i numer konta. Używamy ich
         wyłącznie do logowania i zatwierdzania kont, a zdjęcia nie zapisujemy w bazie aplikacji. Nie mamy dostępu
         do Twojej poczty, plików ani kontaktów. Danych nie sprzedajemy i nie używamy do reklam ani do uczenia modeli.</p>
 
-      <h3>Kto jeszcze przetwarza dane</h3>
+      <h2>Kto jeszcze przetwarza dane</h2>
       <ul>
         <li>Auth0 (Okta): logowanie. Przechowuje dane konta, zabezpieczone hasło i dziennik logowań z adresem IP.
           Nasza aplikacja nie dostaje Twojego hasła.</li>
@@ -58,15 +59,15 @@
       <p>Część tych firm może przetwarzać dane poza Europejskim Obszarem Gospodarczym, na zasadach opisanych w ich
         dokumentach.</p>
 
-      <h3>Jak długo i jak usunąć dane</h3>
+      <h2>Jak długo i jak usunąć dane</h2>
       <p>Dane przechowujemy, dopóki masz konto. „Usuń konto” w aplikacji od razu usuwa konto, preferencje, oceny dań
         i Twoje przepisy z naszej bazy. Konto w Auth0 usuniemy, gdy napiszesz na adres podany wyżej.</p>
 
-      <h3>Twoje prawa</h3>
+      <h2>Twoje prawa</h2>
       <p>Możesz poprosić o dostęp do danych, ich kopię, poprawienie, usunięcie lub ograniczenie przetwarzania, a zgodę
         możesz wycofać w każdej chwili. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych.</p>
 
-      <h3>Ciasteczka</h3>
+      <h2>Ciasteczka</h2>
       <p>Aplikacja używa tylko niezbędnych ciasteczek: sesji logowania i ochrony formularzy. Strona logowania Auth0 ma
         własne. Nie ma statystyk ani śledzenia.</p>
 

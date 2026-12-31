@@ -1,6 +1,6 @@
 # ADR 0011: Claude Haiku 5.5 jako model językowy na serwerze
 
-Status: proponowane (2026-12-31)
+Status: przyjęte (2026-12-31)
 
 ## Kontekst
 Model językowy ma dwa zadania: odczytuje prośbę i opisuje gotowy plan. Przepisy wybiera algorytm (ADR 0002).

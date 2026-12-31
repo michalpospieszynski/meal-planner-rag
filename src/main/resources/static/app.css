@@ -1,0 +1,181 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f6f7f3, #121611);
+  --surface: light-dark(#ffffff, #1b211a);
+  --text: light-dark(#1b241a, #e9ede6);
+  --muted: light-dark(#566152, #a5b0a0);
+  --line: light-dark(#dde3d7, #323b2f);
+  --control: light-dark(#7f8b7a, #74806f);
+  --accent: light-dark(#2b6a38, #93d39f);
+  --accent-soft: light-dark(#e4f0e3, #233626);
+  --on-accent: light-dark(#ffffff, #0d210f);
+  --warning: light-dark(#7d4400, #f2b76a);
+  --warning-soft: light-dark(#fdf1dd, #33280f);
+  --error: light-dark(#a32020, #ff9d95);
+  --shadow: 0 1px 2px light-dark(rgb(27 36 26 / .06), transparent), 0 4px 16px light-dark(rgb(27 36 26 / .05), transparent);
+  --radius: 1rem;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* Przeglądarka przewija do widoku z adresu, a nad nim mają zostać nagłówek strony i kroki. */
+main > section { scroll-margin-top: 12rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+/* Szerokość treści i marginesy boczne, także na telefonach z wcięciem w ekranie. */
+.bar, main, footer {
+  width: 100%;
+  max-width: 68rem;
+  margin: 0 auto;
+  padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+}
+main { flex: 1; padding-block: 1rem 3rem; }
+footer { padding-block: 1rem max(1.25rem, env(safe-area-inset-bottom)); font-size: .9rem; }
+.narrow { max-width: 40rem; margin-inline: auto; }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 3.75rem; }
+.brand { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; color: var(--text); font-weight: 700; text-decoration: none; }
+.brand img { border-radius: .5rem; }
+nav { display: flex; gap: .25rem; white-space: nowrap; }
+nav a { display: flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 .75rem; border-radius: .7rem; color: var(--muted); font-weight: 600; font-size: .95rem; text-decoration: none; }
+nav a[aria-current] { background: var(--accent-soft); color: var(--accent); }
+.badge { min-width: 1.4rem; padding: 0 .4rem; border-radius: 1rem; background: var(--accent); color: var(--on-accent); font-size: .8rem; line-height: 1.4rem; text-align: center; }
+
+h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
+h1 { font-size: clamp(1.6rem, 1.3rem + 1.6vw, 2.1rem); letter-spacing: -.02em; }
+h2 { font-size: 1.2rem; letter-spacing: -.01em; }
+h3 { font-size: 1.05rem; }
+h1:focus { outline: none; }
+p { margin: 0; }
+a { color: var(--accent); }
+ul { margin: 0; padding-left: 1.25rem; }
+.muted { color: var(--muted); font-size: .9rem; }
+.error { color: var(--error); }
+.error:empty { display: none; }
+.warning { color: var(--warning); font-size: .95rem; }
+.notice { padding: .9rem 1rem; border-radius: var(--radius); background: var(--warning-soft); color: var(--warning); }
+
+/* Odstępy między elementami daje rodzic, więc nic nie zależy od kolejności. */
+section, form, .card, .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; align-content: start; }
+.card { padding: 1.1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.between { justify-content: space-between; }
+.stack { gap: .5rem; }
+
+#steps { display: flex; gap: .4rem; max-width: 40rem; margin: 0 auto 1.5rem; padding: 0; list-style: none; counter-reset: step; }
+#steps li { flex: 1; counter-increment: step; }
+#steps a { display: block; min-height: 2.75rem; padding-top: .5rem; border-top: 3px solid var(--line); color: var(--muted); font-size: .85rem; font-weight: 600; text-decoration: none; }
+#steps a::before { content: counter(step) '. '; }
+#steps a[href] { border-color: var(--accent); }
+#steps a[aria-current] { color: var(--text); }
+
+label, legend, .label { font-weight: 600; font-size: .95rem; }
+input, select, textarea, button { font: inherit; color: inherit; }
+input:not([type=checkbox]), select, textarea {
+  width: 100%; min-height: 2.75rem; margin-top: .35rem; padding: .6rem .75rem;
+  border: 1px solid var(--control); border-radius: .7rem; background: var(--surface); font-weight: 400;
+}
+textarea { resize: vertical; margin-top: 0; }
+::placeholder { color: var(--muted); opacity: 1; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+fieldset:disabled { opacity: .5; }
+legend { padding: 0; margin-bottom: .4rem; }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: 1rem; }
+.stepper { display: flex; gap: .4rem; margin-top: .35rem; }
+.stepper input { margin: 0; text-align: center; appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { display: none; }
+.confirm { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; }
+input[type=checkbox] { flex: none; width: 1.25rem; height: 1.25rem; margin: .1rem 0 0; accent-color: var(--accent); }
+
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip {
+  position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding: .3rem .9rem;
+  border: 1px solid var(--control); border-radius: 1.4rem; background: var(--surface); font-weight: 400; cursor: pointer;
+}
+.chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.chip:has(:checked) { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.chip:has(:checked)::before { content: '✓'; margin-right: .4rem; }
+.chip:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .5rem 1.1rem;
+  border: 1px solid var(--accent); border-radius: .8rem; background: var(--accent); color: var(--on-accent);
+  font-weight: 600; text-decoration: none; cursor: pointer; transition: transform 140ms var(--ease-out);
+}
+button:active, .button:active { transform: scale(.97); }
+button.secondary, button.chip, .button.secondary { border-color: var(--control); background: var(--surface); color: var(--text); }
+button.chip { color: var(--muted); font-size: .9rem; text-align: left; }
+button.icon { width: 2.75rem; padding: 0; flex: none; }
+button[aria-pressed=true] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+button.danger { border-color: var(--error); background: transparent; color: var(--error); }
+button[aria-busy=true] { cursor: progress; opacity: .8; }
+button:disabled { cursor: not-allowed; opacity: .5; }
+.wide { width: 100%; min-height: 3.1rem; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+svg { flex: none; width: 1.2rem; height: 1.2rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.flipped svg { transform: rotate(180deg); }
+.spinner { width: 1.1rem; height: 1.1rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 600ms linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+details.card { display: block; }
+details > :not(summary) { margin-top: .75rem; }
+summary { min-height: 2.75rem; display: flex; align-items: center; gap: .5rem; border-radius: .5rem; color: var(--accent); font-weight: 600; font-size: .95rem; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ''; flex: none; width: .5rem; height: .5rem; margin: 0 .3rem 0 auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 160ms var(--ease-out); }
+details[open] > summary::after { transform: rotate(-135deg); }
+summary .muted { display: block; font-weight: 400; }
+
+/* Główny przycisk jest zawsze pod kciukiem, także gdy formularz jest długi. */
+.submit { position: sticky; bottom: 0; margin-inline: -1rem; padding: .75rem 1rem max(.75rem, env(safe-area-inset-bottom)); background: var(--page); }
+
+.plan, .days { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.meal { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.type { color: var(--accent); font-size: .85rem; font-weight: 600; }
+.meal .row { margin-top: .35rem; }
+.meal .row .row { flex: 1; margin: 0; }
+.text h2 { margin-top: 1rem; }
+.instructions { white-space: pre-line; }
+.items { padding: 0; list-style: none; }
+.items li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; padding: .55rem 0; border-top: 1px solid var(--line); }
+.items li:first-child { border-top: 0; }
+.items li > :first-child { flex: 1 1 9rem; }
+.items li > :last-child:not(:first-child) { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 23rem) {
+  .brand span { position: absolute; clip-path: inset(50%); }
+  #steps a { font-size: .8rem; }
+  #steps a::before { content: none; }
+}
+
+@media (min-width: 56rem) {
+  .plan { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .shopping { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto; }
+  .to-shopping { display: none; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover, .button:hover { filter: brightness(.95); }
+  nav a:hover { color: var(--text); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main > section { transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
+  @starting-style { main > section { opacity: 0; transform: translateY(6px); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  button, .button, summary::after { transition: none; }
+  button:active, .button:active { transform: none; }
+  .spinner { animation-duration: 2s; }
+}

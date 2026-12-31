@@ -208,13 +208,16 @@ jak został zrozumiany, a potem te same pola trafiają do `POST /api/plans`.
 
 Pominięcie pojedynczego składnika, który nie jest alergenem, nie budzi pytania. Widać je tylko w odczytanej prośbie.
 
-## Strona czatu
-Trzy pliki w `src/main/resources/static` (HTML, CSS, JavaScript), które podaje sama aplikacja. Bez bibliotek i osobnego
-budowania, bo to narzędzie do prób; etap 8 (PWA) może je zastąpić.
-- korzysta tylko z API: `plan-requests`, `plans`, `plans/swaps`, `account`, a u administratora także `admin/accounts`
+## Strona
+Pliki `index.html`, `app.css` i `app.js` w `src/main/resources/static`, które podaje sama aplikacja. Bez bibliotek
+i osobnego budowania.
+- prowadzi przez trzy kroki: prośba, sprawdzenie, plan; osobne widoki to preferencje i konta
+- każdy widok ma własny adres (`#plan`), więc działa przycisk „Wstecz”, a krok bez danych nie jest odnośnikiem
+- zwinięta część formularza nadal pokazuje dietę i wykluczenia, żeby nie przeoczyć alergenu
+- korzysta tylko z API: `plan-requests`, `plans`, `plans/swaps`, `ratings`, `preferences`, `account`, a u administratora także `admin/accounts`
 - plan powstaje dopiero po potwierdzeniu odczytanej prośby; pytania o wykluczenia i dietę trzeba osobno potwierdzić
 - teksty wstawia przez `textContent`, więc treść przepisu nie uruchomi kodu na stronie
-- nic nie zapisuje: odświeżenie usuwa rozmowę, a każda wiadomość jest czytana osobno
+- planu nie zapisuje: odświeżenie go usuwa, a każda prośba jest czytana osobno
 - wymaga zalogowania i konta zatwierdzonego przez administratora; pilnuje tego serwer (ADR 0009, `logowanie.md`)
 
 ## Opis planu

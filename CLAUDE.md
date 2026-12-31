@@ -4,7 +4,7 @@ RAG, który przechowuje przepisy i proponuje z nich plan posiłków na najbliżs
 Projekt do portfolio: liczy się jakość architektury i zmierzone wyniki, nie liczba funkcji.
 
 ## Stan
-Etap 5: planowanie posiłków. Aktualny krok i zadania: `docs/plan.md`.
+Etap 6: konta i dane użytkownika. Aktualny krok i zadania: `docs/plan.md`.
 
 Na początku sesji przeczytaj `docs/dziennik.md`: ustalenia, otwarte pytania i następny krok.
 Na końcu sesji dopisz tam wpis. Propozycji nie traktuj jak decyzji, dopóki autor ich nie przyjmie.

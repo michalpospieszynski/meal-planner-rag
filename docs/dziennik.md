@@ -2,6 +2,22 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 6.6, redesign strony
+
+### Zrobione
+- zamiast rozmowy trzy kroki: prośba, sprawdzenie, plan; każdy ma adres, więc działa przycisk „Wstecz”
+- lista zakupów obok planu na komputerze, a na telefonie pod planem, z przyciskiem na górze
+- najważniejsze pola od razu, a dieta, wykluczenia, czas i kalorie w zwijanych częściach z podsumowaniem
+- wylogowanie i usuwanie konta są w „Preferencjach”; `chat.*` nazywa się teraz `app.*`
+- sprawdzone w przeglądarce: szerokość 320, 375 i 1280 pikseli, jasny i ciemny motyw, błędy, klawiatura
+
+### Otwarte
+- strona nie pokazuje opisu planu z modelu (`POST /api/plan-descriptions`), tak jak przed zmianą; do decyzji autora
+- wygląd na prawdziwym telefonie sprawdza autor, po wdrożeniu
+
+### Następny krok
+Etap 7, po scaleniu zmian z etapu 6.
+
 ## 2026-12-31: krok 6.5b, oceny wpływają na plan
 
 ### Ustalone przez autora
