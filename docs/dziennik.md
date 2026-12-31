@@ -2,6 +2,24 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5b.3, cel dzienny
+
+### Ustalone przez autora
+- porcja dopasowuje się do celu osoby; cel jest opcjonalny
+
+### Zrobione
+- `target` w prośbie o plan, `portion` przy posiłku, waga celu 5 wybrana na `dev`
+- z celem 2000 kcal średnie odchylenie energii spada z 27,6% do 8,8%, a resztki rosną o 1,45 opakowania
+
+### Zaproponowane, jeszcze niezaakceptowane
+- prosta strona czatu jako następny krok, przed 5b.4 i kontami, do testów na lokalnych danych
+- odczyt celu ze zdania („około 2000 kcal”); dziś model go nie odczytuje
+- wdrożenie: GitHub Actions uruchamiane ręcznie, obraz w rejestrze GitHuba, na serwerze osobny użytkownik;
+  przed logowaniem (etap 6) aplikacja nie może być publicznie dostępna
+
+### Następny krok
+Wybór autora: strona czatu albo 5b.4 (witaminy i składniki mineralne).
+
 ## 2026-12-31: krok 5b.2, wartości przepisu i dnia planu
 
 ### Zrobione

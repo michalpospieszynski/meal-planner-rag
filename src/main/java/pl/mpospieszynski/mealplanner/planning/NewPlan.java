@@ -21,6 +21,7 @@ import pl.mpospieszynski.mealplanner.catalog.RecipeFilter;
 /**
  * Prośba o plan. Pominięte {@code meals} oznaczają wszystkie posiłki, a pominięty filtr niczego nie ogranicza.
  * {@code pantry} to zapasy z domu, które plan zużywa przed zakupami.
+ * {@code target} to cel jednej osoby na dzień. Bez niego porcje są zwykłe, a wartości odżywcze nie wpływają na wybór.
  * {@code unknownFields} zbiera nieznane pola, żeby literówka w nazwie filtra była błędem, a nie cichym pominięciem.
  */
 record NewPlan(
@@ -34,6 +35,7 @@ record NewPlan(
         Set<@NotNull FoodGroup> withoutGroups,
         Diet diet,
         @Size(max = 200) List<@NotNull @Valid StockItem> pantry,
+        @Valid NutritionTarget target,
         @JsonAnySetter @Size(max = 0, message = "must be a supported field") Map<String, Object> unknownFields) {
 
     NewPlan {

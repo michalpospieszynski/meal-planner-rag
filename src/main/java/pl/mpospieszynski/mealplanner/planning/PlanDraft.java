@@ -1,5 +1,7 @@
 package pl.mpospieszynski.mealplanner.planning;
 
+import pl.mpospieszynski.mealplanner.catalog.Nutrition;
+
 /** Układany plan: pamięta zużycie i powtórzenia, więc szybko liczy, ile kosztuje dodanie przepisu. */
 class PlanDraft {
 
@@ -25,13 +27,26 @@ class PlanDraft {
     private final int[][] mealsWithProductOnDay;
     private final int[] timesUsed;
 
-    PlanDraft(int days, double[] stock, int recipes, int maxPerPlan) {
+    /** {@code null}, gdy prośba nie ma celu. */
+    private final NutritionGoal.DayGoal goal;
+    private final double nutritionCost;
+    private final double[] energyOnDay;
+    private final double[] proteinOnDay;
+    private final double[] fibreOnDay;
+
+    /** {@code nutritionCost}: ile opakowań resztek jest wart dzień, w którym jedna z wartości mija się z celem o 100%. */
+    PlanDraft(PlanRequest request, double[] stock, int recipes, int maxPerPlan, double nutritionCost) {
         this.stock = stock;
         this.maxPerPlan = maxPerPlan;
         this.used = new double[stock.length];
         this.mealsWithProduct = new int[stock.length];
-        this.mealsWithProductOnDay = new int[days][stock.length];
+        this.mealsWithProductOnDay = new int[request.days()][stock.length];
         this.timesUsed = new int[recipes];
+        this.goal = request.goal() == null ? null : request.goal().forMeals(request.candidates().keySet());
+        this.nutritionCost = nutritionCost;
+        this.energyOnDay = new double[request.days()];
+        this.proteinOnDay = new double[request.days()];
+        this.fibreOnDay = new double[request.days()];
     }
 
     /** Ile opakowań trzeba kupić, gdy najpierw zużywamy zapasy. */
@@ -44,10 +59,19 @@ class PlanDraft {
         return stock + packagesFor(used, stock) - used;
     }
 
-    /** O ile wzrosną resztki, niedopasowanie do zapytania i kary. Wynik jest ujemny, gdy przepis zużywa resztki innych. */
+    /** O ile wzrosną resztki, niedopasowanie do zapytania, odchylenie od celu dziennego i kary. Wynik jest ujemny, gdy przepis zużywa resztki innych. */
     double costOfAdding(PlannedRecipe recipe, int day) {
         double cost = recipe.mismatchCost() + VIOLATION * timesUsed[recipe.index()];
         cost += recipe.match().warnings().isEmpty() ? 0 : WARNING;
+        if (goal != null) {
+            Nutrition eaten = recipe.eaten();
+            double energy = energyOnDay[day];
+            double protein = proteinOnDay[day];
+            double fibre = fibreOnDay[day];
+            cost += nutritionCost
+                    * (goal.deviation(energy + eaten.energyKcal(), protein + eaten.protein(), fibre + eaten.fibre())
+                            - goal.deviation(energy, protein, fibre));
+        }
         for (PlannedRecipe.Usage usage : recipe.priced()) {
             int product = usage.product();
             double before = used[product];
@@ -77,6 +101,9 @@ class PlanDraft {
 
     private void change(PlannedRecipe recipe, int day, int sign) {
         timesUsed[recipe.index()] += sign;
+        energyOnDay[day] += sign * recipe.eaten().energyKcal();
+        proteinOnDay[day] += sign * recipe.eaten().protein();
+        fibreOnDay[day] += sign * recipe.eaten().fibre();
         for (PlannedRecipe.Usage usage : recipe.priced()) {
             used[usage.product()] += sign * usage.packages();
             mealsWithProduct[usage.product()] += sign;

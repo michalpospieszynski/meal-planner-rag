@@ -165,10 +165,18 @@ Plan podaje też `sharedProducts`: nietrwałe produkty użyte w kilku daniach. W
 
 ### Wartości odżywcze
 Kod liczy je z surowych składników przepisu i dzieli przez liczbę porcji. Plan podaje `nutrition`: wartości każdego posiłku
-i sumę dnia dla osoby, która zjada po jednej porcji. To szacunek, a nie porada dietetyczna.
+i sumę dnia dla jednej osoby, z uwzględnieniem wielkości porcji. To szacunek, a nie porada dietetyczna.
 - gdy brakuje wartości lub wagi choć jednego składnika, suma to `null`, a `missingIngredients` podaje jego nazwę
 - sumujemy wartości przed zaokrągleniem, więc suma dnia może się minimalnie różnić od sumy pokazanych posiłków
-- na wybór dań wartości jeszcze nie wpływają (krok 5b.3)
+
+Prośba może zawierać cel `target` jednej osoby na dzień: energię oraz minimum białka i błonnika. Bez niego plan się nie zmienia.
+- pominięte białko to 50 g na 2000 kcal (rozporządzenie UE 1169/2011), a błonnik 25 g (EFSA, 2010)
+- posiłki mają stały udział w celu: śniadanie 25%, obiad 40%, kolacja 35%; to założenie projektu
+- porcja każdego przepisu dopasowuje się do energii swojego posiłku, od 0,75 do 1,5 zwykłej, co 0,05;
+  zakupy, resztki i wartości odżywcze już to uwzględniają, a plan podaje ją jako `portion`
+- odchylenie dnia (energia w obie strony, brak białka i błonnika) to koszt obok resztek i dopasowania
+  (`mealplanner.planning.nutrition-cost`); twarde ograniczenia nadal są ważniejsze
+- wszyscy w planie mają ten sam cel; osobne cele osób dopiero z kontami (etap 6)
 
 ## Odczyt prośby
 `POST /api/plan-requests` zamienia zdanie na pola prośby o plan. Nic jeszcze nie planuje: użytkownik najpierw widzi,

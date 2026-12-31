@@ -10,7 +10,7 @@ import pl.mpospieszynski.mealplanner.catalog.Recipe;
 /**
  * {@code leftovers} to nietrwałe resztki do zużycia, a {@code pantry} to produkty trwałe, które zostają w spiżarni.
  * Obie listy obejmują też niezużyte zapasy z prośby. {@code wastedPackages} to {@code leftovers} w opakowaniach, np. 0,75.
- * {@code cost} służy tylko do porównywania planów: to resztki, niedopasowanie do zapytania i kary.
+ * {@code cost} służy tylko do porównywania planów: to resztki, niedopasowanie do zapytania, odchylenie od celu dziennego i kary.
  */
 public record MealPlan(
         List<Meal> meals,
@@ -21,8 +21,11 @@ public record MealPlan(
         double wastedPackages,
         @JsonIgnore double cost) {
 
-    /** Dni są liczone od 1. {@code warnings} mówią, że przepis może zawierać wykluczony alergen. */
-    public record Meal(int day, MealType type, Recipe recipe, List<AllergenWarning> warnings) {
+    /**
+     * Dni są liczone od 1. {@code portion} mówi, ile zwykłych porcji zjada jedna osoba, a zakupy już to uwzględniają.
+     * {@code warnings} mówią, że przepis może zawierać wykluczony alergen.
+     */
+    public record Meal(int day, MealType type, Recipe recipe, double portion, List<AllergenWarning> warnings) {
     }
 
     public record Purchase(Product product, int packages) {

@@ -14,7 +14,7 @@ public record Nutrition(double energyKcal, double protein, double fat, double ca
                 fibre + other.fibre);
     }
 
-    Nutrition times(double factor) {
+    public Nutrition times(double factor) {
         return new Nutrition(
                 energyKcal * factor, protein * factor, fat * factor, carbohydrates * factor, fibre * factor);
     }

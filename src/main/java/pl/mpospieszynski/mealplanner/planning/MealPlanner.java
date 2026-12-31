@@ -38,9 +38,17 @@ public class MealPlanner {
 
     private final double positionCost;
 
-    /** {@code positionCost}: ile opakowań resztek jest warte jedno miejsce wyżej w wynikach wyszukiwania. */
-    MealPlanner(@Value("${mealplanner.planning.position-cost}") double positionCost) {
+    private final double nutritionCost;
+
+    /**
+     * {@code positionCost}: ile opakowań resztek jest warte jedno miejsce wyżej w wynikach wyszukiwania.
+     * {@code nutritionCost}: ile opakowań resztek jest wart dzień, w którym jedna z wartości mija się z celem o 100%.
+     */
+    MealPlanner(
+            @Value("${mealplanner.planning.position-cost}") double positionCost,
+            @Value("${mealplanner.planning.nutrition-cost}") double nutritionCost) {
         this.positionCost = positionCost;
+        this.nutritionCost = nutritionCost;
     }
 
     /** Miejsce w planie i przepisy, które mogą je zająć. */
@@ -51,7 +59,7 @@ public class MealPlanner {
     }
 
     /** Zwraca pusty wynik, gdy z podanych przepisów i produktów nie udało się ułożyć planu zgodnego z regułami. */
-    public Optional<MealPlan> plan(PlanRequest request) {
+    Optional<MealPlan> plan(PlanRequest request) {
         Map<String, Integer> productNumbers = new HashMap<>();
         for (int i = 0; i < request.products().size(); i++) {
             if (productNumbers.put(request.products().get(i).ingredient(), i) != null) {
@@ -66,7 +74,7 @@ public class MealPlanner {
             for (int position = 0; position < candidates.size(); position++) {
                 RecipeMatch candidate = candidates.get(position);
                 int number = recipeNumbers.computeIfAbsent(candidate.recipe().id(), id -> recipeNumbers.size());
-                PlannedRecipe.of(number, position * positionCost, candidate, request, productNumbers)
+                PlannedRecipe.of(number, position * positionCost, candidate, type, request, productNumbers)
                         .ifPresent(available::add);
             }
             options.put(type, available);
@@ -116,14 +124,14 @@ public class MealPlanner {
                 .orElse(options);
     }
 
-    private static Solution search(List<Slot> slots, PlanRequest request, double[] stock, int recipeCount) {
+    private Solution search(List<Slot> slots, PlanRequest request, double[] stock, int recipeCount) {
         int maxPerPlan = 2 * Math.ceilDiv(request.days(), 3);
         Random random = new Random(SEED);
         Solution best = null;
         // Gdy wybieramy jeden przepis, już pierwsza próba sprawdza wszystkie możliwości.
         int starts = slots.stream().filter(slot -> slot.options().size() > 1).count() > 1 ? STARTS : 1;
         for (int start = 0; start < starts; start++) {
-            PlanDraft draft = new PlanDraft(request.days(), stock, recipeCount, maxPerPlan);
+            PlanDraft draft = new PlanDraft(request, stock, recipeCount, maxPerPlan, nutritionCost);
             PlannedRecipe[] chosen = new PlannedRecipe[slots.size()];
             for (int i = 0; i < chosen.length; i++) {
                 Slot slot = slots.get(i);
@@ -172,14 +180,14 @@ public class MealPlanner {
     }
 
     /** Liczy koszt od zera, bez błędów zaokrągleń nagromadzonych podczas wymian. */
-    private static double cost(
+    private double cost(
             List<Slot> slots,
             PlannedRecipe[] chosen,
             PlanRequest request,
             double[] stock,
             int recipeCount,
             int maxPerPlan) {
-        PlanDraft draft = new PlanDraft(request.days(), stock, recipeCount, maxPerPlan);
+        PlanDraft draft = new PlanDraft(request, stock, recipeCount, maxPerPlan, nutritionCost);
         double cost = 0;
         for (int i = 0; i < chosen.length; i++) {
             cost += draft.costOfAdding(chosen[i], slots.get(i).day());
@@ -196,7 +204,7 @@ public class MealPlanner {
         for (int i = 0; i < slots.size(); i++) {
             PlannedRecipe recipe = solution.recipes()[i];
             meals.add(new MealPlan.Meal(slots.get(i).day() + 1, slots.get(i).type(),
-                    recipe.match().recipe(), recipe.match().warnings()));
+                    recipe.match().recipe(), recipe.portion(), recipe.match().warnings()));
             recipe.usages().forEach(usage -> used[usage.product()] += usage.packages());
         }
         List<MealPlan.Purchase> shoppingList = new ArrayList<>();

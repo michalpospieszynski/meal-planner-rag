@@ -36,6 +36,9 @@ mealplanner:
   planning:
     # Ile opakowań resztek jest warte jedno miejsce wyżej w wynikach wyszukiwania. 0: liczą się tylko resztki.
     position-cost: 0.2
+    # Ile opakowań resztek jest wart dzień, w którym jedna z wartości odżywczych mija się z celem o 100%.
+    # Działa tylko, gdy prośba o plan zawiera cel.
+    nutrition-cost: 5
   embedding:
     # Czy wektor przepisu obejmuje też nazwy składników. Po zmianie uruchom profil reindex.
     include-ingredients: false
