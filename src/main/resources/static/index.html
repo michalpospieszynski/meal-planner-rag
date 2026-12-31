@@ -3,40 +3,54 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Plan posiłków</title>
+  <title>Meal Planner</title>
+  <meta name="description" content="Plan posiłków na najbliższe dni razem z listą zakupów">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <meta name="theme-color" content="#f4f6f1" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#161a15" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="chat.css">
-  <script src="chat.js" type="module"></script>
+  <meta name="theme-color" content="#f6f7f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121611" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" type="module"></script>
 </head>
 <body>
-  <header>
-    <h1>Plan posiłków</h1>
-    <p>Wersja testowa na przykładowych przepisach</p>
-    <div id="account"></div>
+  <header class="bar">
+    <a class="brand" href="#start"><img src="icons/icon-192.png" alt="" width="32" height="32"><span>Meal Planner</span></a>
+    <nav id="nav" aria-label="Menu" hidden>
+      <a href="#preferencje">Preferencje</a>
+      <a href="#konta" id="accounts-link" hidden>Konta</a>
+    </nav>
   </header>
-  <section class="message" id="preferences" aria-label="Preferencje" hidden></section>
-  <section class="message" id="accounts" aria-label="Konta" hidden></section>
-  <main id="messages" aria-live="polite">
-    <article class="message app" id="intro" hidden>
-      <p>Napisz, na co masz ochotę, na ile dni i dla ilu osób, na przykład:
-        „Szybkie obiady na 3 dni dla dwóch osób, bez soi”.</p>
-      <p>Pokażę, jak rozumiem prośbę, a plan ułożę dopiero po Twoim potwierdzeniu.
-        Każdą wiadomość czytam osobno, bez pamięci o poprzednich.</p>
-    </article>
+  <main>
+    <noscript><p>Ta strona wymaga JavaScriptu.</p></noscript>
+    <p id="loading" class="muted">Wczytuję…</p>
+    <ol id="steps" aria-label="Kroki" hidden>
+      <li><a href="#start">Prośba</a></li>
+      <li><a href="#sprawdz">Sprawdzenie</a></li>
+      <li><a href="#plan">Plan</a></li>
+    </ol>
+    <section id="dostep" class="narrow" hidden></section>
+    <section id="start" class="narrow" hidden>
+      <h1 tabindex="-1">Co chcesz jeść?</h1>
+      <form id="ask">
+        <label for="text">Napisz, na co masz ochotę, na ile dni i dla ilu osób</label>
+        <textarea id="text" rows="3" maxlength="1000" required enterkeyhint="go"
+          placeholder="Szybkie obiady na 3 dni dla dwóch osób, bez soi"></textarea>
+        <div id="examples" class="chips" role="group" aria-label="Przykłady prośby"></div>
+        <p class="error" role="alert"></p>
+        <button class="wide">Dalej</button>
+      </form>
+      <p class="muted">Zanim ułożę plan, pokażę, jak rozumiem prośbę. Czyta ją zewnętrzny model AI, więc nie wpisuj
+        danych osobowych.</p>
+      <p class="muted">Wersja testowa na przykładowych przepisach. Alergeny pochodzą z typowego składu produktów, więc przy
+        alergii zawsze sprawdź etykietę.</p>
+    </section>
+    <section id="sprawdz" class="narrow" hidden></section>
+    <section id="plan" hidden></section>
+    <section id="preferencje" class="narrow" hidden></section>
+    <section id="konta" class="narrow" hidden></section>
   </main>
-  <form id="ask" hidden>
-    <label for="text">Twoja prośba</label>
-    <div>
-      <textarea id="text" rows="2" maxlength="1000" required></textarea>
-      <button>Wyślij</button>
-    </div>
-    <p>Alergeny pochodzą z typowego składu produktów. Przy alergii zawsze sprawdź etykietę.
-      Treść prośby czyta zewnętrzny model AI, więc nie wpisuj w niej danych osobowych.</p>
-  </form>
+  <p id="live" class="visually-hidden" role="status"></p>
   <footer><a href="privacy.html">Polityka prywatności</a></footer>
 </body>
 </html>

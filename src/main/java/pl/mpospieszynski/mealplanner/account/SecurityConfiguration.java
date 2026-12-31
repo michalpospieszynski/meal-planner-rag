@@ -38,7 +38,7 @@ class SecurityConfiguration {
             ObjectProvider<LocalLoginFilter> localLogin) throws Exception {
         http.authorizeHttpRequests(requests -> requests
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers("/", "/index.html", "/privacy.html", "/chat.css", "/chat.js",
+                .requestMatchers("/", "/index.html", "/privacy.html", "/app.css", "/app.js",
                         "/manifest.json", "/icons/*", "/actuator/health")
                 .permitAll()
                 .requestMatchers("/api/account").authenticated()

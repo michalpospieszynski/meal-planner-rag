@@ -20,7 +20,7 @@ import pl.mpospieszynski.mealplanner.catalog.Micronutrient;
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
 @AutoConfigureMockMvc
-class ChatPageTests {
+class PageTests {
 
     @Autowired
     private MockMvcTester mvc;
@@ -28,7 +28,7 @@ class ChatPageTests {
     @Test
     void pageIsServedAtRoot() {
         assertThat(mvc.get().uri("/")).hasStatusOk().hasForwardedUrl("index.html");
-        assertThat(mvc.get().uri("/index.html")).hasStatusOk().bodyText().contains("chat.js", "chat.css", "privacy.html");
+        assertThat(mvc.get().uri("/index.html")).hasStatusOk().bodyText().contains("app.js", "app.css", "privacy.html");
     }
 
     /** Bez tych pól i typu przeglądarka nie zaproponuje instalacji na telefonie. */
@@ -69,7 +69,7 @@ class ChatPageTests {
 
     private String script(String start) {
         String text = new String(
-                mvc.get().uri("/chat.js").exchange().getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
+                mvc.get().uri("/app.js").exchange().getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
         assertThat(text).contains(start);
         return text.substring(text.indexOf(start), text.indexOf("};", text.indexOf(start)));
     }
