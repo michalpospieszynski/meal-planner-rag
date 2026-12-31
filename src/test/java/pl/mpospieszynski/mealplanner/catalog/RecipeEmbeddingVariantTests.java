@@ -73,7 +73,7 @@ class RecipeEmbeddingVariantTests {
 
     @Test
     void addsInstructionOnlyToQuery() {
-        recipeService.search("omlet");
+        recipeService.search("omlet", RecipeFilter.NONE);
 
         assertThat(model).isEqualTo("qwen3-embedding:0.6b");
         then(embeddingModel).should().embed(

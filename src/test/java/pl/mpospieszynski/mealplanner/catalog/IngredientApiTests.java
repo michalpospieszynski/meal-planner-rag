@@ -170,6 +170,32 @@ class IngredientApiTests {
         assertThat(putAlias(0, "jajka")).hasStatus(HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    void possibleAllergensAreReplaced() {
+        long id = insert("chleb", "{GLUTEN}");
+
+        assertThat(mvc.put().uri("/api/ingredients/{id}/possible-allergens", id)
+                        .contentType(MediaType.APPLICATION_JSON).content("[\"MILK\"]"))
+                .hasStatusOk()
+                .bodyJson()
+                .isLenientlyEqualTo("{\"allergens\": [\"GLUTEN\"], \"possibleAllergens\": [\"MILK\"]}");
+    }
+
+    @Test
+    void mergeKeepsPossibleAllergensOfBothIngredients() {
+        long target = insert("chleb", "{GLUTEN}");
+        insert("pieczywo", "{GLUTEN}");
+        insert("chlebek", null);
+        jdbcClient.sql("""
+                update ingredient set possible_allergens = case name
+                    when 'chleb' then '{MILK}'::text[] when 'pieczywo' then '{NUTS}'::text[] end
+                """).update();
+
+        assertThat(putAlias(target, "pieczywo")).hasStatusOk();
+        assertThat(putAlias(target, "chlebek")).hasStatusOk()
+                .bodyJson().isLenientlyEqualTo("{\"possibleAllergens\": [\"MILK\", \"NUTS\"]}");
+    }
+
     private MvcTestResult putAlias(long id, String alias) {
         return mvc.put().uri("/api/ingredients/{id}/aliases/{alias}", id, alias).exchange();
     }

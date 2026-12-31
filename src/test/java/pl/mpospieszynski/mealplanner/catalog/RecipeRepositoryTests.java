@@ -54,11 +54,11 @@ class RecipeRepositoryTests {
         Recipe nearest = recipeRepository.save(null, OMELETTE, new RecipeEmbedding("test-model", "hash", embedding(1, 0)));
         Recipe middle = recipeRepository.save(null, OMELETTE, new RecipeEmbedding("test-model", "hash", embedding(1, 1)));
 
-        List<RecipeMatch> matches = recipeRepository.findNearest(embedding(1, 0), "test-model", 10);
+        List<RecipeMatch> matches = findNearest(10);
 
         assertThat(matches).extracting(RecipeMatch::recipe).containsExactly(nearest, middle, opposite);
         assertThat(matches.getFirst().score()).isCloseTo(1, within(0.0001));
-        assertThat(recipeRepository.findNearest(embedding(1, 0), "test-model", 1)).hasSize(1);
+        assertThat(findNearest(1)).hasSize(1);
     }
 
     /** Pula ma domyślnie 10 połączeń, więc niezwrócone połączenie blokuje jedenasty odczyt. */
@@ -67,7 +67,7 @@ class RecipeRepositoryTests {
         Recipe recipe = recipeRepository.save(null, OMELETTE, new RecipeEmbedding("test-model", "hash", embedding(1, 0)));
 
         for (int i = 0; i < 11; i++) {
-            assertThat(recipeRepository.findNearest(embedding(1, 0), "test-model", 10)).hasSize(1);
+            assertThat(findNearest(10)).hasSize(1);
             assertThat(recipeRepository.findById(recipe.id())).contains(recipe);
         }
     }
@@ -76,7 +76,7 @@ class RecipeRepositoryTests {
     void ignoresEmbeddingsFromOtherModels() {
         recipeRepository.save(null, OMELETTE, new RecipeEmbedding("other-model", "hash", embedding(1, 0)));
 
-        assertThat(recipeRepository.findNearest(embedding(1, 0), "test-model", 10)).isEmpty();
+        assertThat(findNearest(10)).isEmpty();
     }
 
     @Test
@@ -93,7 +93,7 @@ class RecipeRepositoryTests {
         Recipe recipe = recipeRepository.save(null, OMELETTE, new RecipeEmbedding("test-model", "hash", embedding(1, 0)));
 
         assertThat(recipe.ingredients())
-                .containsExactly(new RecipeIngredient("jajko", new BigDecimal("3"), Unit.PIECE, null));
+                .containsExactly(new RecipeIngredient("jajko", new BigDecimal("3"), Unit.PIECE, null, null));
     }
 
     @Test
@@ -108,9 +108,9 @@ class RecipeRepositoryTests {
 
         assertThat(recipe.ingredients())
                 .containsExactly(
-                        new RecipeIngredient("sól", new BigDecimal("2"), Unit.GRAM, Set.of()),
-                        new RecipeIngredient("masło", new BigDecimal("20"), Unit.GRAM, Set.of(Allergen.MILK)),
-                        new RecipeIngredient("masło", new BigDecimal("7.5"), Unit.GRAM, Set.of(Allergen.MILK)));
+                        new RecipeIngredient("sól", new BigDecimal("2"), Unit.GRAM, Set.of(), null),
+                        new RecipeIngredient("masło", new BigDecimal("20"), Unit.GRAM, Set.of(Allergen.MILK), null),
+                        new RecipeIngredient("masło", new BigDecimal("7.5"), Unit.GRAM, Set.of(Allergen.MILK), null));
         assertThat(recipeRepository.findById(recipe.id())).contains(recipe);
         assertThat(jdbcClient.sql("select count(*) from ingredient").query(Integer.class).single()).isEqualTo(2);
     }
@@ -127,12 +127,17 @@ class RecipeRepositoryTests {
         Recipe recipe = recipeRepository.save(null, newRecipe, new RecipeEmbedding("test-model", "hash", embedding(1, 0)));
 
         assertThat(recipe.ingredients()).containsExactly(
-                new RecipeIngredient("jajko", new BigDecimal("3"), Unit.PIECE, Set.of(Allergen.EGGS)));
+                new RecipeIngredient("jajko", new BigDecimal("3"), Unit.PIECE, Set.of(Allergen.EGGS), null));
         assertThat(jdbcClient.sql("select count(*) from ingredient").query(Integer.class).single()).isEqualTo(1);
     }
 
     private static NewRecipeIngredient ingredient(String name, String amount, Unit unit) {
         return new NewRecipeIngredient(name, new BigDecimal(amount), unit);
+    }
+
+    private List<RecipeMatch> findNearest(int limit) {
+        return recipeRepository.findNearest(
+                embedding(1, 0), "test-model", RecipeFilter.NONE, new Long[0], limit);
     }
 
     private static float[] embedding(float first, float second) {

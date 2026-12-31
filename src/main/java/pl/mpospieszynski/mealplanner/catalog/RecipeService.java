@@ -5,7 +5,9 @@ import java.util.Map;
 import java.util.Optional;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class RecipeService {
@@ -13,6 +15,7 @@ public class RecipeService {
     private static final int SEARCH_LIMIT = 10;
 
     private final RecipeRepository recipeRepository;
+    private final IngredientRepository ingredientRepository;
     private final EmbeddingModel embeddingModel;
     private final SearchMode searchMode;
     private final String embeddingModelName;
@@ -21,12 +24,14 @@ public class RecipeService {
 
     RecipeService(
             RecipeRepository recipeRepository,
+            IngredientRepository ingredientRepository,
             EmbeddingModel embeddingModel,
             @Value("${mealplanner.search.mode}") SearchMode searchMode,
             @Value("${spring.ai.ollama.embedding.model}") String embeddingModelName,
             @Value("${mealplanner.embedding.include-ingredients}") boolean includeIngredients,
             @Value("${mealplanner.embedding.query-prefix}") String queryPrefix) {
         this.recipeRepository = recipeRepository;
+        this.ingredientRepository = ingredientRepository;
         this.embeddingModel = embeddingModel;
         this.searchMode = searchMode;
         this.embeddingModelName = embeddingModelName;
@@ -77,16 +82,32 @@ public class RecipeService {
         return new RecipeEmbedding(embeddingModelName, text.hash(), embeddingModel.embed(text.value()));
     }
 
-    List<RecipeMatch> search(String query) {
-        return search(query, SEARCH_LIMIT);
+    List<RecipeMatch> search(String query, RecipeFilter filter) {
+        return search(query, filter, SEARCH_LIMIT);
     }
 
-    public List<RecipeMatch> search(String query, int limit) {
+    /**
+     * Zwraca tylko przepisy spełniające filtr. Te, które mogą zawierać wykluczony alergen, są po pewnych
+     * i mają ostrzeżenie, więc trafiają do wyniku dopiero, gdy pewnych jest mniej niż {@code limit}.
+     */
+    public List<RecipeMatch> search(String query, RecipeFilter filter, int limit) {
+        Long[] withoutIngredients = filter.withoutIngredients().stream()
+                .map(this::findIngredientId)
+                .toArray(Long[]::new);
         return switch (searchMode) {
             case VECTOR ->
-                    recipeRepository.findNearest(embeddingModel.embed(queryPrefix + query), embeddingModelName, limit);
-            case FULL_TEXT -> recipeRepository.findByWords(FullTextQuery.of(query), limit);
+                    recipeRepository.findNearest(embeddingModel.embed(queryPrefix + query), embeddingModelName,
+                            filter, withoutIngredients, limit);
+            case FULL_TEXT -> recipeRepository.findByWords(FullTextQuery.of(query), filter, withoutIngredients, limit);
         };
+    }
+
+    /** Nieznana nazwa to błąd: ciche pominięcie wykluczenia, np. po literówce, zwróciłoby niechciane przepisy. */
+    private long findIngredientId(String name) {
+        return ingredientRepository.findByNameOrAlias(IngredientRepository.normalizeName(name))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Unknown ingredient '" + name + "'"))
+                .id();
     }
 
     /** Klucze importu według id przepisu, {@code null} dla przepisów dodanych bez importu. */

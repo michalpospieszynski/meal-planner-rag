@@ -13,5 +13,6 @@ spring:
 mealplanner:
   evaluation:
     recipes-file: data/recipes.json
+    ingredients-file: data/ingredients.json
     queries-file: evaluation/search/queries.json
     reports-directory: evaluation/reports

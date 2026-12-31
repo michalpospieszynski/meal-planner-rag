@@ -26,6 +26,7 @@ class SearchEvaluationRunner implements ApplicationRunner {
 
     private final SearchEvaluator evaluator;
     private final Path recipesFile;
+    private final Path ingredientsFile;
     private final Path queriesFile;
     private final Path reportsDirectory;
     private final SearchMode searchMode;
@@ -36,6 +37,7 @@ class SearchEvaluationRunner implements ApplicationRunner {
     SearchEvaluationRunner(
             SearchEvaluator evaluator,
             @Value("${mealplanner.evaluation.recipes-file}") Path recipesFile,
+            @Value("${mealplanner.evaluation.ingredients-file}") Path ingredientsFile,
             @Value("${mealplanner.evaluation.queries-file}") Path queriesFile,
             @Value("${mealplanner.evaluation.reports-directory}") Path reportsDirectory,
             @Value("${mealplanner.search.mode}") SearchMode searchMode,
@@ -44,6 +46,7 @@ class SearchEvaluationRunner implements ApplicationRunner {
             @Value("${mealplanner.embedding.query-prefix}") String queryPrefix) {
         this.evaluator = evaluator;
         this.recipesFile = recipesFile;
+        this.ingredientsFile = ingredientsFile;
         this.queriesFile = queriesFile;
         this.reportsDirectory = reportsDirectory;
         this.searchMode = searchMode;
@@ -56,7 +59,7 @@ class SearchEvaluationRunner implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         String commit = currentCommit();
         String report = SearchReport.render(
-                evaluator.evaluate(recipesFile, queriesFile),
+                evaluator.evaluate(recipesFile, ingredientsFile, queriesFile),
                 searchMode == SearchMode.VECTOR ? "Wyszukiwanie wektorowe" : "Wyszukiwanie pełnotekstowe",
                 settings(),
                 LocalDate.now().toString(),
@@ -69,6 +72,7 @@ class SearchEvaluationRunner implements ApplicationRunner {
 
     private Map<String, String> settings() {
         Map<String, String> settings = new LinkedHashMap<>();
+        settings.put("filtr SQL", "warunki z `queries.json`, odczytane z zapytań przez człowieka");
         if (searchMode == SearchMode.FULL_TEXT) {
             settings.put("szukane w", "tytule, składnikach i opisie, w tej kolejności ważności");
             return settings;

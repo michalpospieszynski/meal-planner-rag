@@ -10,11 +10,13 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import tools.jackson.core.JacksonException;
 
@@ -33,7 +35,24 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException exception, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         Map<String, String> errors = new TreeMap<>();
-        exception.getFieldErrors().forEach(error -> errors.putIfAbsent(error.getField(), error.getDefaultMessage()));
+        exception.getFieldErrors().forEach(error -> errors.putIfAbsent(
+                error.getField(), error.isBindingFailure() ? "invalid value" : error.getDefaultMessage()));
+        ProblemDetail body = exception.getBody();
+        body.setProperty("errors", errors);
+        return handleExceptionInternal(exception, body, headers, status, request);
+    }
+
+    /** Błędy parametrów adresu, np. puste zapytanie albo ujemny czas w filtrze. */
+    @Override
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(
+            HandlerMethodValidationException exception, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        Map<String, String> errors = new TreeMap<>();
+        exception.getParameterValidationResults().forEach(result -> result.getResolvableErrors().forEach(error ->
+                errors.putIfAbsent(
+                        error instanceof FieldError field
+                                ? field.getField()
+                                : result.getMethodParameter().getParameterName(),
+                        error.getDefaultMessage())));
         ProblemDetail body = exception.getBody();
         body.setProperty("errors", errors);
         return handleExceptionInternal(exception, body, headers, status, request);

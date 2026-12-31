@@ -36,8 +36,8 @@ class RecipeController {
     }
 
     @GetMapping("/search")
-    List<RecipeMatch> search(@RequestParam @NotBlank String query) {
-        return recipeService.search(query);
+    List<RecipeMatch> search(@RequestParam @NotBlank String query, @Valid RecipeFilter filter) {
+        return recipeService.search(query, filter);
     }
 
     @GetMapping("/{id}")

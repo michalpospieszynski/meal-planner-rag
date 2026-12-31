@@ -34,6 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 class SearchEvaluationTests {
 
     private static final Path RECIPES = Path.of("data/recipes.json");
+    private static final Path INGREDIENTS = Path.of("data/ingredients.json");
     private static final Path QUERIES = Path.of("evaluation/search/queries.json");
 
     @Autowired
@@ -72,7 +73,7 @@ class SearchEvaluationTests {
     void savesReportForRepositoryQueries() throws Exception {
         Path reports = directory.resolve("reports");
 
-        new SearchEvaluationRunner(evaluator, RECIPES, QUERIES, reports, SearchMode.VECTOR,
+        new SearchEvaluationRunner(evaluator, RECIPES, INGREDIENTS, QUERIES, reports, SearchMode.VECTOR,
                 "test:1b", true, "Instruct: a\nQuery:")
                 .run(new DefaultApplicationArguments());
 
@@ -85,7 +86,7 @@ class SearchEvaluationTests {
 
     @Test
     void savesFullTextReportWithoutEmbeddingSettings() throws Exception {
-        new SearchEvaluationRunner(evaluator, RECIPES, QUERIES, directory, SearchMode.FULL_TEXT, "test:1b", false, "")
+        new SearchEvaluationRunner(evaluator, RECIPES, INGREDIENTS, QUERIES, directory, SearchMode.FULL_TEXT, "test:1b", false, "")
                 .run(new DefaultApplicationArguments());
 
         assertThat(Files.readString(directory.resolve("full-text.md")))
@@ -95,17 +96,32 @@ class SearchEvaluationTests {
 
     @Test
     void ranksRecipesByImportKey() {
-        SearchEvaluator.Result soup = evaluator.evaluate(RECIPES, QUERIES).getFirst();
+        SearchEvaluator.Result soup = evaluator.evaluate(RECIPES, INGREDIENTS, QUERIES).getFirst();
 
         assertThat(soup.query().query()).isEqualTo("zupa pomidorowa");
         assertThat(soup.found()).hasSize(20).contains("zupa-pomidorowa-z-ryzem");
         assertThat(soup.topScore()).isEqualTo(1);
     }
 
+    /** Złamany twardy warunek ma ocenę 0, więc filtr nie może odrzucić żadnego ocenionego przepisu. */
+    @Test
+    void filtersKeepAllGradedRecipes() {
+        List<SearchEvaluator.Result> results = evaluator.evaluate(RECIPES, INGREDIENTS, QUERIES);
+        Map<Long, String> keys = recipeService.findImportKeys();
+
+        assertThat(results).allSatisfy(result -> {
+            EvaluationQuery query = result.query();
+            assertThat(recipeService.search(query.query(), query.filter(), 60))
+                    .extracting(match -> keys.get(match.recipe().id()))
+                    .as(query.query())
+                    .containsAll(query.grades().keySet());
+        });
+    }
+
     /** Zwykłe dane w {@code public} nie mogą się zmienić, a pgvector ma być dostępny bez tego profilu. */
     @Test
     void usesSeparateSchema() {
-        evaluator.evaluate(RECIPES, QUERIES);
+        evaluator.evaluate(RECIPES, INGREDIENTS, QUERIES);
 
         assertThat(jdbcClient.sql("select count(*) from evaluation.recipe").query(Integer.class).single())
                 .isEqualTo(60);
@@ -121,19 +137,19 @@ class SearchEvaluationTests {
 
     @Test
     void rejectsDatabaseWithOtherRecipes() {
-        evaluator.evaluate(RECIPES, QUERIES);
+        evaluator.evaluate(RECIPES, INGREDIENTS, QUERIES);
         jdbcClient.sql("update recipe set import_key = 'inny' where import_key = 'szakszuka'").update();
 
-        assertThatIllegalStateException().isThrownBy(() -> evaluator.evaluate(RECIPES, QUERIES));
+        assertThatIllegalStateException().isThrownBy(() -> evaluator.evaluate(RECIPES, INGREDIENTS, QUERIES));
     }
 
     @Test
     void rejectsGradeOfUnknownRecipe() throws IOException {
         Path queries = Files.writeString(directory.resolve("queries.json"), jsonMapper.writeValueAsString(List.of(
-                new EvaluationQuery(1, "simple", "dev", "zupa", Map.of("literowka", 3)))));
+                new EvaluationQuery(1, "simple", "dev", "zupa", null, Map.of("literowka", 3)))));
 
         assertThatExceptionOfType(IllegalArgumentException.class)
-                .isThrownBy(() -> evaluator.evaluate(RECIPES, queries))
+                .isThrownBy(() -> evaluator.evaluate(RECIPES, INGREDIENTS, queries))
                 .withMessageContaining("Query 1");
         assertThat(recipeService.findImportKeys()).isEmpty();
     }

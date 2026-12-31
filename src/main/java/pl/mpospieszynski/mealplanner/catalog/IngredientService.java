@@ -1,8 +1,6 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import org.springframework.http.HttpStatus;
@@ -27,18 +25,24 @@ public class IngredientService {
         return ingredientRepository.updateAllergens(id, allergens).orElseThrow(() -> notFound(id));
     }
 
+    Ingredient updatePossibleAllergens(long id, Set<Allergen> allergens) {
+        return ingredientRepository.updatePossibleAllergens(id, allergens).orElseThrow(() -> notFound(id));
+    }
+
     /**
      * Uzupełnia istniejące składniki: alergeny tylko nieznane, a wagę sztuki zawsze, jeśli jest podana.
      * Zwraca liczbę składników z uzupełnionymi alergenami.
      */
     @Transactional
-    public int updateFromFile(Map<String, Set<Allergen>> allergensByName, Map<String, BigDecimal> gramsPerPieceByName) {
-        gramsPerPieceByName.forEach((name, gramsPerPiece) ->
-                ingredientRepository.updateGramsPerPiece(IngredientRepository.normalizeName(name), gramsPerPiece));
+    public int updateFromFile(List<IngredientDetails> ingredients) {
         int updated = 0;
-        for (Map.Entry<String, Set<Allergen>> entry : allergensByName.entrySet()) {
-            String name = IngredientRepository.normalizeName(entry.getKey());
-            updated += ingredientRepository.fillUnknownAllergens(name, entry.getValue());
+        for (IngredientDetails ingredient : ingredients) {
+            String name = IngredientRepository.normalizeName(ingredient.name());
+            if (ingredient.gramsPerPiece() != null) {
+                ingredientRepository.updateGramsPerPiece(name, ingredient.gramsPerPiece());
+            }
+            ingredientRepository.fillUnknownPossibleAllergens(name, ingredient.possibleAllergens());
+            updated += ingredientRepository.fillUnknownAllergens(name, ingredient.allergens());
         }
         return updated;
     }

@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -14,6 +15,34 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 class RecipeRepository {
+
+    /**
+     * Twarde warunki, wspólne dla obu wyszukiwań. Alergen nieznany traktujemy jak obecny,
+     * więc składnik z NULL odrzuca przepis, gdy wykluczono jakikolwiek alergen.
+     */
+    private static final String FILTER = """
+            r.total_time_minutes <= :maxTimeMinutes
+            and r.meal_types @> cast(:mealTypes as text[])
+            and not exists (
+                select from recipe_ingredient ri
+                join ingredient i on i.id = ri.ingredient_id
+                where ri.recipe_id = r.id
+                  and (i.id = any (:withoutIngredients)
+                       or cardinality(:withoutAllergens) > 0
+                           and (i.allergens is null or i.allergens && cast(:withoutAllergens as text[]))))
+            """;
+
+    /** Przepisy bez wątpliwości są pierwsze. Pozostałe tylko uzupełniają wynik i dostają ostrzeżenie. */
+    private static final String ORDER = """
+            order by cardinality(:withoutAllergens) > 0 and exists (
+                         select from recipe_ingredient ri
+                         join ingredient i on i.id = ri.ingredient_id
+                         where ri.recipe_id = r.id
+                           and (i.possible_allergens is null
+                                or i.possible_allergens && cast(:withoutAllergens as text[]))),
+                     score desc, r.id
+            limit :limit
+            """;
 
     private final JdbcClient jdbcClient;
 
@@ -174,51 +203,67 @@ class RecipeRepository {
         return keys;
     }
 
-    /** Zwraca przepisy o znaczeniu najbliższym zapytaniu, od najlepszego. Pomija wektory z innych modeli. */
-    List<RecipeMatch> findNearest(float[] queryEmbedding, String embeddingModelName, int limit) {
-        return withIngredients(jdbcClient.sql("""
+    /**
+     * Zwraca przepisy o znaczeniu najbliższym zapytaniu, od najlepszego. Pomija wektory z innych modeli.
+     * {@code withoutIngredients} to id składników z filtra.
+     */
+    List<RecipeMatch> findNearest(
+            float[] queryEmbedding, String embeddingModelName, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+        return search("""
                         select r.id, r.title, r.instructions, r.total_time_minutes, r.servings, r.meal_types,
                                1 - (e.embedding <=> cast(:queryEmbedding as vector)) as score
                         from recipe r
                         join recipe_embedding e on e.recipe_id = r.id
-                        where e.model = :model
-                        order by score desc, r.id
-                        limit :limit
-                        """)
-                .param("queryEmbedding", Arrays.toString(queryEmbedding))
-                .param("model", embeddingModelName)
-                .param("limit", limit)
-                .query(RecipeRepository::toMatch)
-                .list());
+                        where e.model = :model and
+                        """,
+                Map.of("queryEmbedding", Arrays.toString(queryEmbedding), "model", embeddingModelName),
+                filter, withoutIngredients, limit);
     }
 
     /**
      * Zwraca przepisy, które zawierają choć jedno słowo z zapytania w dowolnej odmianie, od najlepszego.
-     * {@code query} to wynik {@link FullTextQuery#of}.
+     * {@code query} to wynik {@link FullTextQuery#of}, a {@code withoutIngredients} to id składników z filtra.
      */
-    List<RecipeMatch> findByWords(String query, int limit) {
-        return withIngredients(jdbcClient.sql("""
+    List<RecipeMatch> findByWords(String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+        return search("""
                         select r.id, r.title, r.instructions, r.total_time_minutes, r.servings, r.meal_types,
                                ts_rank(r.search_vector, q.words) as score
                         from recipe r
                         cross join to_tsquery('polish', :query) as q(words)
-                        where r.search_vector @@ q.words
-                        order by score desc, r.id
-                        limit :limit
-                        """)
-                .param("query", query)
-                .param("limit", limit)
-                .query(RecipeRepository::toMatch)
-                .list());
+                        where r.search_vector @@ q.words and
+                        """,
+                Map.of("query", query), filter, withoutIngredients, limit);
     }
 
-    private List<RecipeMatch> withIngredients(List<RecipeMatch> matches) {
+    private List<RecipeMatch> search(
+            String select, Map<String, ?> params, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+        record Row(Recipe recipe, double score) {
+        }
+        List<Row> rows = jdbcClient.sql(select + FILTER + ORDER)
+                .params(params)
+                .param("maxTimeMinutes", filter.maxTimeMinutes() == null ? Integer.MAX_VALUE : filter.maxTimeMinutes())
+                .param("mealTypes", EnumArrays.toNames(filter.mealType() == null ? Set.of() : Set.of(filter.mealType())))
+                .param("withoutIngredients", withoutIngredients)
+                .param("withoutAllergens", EnumArrays.toNames(filter.withoutAllergens()))
+                .param("limit", limit)
+                .query((row, rowNumber) -> new Row(toRecipe(row, rowNumber), row.getDouble("score")))
+                .list();
         Map<Long, List<RecipeIngredient>> ingredients =
-                findIngredients(matches.stream().map(match -> match.recipe().id()).toArray(Long[]::new));
-        return matches.stream()
-                .map(match -> new RecipeMatch(
-                        match.recipe().withIngredients(ingredients.getOrDefault(match.recipe().id(), List.of())),
-                        match.score()))
+                findIngredients(rows.stream().map(row -> row.recipe().id()).toArray(Long[]::new));
+        return rows.stream()
+                .map(row -> {
+                    Recipe recipe =
+                            row.recipe().withIngredients(ingredients.getOrDefault(row.recipe().id(), List.of()));
+                    return new RecipeMatch(recipe, row.score(), warnings(recipe, filter.withoutAllergens()));
+                })
+                .toList();
+    }
+
+    private static List<AllergenWarning> warnings(Recipe recipe, Set<Allergen> withoutAllergens) {
+        return recipe.ingredients().stream()
+                .map(ingredient -> new AllergenWarning(ingredient.name(), ingredient.uncertainAmong(withoutAllergens)))
+                .filter(warning -> !warning.allergens().isEmpty())
+                .distinct()
                 .toList();
     }
 
@@ -231,7 +276,7 @@ class RecipeRepository {
         record Row(long recipeId, RecipeIngredient ingredient) {
         }
         return jdbcClient.sql("""
-                        select ri.recipe_id, i.name, trim_scale(ri.amount) as amount, ri.unit, i.allergens
+                        select ri.recipe_id, i.name, trim_scale(ri.amount) as amount, ri.unit, i.allergens, i.possible_allergens
                         from recipe_ingredient ri
                         join ingredient i on i.id = ri.ingredient_id
                         where ri.recipe_id = any (:recipeIds)
@@ -249,11 +294,8 @@ class RecipeRepository {
                 row.getString("name"),
                 row.getBigDecimal("amount"),
                 Unit.valueOf(row.getString("unit")),
-                EnumArrays.toSet(Allergen.class, row.getArray("allergens")));
-    }
-
-    private static RecipeMatch toMatch(ResultSet row, int rowNumber) throws SQLException {
-        return new RecipeMatch(toRecipe(row, rowNumber), row.getDouble("score"));
+                EnumArrays.toSet(Allergen.class, row.getArray("allergens")),
+                EnumArrays.toSet(Allergen.class, row.getArray("possible_allergens")));
     }
 
     private static Recipe toRecipe(ResultSet row, int rowNumber) throws SQLException {
