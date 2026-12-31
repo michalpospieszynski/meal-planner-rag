@@ -34,3 +34,8 @@ Używamy samej biblioteki: agent ma własny klucz i nie wystawia ogólnego `Chat
 - minus: nowy dostawca, klucz i koszt; do Anthropic trafiają nazwy wszystkich znanych składników
 - minus: polecenie rośnie razem z listą składników; do kilkuset nazw to niewielki koszt
 - agent jest domyślnie wyłączony, a zapis przepisów nigdy na niego nie czeka
+
+## Uzupełnienie (2026-12-31, krok 8.6)
+Na serwerze agent działa w tle, bez pracy ludzi. Pyta raz o każdy nowy składnik, dopiero gdy ma on szacunek alergenów
+(ADR 0012). Połączenie wymaga więc zgody dwóch niezależnych odpowiedzi: agenta i szacunku.
+Tańszy Haiku 5.5 nie spełnił progu 0 błędnych połączeń (`docs/ewaluacja.md`), dlatego zostaje Opus.

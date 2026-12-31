@@ -21,6 +21,9 @@ class IngredientRecognitionService {
 
     private static final Logger log = LoggerFactory.getLogger(IngredientRecognitionService.class);
 
+    /** Tyle składników naraz pyta się model, żeby jedna runda nie trwała zbyt długo. */
+    private static final int RECOGNIZED_AT_ONCE = 10;
+
     private final IngredientRepository ingredientRepository;
     private final IngredientService ingredientService;
     private final IngredientRecognitionRepository recognitionRepository;
@@ -39,6 +42,10 @@ class IngredientRecognitionService {
 
     List<IngredientRecognition> findPending() {
         return toRecognitions(recognitionRepository.findPending());
+    }
+
+    List<Ingredient> findToRecognize() {
+        return ingredientRepository.findToRecognize(RECOGNIZED_AT_ONCE);
     }
 
     /** Pyta model tylko o składnik, który nie ma jeszcze wyniku. Nie blokuje bazy na czas odpowiedzi modelu. */

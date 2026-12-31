@@ -40,6 +40,8 @@ services:
       MEALPLANNER_AUTH0_CLIENT_SECRET: ${MEALPLANNER_AUTH0_CLIENT_SECRET}
       # Lokalny model językowy nie mieści się w pamięci serwera (ADR 0011).
       MEALPLANNER_LANGUAGE_MODEL_PROVIDER: anthropic
+      # Łączy w tle nowe nazwy składników ze znanymi (ADR 0005). Pyta Opusa, raz o każdą nazwę.
+      MEALPLANNER_INGREDIENT_RECOGNIZER_ENABLED: "true"
       MEALPLANNER_ANTHROPIC_API_KEY: ${MEALPLANNER_ANTHROPIC_API_KEY}
       MEALPLANNER_RESEND_API_KEY: ${MEALPLANNER_RESEND_API_KEY}
       MEALPLANNER_NOTIFICATIONS_PAGE_URL: https://${DOMAIN}
