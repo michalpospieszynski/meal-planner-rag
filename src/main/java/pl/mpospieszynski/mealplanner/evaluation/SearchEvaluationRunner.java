@@ -60,7 +60,11 @@ class SearchEvaluationRunner implements ApplicationRunner {
         String commit = currentCommit();
         String report = SearchReport.render(
                 evaluator.evaluate(recipesFile, ingredientsFile, queriesFile),
-                searchMode == SearchMode.VECTOR ? "Wyszukiwanie wektorowe" : "Wyszukiwanie pełnotekstowe",
+                switch (searchMode) {
+                    case VECTOR -> "Wyszukiwanie wektorowe";
+                    case FULL_TEXT -> "Wyszukiwanie pełnotekstowe";
+                    case HYBRID -> "Wyszukiwanie hybrydowe (RRF)";
+                },
                 settings(),
                 LocalDate.now().toString(),
                 commit);
@@ -73,14 +77,15 @@ class SearchEvaluationRunner implements ApplicationRunner {
     private Map<String, String> settings() {
         Map<String, String> settings = new LinkedHashMap<>();
         settings.put("filtr SQL", "warunki z `queries.json`, odczytane z zapytań przez człowieka");
-        if (searchMode == SearchMode.FULL_TEXT) {
-            settings.put("szukane w", "tytule, składnikach i opisie, w tej kolejności ważności");
-            return settings;
+        if (searchMode != SearchMode.VECTOR) {
+            settings.put("słowa szukane w", "tytule, składnikach i opisie, w tej kolejności ważności");
         }
-        settings.put("model embeddingów", "`" + model + "`");
-        settings.put("wektor przepisu obejmuje", includeIngredients ? "tytuł, składniki i opis" : "tytuł i opis");
-        settings.put("tekst przed zapytaniem",
-                queryPrefix.isEmpty() ? "brak" : "`" + queryPrefix.replace("\n", "\\n") + "`");
+        if (searchMode != SearchMode.FULL_TEXT) {
+            settings.put("model embeddingów", "`" + model + "`");
+            settings.put("wektor przepisu obejmuje", includeIngredients ? "tytuł, składniki i opis" : "tytuł i opis");
+            settings.put("tekst przed zapytaniem",
+                    queryPrefix.isEmpty() ? "brak" : "`" + queryPrefix.replace("\n", "\\n") + "`");
+        }
         return settings;
     }
 
@@ -89,7 +94,8 @@ class SearchEvaluationRunner implements ApplicationRunner {
         if (searchMode == SearchMode.FULL_TEXT) {
             return "full-text.md";
         }
-        return "vector-" + model.replaceAll("[^a-zA-Z0-9.]+", "-") + (includeIngredients ? "-ingredients" : "") + ".md";
+        return (searchMode == SearchMode.HYBRID ? "hybrid-" : "vector-")
+                + model.replaceAll("[^a-zA-Z0-9.]+", "-") + (includeIngredients ? "-ingredients" : "") + ".md";
     }
 
     /** Zaznacza niezapisane zmiany, bo wtedy sam commit nie wystarczy do powtórzenia pomiaru. */

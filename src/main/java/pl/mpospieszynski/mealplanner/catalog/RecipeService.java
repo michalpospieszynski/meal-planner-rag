@@ -14,6 +14,9 @@ public class RecipeService {
 
     private static final int SEARCH_LIMIT = 10;
 
+    /** Co najmniej tyle wyników każdego wyszukiwania trafia do RRF, żeby krótki wynik nie zależał od ucięcia list. */
+    private static final int FUSION_CANDIDATES = 20;
+
     private final RecipeRepository recipeRepository;
     private final IngredientRepository ingredientRepository;
     private final EmbeddingModel embeddingModel;
@@ -95,11 +98,25 @@ public class RecipeService {
                 .map(this::findIngredientId)
                 .toArray(Long[]::new);
         return switch (searchMode) {
-            case VECTOR ->
-                    recipeRepository.findNearest(embeddingModel.embed(queryPrefix + query), embeddingModelName,
-                            filter, withoutIngredients, limit);
-            case FULL_TEXT -> recipeRepository.findByWords(FullTextQuery.of(query), filter, withoutIngredients, limit);
+            case VECTOR -> findNearest(query, filter, withoutIngredients, limit);
+            case FULL_TEXT -> findByWords(query, filter, withoutIngredients, limit);
+            case HYBRID -> {
+                int candidates = Math.max(limit, FUSION_CANDIDATES);
+                yield RankFusion.fuse(
+                        List.of(findNearest(query, filter, withoutIngredients, candidates),
+                                findByWords(query, filter, withoutIngredients, candidates)),
+                        limit);
+            }
         };
+    }
+
+    private List<RecipeMatch> findNearest(String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+        return recipeRepository.findNearest(
+                embeddingModel.embed(queryPrefix + query), embeddingModelName, filter, withoutIngredients, limit);
+    }
+
+    private List<RecipeMatch> findByWords(String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+        return recipeRepository.findByWords(FullTextQuery.of(query), filter, withoutIngredients, limit);
     }
 
     /** Nieznana nazwa to błąd: ciche pominięcie wykluczenia, np. po literówce, zwróciłoby niechciane przepisy. */
