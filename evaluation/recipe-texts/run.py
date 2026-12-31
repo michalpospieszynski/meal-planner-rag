@@ -113,7 +113,8 @@ def main():
             count["znalezione"] += 1
             item = pairs[index]
             got = None if item["amount"] is None else (float(item["amount"]), item["unit"])
-            count["ilości"] += value(name, None if amount is None else (float(amount), unit), got, None, notes)
+            count["ilości"] += value(name, None if amount is None else (float(amount), unit), got, None, notes,
+                                     item.get("estimatedByModel", False))
         # Ten sam składnik w dwóch częściach przepisu, np. sól w cieście i w sosie, nie jest zbędny.
         extra = [item for item in extra if not any(similar(name, item["name"]) for name, _, _ in case["ingredients"])]
         count["zbędne"] += len(extra)

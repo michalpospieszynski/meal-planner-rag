@@ -386,6 +386,22 @@ Uruchomienie: `python evaluation/recipe-texts/run.py [ADRES] [dev|test]`.
   w testowej. Zakres „1-2 łyżki” liczymy teraz jako poprawny odczyt 22,5 ml, a nie brak
 - uruchomienie: `python evaluation/recipe-texts/estimates.py [ADRES]`, około 0,04 USD
 
+### Szacowanie ilości (krok 8.7, Haiku 5.5)
+Te same 70 przepisów, w których co trzeci składnik nie ma ilości (143 składniki):
+
+| Miara | Pomiar 1 | Pomiar 2, czosnek w gramach |
+|---|---|---|
+| Składniki z szacunkiem | 136/143 | 139/143 |
+| Ta sama jednostka co w przepisie | 119/136 | 128/139 |
+| Z tego do 1,5 raza więcej lub mniej | 97/119 | 105/128 |
+| Z tego do 2 razy więcej lub mniej | 116/119 | 126/128 |
+
+- inna jednostka to głównie sztuki zamiast gramów, np. 1 ogórek zamiast 200 g
+- brak szacunku w pomiarze to zwykle nazwa zmieniona przez model, a nie puste pole
+- 20 tekstów z kroku 7.1: składniki poprawne 53/54 i 52/54 w części roboczej, 65/65 i 65/65 w testowej. Dwa składniki,
+  które miały wcześniej puste pole, mają teraz oznaczony szacunek inny niż w zbiorze
+- mediana czasu odpowiedzi wzrosła z około 6 do około 8 s, bo model podaje szacunek przy każdym składniku
+
 ## Odczyt przepisu z linku (krok 7.2)
 Zbiór: 12 prawdziwych stron z 6 blogów, w tym 7 z `pysznieczyprzepysznie.pl`, 152 składniki. W repozytorium są tylko adresy
 i oczekiwane wartości (`links.json`), bez treści stron. Na 6 stronach poprawialiśmy reguły, 6 zmierzyliśmy raz, na końcu.

@@ -2,6 +2,18 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 8.7, szacowanie ilości
+
+### Ustalone z autorem
+- „1 słoik”, „do smaku” i brak ilości też szacuje model, z oznaczeniem „Szacunek AI”
+
+### Zrobione
+- szacunek zastępuje tylko to, czego kod nie przeliczy; pomiar w `ewaluacja.md`
+- PR 76 wdrożony z włączonym agentem składników
+
+### Otwarte
+- próba na telefonie z kroku 8.3: plan, wymiana, ocena, PDF i preferencje
+
 ## 2026-12-31: krok 8.6, łączenie nazw składników w tle
 
 ### Ustalone z autorem
@@ -27,7 +39,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - odczyt przepisu ze zdjęcia działa na telefonie autora (zrzut ekranu)
 
 ### Otwarte
-- składnik bez żadnej ilości nadal ma puste pole
 
 ## 2026-12-31: krok 8.4, model uzupełnia nowe składniki
 

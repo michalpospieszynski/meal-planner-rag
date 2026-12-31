@@ -851,6 +851,7 @@ function estimatedField(label, input, isEstimated) {
 
 function draftForm(draft, known) {
   const isEstimated = topic => draft.estimated.includes(topic);
+  const hasEstimates = draft.estimated.length > 0 || draft.ingredients.some(({estimatedByModel}) => estimatedByModel);
   // Pytania o puste pola zastępuje oznaczenie tych pól.
   const questions = draft.questions.filter(({topic}) => ['SOURCE', 'INGREDIENTS', 'INSTRUCTIONS'].includes(topic));
   const hasGaps = draft.questions.length > questions.length;
@@ -863,10 +864,9 @@ function draftForm(draft, known) {
     rows.lastElementChild.querySelector('input').focus();
   });
   const form = el('form', {className: 'card draft'},
-    questions.length === 0 && !hasGaps && draft.estimated.length === 0 ? null : el('div', {className: 'notice'}, el('ul', {},
+    questions.length === 0 && !hasGaps && !hasEstimates ? null : el('div', {className: 'notice'}, el('ul', {},
       hasGaps ? el('li', {}, 'Uzupełnij zaznaczone pola, bo nie ma ich w przepisie albo są niejasne.') : null,
-      draft.estimated.length > 0 ? el('li', {}, `${draft.estimated.map(topic => ({TIME: 'czas', SERVINGS: 'porcje'})[topic]).join(' i ')
-        .replace(/^./, letter => letter.toUpperCase())} oszacowało AI, bo przepis tego jasno nie podaje. Popraw, jeśli trzeba.`) : null,
+      hasEstimates ? el('li', {}, 'Wartości z podpisem „Szacunek AI” nie wynikają wprost z przepisu. Popraw je, jeśli trzeba.') : null,
       questions.map(question => el('li', {}, question.text)))),
     field('Nazwa', el('input', {name: 'title', value: draft.title ?? '', required: true})),
     el('div', {className: 'fields'},
@@ -899,7 +899,7 @@ function draftForm(draft, known) {
   return form;
 }
 
-function ingredientRow({name, amount: value, unit, text, estimated}) {
+function ingredientRow({name, amount: value, unit, text, estimated, estimatedByModel}) {
   const amountInput = el('input', {name: 'amount', type: 'number', inputMode: 'decimal', min: 0.001, max: 999999, step: 'any', required: true,
     value: value ?? '', ariaLabel: 'Ilość'});
   const unitSelect = select('unit', UNITS, unit ?? 'GRAM');
@@ -912,10 +912,13 @@ function ingredientRow({name, amount: value, unit, text, estimated}) {
     pinch.hidden = true;
     amountInput.focus();
   });
+  const estimate = estimatedByModel ? el('p', {className: 'estimate'}, 'Szacunek AI') : null;
+  amountInput.addEventListener('input', () => estimate?.remove());
   const row = el('li', {},
     el('input', {name: 'name', value: name, required: true, ariaLabel: 'Składnik'}),
     amountInput, unitSelect, remove,
-    text && (estimated || value === null) ? el('p', {className: 'muted'}, `W przepisie: ${text}${estimated ? ' (wartość przybliżona)' : ''}`) : null,
+    text && (estimated || value === null) ? el('p', {className: 'muted'}, `W przepisie: ${text}${estimated && !estimatedByModel ? ' (wartość przybliżona)' : ''}`) : null,
+    estimate,
     value === null && !text ? pinch : null);
   row.querySelector('input').setAttribute('list', 'ingredient-names');
   remove.addEventListener('click', () => {

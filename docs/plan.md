@@ -122,6 +122,7 @@ Gotowe, gdy: jakość odczytu jest zmierzona, a żaden przepis nie trafia do baz
 - [x] 8.4: nowe składniki z przepisów uzupełnia w tle model (decyzja autora, ADR 0012)
 - [x] 8.5: brakujący czas i porcje szacuje model, a z zakresu ilości powstaje jedna liczba (decyzja autora)
 - [x] 8.6: agent łączy w tle nowe nazwy ze znanymi składnikami (decyzja autora, ADR 0005)
+- [x] 8.7: ilości, których kod nie przeliczy, szacuje model (decyzja autora)
 
 Gotowe, gdy: oba scenariusze, plan i dodanie przepisu, działają na prawdziwym telefonie.
 

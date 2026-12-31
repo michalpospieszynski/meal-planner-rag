@@ -38,8 +38,8 @@ class LanguageModelConfiguration {
                         .baseUrl(BASE_URL)
                         // Krótkie rozumowanie przed odpowiedzią. Bez niego 12 z 26 opisów nie przeszło kontroli.
                         .thinkingAdaptive()
-                        // Obejmuje też rozumowanie.
-                        .maxTokens(4000)
+                        // Obejmuje też rozumowanie. Długi przepis z szacunkami przy każdym składniku nie może się urwać.
+                        .maxTokens(8000)
                         // Użytkownik czeka na odpowiedź, a domyślny limit to 10 minut.
                         .timeout(Duration.ofSeconds(30))
                         .build(),

@@ -22,8 +22,8 @@ import pl.mpospieszynski.mealplanner.text.PolishWords;
 
 /**
  * Model tylko przepisuje fragmenty tekstu. Na liczby i jednostki zamienia je kod, a czego w tekście nie znajdzie,
- * tego nie przyjmuje. O brakach decyduje kod, nie model. Brakujący czas i porcje zastępuje szacunkiem modelu,
- * który oznacza w szkicu. Niczego nie zapisuje w bazie.
+ * tego nie przyjmuje. O brakach decyduje kod, nie model. Brakujący czas, porcje i ilości zastępuje szacunkiem
+ * modelu, który oznacza w szkicu. Niczego nie zapisuje w bazie.
  */
 @Service
 class RecipeExtractor {
@@ -190,13 +190,15 @@ class RecipeExtractor {
             if (quote != null && !source.containsNear(quote, name)) {
                 quote = null;
             }
-            Optional<Quantity> quantity = quote == null ? Optional.empty() : Quantity.read(quote, name);
+            Optional<Quantity> given = quote == null ? Optional.empty() : Quantity.read(quote, name);
+            Optional<Quantity> quantity = given.or(() -> Quantity.fromModel(item.estimatedAmount(), item.estimatedUnit()));
             ingredients.add(new Ingredient(
                     name,
                     quantity.map(Quantity::amount).orElse(null),
                     quantity.map(Quantity::unit).orElse(null),
                     quote,
-                    quantity.map(Quantity::estimated).orElse(false)));
+                    quantity.map(Quantity::estimated).orElse(false),
+                    given.isEmpty() && quantity.isPresent()));
             if (PolishWords.split(name).stream().noneMatch(source::contains)) {
                 questions.add(new Question(Topic.INGREDIENTS, "Czy przepis zawiera „" + name + "”? Nie widzę tego w tekście."));
             }
@@ -221,7 +223,8 @@ class RecipeExtractor {
                 .distinct()
                 .toList();
         return found.size() != 1 ? ingredient : new Ingredient(
-                found.getFirst(), ingredient.amount(), ingredient.unit(), ingredient.text(), ingredient.estimated());
+                found.getFirst(), ingredient.amount(), ingredient.unit(), ingredient.text(),
+                ingredient.estimated(), ingredient.estimatedByModel());
     }
 
     /** Pominięty składnik mógłby ukryć alergen, więc kod sam szuka w tekście składników znanych z bazy. */

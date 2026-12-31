@@ -8,6 +8,7 @@ import static org.mockito.BDDMockito.given;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -33,6 +34,7 @@ import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import org.springframework.transaction.annotation.Transactional;
 import pl.mpospieszynski.mealplanner.TestcontainersConfiguration;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.Unit;
 import pl.mpospieszynski.mealplanner.extraction.PageFetcher.Page;
 import pl.mpospieszynski.mealplanner.extraction.PageFetcher.PageUnavailableException;
 import pl.mpospieszynski.mealplanner.extraction.RecipeReader.Item;
@@ -89,16 +91,16 @@ class RecipeDraftApiTests {
     @Test
     void returnsDraftWithQuestionAboutMissingAmountAndSavesNothing() {
         modelReads("Omlet", List.of("10 minut"), "porcje: 1",
-                List.of(new Item("jajka", "2"), new Item("mleko", "1 łyżka"), new Item("sól", null)), STEPS);
+                List.of(item("jajka", "2"), item("mleko", "1 łyżka"), item("sól", null)), STEPS);
 
         assertThat(extract(TEXT)).hasStatusOk().bodyJson().isStrictlyEqualTo("""
                 {
                   "title": "Omlet", "instructions": "Wymieszaj jajka z mlekiem i usmaż.",
                   "totalTimeMinutes": 10, "servings": 1, "mealTypes": ["BREAKFAST"],
                   "ingredients": [
-                    {"name": "jajko", "amount": 2, "unit": "PIECE", "text": "2", "estimated": false},
-                    {"name": "mleko", "amount": 15, "unit": "MILLILITRE", "text": "1 łyżka", "estimated": true},
-                    {"name": "sól", "amount": null, "unit": null, "text": null, "estimated": false}
+                    {"name": "jajko", "amount": 2, "unit": "PIECE", "text": "2", "estimated": false, "estimatedByModel": false},
+                    {"name": "mleko", "amount": 15, "unit": "MILLILITRE", "text": "1 łyżka", "estimated": true, "estimatedByModel": false},
+                    {"name": "sól", "amount": null, "unit": null, "text": null, "estimated": false, "estimatedByModel": false}
                   ],
                   "estimated": [],
                   "questions": [{"topic": "AMOUNT", "text": "Ile potrzeba: „sól”?"}]
@@ -111,8 +113,8 @@ class RecipeDraftApiTests {
     @Test
     void rejectsInventedValues() {
         modelReads("Omlet", List.of("25 minut"), "4 porcje",
-                List.of(new Item("jajka", "3"), new Item("mleko", "1 łyżka"), new Item("sól", null),
-                        new Item("szynka", "50 g")),
+                List.of(item("jajka", "3"), item("mleko", "1 łyżka"), item("sól", null),
+                        item("szynka", "50 g")),
                 "Podgrzej piekarnik do 180 stopni i zapiecz szynkę.");
 
         assertThat(extract(TEXT)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
@@ -136,10 +138,29 @@ class RecipeDraftApiTests {
     @Test
     void marksEstimatedTimeAndKeepsServingsFromText() {
         given(recipeReader.read(anyString())).willReturn(new Reading("Omlet", List.of("25 minut"), "porcje: 1",
-                List.of(MealType.BREAKFAST), List.of(new Item("jajka", "2")), STEPS, 15, 4));
+                List.of(MealType.BREAKFAST), List.of(item("jajka", "2")), STEPS, 15, 4));
 
         assertThat(extract(TEXT)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
                 {"totalTimeMinutes": 15, "servings": 1, "estimated": ["TIME"]}
+                """);
+    }
+
+    /** Szacunek ilości zastępuje tylko to, czego kod nie umie przeliczyć. */
+    @Test
+    void marksEstimatedAmounts() {
+        modelReads("Sałatka", List.of("10 minut"), "porcje: 1", List.of(
+                new Item("ogórki", "1 słoik", new BigDecimal("350"), Unit.GRAM),
+                new Item("sól", "do smaku", new BigDecimal("3"), Unit.GRAM),
+                new Item("jajka", "2", BigDecimal.TEN, Unit.PIECE),
+                new Item("mleko", null, new BigDecimal("5001"), Unit.MILLILITRE)), STEPS);
+
+        assertThat(extract("Sałatka, 10 minut, porcje: 1\nogórki 1 słoik\nsól do smaku\njajka 2\nmleko")).hasStatusOk()
+                .bodyJson().isLenientlyEqualTo("""
+                {"ingredients": [
+                    {"name": "ogórki", "amount": 350, "unit": "GRAM", "text": "1 słoik", "estimatedByModel": true},
+                    {"name": "sól", "amount": 3, "text": "do smaku", "estimatedByModel": true},
+                    {"name": "jajko", "amount": 2, "estimatedByModel": false},
+                    {"name": "mleko", "amount": null, "estimatedByModel": false}]}
                 """);
     }
 
@@ -147,7 +168,7 @@ class RecipeDraftApiTests {
     @CsvSource({"0, 0", "1441, 21"})
     void asksWhenEstimateIsNotPlausible(int minutes, int servings) {
         given(recipeReader.read(anyString())).willReturn(new Reading("Omlet", List.of(), null,
-                List.of(MealType.BREAKFAST), List.of(new Item("jajka", "2")), STEPS, minutes, servings));
+                List.of(MealType.BREAKFAST), List.of(item("jajka", "2")), STEPS, minutes, servings));
 
         assertThat(extract(TEXT)).bodyJson().extractingPath("$.questions[*].topic").asArray().contains("TIME", "SERVINGS");
     }
@@ -155,7 +176,7 @@ class RecipeDraftApiTests {
     /** Pominięte mleko to pominięty alergen. */
     @Test
     void asksAboutIngredientMissedByModel() {
-        modelReads("Omlet", List.of("10 minut"), "1", List.of(new Item("jajka", "2"), new Item("sól", null)), STEPS);
+        modelReads("Omlet", List.of("10 minut"), "1", List.of(item("jajka", "2"), item("sól", null)), STEPS);
 
         assertThat(extract(TEXT)).hasStatusOk().bodyJson().extractingPath("$.questions[*].text").asArray()
                 .contains("Czy potrzebny jest składnik „mleko”? Jest o nim mowa w tekście.")
@@ -188,8 +209,8 @@ class RecipeDraftApiTests {
         given(pageFetcher.fetch("example.com/omlet")).willReturn(new Page(
                 ("<h1>Omlet</h1><p>" + TEXT.replace("\n", "<br>") + "</p>").getBytes(StandardCharsets.UTF_8),
                 "utf-8", URI.create("https://example.com/omlet")));
-        modelReads("Omlet", List.of("10 minut"), "porcje: 1", List.of(new Item("jajka", "2"), new Item("mleko", "1 łyżka"),
-                new Item("sól", null)), STEPS);
+        modelReads("Omlet", List.of("10 minut"), "porcje: 1", List.of(item("jajka", "2"), item("mleko", "1 łyżka"),
+                item("sól", null)), STEPS);
 
         assertThat(extractFromLink("example.com/omlet")).hasStatusOk().bodyJson().isLenientlyEqualTo("""
                 {"title": "Omlet", "totalTimeMinutes": 10, "servings": 1, "questions": [{"text": "Ile potrzeba: „sól”?"}]}
@@ -221,8 +242,8 @@ class RecipeDraftApiTests {
     @Test
     void readsRecipeFromPhoto() throws IOException {
         given(languageModel.readImages(anyString(), any())).willReturn(TEXT.replace("1 łyżka", "[nieczytelne] łyżka"));
-        modelReads("Omlet", List.of("10 minut"), "porcje: 1", List.of(new Item("jajka", "2"), new Item("mleko", "1 łyżka"),
-                new Item("sól", null)), STEPS);
+        modelReads("Omlet", List.of("10 minut"), "porcje: 1", List.of(item("jajka", "2"), item("mleko", "1 łyżka"),
+                item("sól", null)), STEPS);
 
         assertThat(extractFromFile("file", photo())).hasStatusOk().bodyJson().isLenientlyEqualTo("""
                 [{"title": "Omlet", "ingredients": [{"name": "jajko", "amount": 2}, {"name": "mleko", "amount": null}, {}],
@@ -235,7 +256,7 @@ class RecipeDraftApiTests {
     @Test
     void alwaysAsksToCompareWithPhoto() throws IOException {
         given(languageModel.readImages(anyString(), any())).willReturn(TEXT);
-        modelReads("Omlet", List.of("10 minut"), "porcje: 1", List.of(new Item("jajka", "2")), STEPS);
+        modelReads("Omlet", List.of("10 minut"), "porcje: 1", List.of(item("jajka", "2")), STEPS);
 
         assertThat(extractFromFile("file", photo())).bodyJson()
                 .extractingPath("$[0].questions[0].text").isEqualTo("Porównaj składniki i ilości ze zdjęciem.");
@@ -245,9 +266,9 @@ class RecipeDraftApiTests {
     @Test
     void readsSeveralRecipesAndSkipsFragment() throws IOException {
         given(languageModel.readImages(anyString(), any())).willReturn("Omlet\n2 jajka\nUsmaż\n=====\nZupa\n1 dynia\nUgotuj\n=====\nSos\n1 cebula");
-        given(recipeReader.read("Omlet\n2 jajka\nUsmaż")).willReturn(reading("Omlet", new Item("jajka", "2"), "Usmaż"));
-        given(recipeReader.read("Zupa\n1 dynia\nUgotuj")).willReturn(reading("Zupa", new Item("dynia", "1"), "Ugotuj"));
-        given(recipeReader.read("Sos\n1 cebula")).willReturn(reading("Sos", new Item("cebula", "1"), null));
+        given(recipeReader.read("Omlet\n2 jajka\nUsmaż")).willReturn(reading("Omlet", item("jajka", "2"), "Usmaż"));
+        given(recipeReader.read("Zupa\n1 dynia\nUgotuj")).willReturn(reading("Zupa", item("dynia", "1"), "Ugotuj"));
+        given(recipeReader.read("Sos\n1 cebula")).willReturn(reading("Sos", item("cebula", "1"), null));
 
         MvcTestResult result = extractFromFile("file", photo());
         assertThat(result).bodyJson().extractingPath("$[*].title").asArray().containsExactly("Omlet", "Zupa");
@@ -271,12 +292,16 @@ class RecipeDraftApiTests {
                 insert into ingredient_alias (name, ingredient_id) select 'kartofel', id from ingredient where name = 'ziemniak'
                 """).update();
         given(recipeReader.read("Obiad i kartofel")).willReturn(new Reading("Obiad", List.of(), null, List.of(MealType.LUNCH),
-                List.of(new Item("Kartofel", null), new Item("piersi z kurczaka", null), new Item("kapusta", null)), STEPS, null, null));
+                List.of(item("Kartofel", null), item("piersi z kurczaka", null), item("kapusta", null)), STEPS, null, null));
 
         MvcTestResult result = extract("Obiad i kartofel");
         assertThat(result).bodyJson().extractingPath("$.ingredients[*].name").asArray()
                 .containsExactly("ziemniak", "pierś z kurczaka", "kapusta");
         assertThat(result).bodyText().doesNotContain("Czy potrzebny");
+    }
+
+    private static Item item(String name, String quantity) {
+        return new Item(name, quantity, null, null);
     }
 
     private static Reading reading(String title, Item ingredient, String instructions) {

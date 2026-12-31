@@ -1,7 +1,9 @@
 package pl.mpospieszynski.mealplanner.extraction;
 
+import java.math.BigDecimal;
 import java.util.List;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.Unit;
 
 /** Model, który znajduje przepis w tekście. Jego odpowiedź zawsze sprawdza kod. */
 interface RecipeReader {
@@ -11,7 +13,7 @@ interface RecipeReader {
     /**
      * Czasy, porcje i ilości to słowa przepisane z tekstu, a na liczby zamienia je kod.
      * Pole {@code null} albo pusta lista oznacza, że w tekście tego nie ma.
-     * {@code estimatedMinutes} i {@code estimatedServings} to jedyne szacunki modelu, używane tylko w razie braku.
+     * Pola {@code estimated...} to szacunki modelu, używane tylko w razie braku.
      */
     record Reading(
             String title,
@@ -30,6 +32,6 @@ interface RecipeReader {
         }
     }
 
-    record Item(String name, String quantity) {
+    record Item(String name, String quantity, BigDecimal estimatedAmount, Unit estimatedUnit) {
     }
 }
