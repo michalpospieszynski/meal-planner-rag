@@ -934,8 +934,8 @@ function savedView(recipe, known) {
   const unknown = recipe.ingredients.map(({name}) => name).filter(name => !known.has(name.toLowerCase()));
   return el('div', {className: 'card'}, el('h2', {tabIndex: -1}, `Zapisano: ${recipe.title}`),
     unknown.length === 0 ? el('p', {}, 'Mogę go teraz proponować w Twoich planach.')
-      : el('p', {className: 'notice'}, `Nie znam jeszcze składników: ${unknown.join(', ')}. Danie może trafić do planu, a te składniki kupisz samodzielnie. `
-        + 'Nie znam też ich alergenów, więc pominę to danie, gdy coś wykluczysz.'),
+      : el('p', {className: 'notice'}, `Nowe składniki: ${unknown.join(', ')}. Ich alergeny i wartości odżywcze oszacuję zwykle w ciągu kilku minut. `
+        + 'Do tego czasu pominę to danie, gdy coś wykluczysz. Te składniki kupisz samodzielnie.'),
     el('a', {className: 'button secondary', href: '#przepis'}, 'Dodaj kolejny przepis'));
 }
 

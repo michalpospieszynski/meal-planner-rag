@@ -155,6 +155,28 @@ class IngredientApiTests {
         assertThat(putAlias(target, "orzechy włoskie")).hasStatus(HttpStatus.CONFLICT);
     }
 
+    /** Szacunek modelu nie blokuje połączenia i nie trafia do danych podanych przez człowieka. */
+    @Test
+    void estimateOfDuplicateIsDropped() {
+        long target = insert("masło", "{MILK}");
+        insert("masełko", "{MILK,SOYBEANS}");
+        jdbcClient.sql("update ingredient set food_groups = '{DAIRY,MEAT}', estimated_by = 'model' where name = 'masełko'")
+                .update();
+
+        assertThat(putAlias(target, "masełko")).hasStatusOk().bodyJson()
+                .isLenientlyEqualTo("{\"allergens\": [\"MILK\"], \"foodGroups\": null, \"estimatedBy\": null}");
+    }
+
+    @Test
+    void editedEstimateBelongsToPerson() {
+        long id = insert("tahini", "{SESAME}");
+        jdbcClient.sql("update ingredient set estimated_by = 'model'").update();
+
+        assertThat(mvc.put().uri("/api/ingredients/{id}/food-groups", id)
+                        .contentType(MediaType.APPLICATION_JSON).content("[]"))
+                .hasStatusOk().bodyJson().isLenientlyEqualTo("{\"allergens\": [\"SESAME\"], \"estimatedBy\": null}");
+    }
+
     @Test
     void aliasOfAnotherIngredientIsNotTaken() {
         putAlias(insert("jajko", null), "jajka");

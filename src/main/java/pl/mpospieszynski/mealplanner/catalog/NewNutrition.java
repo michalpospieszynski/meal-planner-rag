@@ -25,6 +25,9 @@ public record NewNutrition(
         @NotBlank String source,
         @NotBlank String sourceId) {
 
+    /** Źródło wartości oszacowanych przez model językowy; {@code sourceId} to wtedy nazwa modelu. */
+    public static final String MODEL = "MODEL";
+
     public NewNutrition {
         micronutrients = micronutrients == null ? Map.of() : micronutrients;
     }

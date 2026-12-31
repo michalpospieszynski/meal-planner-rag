@@ -14,7 +14,7 @@ import org.springframework.stereotype.Repository;
 class IngredientRepository {
 
     private static final String COLUMNS = """
-            id, name, allergens, possible_allergens, food_groups,
+            id, name, allergens, possible_allergens, food_groups, estimated_by,
             array(select a.name from ingredient_alias a where a.ingredient_id = ingredient.id order by a.name) as aliases
             """;
 
@@ -55,7 +55,7 @@ class IngredientRepository {
 
     /** Zastępuje całą listę alergenów. Zwraca pusty wynik, gdy nie ma takiego składnika. */
     Optional<Ingredient> updateAllergens(long id, Set<Allergen> allergens) {
-        return jdbcClient.sql("update ingredient set allergens = :allergens where id = :id returning " + COLUMNS)
+        return jdbcClient.sql("update ingredient set allergens = :allergens, estimated_by = null where id = :id returning " + COLUMNS)
                 .param("allergens", EnumArrays.toNames(allergens))
                 .param("id", id)
                 .query(IngredientRepository::toIngredient)
@@ -65,7 +65,7 @@ class IngredientRepository {
     /** Zastępuje całą listę alergenów zależnych od producenta. Zwraca pusty wynik, gdy nie ma takiego składnika. */
     Optional<Ingredient> updatePossibleAllergens(long id, Set<Allergen> allergens) {
         return jdbcClient.sql(
-                        "update ingredient set possible_allergens = :allergens where id = :id returning " + COLUMNS)
+                        "update ingredient set possible_allergens = :allergens, estimated_by = null where id = :id returning " + COLUMNS)
                 .param("allergens", EnumArrays.toNames(allergens))
                 .param("id", id)
                 .query(IngredientRepository::toIngredient)
@@ -85,7 +85,7 @@ class IngredientRepository {
 
     /** Zastępuje całą listę grup. Zwraca pusty wynik, gdy nie ma takiego składnika. */
     Optional<Ingredient> updateFoodGroups(long id, Set<FoodGroup> foodGroups) {
-        return jdbcClient.sql("update ingredient set food_groups = :foodGroups where id = :id returning " + COLUMNS)
+        return jdbcClient.sql("update ingredient set food_groups = :foodGroups, estimated_by = null where id = :id returning " + COLUMNS)
                 .param("foodGroups", EnumArrays.toNames(foodGroups))
                 .param("id", id)
                 .query(IngredientRepository::toIngredient)
@@ -133,6 +133,61 @@ class IngredientRepository {
     void updateStaple(String name, boolean staple) {
         jdbcClient.sql("update ingredient set staple = :staple where name = :name")
                 .param("staple", staple)
+                .param("name", name)
+                .update();
+    }
+
+    /** Nazwy bez alergenów, najdawniej dodane pierwsze. Bardzo długie pomija, bo to nie są nazwy składników. */
+    List<String> findNamesToEstimate(int limit) {
+        return jdbcClient.sql("""
+                        select name from ingredient
+                        where allergens is null and length(name) <= 100
+                          and (estimate_after is null or estimate_after <= now())
+                        order by estimate_attempts, id
+                        limit :limit
+                        """)
+                .param("limit", limit)
+                .query(String.class).list();
+    }
+
+    /**
+     * Zapisuje szacunek modelu, tylko gdy alergeny nadal są nieznane. Alergeny zależne od producenta zostają niesprawdzone,
+     * więc danie bez wykrytego alergenu dostaje ostrzeżenie. Zwraca {@code false}, gdy niczego nie zapisał.
+     */
+    boolean saveEstimate(String name, IngredientEstimate estimate) {
+        return jdbcClient.sql("""
+                        update ingredient
+                        set allergens = :allergens, food_groups = coalesce(food_groups, :foodGroups),
+                            grams_per_piece = coalesce(grams_per_piece, cast(:gramsPerPiece as numeric)), estimated_by = :model
+                        where name = :name and allergens is null
+                        """)
+                .param("allergens", EnumArrays.toNames(estimate.allergens()))
+                .param("foodGroups", EnumArrays.toNames(estimate.foodGroups()))
+                .param("gramsPerPiece", estimate.gramsPerPiece())
+                .param("model", estimate.model())
+                .param("name", name)
+                .update() == 1;
+    }
+
+    /** Następna próba po 5 minutach, a każda kolejna po czasie 4 razy dłuższym, najwyżej po 2 tygodniach. */
+    void postponeEstimate(String name) {
+        jdbcClient.sql("""
+                        update ingredient
+                        set estimate_attempts = estimate_attempts + 1,
+                            estimate_after = now() + interval '5 minutes' * power(4, least(estimate_attempts, 6))
+                        where name = :name
+                        """)
+                .param("name", name)
+                .update();
+    }
+
+    /** Usuwa szacunek modelu, żeby zastąpiły go sprawdzone dane. Danych od człowieka nie zmienia. */
+    void clearEstimate(String name) {
+        jdbcClient.sql("""
+                        update ingredient
+                        set allergens = null, food_groups = null, grams_per_piece = null, estimated_by = null
+                        where name = :name and estimated_by is not null
+                        """)
                 .param("name", name)
                 .update();
     }
@@ -206,6 +261,7 @@ class IngredientRepository {
                 EnumArrays.toSet(Allergen.class, row.getArray("allergens")),
                 EnumArrays.toSet(Allergen.class, row.getArray("possible_allergens")),
                 EnumArrays.toSet(FoodGroup.class, row.getArray("food_groups")),
+                row.getString("estimated_by"),
                 List.of((String[]) row.getArray("aliases").getArray()));
     }
 }

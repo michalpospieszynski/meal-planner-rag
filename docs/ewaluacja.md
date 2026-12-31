@@ -312,6 +312,25 @@ Te same polecenia i zbiory, `claude-haiku-5-5` przez API. Wynik gemmy z wcześni
 - opisy przeczytał Claude: poprawne po polsku i naturalniejsze niż z gemmy, z pojedynczymi potknięciami
 - każdy wariant zmierzyliśmy raz, a wyniki różnią się między przebiegami; prośby z drugiego zbioru też napisał Claude
 
+## Szacowanie nowych składników (krok 8.4, 2026-12-31)
+Model dostaje samą nazwę każdego ze 178 składników, a wynik porównujemy z `data/ingredients.json` i `data/nutrition.json`.
+
+| Miara | Haiku 5.5 | Opus 5.6 |
+|---|---|---|
+| Wiarygodne odpowiedzi | 178/178 | 178/178 |
+| Przeoczone alergeny | 0 z 54 | 0 z 54 |
+| Zbędne alergeny | 1 | 2 |
+| Przeoczone grupy | 0 z 41 | 0 z 41 |
+| Energia bliska (do 20% lub 20 kcal) | 170/178 | 163/178 |
+| Waga sztuki bliska (do 30%) | 23/27 | nie mierzono |
+| Koszt | 0,06 USD | 1,50 USD |
+
+- Haiku mierzono trzy razy. Po pierwszym pomiarze kod odejmuje błonnik policzony dwa razy (172/178 odpowiedzi),
+  a po drugim instrukcja każe w razie wątpliwości dopisać grupę (177/178). Opusa mierzono raz, przed tymi zmianami.
+- alergeny w pliku przypisał Claude, więc to zgodność z plikiem, a nie dowód; wartości odżywcze pochodzą głównie z USDA
+- to popularne składniki; rzadszych było 16 w próbie na żywo, bez pliku do porównania
+- uruchomienie (płatne, najwyżej 0,5 USD): `./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate-estimator`
+
 ## Większy słownik składników (krok 8.3, 2026-12-31)
 Słownik urósł z 85 do 178 składników. Model: `gemma4:e4b` lokalnie, te same teksty i prośby.
 

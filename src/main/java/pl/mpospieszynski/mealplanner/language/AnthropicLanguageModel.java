@@ -18,6 +18,7 @@ class AnthropicLanguageModel implements LanguageModel {
 
     private final ChatClient chatClient;
     private final JsonMapper jsonMapper;
+    private final String model;
 
     /** {@code observationRegistry} zlicza czas i tokeny, bo pytania są płatne. */
     AnthropicLanguageModel(AnthropicChatOptions options, JsonMapper jsonMapper, ObservationRegistry observationRegistry) {
@@ -26,6 +27,7 @@ class AnthropicLanguageModel implements LanguageModel {
                 .observationRegistry(observationRegistry)
                 .build());
         this.jsonMapper = jsonMapper;
+        this.model = options.getModel();
     }
 
     @Override
@@ -54,6 +56,11 @@ class AnthropicLanguageModel implements LanguageModel {
         } catch (AnthropicException exception) {
             throw new NonTransientAiException("Anthropic model call failed", exception);
         }
+    }
+
+    @Override
+    public String model() {
+        return model;
     }
 
     /**

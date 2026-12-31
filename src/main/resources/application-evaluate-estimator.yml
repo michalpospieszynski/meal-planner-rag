@@ -1,0 +1,26 @@
+# Płatny pomiar szacowania składników przez model z language-model. Wymaga MEALPLANNER_ANTHROPIC_API_KEY. Zapisuje raport i kończy pracę.
+spring:
+  main:
+    web-application-type: none
+  # Osobny schemat, żeby pomiar nie zmieniał zwykłych danych.
+  flyway:
+    default-schema: evaluation
+    locations: classpath:db/migration, classpath:db/evaluation
+  datasource:
+    hikari:
+      connection-init-sql: set search_path to evaluation, public
+
+mealplanner:
+  language-model:
+    provider: anthropic
+  evaluation:
+    ingredients-file: data/ingredients.json
+    nutrition-file: data/nutrition.json
+    reports-directory: evaluation/reports
+    # Mniejsza liczba to próba bez raportu, np. 5, żeby sprawdzić klucz i koszt.
+    max-questions: 1000
+    # Po dojściu do limitu pomiar przestaje pytać.
+    max-cost-usd: 0.5
+    # Ceny Haiku 5.5 za milion tokenów z cennika Anthropic, stan na 2026-12-10. Przy innym modelu podaj jego ceny.
+    input-price-usd: 0.1
+    output-price-usd: 0.5

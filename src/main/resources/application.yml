@@ -75,6 +75,9 @@ mealplanner:
     include-ingredients: false
     # Tekst dopisywany przed zapytaniem, jeśli model tego wymaga. bge-m3 nie wymaga.
     query-prefix: ""
+  # Uzupełnianie w tle nowych składników z przepisów: alergeny, grupy i wartości odżywcze szacuje model z language-model.
+  ingredient-estimator:
+    enabled: true
   # Osobny agent składników. Domyślnie wyłączony, bo jest płatny i wymaga klucza.
   ingredient-recognizer:
     enabled: false

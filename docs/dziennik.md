@@ -2,6 +2,19 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 8.4, model uzupełnia nowe składniki
+
+### Ustalone z autorem
+- nowe składniki z przepisów uzupełnia model, bez pracy użytkowników i bez panelu do zatwierdzania (ADR 0012)
+
+### Zrobione
+- zadanie w tle: alergeny, grupy, wartości odżywcze i waga sztuki; migracja V23
+- pomiar Haiku i Opusa, łącznie około 1,8 USD: żaden nie przeoczył alergenu, więc zostaje tańszy Haiku
+
+### Otwarte
+- przy dietach nie ma ostrzeżenia, że grupy oszacował model
+- witamin i składników mineralnych model nie podaje
+
 ## 2026-12-31: krok 8.3, próba na telefonie (w toku)
 
 ### Zgłoszone przez autora
@@ -21,7 +34,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 ### Otwarte
 - alergeny nowych składników przypisał Claude; obowiązują po sprawdzeniu przez autora w PR
 - „bez śliwek” wyklucza tylko świeże, a nie suszone; tak samo inne owoce, które mają osobną suszoną wersję
-- panel administratora do uzupełniania składników dodanych przez użytkowników, do decyzji autora
 - przyczyna błędu zapisu nie jest potwierdzona: najbardziej prawdopodobne są znaki, których baza nie przyjmuje
 - na telefonie zostały do sprawdzenia: plan, wymiana, ocena, PDF, preferencje i przepis z aparatu
 - sesja wygasa po 30 minutach bez użycia, a zamknięcie aplikacji może ją skończyć wcześniej; dłuższe logowanie do decyzji autora

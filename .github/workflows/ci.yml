@@ -56,7 +56,8 @@ jobs:
           [[ "$login" == *"redirect_uri=https://localhost/login/oauth2/code/auth0"* ]]
           test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/api/recipes/1)" = 401
           # Żądanie wysłane w czasie ponownego uruchamiania aplikacji ma na nią zaczekać.
+          # Pyta o stronę, bo health przez chwilę po otwarciu portu zwraca 503, choć aplikacja już odpowiada.
           $compose stop app
           (sleep 3; $compose start app) &
-          curl -fsSk --max-time 60 https://localhost/actuator/health
+          curl -fsSk --max-time 60 -o /dev/null https://localhost/
           wait

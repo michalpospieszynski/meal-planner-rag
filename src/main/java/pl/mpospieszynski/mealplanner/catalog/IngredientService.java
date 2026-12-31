@@ -13,10 +13,15 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class IngredientService {
 
-    private final IngredientRepository ingredientRepository;
+    /** Tyle składników naraz pyta się model, żeby jedna runda nie trwała zbyt długo. */
+    private static final int ESTIMATED_AT_ONCE = 10;
 
-    IngredientService(IngredientRepository ingredientRepository) {
+    private final IngredientRepository ingredientRepository;
+    private final NutritionRepository nutritionRepository;
+
+    IngredientService(IngredientRepository ingredientRepository, NutritionRepository nutritionRepository) {
         this.ingredientRepository = ingredientRepository;
+        this.nutritionRepository = nutritionRepository;
     }
 
     List<Ingredient> findAll() {
@@ -54,7 +59,7 @@ public class IngredientService {
 
     /**
      * Dodaje brakujące składniki i uzupełnia istniejące: alergeny i grupy tylko nieznane, a wagę sztuki
-     * i oznaczenie składnika podstawowego zawsze, jeśli są podane.
+     * i oznaczenie składnika podstawowego zawsze, jeśli są podane. Szacunki modelu zastępuje.
      * Zwraca liczbę składników z uzupełnionymi alergenami.
      */
     @Transactional
@@ -64,6 +69,7 @@ public class IngredientService {
         for (IngredientDetails ingredient : ingredients) {
             String name = IngredientRepository.normalizeName(ingredient.name());
             ingredientRepository.insertIfUnknown(name);
+            ingredientRepository.clearEstimate(name);
             if (ingredient.gramsPerPiece() != null) {
                 ingredientRepository.updateGramsPerPiece(name, ingredient.gramsPerPiece());
             }
@@ -86,9 +92,25 @@ public class IngredientService {
                 .toList();
     }
 
+    public List<String> findNamesToEstimate() {
+        return ingredientRepository.findNamesToEstimate(ESTIMATED_AT_ONCE);
+    }
+
+    /** Nic nie zmienia, gdy w czasie pytania modelu ktoś uzupełnił składnik. */
+    @Transactional
+    public void saveEstimate(String name, IngredientEstimate estimate) {
+        if (ingredientRepository.saveEstimate(name, estimate) && !nutritionRepository.exists(name)) {
+            nutritionRepository.insert(estimate.nutrition());
+        }
+    }
+
+    public void postponeEstimate(String name) {
+        ingredientRepository.postponeEstimate(name);
+    }
+
     /**
      * Dodaje odmianę nazwy. Jeśli odmiana jest już osobnym składnikiem, łączy go ze wskazanym.
-     * Odmawia, gdy połączenie zgubiłoby informację o alergenach.
+     * Odmawia, gdy połączenie zgubiłoby informację o alergenach podaną przez człowieka.
      * {@code model} to model, który podjął decyzję, albo {@code null}, gdy podjął ją człowiek.
      */
     @Transactional
@@ -106,9 +128,11 @@ public class IngredientService {
             if (!duplicate.name().equals(name)) {
                 throw conflict("'" + name + "' is already an alias of '" + duplicate.name() + "'");
             }
-            if (duplicate.allergens() != null && !duplicate.allergens().equals(target.allergens())) {
+            if (duplicate.allergens() != null && duplicate.estimatedBy() == null
+                    && !duplicate.allergens().equals(target.allergens())) {
                 throw conflict("'" + name + "' and '" + target.name() + "' have different allergens");
             }
+            ingredientRepository.clearEstimate(name);
             ingredientRepository.merge(duplicate.id(), id);
         }
         ingredientRepository.insertAlias(name, id, model);

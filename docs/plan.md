@@ -119,6 +119,7 @@ Gotowe, gdy: jakość odczytu jest zmierzona, a żaden przepis nie trafia do baz
 - [ ] PWA: logowanie, prośba o plan, plan z listą zakupów, preferencje
 - [ ] dodawanie przepisu aparatem lub z pliku
 - [x] 8.2: na życzenie PDF z listą zakupów do wydruku, z podziałem na sklepy; tworzy go serwer (decyzja autora)
+- [x] 8.4: nowe składniki z przepisów uzupełnia w tle model (decyzja autora, ADR 0012)
 
 Gotowe, gdy: oba scenariusze, plan i dodanie przepisu, działają na prawdziwym telefonie.
 
