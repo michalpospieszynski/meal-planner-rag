@@ -60,6 +60,8 @@ mealplanner:
     mode: vector
     # none: kolejność z wyszukiwania, decision: porządkuje model decyzyjny, cross-encoder: model na serwerze TEI.
     reranker: none
+    # Gdy model embeddingów nie działa, szukaj po słowach, a bez rerankera zostaw kolejność z wyszukiwania. false: zwróć błąd.
+    fallback: true
     cross-encoder:
       # Usługa reranker z compose.yml, uruchamiana na życzenie. Nazwa modelu jest tylko do raportu.
       url: http://localhost:8081

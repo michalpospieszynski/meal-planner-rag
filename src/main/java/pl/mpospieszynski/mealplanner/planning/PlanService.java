@@ -120,10 +120,12 @@ class PlanService {
     }
 
     private Map<MealType, List<RecipeMatch>> findCandidates(long userId, NewPlan request) {
+        List<MealType> meals = List.copyOf(request.meals());
+        List<List<RecipeMatch>> found = recipeService.search(
+                userId, request.query(), meals.stream().map(request::filterFor).toList(), CANDIDATES_PER_MEAL);
         Map<MealType, List<RecipeMatch>> candidates = new EnumMap<>(MealType.class);
-        for (MealType meal : request.meals()) {
-            candidates.put(meal, recipeService.search(
-                    userId, request.query(), request.filterFor(meal), CANDIDATES_PER_MEAL));
+        for (int index = 0; index < meals.size(); index++) {
+            candidates.put(meals.get(index), found.get(index));
         }
         return candidates;
     }

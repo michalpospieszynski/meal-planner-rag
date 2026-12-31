@@ -299,6 +299,17 @@ i osobnego budowania.
 
 Kontrola porównuje rdzenie słów, więc nie rozpozna mocno zmienionej nazwy dania i nie ocenia stylu.
 
+## Awaria modeli wyszukiwania
+Dotyczy planu, wymiany dania i wyszukiwania. Wyłącza to `mealplanner.search.fallback: false`, np. w pomiarach.
+- **model embeddingów (Ollama):** po błędzie albo 10 sekundach kod szuka po słowach. Za trafieniami dokłada pozostałe
+  przepisy, które spełniają filtr, bo inaczej prośba bez pasujących słów nie dałaby planu
+- **reranker:** po błędzie albo 15 sekundach zostaje kolejność z wyszukiwania
+- twarde ograniczenia sprawdza ten sam filtr SQL co zwykle
+- plan pyta o embedding raz, a nie osobno dla każdego posiłku, więc na awarię czeka się najwyżej raz
+- użytkownik nie widzi, że plan powstał w ten sposób; w logach jest ostrzeżenie
+
+Zapis przepisu nadal wymaga embeddingu, a odczyt prośby i przepisu modelu językowego. Wtedy odpowiedź to 503.
+
 ## Dzienne limity
 Każde konto ma 50 zapytań do AI (odczyt przepisu, odczyt prośby, opis planu) i 20 zapisanych przepisów dziennie
 (`mealplanner.daily-limits`). Po przekroczeniu serwer odpowiada 429, zanim zapyta model. Dzień zmienia się o północy w Polsce.

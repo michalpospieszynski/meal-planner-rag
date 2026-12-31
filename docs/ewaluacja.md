@@ -733,3 +733,18 @@ np. `evaluate,full-text`, `evaluate,hybrid,rerank`, `evaluate,hybrid,cross-encod
 - ewaluacja retrievalu: przy zmianach w wyszukiwaniu, build pada przy spadku poniżej linii bazowej
 - ewaluacja z LLM: ręcznie lub cyklicznie, bo kosztuje
 - wynik zapisuje commit, konfigurację, modele i datę
+
+## Plany podczas awarii Ollamy (krok 9.2, 2026-12-31)
+`evaluation/planning/run.py`, 44 plany na 3 dni dla 2 osób, reranker wyłączony:
+
+| Miara | Ollama działa | Ollama wyłączona |
+|---|---|---|
+| Ułożone plany | 44/44 | 44/44 |
+| Naruszenia ograniczeń | 0 | 0 |
+| Dopasowanie, część robocza | 0,544 | 0,530 |
+| Dopasowanie, część testowa | 0,558 | 0,512 |
+| Odsetek resztek, część robocza i testowa | 22,2% i 21,9% | 21,1% i 21,4% |
+
+Czas jednego planu: wyłączona Ollama 0,7 s, błąd 500 1,0 s, zawieszona 10,7 s. Przed zmianą błąd 500 dawał odpowiedź 503.
+Jakość zwykłego wyszukiwania wektorowego się nie zmieniła (`reports/vector-bge-m3.md`).
+Różnica jest mała, bo przepisów jest tylko 70, a z 20 kandydatów wybiera algorytm. Przy większej bazie może wzrosnąć.
