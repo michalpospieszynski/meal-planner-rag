@@ -52,7 +52,14 @@ ostrzega, bo ktoś mógł wpisać cudzy e-mail.
 
 Administratorem jest tylko konto z potwierdzonym adresem z `MEALPLANNER_ADMIN_EMAIL`. Własnego dostępu nie może odebrać.
 
+## Usuwanie konta
+Każdy może usunąć swoje konto na stronie: w „Preferencjach”, a przed zatwierdzeniem pod komunikatem o stanie konta.
+Konto w Auth0 zostaje; administrator może je skasować w User Management > Users. Z profilem `local-login` konto testowe
+wraca dopiero po ponownym uruchomieniu aplikacji.
+
 ## Przed publicznym uruchomieniem
 - własne klucze Google (adres powrotu w Google Cloud: `https://DOMAIN/login/callback`)
 - własny serwer SMTP w Auth0, bo wbudowany służy tylko do prób
-- adresy powrotu i wylogowania z prawdziwą domeną i HTTPS
+- adresy z prawdziwą domeną (dopisane w Auth0 obok lokalnych):
+  - Allowed Callback URLs: `https://meal-planner.mpospieszynski.pl/login/oauth2/code/auth0`
+  - Allowed Logout URLs: `https://meal-planner.mpospieszynski.pl/`

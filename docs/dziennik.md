@@ -2,6 +2,28 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 6.4b, usuwanie konta
+
+### Ustalone przez autora
+- adres docelowy: `meal-planner.mpospieszynski.pl`, własny VPS
+
+### Zrobione
+- `DELETE /api/account` i „Usuń konto” na stronie: konto, preferencje i własne przepisy znikają z bazy; działa też dla
+  kont czekających i odrzuconych
+- po usunięciu strona wylogowuje, a trwająca gdzie indziej sesja nie ma dostępu do niczego
+- Auth0 przyjmuje adresy produkcyjne; zmienne i sekrety wdrożenia są w środowisku `production` w GitHubie
+
+### Otwarte
+- nazwy składników z usuniętych przepisów zostają we wspólnym słowniku, bez informacji o autorze
+- osoba odrzucona może usunąć konto i zgłosić się jeszcze raz, ale znowu czeka na zatwierdzenie
+- kopie zapasowe (etap 10) będą zawierać usunięte dane, dopóki nie wygasną; trzeba ustalić, jak długo je trzymamy
+- wylogowania z Auth0 zaraz po usunięciu konta nie sprawdzono
+- wdrożenia jeszcze nie ma: brakuje rekordu DNS, obrazu aplikacji, serwera HTTPS i workflow; za serwerem HTTPS aplikacja
+  musi znać swój zewnętrzny adres, inaczej wyśle do Auth0 zły adres powrotu
+
+### Następny krok
+6.5: oceny dań z pomiarem, po zgodzie autora.
+
 ## 2026-12-31: krok 6.4a, preferencje i zgoda
 
 ### Zrobione

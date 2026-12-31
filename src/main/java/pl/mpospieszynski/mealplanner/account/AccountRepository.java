@@ -58,6 +58,14 @@ class AccountRepository {
                 .list();
     }
 
+    /** Własne przepisy i preferencje kasują klucze obce w bazie. */
+    void delete(String issuer, String subject) {
+        jdbcClient.sql("delete from app_user where issuer = :issuer and subject = :subject")
+                .param("issuer", issuer)
+                .param("subject", subject)
+                .update();
+    }
+
     boolean updateStatus(long id, AccountStatus status) {
         return jdbcClient.sql("update app_user set status = :status where id = :id")
                 .param("status", status.name())

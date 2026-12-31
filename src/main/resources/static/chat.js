@@ -351,7 +351,33 @@ function panelButton(text, panel, load) {
   return button;
 }
 
-function preferencesButton() {
+/** Rozwijany opis z przyciskiem, żeby nie usunąć konta jednym przypadkowym kliknięciem. */
+function accountDeletion(admin) {
+  const button = el('button', {type: 'button', className: 'danger'}, 'Usuń konto na zawsze');
+  const status = el('p', {className: 'error', role: 'alert'});
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    status.textContent = '';
+    try {
+      await send('DELETE', '/api/account');
+      // Wylogowanie kończy też sesję w Auth0. Bez tego strona działałaby dalej bez konta.
+      document.querySelector('#account form').submit();
+    } catch (error) {
+      console.error(error);
+      status.textContent = SESSION_PROBLEMS[error.status] ?? 'Nie udało się usunąć konta. Spróbuj ponownie.';
+      button.disabled = false;
+    }
+  });
+  return el('details', {}, el('summary', {}, 'Usuń konto'),
+    el('p', {}, 'Usunę z aplikacji Twoje konto, preferencje z alergenami i własne przepisy. Nie da się tego cofnąć.'),
+    el('p', {}, 'Nazwy składników z Twoich przepisów zostaną we wspólnym słowniku, bez informacji, kto je dodał. '
+      + 'Konto w Auth0, którym się logujesz, też zostanie. '
+      + (admin ? 'Po ponownym zalogowaniu powstanie nowe, puste konto administratora.'
+        : 'Po ponownym zalogowaniu powstanie nowe, puste konto, które musi zatwierdzić administrator.')),
+    status, button);
+}
+
+function preferencesButton(admin) {
   const panel = document.querySelector('#preferences');
   return panelButton('Preferencje', panel, async () => {
     panel.replaceChildren(el('h2', {}, 'Preferencje'), el('p', {className: 'muted'}, 'Wczytuję…'));
@@ -360,11 +386,12 @@ function preferencesButton() {
       if (!response.ok) {
         throw new ApiError(response.status);
       }
-      panel.replaceChildren(preferencesForm(await response.json()));
+      panel.replaceChildren(preferencesForm(await response.json()), accountDeletion(admin));
     } catch (error) {
       console.error(error);
       panel.replaceChildren(el('h2', {}, 'Preferencje'),
-        el('p', {className: 'error', role: 'alert'}, SESSION_PROBLEMS[error.status] ?? 'Nie udało się wczytać preferencji.'));
+        el('p', {className: 'error', role: 'alert'}, SESSION_PROBLEMS[error.status] ?? 'Nie udało się wczytać preferencji.'),
+        accountDeletion(admin));
     }
   });
 }
@@ -447,6 +474,12 @@ function accountItem(account, own, refresh) {
 }
 
 /** Rozmowa jest dostępna dopiero dla zatwierdzonego konta. Pilnuje tego serwer, a strona tylko to pokazuje. */
+function logoutForm() {
+  return el('form', {method: 'post', action: '/logout'},
+    el('input', {type: 'hidden', name: '_csrf', value: csrfToken()}),
+    el('button', {className: 'secondary'}, 'Wyloguj'));
+}
+
 async function showAccount() {
   const response = await fetch('/api/account');
   if (response.status === 401) {
@@ -457,23 +490,27 @@ async function showAccount() {
       el('p', {}, el('a', {className: 'button', href: '/oauth2/authorization/auth0'}, 'Zaloguj się lub zarejestruj')));
     return;
   }
+  if (response.status === 404) {
+    // Konto usunięto w innej karcie albo na innym urządzeniu, a ta sesja jeszcze trwa.
+    document.querySelector('#account').replaceChildren(logoutForm());
+    say('app', el('p', {}, 'To konto zostało usunięte. Wyloguj się, żeby zalogować się ponownie.'));
+    return;
+  }
   if (!response.ok) {
     throw new ApiError(response.status);
   }
   const {id, name, email, status, admin} = await response.json();
   document.querySelector('#account').replaceChildren(el('span', {}, name ?? email ?? 'Zalogowano'),
-    status === 'APPROVED' ? preferencesButton() : '',
+    status === 'APPROVED' ? preferencesButton(admin) : '',
     admin ? accountsButton(id) : '',
-    el('form', {method: 'post', action: '/logout'},
-      el('input', {type: 'hidden', name: '_csrf', value: csrfToken()}),
-      el('button', {className: 'secondary'}, 'Wyloguj')));
+    logoutForm());
   if (status === 'APPROVED') {
     document.querySelector('#intro').hidden = false;
     askForm.hidden = false;
   } else {
     say('app', el('p', {}, status === 'PENDING'
       ? 'Konto czeka na zatwierdzenie przez administratora. Odśwież stronę później.'
-      : 'Administrator nie przyznał temu kontu dostępu.'));
+      : 'Administrator nie przyznał temu kontu dostępu.'), accountDeletion(admin));
   }
 }
 
