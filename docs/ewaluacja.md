@@ -217,6 +217,23 @@ traktuje to jak brak odpowiedzi.
 
 Uruchomienie przy działającej aplikacji: `python evaluation/descriptions/run.py http://localhost:8080`.
 
+## Haiku 5.5 zamiast gemmy (krok 10.1c, 2026-12-31)
+Te same polecenia i zbiory, `claude-haiku-5-5` przez API. Wynik gemmy z wcześniejszych pomiarów na RTX z 12 GB.
+
+| Wariant | 40 znanych próśb | 20 nowych próśb | Plany bez opisu | Opis za pierwszym razem |
+|---|---|---|---|---|
+| gemma4:e4b | 38/40 | 17/20 | 2-4 z 26 | 20-22 |
+| Haiku bez rozumowania | 40/40 | 17/20 | 6 z 26 | 13 |
+| to samo, z limitem zdań w schemacie | - | - | 12 z 26 | 12 |
+| Haiku z krótkim rozumowaniem (`effort` medium), wybrany | 40/40 | 19/20 | 1 z 26 | 23 |
+
+- wybrany wariant nie zgubił żadnego wykluczenia; jedyny błąd to pominięta ochota na ryby w „mogą być ryby”
+- mediana czasu: odczyt 0,8-0,9 s, opis 3,8 s
+- odczyt to średnio 1009 tokenów wejścia i 140 wyjścia, opis planu 1588 i 873 (z powtórkami po odrzuceniu); przy cenach
+  0,10 i 0,50 USD za milion tokenów to 0,0002 i 0,0006 USD
+- opisy przeczytał Claude: poprawne po polsku i naturalniejsze niż z gemmy, z pojedynczymi potknięciami
+- każdy wariant zmierzyliśmy raz, a wyniki różnią się między przebiegami; prośby z drugiego zbioru też napisał Claude
+
 ## Metryki odczytu przepisu z pliku lub linku (propozycja)
 Zbiór: zdjęcia, skany, PDF-y i strony po polsku z ręcznie przygotowanym poprawnym wynikiem.
 

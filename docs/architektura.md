@@ -49,7 +49,7 @@ flowchart LR
     R --> S[Aplikacja Spring Boot]
     S --> D[(PostgreSQL + pgvector)]
   end
-  S --> M[Model przez Ollamę, płatne API tylko w razie potrzeby]
+  S --> M[Model językowy: lokalnie Ollama, na serwerze Haiku]
   D --> B[(Kopia bazy poza serwerem)]
 ```
 

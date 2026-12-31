@@ -89,7 +89,7 @@ async function busy(button, waiting, problems, work) {
     await work();
   } catch (error) {
     console.error(error);
-    show('error', {...problems, ...SESSION_PROBLEMS}[error.status] ?? 'Coś poszło nie tak. Sprawdź, czy aplikacja i Ollama działają.');
+    show('error', {...problems, ...SESSION_PROBLEMS}[error.status] ?? 'Coś poszło nie tak. Spróbuj ponownie za chwilę.');
   } finally {
     status.remove();
     button.disabled = false;

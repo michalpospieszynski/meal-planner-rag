@@ -28,10 +28,16 @@
         <li><strong>Przepisy, które dodasz:</strong> inni użytkownicy ich nie widzą. Nazwy ich składników trafiają
           do wspólnego słownika, bez informacji o autorze.</li>
       </ul>
-      <p>Treści próśb i gotowych planów nie zapisujemy w bazie. Prośby czyta model językowy działający na serwerze
-        aplikacji, więc nie trafiają do zewnętrznego dostawcy modelu.</p>
+      <p>Treści próśb i gotowych planów nie zapisujemy w bazie.</p>
       <p>Konto prowadzimy, żeby świadczyć usługę, o którą prosisz (art. 6 ust. 1 lit. b RODO), a alergeny przetwarzamy
         na podstawie zgody (art. 9 ust. 2 lit. a RODO).</p>
+
+      <h3>Model AI</h3>
+      <p>Prośbę odczytuje, a gotowy plan opisuje model Claude firmy Anthropic. Dostaje on treść prośby oraz nazwy dań
+        i składników z planu. Nie dostaje Twojego imienia, adresu e-mail ani zapisanych preferencji. Anthropic usuwa te
+        dane zwykle w ciągu 30 dni i bez zgody nie używa ich do uczenia modeli. Jeśli napiszesz w prośbie o alergii lub
+        chorobie, ta informacja też zostanie przekazana. Alergeny możesz zamiast tego zapisać w „Preferencjach”
+        albo zaznaczyć w formularzu po odczytaniu prośby.</p>
 
       <h3>Logowanie przez Google</h3>
       <p>Od Google otrzymujemy tylko imię i nazwisko, adres e-mail, zdjęcie profilowe i numer konta. Używamy ich
@@ -42,6 +48,7 @@
       <ul>
         <li>Auth0 (Okta): logowanie. Przechowuje dane konta, zabezpieczone hasło i dziennik logowań z adresem IP.
           Nasza aplikacja nie dostaje Twojego hasła.</li>
+        <li>Anthropic: odczyt próśb i opisy planów, jak wyżej.</li>
         <li>Resend: wysyłka wiadomości o potwierdzeniu adresu i zmianie hasła.</li>
         <li>Google: tylko gdy logujesz się przez Google.</li>
         <li>Dostawca serwera, na którym działa aplikacja.</li>

@@ -1,17 +1,14 @@
 package pl.mpospieszynski.mealplanner.interpretation;
 
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.ollama.OllamaChatModel;
-import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.ai.retry.NonTransientAiException;
 import org.springframework.stereotype.Component;
+import pl.mpospieszynski.mealplanner.language.LanguageModel;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Pyta lokalny model. Prośba nie opuszcza komputera. Model wskazuje {@code spring.ai.ollama.chat.model}. */
+/** Pyta wybrany model językowy. Dostaje on samą prośbę, bez danych konta i zapisanych preferencji. */
 @Component
-class OllamaRequestReader implements RequestReader {
+class ModelRequestReader implements RequestReader {
 
     private static final String INSTRUCTIONS = """
             Odczytaj prośbę o plan posiłków i zapisz ją w polach. Nie zgaduj: zapisz tylko to, co wynika z prośby.
@@ -46,23 +43,17 @@ class OllamaRequestReader implements RequestReader {
             }
             """;
 
-    private final ChatClient chatClient;
+    private final LanguageModel languageModel;
     private final JsonMapper jsonMapper;
 
-    OllamaRequestReader(OllamaChatModel chatModel, JsonMapper jsonMapper) {
-        this.chatClient = ChatClient.create(chatModel);
+    ModelRequestReader(LanguageModel languageModel, JsonMapper jsonMapper) {
+        this.languageModel = languageModel;
         this.jsonMapper = jsonMapper;
     }
 
     @Override
     public Reading read(String text) {
-        // Gotowa wiadomość zamiast szablonu: prośba może zawierać nawiasy klamrowe.
-        String answer = chatClient.prompt()
-                .system(INSTRUCTIONS)
-                .messages(new UserMessage(text))
-                .options(OllamaChatOptions.builder().outputSchema(SCHEMA))
-                .call()
-                .content();
+        String answer = languageModel.answer(INSTRUCTIONS, text, SCHEMA);
         try {
             Reading reading = answer == null ? null : jsonMapper.readValue(answer, Reading.class);
             if (reading == null) {

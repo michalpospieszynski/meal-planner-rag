@@ -2,6 +2,27 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 10.1c, Haiku na serwerze
+
+### Ustalone przez autora
+- próba Claude Haiku 5.5 zamiast modelu lokalnego na serwerze
+- administrator ma dostać e-mail, gdy ktoś się zarejestruje i czeka na zatwierdzenie
+
+### Zrobione
+- interfejs `LanguageModel` z wersją dla Ollamy i Anthropic, wybieraną w konfiguracji; polecenia bez zmian
+- pomiar: 40/40 i 19/20 próśb, 1 z 26 planów bez opisu, około 0,0008 USD za prośbę z opisem (`ewaluacja.md`)
+- polityka prywatności i strona mówią, że prośby czyta zewnętrzny model
+- workflow sprawdza klucz do modelu i kończy się błędem, gdy nie działa
+- aplikacja opublikowana w Google; pełne logowanie na serwerze działa, potwierdził autor
+
+### Otwarte
+- przed wdrożeniem autor dodaje sekret `MEALPLANNER_ANTHROPIC_API_KEY` i limit wydatków w Anthropic
+- na serwerze został nieużywany plik `gemma4:e4b`
+- Google pokaże nazwę „Meal Planner” na ekranie zgody dopiero po weryfikacji marki
+
+### Następny krok
+Wdrożenie z Haiku, potem kopie zapasowe. PWA na życzenie autora można zrobić wcześniej niż w etapie 8.
+
 ## 2026-12-31: krok 10.1b, polityka prywatności i pierwsze wdrożenie
 
 ### Ustalone przez autora

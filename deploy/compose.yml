@@ -36,6 +36,9 @@ services:
       MEALPLANNER_AUTH0_ISSUER: ${MEALPLANNER_AUTH0_ISSUER}
       MEALPLANNER_AUTH0_CLIENT_ID: ${MEALPLANNER_AUTH0_CLIENT_ID}
       MEALPLANNER_AUTH0_CLIENT_SECRET: ${MEALPLANNER_AUTH0_CLIENT_SECRET}
+      # Lokalny model językowy nie mieści się w pamięci serwera (ADR 0011).
+      MEALPLANNER_LANGUAGE_MODEL_PROVIDER: anthropic
+      MEALPLANNER_ANTHROPIC_API_KEY: ${MEALPLANNER_ANTHROPIC_API_KEY}
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
       interval: 5s
@@ -66,7 +69,7 @@ services:
     restart: unless-stopped
     logging: *logging
     environment:
-      # Modele zostają w pamięci, bo wczytywanie przy każdej prośbie trwałoby długo.
+      # Model wyszukiwania zostaje w pamięci, bo wczytywanie przy każdej prośbie trwałoby długo.
       OLLAMA_KEEP_ALIVE: "-1"
     volumes:
       - ollama-models:/root/.ollama

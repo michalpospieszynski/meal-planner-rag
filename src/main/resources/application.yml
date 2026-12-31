@@ -31,6 +31,11 @@ server:
         same-site: lax
 
 mealplanner:
+  # Model, który odczytuje prośby i opisuje plany. ollama: lokalny, bez opłat; anthropic: płatny, wymaga klucza.
+  language-model:
+    provider: ollama
+    anthropic-model: claude-haiku-5-5
+    api-key: ${MEALPLANNER_ANTHROPIC_API_KEY:}
   # Konto z tym potwierdzonym adresem jest zatwierdzone od razu. Pusty: nikt.
   admin-email: ""
   search:
