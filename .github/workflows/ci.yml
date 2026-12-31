@@ -40,8 +40,16 @@ jobs:
           MEALPLANNER_ANTHROPIC_API_KEY=ci
           MEALPLANNER_RESEND_API_KEY=
           ENV
-          compose="docker compose -f deploy/compose.yml --env-file deploy/app.env"
+          # Port 443 maszyny GitHuba bywa zajęty, więc proxy go tu nie wystawia, a curl działa w jego sieci.
+          cat > deploy/ci.yml <<YML
+          services:
+            proxy:
+              ports: !reset []
+          YML
+          sudo ss -ltnp
+          compose="docker compose -f deploy/compose.yml -f deploy/ci.yml --env-file deploy/app.env"
           $compose up -d --wait proxy || { $compose logs; exit 1; }
+          curl() { docker run --rm --network "container:$($compose ps -q proxy)" --entrypoint curl meal-planner "$@"; }
           curl -fsSk --retry 5 --retry-delay 2 --retry-all-errors https://localhost/actuator/health
           login=$(curl -sk -o /dev/null -w '%{redirect_url}' https://localhost/oauth2/authorization/auth0)
           echo "$login"
