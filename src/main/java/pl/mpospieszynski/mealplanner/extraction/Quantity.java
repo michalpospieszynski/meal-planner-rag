@@ -1,0 +1,104 @@
+package pl.mpospieszynski.mealplanner.extraction;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import pl.mpospieszynski.mealplanner.catalog.Unit;
+import pl.mpospieszynski.mealplanner.text.PolishWords;
+
+/**
+ * Ilość z przepisu w jednostkach bazy. {@code estimated} oznacza przeliczoną miarę domową, np. łyżkę na mililitry.
+ * Miary, której nie da się przeliczyć, np. garści albo puszki bez wagi, nie zgaduje.
+ */
+record Quantity(BigDecimal amount, Unit unit, boolean estimated) {
+
+    private record Measure(BigDecimal amount, Unit unit) {
+
+        static Measure of(int amount, Unit unit) {
+            return new Measure(BigDecimal.valueOf(amount), unit);
+        }
+    }
+
+    private static final Map<String, Measure> METRIC = Map.of(
+            "kg", Measure.of(1000, Unit.GRAM), "dag", Measure.of(10, Unit.GRAM), "dkg", Measure.of(10, Unit.GRAM),
+            "g", Measure.of(1, Unit.GRAM), "ml", Measure.of(1, Unit.MILLILITRE), "l", Measure.of(1000, Unit.MILLILITRE));
+
+    /** Początki słów, bo miary są odmienione. Łyżeczka jest przed łyżką. Ząbek dotyczy czosnku. */
+    private static final Map<String, Measure> HOUSEHOLD = new LinkedHashMap<>();
+
+    static {
+        HOUSEHOLD.put("lyzecz", Measure.of(5, Unit.MILLILITRE));
+        HOUSEHOLD.put("lyz", Measure.of(15, Unit.MILLILITRE));
+        HOUSEHOLD.put("szklan", Measure.of(250, Unit.MILLILITRE));
+        HOUSEHOLD.put("szczypt", Measure.of(1, Unit.GRAM));
+        HOUSEHOLD.put("zab", Measure.of(4, Unit.GRAM));
+    }
+
+    private static final Pattern METRIC_AMOUNT = Pattern.compile(
+            "(" + Numbers.NUMBER + ") ?(kg|dag|dkg|g|ml|l|kilogram\\w*|gram\\w*|mililitr\\w*|litr\\w*)\\b");
+    private static final Pattern NUMBER = Pattern.compile(Numbers.NUMBER);
+    private static final Pattern PERCENT = Pattern.compile("\\d+(?:[.,]\\d+)? ?%");
+    private static final Pattern PACKAGE = Pattern.compile("\\b(?:pusz|opak|pacz|sloi|karton|kost|butel|toreb)");
+    private static final Pattern IGNORED = Pattern.compile("ok|okolo|szt\\w*|duz\\w*|mal\\w*|sredni\\w*|plask\\w*|czubat\\w*");
+
+    /** {@code name} to nazwa składnika, którą model czasem powtarza w ilości. */
+    static Optional<Quantity> read(String text, String name) {
+        String normalized = PERCENT.matcher(Numbers.normalize(text)).replaceAll(" ");
+        if (Numbers.hasRange(normalized)) {
+            return Optional.empty();
+        }
+        Matcher metric = METRIC_AMOUNT.matcher(normalized);
+        if (metric.find()) {
+            return readMetric(normalized, metric);
+        }
+        List<BigDecimal> numbers = NUMBER.matcher(normalized).results().map(result -> Numbers.parse(result.group())).toList();
+        if (numbers.size() > 1) {
+            return Optional.empty();
+        }
+        List<String> nameStems = PolishWords.stems(name);
+        List<String> words = new ArrayList<>(PolishWords.split(NUMBER.matcher(normalized).replaceAll(" ")));
+        words.removeIf(word -> IGNORED.matcher(word).matches() || nameStems.containsAll(PolishWords.stems(word)));
+        if (words.isEmpty()) {
+            return numbers.isEmpty() ? Optional.empty() : create(numbers.getFirst(), Measure.of(1, Unit.PIECE), false);
+        }
+        return HOUSEHOLD.entrySet().stream()
+                .filter(measure -> words.getFirst().startsWith(measure.getKey()))
+                .findFirst()
+                .flatMap(measure -> create(
+                        numbers.isEmpty() ? BigDecimal.ONE : numbers.getFirst(), measure.getValue(), true));
+    }
+
+    /** "2 puszki po 400 g" to 800 g, ale "2 puszki (400 g)" jest niejasne. Poza tym waga dotyczy całości. */
+    private static Optional<Quantity> readMetric(String text, Matcher metric) {
+        String unit = metric.group(2);
+        Measure measure = METRIC.get(unit.length() <= 3 ? unit
+                : unit.startsWith("k") ? "kg" : unit.startsWith("g") ? "g" : unit.startsWith("m") ? "ml" : "l");
+        BigDecimal amount = Numbers.parse(metric.group(1));
+        String before = text.substring(0, metric.start());
+        Matcher count = NUMBER.matcher(before);
+        if (count.find() && PACKAGE.matcher(before).find()) {
+            BigDecimal packages = Numbers.parse(count.group());
+            if (before.endsWith("po ")) {
+                amount = amount.multiply(packages);
+            } else if (packages.compareTo(BigDecimal.ONE) != 0) {
+                return Optional.empty();
+            }
+        }
+        return metric.find() ? Optional.empty() : create(amount, measure, false);
+    }
+
+    /** Zakres i dokładność takie, jakie przyjmuje zapis przepisu. */
+    private static Optional<Quantity> create(BigDecimal count, Measure measure, boolean estimated) {
+        BigDecimal amount = count.multiply(measure.amount()).setScale(3, RoundingMode.HALF_UP).stripTrailingZeros();
+        if (amount.signum() <= 0 || amount.compareTo(BigDecimal.valueOf(1_000_000)) >= 0) {
+            return Optional.empty();
+        }
+        return Optional.of(new Quantity(amount.scale() < 0 ? amount.setScale(0) : amount, measure.unit(), estimated));
+    }
+}

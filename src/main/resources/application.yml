@@ -10,15 +10,15 @@ spring:
     ollama:
       embedding:
         model: bge-m3
-      # Model, który odczytuje prośbę o plan zapisaną zwykłym zdaniem.
+      # Model, który odczytuje prośby o plan i przepisy oraz opisuje plany.
       chat:
         model: gemma4:e4b
         # 0: ta sama prośba daje ten sam odczyt.
         temperature: 0
         # Bez głośnego rozumowania przed odpowiedzią, bo do odczytu pól jest zbędne, a trwa dłużej.
         think: "false"
-        # Najwięcej tokenów odpowiedzi, żeby zapętlony model nie blokował żądania.
-        num-predict: 500
+        # Najwięcej tokenów odpowiedzi, żeby zapętlony model nie blokował żądania. Tyle zajmuje długi przepis.
+        num-predict: 3000
       # Model decyzyjny rerankera, potrzebny tylko przy reranker: decision.
       decision:
         model: d1:3b
@@ -31,7 +31,7 @@ server:
         same-site: lax
 
 mealplanner:
-  # Model, który odczytuje prośby i opisuje plany. ollama: lokalny, bez opłat; anthropic: płatny, wymaga klucza.
+  # Model, który odczytuje prośby i przepisy oraz opisuje plany. ollama: lokalny, bez opłat; anthropic: płatny, wymaga klucza.
   language-model:
     provider: ollama
     anthropic-model: claude-haiku-5-5

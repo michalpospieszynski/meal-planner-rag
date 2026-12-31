@@ -1,0 +1,79 @@
+package pl.mpospieszynski.mealplanner.extraction;
+
+import java.util.List;
+import java.util.Set;
+import java.util.stream.IntStream;
+import pl.mpospieszynski.mealplanner.text.PolishWords;
+
+/**
+ * Tekst, z którego model przepisuje wartości. Sprawdza, czy naprawdę w nim są. Pomija odmianę słów, a liczby zapisane
+ * słowami traktuje jak cyfry, bo model zamienia "dwie łyżki" na "2 łyżki".
+ */
+final class SourceText {
+
+    /** Ile słów może dzielić ilość od nazwy składnika, np. "dwie puszki czerwonej fasoli po 400 g". */
+    private static final int NEAR = 5;
+
+    /** Ile słów można pominąć w środku cytatu, np. nazwę w "1 puszka krojonych pomidorów (400 g)". */
+    private static final int MAX_GAP = 3;
+
+    private final List<String> stems;
+
+    SourceText(String text) {
+        this.stems = toStems(text);
+    }
+
+    boolean contains(String quote) {
+        List<String> wanted = toStems(quote);
+        return IntStream.range(0, stems.size()).anyMatch(start -> findEnd(wanted, start) >= 0);
+    }
+
+    /** Ilość musi stać przy nazwie, bo sama liczba, np. "2", jest zwykle w wielu miejscach tekstu. */
+    boolean containsNear(String quote, String name) {
+        Set<String> nameStems = Set.copyOf(toStems(name));
+        if (stems.stream().noneMatch(nameStems::contains)) {
+            return contains(quote);
+        }
+        List<String> wanted = toStems(quote);
+        return isNear(wanted, nameStems, false)
+                // "łyżkę musztardy" model zapisuje jako "1 łyżka".
+                || wanted.size() > 1 && wanted.getFirst().equals("1") && isNear(wanted.subList(1, wanted.size()), nameStems, true);
+    }
+
+    private boolean isNear(List<String> wanted, Set<String> nameStems, boolean withoutNumberBefore) {
+        return IntStream.range(0, stems.size())
+                .filter(start -> !withoutNumberBefore || start == 0 || !isNumber(stems.get(start - 1)))
+                .anyMatch(start -> {
+                    int end = findEnd(wanted, start);
+                    return end >= 0 && stems.subList(Math.max(0, start - NEAR), Math.min(stems.size(), end + NEAR))
+                            .stream().anyMatch(nameStems::contains);
+                });
+    }
+
+    /** Miejsce za ostatnim słowem cytatu albo -1. Pominąć można słowa, ale nie liczby. */
+    private int findEnd(List<String> wanted, int start) {
+        int position = start;
+        for (int i = 0; i < wanted.size(); i++) {
+            int gap = 0;
+            while (position < stems.size() && !stems.get(position).equals(wanted.get(i))) {
+                if (i == 0 || ++gap > MAX_GAP || isNumber(stems.get(position))) {
+                    return -1;
+                }
+                position++;
+            }
+            if (position == stems.size()) {
+                return -1;
+            }
+            position++;
+        }
+        return wanted.isEmpty() ? -1 : position;
+    }
+
+    private static boolean isNumber(String word) {
+        return Character.isDigit(word.charAt(0));
+    }
+
+    private static List<String> toStems(String text) {
+        return PolishWords.stems(Numbers.normalize(text));
+    }
+}

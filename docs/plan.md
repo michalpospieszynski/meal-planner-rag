@@ -102,10 +102,11 @@ Przed 5b.4 i kontami, żeby autor mógł sam wypróbować to, co już działa.
 Gotowe, gdy: testy potwierdzają, że użytkownik nie zobaczy cudzych przepisów ani preferencji.
 
 ## Etap 7. Przepis ze zdjęcia, PDF lub linku
-- [ ] zbiór testowy: zdjęcia, skany, PDF-y i strony z przepisami z poprawnym wynikiem
-- [ ] odczyt pliku, przepis w ustalonej strukturze, wykrywanie braków
-- [ ] link do strony: bezpieczne pobranie, dane schema.org/Recipe, a gdy ich brak, tekst strony i model
-- [ ] prosty ekran: dodanie pliku lub linku, pytania o braki, poprawki i zatwierdzenie
+- [x] 7.1: tekst przepisu zamieniony na pola, wykrywanie braków, zbiór testowy tekstów i pomiar
+- [ ] 7.2: link do strony: bezpieczne pobranie, dane schema.org/Recipe, a gdy ich brak, tekst strony i model; prawdziwe strony w zbiorze testowym
+- [ ] 7.3: zdjęcie i PDF; zdjęcia, skany i PDF-y w zbiorze testowym
+- [ ] 7.4: prosty ekran: dodanie pliku lub linku, pytania o braki, poprawki i zatwierdzenie
+- [ ] 7.5: składniki spoza katalogu produktów; przepis z takim składnikiem nie znika z planów (decyzja autora)
 
 Gotowe, gdy: jakość odczytu jest zmierzona, a żaden przepis nie trafia do bazy bez zatwierdzenia.
 

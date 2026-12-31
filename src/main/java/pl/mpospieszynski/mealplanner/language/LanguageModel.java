@@ -1,6 +1,6 @@
 package pl.mpospieszynski.mealplanner.language;
 
-/** Model językowy, który odczytuje prośby i opisuje plany. Wybiera go {@code mealplanner.language-model.provider}. */
+/** Model językowy, który odczytuje prośby i przepisy oraz opisuje plany. Wybiera go {@code mealplanner.language-model.provider}. */
 public interface LanguageModel {
 
     /**

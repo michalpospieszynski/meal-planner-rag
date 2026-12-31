@@ -20,12 +20,16 @@ public final class PolishWords {
     private PolishWords() {
     }
 
-    /** Małe litery bez polskich znaków, podzielone na słowa i liczby. */
-    public static List<String> split(String text) {
-        String plain = Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+    /** Małe litery bez polskich znaków. */
+    public static String plain(String text) {
+        return Normalizer.normalize(text.toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
                 .replace('ł', 'l');
-        return Arrays.stream(plain.split("[^\\p{L}\\p{N}]+")).filter(word -> !word.isEmpty()).toList();
+    }
+
+    /** Jak {@link #plain}, podzielone na słowa i liczby. */
+    public static List<String> split(String text) {
+        return Arrays.stream(plain(text).split("[^\\p{L}\\p{N}]+")).filter(word -> !word.isEmpty()).toList();
     }
 
     public static List<String> stems(String text) {

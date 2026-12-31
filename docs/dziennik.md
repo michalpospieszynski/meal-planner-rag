@@ -2,6 +2,24 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 7.1, odczyt przepisu z tekstu
+
+### Ustalone przez autora
+- etap 7 podzielony na kroki 7.1-7.5 (`plan.md`)
+- przepisu ze składnikiem spoza katalogu produktów nie ukrywamy, bo pełna baza obu sklepów jest trudna do zebrania
+
+### Zrobione
+- `POST /api/recipe-drafts` zamienia tekst na pola przepisu i pytania o braki; niczego nie zapisuje
+- limit odpowiedzi lokalnego modelu podniesiony z 500 do 3000 tokenów, bo przepis się nie mieścił
+- pomiar na 20 tekstach: Haiku poprawnie odczytał 65 z 65 składników części testowej, `gemma4:e4b` 61 z 65 (`ewaluacja.md`)
+
+### Otwarte
+- strona nie ma jeszcze ekranu dodawania przepisu (krok 7.4)
+- teksty powyżej 4000 znaków; wróci w kroku 7.2, bo strony są dłuższe
+
+### Następny krok
+7.2, przepis z linku. Najpierw propozycja i zgoda autora.
+
 ## 2026-12-31: krok 6.6, redesign strony
 
 ### Zrobione
