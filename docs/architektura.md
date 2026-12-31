@@ -87,7 +87,7 @@ flowchart LR
 | Element | Źródło |
 |---|---|
 | Składanie RAG | `RetrievalAugmentationAdvisor` lub własny serwis (rozstrzygnąć w ADR) |
-| Reranking | własny interfejs `RecipeReranker`; pierwsza wersja pyta `DecisionModel` (`d1:3b` przez Ollamę) o ocenę 0-3. Gotowy `DecisionDocumentReranker` zna tylko pytania tak/nie i wymaga `spring-ai-rag` |
+| Reranking | własny interfejs `RecipeReranker`; `d1:3b` przez Ollamę (`DecisionModel`, ocena 0-3) albo `polish-reranker-roberta-v3` na serwerze TEI; domyślnie wyłączony (ADR 0007). Gotowy `DecisionDocumentReranker` zna tylko pytania tak/nie i wymaga `spring-ai-rag` |
 | Rozpoznawanie składników | `ChatClient` z `spring-ai-anthropic` za własnym interfejsem `IngredientRecognizer` (ADR 0005) |
 | Embeddingi | `EmbeddingModel`, model `bge-m3` przez Ollamę |
 | Baza wektorowa | własna tabela `recipe_embedding` i SQL zamiast `PgVectorStore` (ADR 0004) |

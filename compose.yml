@@ -16,5 +16,17 @@ services:
       timeout: 3s
       retries: 10
 
+  # Drugi reranker do porównania. Startuje tylko na życzenie: docker compose --profile rerank up -d
+  reranker:
+    profiles: [rerank]
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.10
+    command: --model-id sdadas/polish-reranker-roberta-v3 --revision 8943df3d4ffa6b829bd80acf3a9aca17c553da4e
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      # Pobrany model, około 1,8 GB.
+      - reranker-models:/data
+
 volumes:
   db-data-19:
+  reranker-models:

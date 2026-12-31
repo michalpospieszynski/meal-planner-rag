@@ -73,7 +73,7 @@ class SearchEvaluationTests {
     void savesReportForRepositoryQueries() throws Exception {
         Path reports = directory.resolve("reports");
 
-        new SearchEvaluationRunner(evaluator, RECIPES, INGREDIENTS, QUERIES, reports, SearchMode.VECTOR, "none", "test:3b",
+        new SearchEvaluationRunner(evaluator, RECIPES, INGREDIENTS, QUERIES, reports, SearchMode.VECTOR, "none", "test:3b", "test-ce",
                 "test:1b", true, "Instruct: a\nQuery:")
                 .run(new DefaultApplicationArguments());
 
@@ -86,7 +86,7 @@ class SearchEvaluationTests {
 
     @Test
     void savesFullTextReportWithoutEmbeddingSettings() throws Exception {
-        new SearchEvaluationRunner(evaluator, RECIPES, INGREDIENTS, QUERIES, directory, SearchMode.FULL_TEXT, "none", "test:3b", "test:1b", false, "")
+        new SearchEvaluationRunner(evaluator, RECIPES, INGREDIENTS, QUERIES, directory, SearchMode.FULL_TEXT, "none", "test:3b", "test-ce", "test:1b", false, "")
                 .run(new DefaultApplicationArguments());
 
         assertThat(Files.readString(directory.resolve("full-text.md")))
@@ -97,7 +97,7 @@ class SearchEvaluationTests {
     @Test
     void savesHybridReportWithSettingsOfBothSearches() throws Exception {
         new SearchEvaluationRunner(
-                evaluator, RECIPES, INGREDIENTS, QUERIES, directory, SearchMode.HYBRID, "none", "test:3b", "test:1b", false, "")
+                evaluator, RECIPES, INGREDIENTS, QUERIES, directory, SearchMode.HYBRID, "none", "test:3b", "test-ce", "test:1b", false, "")
                 .run(new DefaultApplicationArguments());
 
         assertThat(Files.readString(directory.resolve("hybrid-test-1b.md")))
@@ -107,11 +107,11 @@ class SearchEvaluationTests {
     @Test
     void savesRerankedReportSeparately() throws Exception {
         new SearchEvaluationRunner(evaluator, RECIPES, INGREDIENTS, QUERIES, directory, SearchMode.HYBRID, "decision",
-                "test:3b", "test:1b", false, "")
+                "test:3b", "test-ce", "test:1b", false, "")
                 .run(new DefaultApplicationArguments());
 
         assertThat(Files.readString(directory.resolve("hybrid-test-1b-rerank-test-3b.md")))
-                .contains("# Wyszukiwanie hybrydowe (RRF) i reranking", "- reranker: model decyzyjny `test:3b`");
+                .contains("# Wyszukiwanie hybrydowe (RRF) i reranking", "- reranker: `test:3b` (decision)");
     }
 
     @Test

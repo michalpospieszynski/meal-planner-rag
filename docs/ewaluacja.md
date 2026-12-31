@@ -117,12 +117,30 @@ odczytał człowiek, więc wyniki zakładają bezbłędny odczyt. Filtr zmniejsz
 | A. tylko pełnotekstowe | 0,728 | 0,708 | 0,722 | 4 ms | 0 |
 | B. tylko wektorowe (`bge-m3`) | 0,855 | 0,798 | 0,846 | 26 ms | 0 |
 | C. hybrydowe + RRF | 0,864 | 0,827 | 0,873 | 28 ms | 0 |
-| D. C + reranker `d1:3b` | 0,864 | 0,856 | 0,944 | 1362 ms | 0 |
-| E. C + reranker 2 | | | | | |
+| D. C + reranker `d1:3b` | 0,864 | 0,863 | 0,972 | 1360 ms (karta graficzna) | 0 |
+| E. C + reranker `polish-reranker-roberta-v3` | 0,864 | 0,818 | 0,906 | 3964 ms (procesor) | 0 |
 
-Puste wiersze czekają na pomiar. Jeśli reranking nie pomoże, też to raportujemy.
+Wybór: ADR 0007.
 
-### Reranker `d1:3b` (krok 4.3, 2026-12-31)
+### Dwa rerankery (krok 4.4, 2026-12-31)
+Oba dostają ten sam tekst przepisu, od tego kroku z polskimi opisami posiłków, dlatego D zmierzyliśmy ponownie.
+
+| nDCG@10 | C | D. `d1:3b` | E. polski |
+|---|---|---|---|
+| `test` | 0,827 | 0,863 | 0,818 |
+| `dev` | 0,785 | 0,833 | 0,828 |
+| nieprecyzyjne (cały zbiór) | 0,167 | 0,381 | 0,348 |
+| z negacją (cały zbiór) | 0,960 | 0,914 | 0,894 |
+
+- na `dev` zysk D wobec C to 0,048 (95-procentowy przedział od -0,004 do 0,103), a E 0,042 (od -0,037 do 0,124);
+  oba przedziały zawierają zero, więc żadna poprawa nie jest wykazana
+- E wobec D na `dev`: -0,006 (od -0,069 do 0,051), czyli brak różnicy
+- E psuje zapytania ze słowem "bez": "makaron bez śmietany" 1,00 -> 0,50, "sałatka bez sera" 1,00 -> 0,65
+- B + `d1:3b` ma na `dev` ten sam wynik w każdym zapytaniu co D, więc przy rerankerze RRF jest tam zbędne
+- 20 ocen na procesorze i9-12900K: `d1:3b` około 34 s, polski około 2,4 s; VPS będzie zapewne wolniejszy
+- TEI liczy polski model z przybliżoną funkcją GELU, więc punkty mogą się minimalnie różnić od oryginału
+
+### Reranker `d1:3b` (krok 4.3, 2026-12-31, starszy tekst przepisu)
 Model decyzyjny ocenia w skali 0-3 każdy z 20 kandydatów osobno, a kod układa przepisy według oceny.
 
 | nDCG@10 | B | C | D | B + reranker |
@@ -233,7 +251,7 @@ O wyborze decyduje część `dev`, część `test` jest tylko do raportu.
 ## Uruchamianie
 Wyszukiwanie: `./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate` (potrzebuje bazy i Ollamy). Raport trafia do
 `evaluation/reports/`. Inny wariant włącza dodatkowy profil,
-np. `evaluate,full-text`, `evaluate,hybrid,rerank` albo `evaluate,qwen,ingredients`. Pomiar używa osobnego schematu `evaluation`, więc nie widzi ani nie zmienia zwykłych danych.
+np. `evaluate,full-text`, `evaluate,hybrid,rerank`, `evaluate,hybrid,cross-encoder` albo `evaluate,qwen,ingredients`. Pomiar używa osobnego schematu `evaluation`, więc nie widzi ani nie zmienia zwykłych danych.
 
 - testy deterministyczne: przy każdym buildzie
 - ewaluacja retrievalu: przy zmianach w wyszukiwaniu, build pada przy spadku poniżej linii bazowej

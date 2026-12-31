@@ -3,7 +3,6 @@ package pl.mpospieszynski.mealplanner.catalog;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import org.springframework.ai.decision.DecisionModel;
 import org.springframework.ai.decision.DecisionPrompt;
 import org.springframework.ai.decision.question.ScoreQuestion;
@@ -45,16 +44,9 @@ class DecisionRecipeReranker implements RecipeReranker {
     private double score(String query, Recipe recipe) {
         Map<String, Object> fields = new LinkedHashMap<>();
         fields.put("request", query);
-        fields.put("recipe", describe(recipe));
+        fields.put("recipe", RecipeText.forReranking(recipe).value());
         return decisionModel.call(DecisionPrompt.builder().fields(fields).question(FIT, QUESTION).build())
                 .getScore(FIT)
                 .getValue();
-    }
-
-    private static String describe(Recipe recipe) {
-        String ingredients = recipe.ingredients().stream().map(RecipeIngredient::name).collect(Collectors.joining(", "));
-        String meals = recipe.mealTypes().stream().sorted().map(Enum::name).collect(Collectors.joining(", "));
-        return "%s\nMeals: %s\nTime: %d min\nIngredients: %s\n%s".formatted(
-                recipe.title(), meals, recipe.totalTimeMinutes(), ingredients, recipe.instructions());
     }
 }
