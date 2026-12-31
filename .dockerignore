@@ -1,0 +1,4 @@
+# Do obrazu może trafić tylko to, co wymienione po wykrzykniku.
+*
+!target/meal-planner-rag-*.jar
+!data/*.json

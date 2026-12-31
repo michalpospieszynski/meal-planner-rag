@@ -26,3 +26,22 @@ jobs:
           cache: maven
       # Testy same uruchamiają bazę w Dockerze. Ollama nie jest potrzebna.
       - run: ./mvnw --batch-mode --no-transfer-progress verify
+      # Ten sam układ co na serwerze, tylko bez modeli i z własnym certyfikatem dla localhost.
+      - name: Check deployment files
+        run: |
+          docker build -t meal-planner .
+          cat > deploy/app.env <<ENV
+          DB_PASSWORD=ci
+          DOMAIN=localhost
+          MEALPLANNER_ADMIN_EMAIL=admin@example.com
+          MEALPLANNER_AUTH0_ISSUER=https://meal-planner.eu.auth0.com/
+          MEALPLANNER_AUTH0_CLIENT_ID=ci
+          MEALPLANNER_AUTH0_CLIENT_SECRET=ci
+          ENV
+          compose="docker compose -f deploy/compose.yml --env-file deploy/app.env"
+          $compose up -d --wait proxy || { $compose logs; exit 1; }
+          curl -fsSk --retry 5 --retry-delay 2 --retry-all-errors https://localhost/actuator/health
+          login=$(curl -sk -o /dev/null -w '%{redirect_url}' https://localhost/oauth2/authorization/auth0)
+          echo "$login"
+          [[ "$login" == *"redirect_uri=https://localhost/login/oauth2/code/auth0"* ]]
+          test "$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/api/recipes/1)" = 401

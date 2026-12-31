@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Działa na serwerze w ~/meal-planner. Uruchamia go workflow Deploy po skopiowaniu plików.
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+
+# Hasło powstaje raz i nie opuszcza serwera. Baza jest widoczna tylko dla aplikacji.
+if [ ! -f db.env ]; then
+  password=$(openssl rand -hex 24)
+  echo "DB_PASSWORD=$password" > db.env
+fi
+
+compose() {
+  docker compose --env-file db.env --env-file app.env "$@"
+}
+
+compose up -d --wait db ollama
+for model in bge-m3 gemma4:e4b; do
+  compose exec -T ollama ollama pull "$model" < /dev/null
+done
+# Bezpieczne do powtarzania: aktualizuje wspólne przepisy i produkty, a przepisów użytkowników nie rusza.
+compose run --rm -T app --spring.profiles.active=import < /dev/null
+compose up -d --wait --remove-orphans
+docker image prune -f --filter label=app=meal-planner
+compose ps

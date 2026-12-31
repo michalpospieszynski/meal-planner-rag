@@ -1,0 +1,34 @@
+# Wdrożenie na VPS
+
+Decyzje: [ADR 0003](adr/0003-wdrozenie-na-vps.md) i [ADR 0010](adr/0010-wdrozenie-przez-ssh.md).
+
+## Jak wdrożyć
+GitHub > Actions > Deploy > Run workflow, gałąź `main`. Pierwsze wdrożenie trwa dłużej, bo serwer pobiera około 8 GB modeli.
+
+Workflow sprawdza DNS i serwer, uruchamia testy, buduje obraz, wysyła go i uruchamia `deploy/deploy.sh`. Na końcu sprawdza
+stronę przez HTTPS i mierzy szybkość modelu.
+
+## Czego potrzebuje
+- DNS: rekord `A` `meal-planner` z adresem serwera, w Cloudflare w trybie **DNS only**
+- serwer: Docker z Compose, użytkownik `deploy` w grupie `docker`, z zewnątrz otwarte porty 80, 443 i SSH
+- środowisko `production` w GitHubie:
+
+| Zmienne | Sekrety |
+|---|---|
+| `DEPLOY_HOST`, `DEPLOY_PORT`, `DEPLOY_USER` | `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS` |
+| `MEALPLANNER_ADMIN_EMAIL`, `MEALPLANNER_AUTH0_ISSUER`, `MEALPLANNER_AUTH0_CLIENT_ID` | `MEALPLANNER_AUTH0_CLIENT_SECRET` |
+
+- Auth0: adresy produkcyjne z [logowanie.md](logowanie.md)
+
+## Co jest na serwerze
+Wszystko w `~/meal-planner` użytkownika `deploy`. `app.env` powstaje od nowa przy każdym wdrożeniu. `db.env` zawiera hasło
+bazy i powstaje raz: **bez niego aplikacja nie połączy się z istniejącą bazą.** Z internetu widać tylko Caddy.
+
+Logi aplikacji, na serwerze jako `deploy`:
+
+```bash
+docker logs --tail 100 meal-planner-app-1
+```
+
+## Czego jeszcze nie ma
+Kopii zapasowych i powiadomień o awarii. Do tego czasu dane na serwerze traktuj jako próbne.
