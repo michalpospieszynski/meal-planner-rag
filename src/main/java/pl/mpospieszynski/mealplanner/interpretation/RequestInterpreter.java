@@ -16,6 +16,7 @@ import pl.mpospieszynski.mealplanner.catalog.IngredientService;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.interpretation.Interpretation.PlanInput;
 import pl.mpospieszynski.mealplanner.interpretation.Interpretation.Question;
+import pl.mpospieszynski.mealplanner.interpretation.Interpretation.Target;
 import pl.mpospieszynski.mealplanner.interpretation.Interpretation.Topic;
 import pl.mpospieszynski.mealplanner.interpretation.RequestReader.Reading;
 import pl.mpospieszynski.mealplanner.text.PolishWords;
@@ -56,6 +57,12 @@ class RequestInterpreter {
             questions.add(new Question(Topic.PEOPLE, "Dla ilu osób ma być plan? Od 1 do " + MAX_PEOPLE + "."));
         }
 
+        EnergyTargets targets = EnergyTargets.read(text, people);
+        if (targets.unclear()) {
+            questions.add(new Question(Topic.TARGETS, "Ile kcal dziennie ma jeść każda osoba? Wpisz od "
+                    + EnergyTargets.MIN + " do " + EnergyTargets.MAX + " albo zostaw puste."));
+        }
+
         List<String> textStems = PolishWords.stems(text);
         Exclusions exclusions = new Exclusions();
         for (String phrase : separate(reading.exclusions())) {
@@ -74,7 +81,8 @@ class RequestInterpreter {
                         reading.diet(),
                         exclusions.allergens,
                         exclusions.groups,
-                        exclusions.ingredients),
+                        exclusions.ingredients,
+                        targets.perPerson().stream().map(Target::new).toList()),
                 questions);
     }
 

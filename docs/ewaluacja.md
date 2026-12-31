@@ -97,7 +97,21 @@ Cel 2000 kcal na osobę (krok 5b.3, 2026-12-31), zapytania `dev`; dni tylko z pl
 - wysokich celów trzy posiłki nie dosięgną: przy 2800 kcal trzy dni jednej próby miały od 2118 do 2491 kcal
 - plan na 3 dni z celem powstaje w około 1,0-1,3 s, na 7 dni w około 2,1-2,3 s, prawie tak jak bez celu (jedno zapytanie)
 
-Uruchomienie z celem: `python evaluation/planning/run.py http://127.0.0.1:8080 2000`.
+Osobne cele 1700 i 2500 kcal (krok 5d, 2026-12-31), zapytania `dev`, waga 5, dni tylko z planów całodziennych (48):
+
+| Największa porcja | Resztki | Odsetek resztek | Dopasowanie | Odchylenie energii, 1700 | Dni w granicach 10% | Odchylenie energii, 2500 | Dni w granicach 10% |
+|---|---|---|---|---|---|---|---|
+| **1,5** (obecna) | 8,48 | 35,1% | 0,560 | 5,4% | 77% | 16,2% | 31% |
+| 2,0 | 7,89 | 31,9% | 0,613 | 4,5% | 75% | 9,5% | 69% |
+
+- na `test` dla 2500 kcal: odchylenie 14,0% przy 1,5 i 10,8% przy 2,0; dopasowanie 0,578 i 0,522
+- plan na 7 dni jest trudniejszy, bo przepisy się nie powtarzają: dla „domowe jedzenie” osoba z celem 2500 ma średnio
+  2016 kcal przy 1,5 i 2214 kcal przy 2,0, a osoba z celem 1700 odpowiednio 1538 i 1603 kcal (jedno zapytanie)
+- bez celu i ze wspólnym celem 2000 kcal wyniki są takie same jak przed zmianą
+- naruszeń ograniczeń, podziałów na dwa sklepy i powtórzeń: 0 w każdym wariancie
+- odczytu celu ze zdania nie mierzymy, bo robi go kod, a nie model; przykłady sprawdzają testy
+
+Uruchomienie z celem: `python evaluation/planning/run.py http://127.0.0.1:8080 2000`, a z osobnymi celami `... 1700 2500`.
 
 Pierwszy pomiar odsetka resztek (krok 5.4, 2026-12-31, waga 0,2): 37,6% na `dev` i 35,3% na `test`. To niezużyta część
 wszystkich kupionych opakowań produktów nietrwałych, bez zapasów z domu. Docelowo liczymy go w złotówkach, gdy będą ceny.

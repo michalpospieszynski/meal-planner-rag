@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -104,17 +106,18 @@ class SwapApiTests {
         assertThat(swap("LIDL", "", risotto, salad)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
                 {
                   "nutrition": [
-                    {"day": 1, "perPerson": null,
-                     "meals": {"DINNER": {"perPerson": null, "missingIngredients": ["ryż", "feta"]}}},
+                    {"day": 1, "people": null,
+                     "meals": {"DINNER": {"people": null, "missingIngredients": ["ryż", "feta"]}}},
                     {"day": 2,
-                     "perPerson": {"energyKcal": 13.0, "protein": 0.5, "fat": 0.1, "carbohydrates": 3.0, "fibre": 0.3},
-                     "meals": {"DINNER": {"perPerson": {"energyKcal": 13.0}, "missingIngredients": []}}}
+                     "people": [{"energyKcal": 13.0, "protein": 0.5, "fat": 0.1, "carbohydrates": 3.0, "fibre": 0.3},
+                                {"energyKcal": 13.0}],
+                     "meals": {"DINNER": {"people": [{"energyKcal": 13.0}, {"energyKcal": 13.0}], "missingIngredients": []}}}
                   ]
                 }
                 """);
     }
 
-    /** Kolacja to 35% z 1000 kcal, a zwykła porcja sałatki ma 280 kcal, więc rośnie do 1,25. */
+    /** Kolacja to 35% z 1000 kcal, a zwykła porcja ma 280 kcal, więc rośnie do 1,25. Druga osoba nie ma celu. */
     @Test
     void targetScalesPortionsShoppingAndNutrition() {
         jdbcClient.sql("""
@@ -124,17 +127,22 @@ class SwapApiTests {
                 """).update();
         save("Zupa z dyni", "dynia");
 
-        assertThat(swap("LIDL", "\"target\": {\"energyKcal\": 1000},", risotto, salad))
+        assertThat(swap("LIDL", "\"targets\": [{\"energyKcal\": 1000}, null],", risotto, salad))
                 .hasStatusOk().bodyJson().isLenientlyEqualTo("""
                 {
-                  "meals": [{"day": 1, "portion": 1.25}, {"day": 2, "portion": 1.25}],
+                  "meals": [{"day": 1, "portions": [1.25, 1.0]}, {"day": 2, "portions": [1.25, 1.0]}],
                   "shoppingList": [{"product": {"ingredient": "dynia"}, "packages": 2}],
-                  "leftovers": [{"ingredient": "dynia", "amount": 150}],
-                  "nutrition": [{"day": 1, "perPerson": {"energyKcal": 350.0, "protein": 6.3}}, {"day": 2}]
+                  "leftovers": [{"ingredient": "dynia", "amount": 175}],
+                  "nutrition": [{"day": 1, "people": [{"energyKcal": 350.0, "protein": 6.3}, {"energyKcal": 280.0}]}, {"day": 2}]
                 }
                 """);
-        assertThat(swap("LIDL", "\"target\": {\"energyKcal\": 100},", risotto, salad)).hasStatus(HttpStatus.BAD_REQUEST);
-        assertThat(swap("LIDL", "\"target\": {\"protein\": 100},", risotto, salad)).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "[{\"energyKcal\": 100}, null]", "[{\"protein\": 100}, null]", "[{\"energyKcal\": 2000}]"})
+    void rejectsWrongTargets(String targets) {
+        assertThat(swap("LIDL", "\"targets\": " + targets + ",", risotto, salad)).hasStatus(HttpStatus.BAD_REQUEST);
     }
 
     @Test

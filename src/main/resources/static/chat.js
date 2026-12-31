@@ -117,8 +117,9 @@ function choices(legend, name, options, selected) {
 
 /** Odczyt prośby do poprawienia. Pytania o wykluczenia trzeba potwierdzić, żeby nie przeoczyć alergenu. */
 function showUnderstanding({request, questions}) {
-  const mustConfirm = questions.some(question => ['EXCLUSIONS', 'DIET'].includes(question.topic));
+  const mustConfirm = questions.some(question => ['EXCLUSIONS', 'DIET', 'TARGETS'].includes(question.topic));
   const button = el('button', {}, 'Ułóż plan');
+  const targets = el('fieldset', {});
   const form = el('form', {},
     el('h2', {}, 'Tak rozumiem prośbę'),
     questions.length === 0 ? null
@@ -128,16 +129,25 @@ function showUnderstanding({request, questions}) {
       field('Dni', el('input', {name: 'days', type: 'number', min: 1, max: 7, required: true, value: request.days ?? ''})),
       field('Osoby', el('input', {name: 'people', type: 'number', min: 1, max: 20, required: true, value: request.people ?? ''})),
       field('Czas do (min)', el('input', {name: 'maxTimeMinutes', type: 'number', min: 1, value: request.maxTimeMinutes ?? ''})),
-      field('Cel kcal na osobę', el('input', {name: 'energyKcal', type: 'number', min: 1000, max: 5000, placeholder: 'bez celu'})),
       field('Dieta', select('diet', DIETS, request.diet))),
+    targets,
     choices('Posiłki', 'meals', MEALS, request.meals),
     choices('Bez alergenów', 'withoutAllergens', ALLERGENS, request.withoutAllergens),
     choices('Bez grup produktów', 'withoutGroups', GROUPS, request.withoutGroups),
     field('Bez składników (po przecinku)',
       el('input', {name: 'withoutIngredients', value: request.withoutIngredients.join(', ')})),
     mustConfirm ? el('label', {className: 'confirm'},
-      el('input', {type: 'checkbox', required: true}), 'Pytania i wykluczenia powyżej są sprawdzone') : null,
+      el('input', {type: 'checkbox', required: true}), 'Odpowiedzi na pytania są już w formularzu') : null,
     el('p', {}, button));
+  const showTargets = values => {
+    const people = Math.min(form.people.valueAsNumber || 0, form.people.max);
+    targets.hidden = people < 1;
+    targets.replaceChildren(el('legend', {}, 'Cel kcal na dzień, puste oznacza zwykłą porcję'),
+      el('div', {className: 'fields'}, Array.from({length: people}, (_, person) => field(`Osoba ${person + 1}`,
+        el('input', {name: 'energyKcal', type: 'number', min: 1000, max: 5000, value: values[person] ?? ''})))));
+  };
+  showTargets(request.targets.map(target => target.energyKcal));
+  form.people.addEventListener('input', () => showTargets(new FormData(form).getAll('energyKcal')));
   form.addEventListener('submit', event => {
     event.preventDefault();
     const plan = readPlanRequest(new FormData(form));
@@ -151,7 +161,6 @@ function showUnderstanding({request, questions}) {
 
 function readPlanRequest(data) {
   const number = name => data.get(name) ? Number(data.get(name)) : null;
-  const energyKcal = number('energyKcal');
   const meals = data.getAll('meals');
   return {
     query: data.get('query'),
@@ -163,7 +172,7 @@ function readPlanRequest(data) {
     withoutAllergens: data.getAll('withoutAllergens'),
     withoutGroups: data.getAll('withoutGroups'),
     withoutIngredients: data.get('withoutIngredients').split(',').map(name => name.trim()).filter(Boolean),
-    target: energyKcal ? {energyKcal} : null,
+    targets: data.getAll('energyKcal').map(energyKcal => energyKcal ? {energyKcal: Number(energyKcal)} : null),
   };
 }
 
@@ -176,9 +185,21 @@ function amount(value, unit) {
 }
 
 function nutritionText(nutrition) {
-  return nutrition === null ? 'brak wartości odżywczych'
-    : `${number(nutrition.energyKcal)} kcal, białko ${number(nutrition.protein)} g, tłuszcz ${number(nutrition.fat)} g, `
+  return `${number(nutrition.energyKcal)} kcal, białko ${number(nutrition.protein)} g, tłuszcz ${number(nutrition.fat)} g, `
       + `węglowodany ${number(nutrition.carbohydrates)} g, błonnik ${number(nutrition.fibre)} g`;
+}
+
+/** Po jednym wierszu na osobę, a jeden wspólny, gdy wszyscy jedzą to samo. `portions` pomija się dla całego dnia. */
+function peopleNutrition(people, portions) {
+  const line = (label, person) => el('p', {className: 'muted'}, label
+    + (portions && portions[person] !== 1 ? `porcja × ${number(portions[person], 2)}, ` : '')
+    + (people === null ? 'brak wartości odżywczych' : nutritionText(people[person])));
+  const lines = portions ?? people;
+  if (lines === null) {
+    return line('', 0);
+  }
+  const same = lines.every(value => JSON.stringify(value) === JSON.stringify(lines[0]));
+  return same ? line('Na osobę: ', 0) : lines.map((_, person) => line(`Osoba ${person + 1}: `, person));
 }
 
 function list(title, items) {
@@ -199,7 +220,7 @@ function renderPlan(card, request, plan, rejected) {
     plan.secondStore === null ? '' : el('p', {className: 'warning'}, 'Jeden sklep nie wystarcza na ten plan.'),
     ...plan.nutrition.map(day => el('section', {},
       el('h3', {}, `Dzień ${day.day}`),
-      el('p', {className: 'muted'}, `Na osobę: ${nutritionText(day.perPerson)}`),
+      peopleNutrition(day.people),
       plan.meals.filter(meal => meal.day === day.day).map(meal =>
         mealView(card, request, plan, rejected, meal, day.meals[meal.type])))),
     el('div', {className: 'lists'},
@@ -214,7 +235,7 @@ function renderPlan(card, request, plan, rejected) {
 
 function mealView(card, request, plan, rejected, meal, nutrition) {
   const {recipe} = meal;
-  const factor = request.people * meal.portion / recipe.servings;
+  const factor = meal.portions.reduce((sum, portion) => sum + portion, 0) / recipe.servings;
   const swapButton = el('button', {className: 'secondary', type: 'button', ariaLabel: `Wymień: ${recipe.title}`}, 'Wymień');
   swapButton.addEventListener('click', () => busy(swapButton, 'Szukam innego dania…', {
     409: 'Jeden z przepisów nie pasuje już do prośby. Ułóż plan od nowa.',
@@ -233,8 +254,8 @@ function mealView(card, request, plan, rejected, meal, nutrition) {
   }));
   const view = el('div', {className: 'meal'},
     el('div', {className: 'meal-head'}, el('span', {}, `${MEALS[meal.type]}: `, el('strong', {}, recipe.title)), swapButton),
-    el('p', {className: 'muted'}, `${recipe.totalTimeMinutes} min, `
-      + (meal.portion === 1 ? '' : `porcja × ${number(meal.portion, 2)}, `) + nutritionText(nutrition.perPerson)),
+    el('p', {className: 'muted'}, `${recipe.totalTimeMinutes} min`),
+    peopleNutrition(nutrition.people, meal.portions),
     meal.warnings.map(warning => el('p', {className: 'warning'},
       `Sprawdź etykietę, ${warning.ingredient} może zawierać: ${warning.allergens.map(name => ALLERGENS[name]).join(', ')}`)),
     el('details', {}, el('summary', {}, `Składniki dla ${request.people} os. i przygotowanie`),

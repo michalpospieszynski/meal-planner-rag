@@ -2,6 +2,23 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5d, cele osób
+
+### Ustalone przez autora
+- każda osoba ma swój cel kalorii; dania są wspólne, porcje osobne
+- liczby kcal ze zdania odczytuje kod, a nie model
+
+### Zrobione
+- `targets` zamiast `target`, `portions` zamiast `portion`, wartości odżywcze każdej osoby
+- pola kalorii dla każdej osoby na stronie; niejasne liczby w zdaniu dają pytanie
+
+### Do decyzji
+- cel 2500 kcal jest często nieosiągalny przy porcji do 1,5; pomiar porcji do 2,0 jest w `docs/ewaluacja.md`,
+  druga możliwość to przekąska jako czwarty posiłek
+
+### Następny krok
+Decyzja o porcjach i przekąsce, potem 5b.4 albo etap 6. Wdrożenie: autor konfiguruje VPS i środowisko `production` na GitHubie.
+
 ## 2026-12-31: krok 5c, strona czatu
 
 ### Ustalone przez autora

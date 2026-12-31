@@ -165,18 +165,18 @@ Plan podaje też `sharedProducts`: nietrwałe produkty użyte w kilku daniach. W
 
 ### Wartości odżywcze
 Kod liczy je z surowych składników przepisu i dzieli przez liczbę porcji. Plan podaje `nutrition`: wartości każdego posiłku
-i sumę dnia dla jednej osoby, z uwzględnieniem wielkości porcji. To szacunek, a nie porada dietetyczna.
+i sumę dnia dla każdej osoby, z uwzględnieniem wielkości jej porcji. To szacunek, a nie porada dietetyczna.
 - gdy brakuje wartości lub wagi choć jednego składnika, suma to `null`, a `missingIngredients` podaje jego nazwę
 - sumujemy wartości przed zaokrągleniem, więc suma dnia może się minimalnie różnić od sumy pokazanych posiłków
 
-Prośba może zawierać cel `target` jednej osoby na dzień: energię oraz minimum białka i błonnika. Bez niego plan się nie zmienia.
+Prośba może zawierać `targets`, czyli cel dzienny każdej osoby: energię oraz minimum białka i błonnika. Bez nich plan się nie
+zmienia. Wszyscy jedzą te same dania, ale każdy swoją porcję, a osoba bez celu (`null`) zwykłą.
 - pominięte białko to 50 g na 2000 kcal (rozporządzenie UE 1169/2011), a błonnik 25 g (EFSA, 2010)
 - posiłki mają stały udział w celu: śniadanie 25%, obiad 40%, kolacja 35%; to założenie projektu
 - porcja każdego przepisu dopasowuje się do energii swojego posiłku, od 0,75 do 1,5 zwykłej, co 0,05;
-  zakupy, resztki i wartości odżywcze już to uwzględniają, a plan podaje ją jako `portion`
-- odchylenie dnia (energia w obie strony, brak białka i błonnika) to koszt obok resztek i dopasowania
+  zakupy, resztki i wartości odżywcze już to uwzględniają, a plan podaje porcje osób jako `portions`
+- odchylenie dnia (energia w obie strony, brak białka i błonnika), średnio na osobę, to koszt obok resztek i dopasowania
   (`mealplanner.planning.nutrition-cost`); twarde ograniczenia nadal są ważniejsze
-- wszyscy w planie mają ten sam cel; osobne cele osób dopiero z kontami (etap 6)
 
 ## Odczyt prośby
 `POST /api/plan-requests` zamienia zdanie na pola prośby o plan. Nic jeszcze nie planuje: użytkownik najpierw widzi,
@@ -187,6 +187,8 @@ jak został zrozumiany, a potem te same pola trafiają do `POST /api/plans`.
    Słowa porównuje po rdzeniu (`PolishWords`), bo stemmer PostgreSQL nie łączy np. „koperek” i „koperku”.
 3. Kod pyta, zamiast zgadywać, gdy: brakuje dni lub osób, wykluczenia nie zna, wykluczenia nie ma w zdaniu
    albo zdanie wspomina alergen, grupę lub dietę, a model je pominął.
+4. Cele w kcal odczytuje kod (`EnergyTargets`), bez modelu. Jedna liczba dotyczy każdej osoby, a tyle liczb, ile osób, to
+   cele kolejnych. Gdy liczb jest inaczej, są spoza 1000-5000 albo któraś nie ma jednostki, kod pyta.
 
 Pominięcie pojedynczego składnika, który nie jest alergenem, nie budzi pytania. Widać je tylko w odczytanej prośbie.
 

@@ -4,7 +4,8 @@ Uruchomienie z katalogu projektu: python evaluation/planning/run.py http://127.0
 Dla każdego zapytania z evaluation/search/queries.json, które ma pasujące przepisy, prosi o plan na 3 dni dla 2 osób.
 Dopasowanie to suma ocen przepisów z planu podzielona przez najwyższą możliwą (najlepiej ocenione przepisy, bez reguł).
 Odsetek resztek to niezużyta część wszystkich kupionych opakowań produktów nietrwałych.
-Drugi argument, np. 2000, dodaje cel w kcal na osobę i wypisuje, jak blisko niego są dni planów całodziennych.
+Kolejne argumenty, np. 1700 2500, to cele w kcal obu osób; jeden dotyczy każdej. Skrypt wypisuje, jak blisko nich są
+dni planów całodziennych.
 Ostatnia linia to wyniki poszczególnych zapytań w JSON, do porównania wariantów.
 """
 import json
@@ -56,7 +57,7 @@ def violations(plan, meals, filters, recipes, ingredients):
     return count
 
 
-def measure(url, energy):
+def measure(url, targets):
     recipes = load("data/recipes.json")
     keys = {recipe["title"]: recipe["key"] for recipe in recipes}
     types = {recipe["key"]: set(recipe["mealTypes"]) for recipe in recipes}
@@ -70,7 +71,7 @@ def measure(url, energy):
         if not grades:
             continue
         plan = ask(url, {"query": query["query"], "days": DAYS, "people": PEOPLE, "meals": meals, **filters,
-                         **({"target": {"energyKcal": energy}} if energy else {})})
+                         "targets": [{"energyKcal": energy} for energy in targets]})
         result = {"id": query["id"], "split": query["split"], "type": query["type"], "waste": None, "bought": None, "match": None}
         if plan:
             best = sum(sorted(grades.values(), reverse=True)[:DAYS * len(meals)])
@@ -78,7 +79,7 @@ def measure(url, energy):
             result["split_shopping"] = plan["secondStore"] is not None
             result["repeated"] = len(plan["meals"]) - len({meal["recipe"]["id"] for meal in plan["meals"]})
             if len(meals) == len(MEALS):
-                result["days"] = [day["perPerson"] for day in plan["nutrition"]]
+                result["days"] = [day["people"] for day in plan["nutrition"]]
             result["waste"] = plan["wastedPackages"]
             result["bought"] = sum(item["packages"] for item in plan["shoppingList"] if not item["product"]["durable"])
             result["match"] = sum(grades.get(keys[meal["recipe"]["title"]], 0) for meal in plan["meals"]) / best
@@ -86,14 +87,15 @@ def measure(url, energy):
     return results
 
 
-def print_days(results, energy):
+def print_days(results, person, energy):
     """Minimum białka i błonnika jest takie jak domyślne w aplikacji."""
     protein, fibre = energy * 50 / 2000, 25
-    print("\n| Zbiór | Dni | Mediana kcal | Średnie odchylenie energii | Dni w granicach 10% energii "
+    print(f"\nOsoba {person + 1}, cel {energy} kcal")
+    print("| Zbiór | Dni | Mediana kcal | Średnie odchylenie energii | Dni w granicach 10% energii "
           "| Dni z minimum białka | Dni z minimum błonnika |")
     print("|---|---|---|---|---|---|---|")
     for split in ("dev", "test"):
-        days = [day for result in results if result["split"] == split for day in result.get("days", [])]
+        days = [day[person] for result in results if result["split"] == split for day in result.get("days", [])]
         errors = [abs(day["energyKcal"] / energy - 1) for day in days]
         print(f"| {split} | {len(days)} | {statistics.median(day['energyKcal'] for day in days):.0f} "
               f"| {statistics.mean(errors):.1%} | {statistics.mean(error <= 0.1 for error in errors):.0%} "
@@ -103,8 +105,9 @@ def print_days(results, energy):
 
 def main():
     sys.stdout.reconfigure(encoding="utf8")
-    energy = int(sys.argv[2]) if len(sys.argv) > 2 else None
-    results = measure(sys.argv[1].rstrip("/"), energy)
+    targets = [int(energy) for energy in sys.argv[2:]]
+    targets = targets * PEOPLE if len(targets) == 1 else targets
+    results = measure(sys.argv[1].rstrip("/"), targets)
     print("| Zbiór | Plany | Bez planu | Resztki | Odsetek resztek | Dopasowanie |")
     print("|---|---|---|---|---|---|")
     for split in ("dev", "test"):
@@ -118,7 +121,8 @@ def main():
     print(f"\nNaruszenia ograniczeń: {sum(result['violations'] for result in planned)}, "
           f"plany z dwóch sklepów: {sum(result['split_shopping'] for result in planned)}, "
           f"powtórzone przepisy: {sum(result['repeated'] for result in planned)}")
-    print_days(results, energy or 2000)
+    for person, energy in enumerate(targets or [2000]):
+        print_days(results, person, energy)
     print(json.dumps(results))
 
 
