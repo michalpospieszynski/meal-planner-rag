@@ -1,4 +1,4 @@
-# Wariant do porównania: model decyzyjny ocenia i porządkuje znalezione przepisy. Używaj razem z hybrid.
+# Pierwszy porównywany reranker: model decyzyjny ocenia i porządkuje znalezione przepisy. Używaj razem z hybrid.
 mealplanner:
   search:
     reranker: decision

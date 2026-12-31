@@ -44,7 +44,8 @@ class SearchEvaluationRunner implements ApplicationRunner {
             @Value("${mealplanner.evaluation.reports-directory}") Path reportsDirectory,
             @Value("${mealplanner.search.mode}") SearchMode searchMode,
             @Value("${mealplanner.search.reranker}") String reranker,
-            @Value("${spring.ai.ollama.decision.model}") String rerankerModel,
+            @Value("${spring.ai.ollama.decision.model}") String decisionModel,
+            @Value("${mealplanner.search.cross-encoder.model}") String crossEncoderModel,
             @Value("${spring.ai.ollama.embedding.model}") String model,
             @Value("${mealplanner.embedding.include-ingredients}") boolean includeIngredients,
             @Value("${mealplanner.embedding.query-prefix}") String queryPrefix) {
@@ -55,7 +56,7 @@ class SearchEvaluationRunner implements ApplicationRunner {
         this.reportsDirectory = reportsDirectory;
         this.searchMode = searchMode;
         this.reranker = reranker;
-        this.rerankerModel = rerankerModel;
+        this.rerankerModel = reranker.equals("cross-encoder") ? crossEncoderModel : decisionModel;
         this.model = model;
         this.includeIngredients = includeIngredients;
         this.queryPrefix = queryPrefix;
@@ -93,7 +94,7 @@ class SearchEvaluationRunner implements ApplicationRunner {
                     queryPrefix.isEmpty() ? "brak" : "`" + queryPrefix.replace("\n", "\\n") + "`");
         }
         if (reranks()) {
-            settings.put("reranker", "model decyzyjny `" + rerankerModel + "`");
+            settings.put("reranker", "`" + rerankerModel + "` (" + reranker + ")");
         }
         return settings;
     }

@@ -43,14 +43,14 @@ class DecisionRecipeRerankerTests {
         rerank(Map.of("Ryba", 1.0), match(1, "Ryba", List.of()));
 
         assertThat(prompts).singleElement().satisfies(prompt -> assertThat(((FieldsInput) prompt.getInstructions()).getFields().toString())
-                .contains("obiad z rybą", "Ryba", "DINNER", "25 min", "dorsz", "Upiecz."));
+                .contains("obiad z rybą", "Ryba", "kolacja", "25 min", "dorsz", "Upiecz."));
     }
 
     private List<RecipeMatch> rerank(Map<String, Double> scores, RecipeMatch... candidates) {
         return new DecisionRecipeReranker(prompt -> {
             prompts.add(prompt);
             String title = scores.keySet().stream()
-                    .filter(key -> ((FieldsInput) prompt.getInstructions()).getFields().toString().contains(key + "\nMeals"))
+                    .filter(key -> ((FieldsInput) prompt.getInstructions()).getFields().toString().contains(key + "\nPosiłki"))
                     .findFirst().orElseThrow();
             return DecisionResponse.builder(prompt)
                     .answer("fit", ScoreAnswer.builder().value(scores.get(title)).build())

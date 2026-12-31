@@ -18,8 +18,12 @@ mealplanner:
   search:
     # vector: podobne znaczenie, full-text: te same słowa, także odmienione, hybrid: oba naraz.
     mode: vector
-    # none: kolejność z wyszukiwania, decision: przepisy porządkuje model decyzyjny.
+    # none: kolejność z wyszukiwania, decision: porządkuje model decyzyjny, cross-encoder: model na serwerze TEI.
     reranker: none
+    cross-encoder:
+      # Usługa reranker z compose.yml, uruchamiana na życzenie. Nazwa modelu jest tylko do raportu.
+      url: http://localhost:8081
+      model: polish-reranker-roberta-v3
   embedding:
     # Czy wektor przepisu obejmuje też nazwy składników. Po zmianie uruchom profil reindex.
     include-ingredients: false

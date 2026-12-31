@@ -1,0 +1,4 @@
+# Drugi porównywany reranker. Wymaga: docker compose --profile rerank up -d. Używaj razem z hybrid.
+mealplanner:
+  search:
+    reranker: cross-encoder
