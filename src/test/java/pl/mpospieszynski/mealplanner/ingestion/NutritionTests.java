@@ -104,7 +104,7 @@ class NutritionTests {
         assertThat(nutritionService.findIngredientsWithoutNutrition()).isEmpty();
         List<Recipe> recipes = jdbcClient.sql("select id from recipe").query(Long.class).list().stream()
                 .map(id -> recipeService.findById(id).orElseThrow()).toList();
-        assertThat(recipes).hasSize(60);
+        assertThat(recipes).hasSize(70);
         assertThat(nutritionService.calculate(recipes).values())
                 .allSatisfy(nutrition -> assertThat(nutrition.missingIngredients()).isEmpty())
                 .extracting(RecipeNutrition::perServing)

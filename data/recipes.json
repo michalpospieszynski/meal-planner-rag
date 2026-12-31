@@ -303,7 +303,7 @@
     "instructions": "Zmiksuj odsączoną ciecierzycę z tahini, sokiem z cytryny, czosnkiem, oliwą, kuminem i solą. Gdy pasta jest za gęsta, dodaj łyżkę wody. Podawaj z marchewką i ogórkiem pokrojonymi w słupki.",
     "totalTimeMinutes": 15,
     "servings": 2,
-    "mealTypes": ["BREAKFAST", "DINNER"],
+    "mealTypes": ["BREAKFAST", "SNACK", "DINNER"],
     "ingredients": [
       {"name": "ciecierzyca z puszki", "amount": 240, "unit": "GRAM"},
       {"name": "tahini", "amount": 40, "unit": "GRAM"},
@@ -649,7 +649,7 @@
     "instructions": "Rozgnieć banany, wymieszaj z jajkami, płatkami i cynamonem, odstaw na 5 minut. Smaż małe placuszki na oleju po 2 minuty z każdej strony. Podawaj z jogurtem.",
     "totalTimeMinutes": 20,
     "servings": 2,
-    "mealTypes": ["BREAKFAST"],
+    "mealTypes": ["BREAKFAST", "SNACK"],
     "ingredients": [
       {"name": "banan", "amount": 2, "unit": "PIECE"},
       {"name": "jajko", "amount": 2, "unit": "PIECE"},
@@ -665,7 +665,7 @@
     "instructions": "Płatki i posiekane orzechy upraż 4 minuty na suchej patelni. Jabłko pokrój w kostkę. Nałóż jogurt do misek, dodaj jabłko, płatki z orzechami i miód.",
     "totalTimeMinutes": 10,
     "servings": 2,
-    "mealTypes": ["BREAKFAST"],
+    "mealTypes": ["BREAKFAST", "SNACK"],
     "ingredients": [
       {"name": "jogurt naturalny", "amount": 400, "unit": "GRAM"},
       {"name": "jabłko", "amount": 1, "unit": "PIECE"},
@@ -1058,6 +1058,154 @@
       {"name": "jogurt naturalny", "amount": 80, "unit": "GRAM"},
       {"name": "musztarda", "amount": 15, "unit": "GRAM"},
       {"name": "koperek", "amount": 10, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "koktajl-bananowo-jagodowy",
+    "title": "Koktajl bananowo-jagodowy",
+    "instructions": "Zmiksuj na gładko banany, zamrożone jagody, jogurt i miód. Gdy koktajl jest za gęsty, dolej trochę wody. Podawaj od razu, w dwóch szklankach.",
+    "totalTimeMinutes": 5,
+    "servings": 2,
+    "mealTypes": ["SNACK"],
+    "ingredients": [
+      {"name": "banan", "amount": 2, "unit": "PIECE"},
+      {"name": "jagody mrożone", "amount": 150, "unit": "GRAM"},
+      {"name": "jogurt naturalny", "amount": 200, "unit": "GRAM"},
+      {"name": "miód", "amount": 10, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "jablko-z-maslem-orzechowym",
+    "title": "Jabłko z masłem orzechowym",
+    "instructions": "Umyj jabłka, usuń gniazda nasienne i pokrój w ósemki. Posyp cynamonem. Podawaj z masłem orzechowym do maczania.",
+    "totalTimeMinutes": 5,
+    "servings": 2,
+    "mealTypes": ["SNACK"],
+    "ingredients": [
+      {"name": "jabłko", "amount": 2, "unit": "PIECE"},
+      {"name": "masło orzechowe", "amount": 40, "unit": "GRAM"},
+      {"name": "cynamon", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "warzywa-z-dipem-jogurtowym",
+    "title": "Warzywa z dipem jogurtowym",
+    "instructions": "Pokrój marchew, ogórek i paprykę w słupki. Wymieszaj jogurt z posiekanym koperkiem, przeciśniętym czosnkiem i oliwą, dopraw solą. Podawaj warzywa z dipem.",
+    "totalTimeMinutes": 10,
+    "servings": 2,
+    "mealTypes": ["SNACK"],
+    "ingredients": [
+      {"name": "marchew", "amount": 200, "unit": "GRAM"},
+      {"name": "ogórek", "amount": 150, "unit": "GRAM"},
+      {"name": "papryka", "amount": 1, "unit": "PIECE"},
+      {"name": "jogurt naturalny", "amount": 200, "unit": "GRAM"},
+      {"name": "koperek", "amount": 5, "unit": "GRAM"},
+      {"name": "czosnek", "amount": 4, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 15, "unit": "MILLILITRE"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "twarozek-z-jagodami",
+    "title": "Twarożek z jagodami i miodem",
+    "instructions": "Rozgnieć twaróg z jogurtem na gładki krem. Przełóż do dwóch misek, dodaj rozmrożone jagody i polej miodem.",
+    "totalTimeMinutes": 5,
+    "servings": 2,
+    "mealTypes": ["SNACK"],
+    "ingredients": [
+      {"name": "twaróg", "amount": 250, "unit": "GRAM"},
+      {"name": "jogurt naturalny", "amount": 80, "unit": "GRAM"},
+      {"name": "jagody mrożone", "amount": 100, "unit": "GRAM"},
+      {"name": "miód", "amount": 20, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "koktajl-kakaowy-z-bananem",
+    "title": "Koktajl kakaowy z bananem",
+    "instructions": "Zmiksuj na gładko banany, napój owsiany, kakao i masło orzechowe. Podawaj od razu, w dwóch szklankach.",
+    "totalTimeMinutes": 5,
+    "servings": 2,
+    "mealTypes": ["SNACK"],
+    "ingredients": [
+      {"name": "banan", "amount": 2, "unit": "PIECE"},
+      {"name": "napój owsiany", "amount": 400, "unit": "MILLILITRE"},
+      {"name": "kakao", "amount": 10, "unit": "GRAM"},
+      {"name": "masło orzechowe", "amount": 20, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "pieczone-jablka-z-rodzynkami",
+    "title": "Pieczone jabłka z rodzynkami i orzechami",
+    "instructions": "Wydrąż gniazda nasienne z jabłek. Wymieszaj rodzynki z posiekanymi orzechami i cynamonem, napełnij nimi jabłka. Piecz 30 minut w 180 stopniach, aż zmiękną. Podawaj na ciepło.",
+    "totalTimeMinutes": 35,
+    "servings": 2,
+    "mealTypes": ["SNACK"],
+    "ingredients": [
+      {"name": "jabłko", "amount": 2, "unit": "PIECE"},
+      {"name": "rodzynki", "amount": 30, "unit": "GRAM"},
+      {"name": "orzechy włoskie", "amount": 30, "unit": "GRAM"},
+      {"name": "cynamon", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "jogurt-z-bananem-i-pestkami-dyni",
+    "title": "Jogurt z bananem i pestkami dyni",
+    "instructions": "Rozdziel jogurt do dwóch misek. Dodaj banana pokrojonego w plasterki, posyp pestkami dyni i polej miodem.",
+    "totalTimeMinutes": 5,
+    "servings": 2,
+    "mealTypes": ["SNACK"],
+    "ingredients": [
+      {"name": "jogurt naturalny", "amount": 300, "unit": "GRAM"},
+      {"name": "banan", "amount": 1, "unit": "PIECE"},
+      {"name": "pestki dyni", "amount": 20, "unit": "GRAM"},
+      {"name": "miód", "amount": 10, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "grzanki-z-awokado-i-pomidorem",
+    "title": "Grzanki z awokado i pomidorem",
+    "instructions": "Opiecz kromki chleba w tosterze lub na suchej patelni. Rozgnieć awokado z sokiem z cytryny, solą i pieprzem. Rozsmaruj na grzankach i połóż plasterki pomidora.",
+    "totalTimeMinutes": 10,
+    "servings": 2,
+    "mealTypes": ["SNACK"],
+    "ingredients": [
+      {"name": "awokado", "amount": 1, "unit": "PIECE"},
+      {"name": "chleb żytni", "amount": 80, "unit": "GRAM"},
+      {"name": "pomidor", "amount": 150, "unit": "GRAM"},
+      {"name": "cytryna", "amount": 0.5, "unit": "PIECE"},
+      {"name": "sól", "amount": 1, "unit": "GRAM"},
+      {"name": "pieprz", "amount": 1, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "prazona-ciecierzyca",
+    "title": "Prażona ciecierzyca z papryką",
+    "instructions": "Odsącz ciecierzycę i dokładnie osusz. Wymieszaj z oliwą, papryką w proszku, kuminem i solą. Rozłóż na blasze i piecz 30 minut w 200 stopniach, aż będzie chrupiąca. W połowie czasu wymieszaj.",
+    "totalTimeMinutes": 35,
+    "servings": 2,
+    "mealTypes": ["SNACK"],
+    "ingredients": [
+      {"name": "ciecierzyca z puszki", "amount": 240, "unit": "GRAM"},
+      {"name": "oliwa z oliwek", "amount": 10, "unit": "MILLILITRE"},
+      {"name": "papryka w proszku", "amount": 3, "unit": "GRAM"},
+      {"name": "kumin", "amount": 1, "unit": "GRAM"},
+      {"name": "sól", "amount": 2, "unit": "GRAM"}
+    ]
+  },
+  {
+    "key": "kulki-owsiane",
+    "title": "Kulki owsiane z masłem orzechowym",
+    "instructions": "Wymieszaj płatki owsiane, masło orzechowe, miód, kakao i posiekane rodzynki. Gdy masa się kruszy, dodaj łyżkę wody. Uformuj 8 kulek i schłodź je przez 5 minut w zamrażarce.",
+    "totalTimeMinutes": 15,
+    "servings": 2,
+    "mealTypes": ["SNACK"],
+    "ingredients": [
+      {"name": "płatki owsiane", "amount": 60, "unit": "GRAM"},
+      {"name": "masło orzechowe", "amount": 40, "unit": "GRAM"},
+      {"name": "miód", "amount": 20, "unit": "GRAM"},
+      {"name": "kakao", "amount": 5, "unit": "GRAM"},
+      {"name": "rodzynki", "amount": 20, "unit": "GRAM"},
+      {"name": "woda", "amount": 15, "unit": "MILLILITRE"}
     ]
   }
 ]

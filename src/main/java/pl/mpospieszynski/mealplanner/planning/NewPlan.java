@@ -9,7 +9,6 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -20,7 +19,7 @@ import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.catalog.RecipeFilter;
 
 /**
- * Prośba o plan. Pominięte {@code meals} oznaczają wszystkie posiłki, a pominięty filtr niczego nie ogranicza.
+ * Prośba o plan. Pominięte {@code meals} oznaczają śniadanie, obiad i kolację, a pominięty filtr niczego nie ogranicza.
  * {@code pantry} to zapasy z domu, które plan zużywa przed zakupami.
  * {@code targets} to cele dzienne kolejnych osób, po jednym na osobę, a {@code null} to osoba bez celu, która je zwykłe
  * porcje. Bez żadnego celu wartości odżywcze nie wpływają na wybór.
@@ -41,7 +40,7 @@ record NewPlan(
         @JsonAnySetter @Size(max = 0, message = "must be a supported field") Map<String, Object> unknownFields) {
 
     NewPlan {
-        meals = meals == null ? EnumSet.allOf(MealType.class) : meals;
+        meals = meals == null ? MealType.MAIN_MEALS : meals;
         pantry = pantry == null ? List.of() : pantry;
         targets = targets == null ? List.of() : targets;
     }

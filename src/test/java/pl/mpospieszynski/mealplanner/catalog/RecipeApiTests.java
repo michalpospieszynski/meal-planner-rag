@@ -94,7 +94,7 @@ class RecipeApiTests {
     }
 
     @ParameterizedTest
-    @CsvSource({"withoutAllergens,MLEKO", "maxTimeMinutes,0", "maxTimeMinutes,kwadrans", "mealType,SNACK", "withoutGroups,MIESO", "diet,KETO"})
+    @CsvSource({"withoutAllergens,MLEKO", "maxTimeMinutes,0", "maxTimeMinutes,kwadrans", "mealType,BRUNCH", "withoutGroups,MIESO", "diet,KETO"})
     void invalidFilterIsRejectedAndNamed(String parameter, String value) {
         assertThat(mvc.get().uri("/api/recipes/search?query=omlet&{parameter}={value}", parameter, value))
                 .hasStatus(HttpStatus.BAD_REQUEST)
@@ -122,7 +122,7 @@ class RecipeApiTests {
             totalTimeMinutes | 10                        | 0
             servings         | 1                         | "dwie"
             mealTypes        | ["BREAKFAST", "DINNER"]   | []
-            mealTypes        | ["BREAKFAST", "DINNER"]   | ["SNACK"]
+            mealTypes        | ["BREAKFAST", "DINNER"]   | ["BRUNCH"]
             """, quoteCharacter = '\'')
     void invalidFieldIsRejectedAndNamed(String field, String validValue, String invalidValue) {
         String key = "\"" + field + "\": ";

@@ -2,22 +2,22 @@
 
 Plik tworzy profil `evaluate`, nie edytuj go ręcznie. Opis miar: `docs/ewaluacja.md`.
 
-- data: 2026-12-31, commit: b33ceb5
+- data: 2026-12-31, commit: 16d3e6a
 - filtr SQL: warunki z `queries.json`, odczytane z zapytań przez człowieka
 - model embeddingów: `bge-m3`
 - wektor przepisu obejmuje: tytuł i opis
 - tekst przed zapytaniem: brak
-- czas całego zapytania: p50 24 ms, p95 26 ms
+- czas całego zapytania: p50 27 ms, p95 32 ms
 
 ## Wyniki
 | Zapytania | Liczba | Recall@20 | nDCG@10 | MRR@10 |
 |---|---|---|---|---|
-| część `test` (do raportu) | 18 | 0,855 | 0,798 | 0,846 |
-| część `dev` (do ulepszania) | 26 | 0,888 | 0,785 | 0,881 |
-| wszystkie: proste | 14 | 0,962 | 0,973 | 1,000 |
-| wszystkie: z kilkoma warunkami | 14 | 0,982 | 0,873 | 0,917 |
-| wszystkie: z negacją | 8 | 1,000 | 0,948 | 1,000 |
-| wszystkie: nieprecyzyjne | 8 | 0,407 | 0,167 | 0,413 |
+| część `test` (do raportu) | 18 | 0,838 | 0,772 | 0,806 |
+| część `dev` (do ulepszania) | 26 | 0,877 | 0,785 | 0,881 |
+| wszystkie: proste | 14 | 0,952 | 0,970 | 1,000 |
+| wszystkie: z kilkoma warunkami | 14 | 0,982 | 0,864 | 0,917 |
+| wszystkie: z negacją | 8 | 1,000 | 0,898 | 0,938 |
+| wszystkie: nieprecyzyjne | 8 | 0,351 | 0,182 | 0,385 |
 
 ## Punkty najlepszego wyniku
 Pokazują, czy po samych punktach da się poznać, że nie mamy pasującego przepisu. 0 oznacza brak wyników.
@@ -42,8 +42,8 @@ Szczegółów części `test` celowo nie ma, żeby niczego pod nią nie stroić.
 | owsianka | 1,00 | 0,98 | owsianka-z-bananem-i-kakao (3), owsianka-z-jablkiem (3), owsianka-z-jagodami (3) |
 | krewetki | 1,00 | 1,00 | makaron-z-krewetkami (3), twarozek-z-rzodkiewka (0), klopsiki-w-sosie-pomidorowym (0) |
 | szybki obiad z rybą | 0,75 | 0,44 | dorsz-pieczony-z-ziemniakami (1), makaron-z-krewetkami (1), makaron-z-lososiem-i-szpinakiem (3) |
-| wegańska zupa | 1,00 | 0,95 | kapusniak (3), zupa-z-czerwonej-soczewicy (3), zupa-pomidorowa-z-ryzem (3) |
-| makaron z warzywami, bezmięsny | 1,00 | 0,82 | lazanki-z-kapusta-i-pieczarkami (3), makaron-z-lososiem-i-szpinakiem (1), makaron-z-krewetkami (1) |
+| wegańska zupa | 1,00 | 0,83 | kapusniak (3), zupa-z-czerwonej-soczewicy (3), zupa-pomidorowa-z-ryzem (3) |
+| makaron z warzywami, bezmięsny | 1,00 | 0,80 | lazanki-z-kapusta-i-pieczarkami (3), makaron-z-lososiem-i-szpinakiem (1), makaron-z-krewetkami (1) |
 | kolacja z jajkami w 15 minut | 1,00 | 1,00 | tosty-z-awokado-i-jajkiem (3), jajecznica-z-pieczarkami (3), jajecznica-ze-szczypiorkiem (3) |
 | zupa krem na kolację | 1,00 | 0,90 | krem-z-burakow (3), zupa-pomidorowa-z-ryzem (2), zupa-z-czerwonej-soczewicy (1) |
 | sałatka z fetą | 1,00 | 0,97 | salatka-z-pieczona-dynia (3), salatka-z-burakiem-i-orzechami (3), salatka-grecka (3) |
@@ -56,10 +56,10 @@ Szczegółów części `test` celowo nie ma, żeby niczego pod nią nie stroić.
 | ryba na obiad bez glutenu | 1,00 | 0,79 | dorsz-pieczony-z-ziemniakami (3), chili-z-fasola (0), gulasz-wolowy (0) |
 | coś lekkiego na kolację | 0,45 | 0,17 | twarozek-z-rzodkiewka (2), nalesniki-z-twarogiem (0), szakszuka (0) |
 | tradycyjny polski obiad | 0,80 | 0,18 | krem-z-burakow (0), losos-pieczony-z-ryzem (0), spaghetti-bolonskie (0) |
-| coś dla dzieci | 0,40 | 0,37 | nalesniki-z-twarogiem (3), jajka-na-miekko-z-rzodkiewka (0), twarozek-z-rzodkiewka (0) |
-| danie w stylu azjatyckim | 0,25 | 0,00 | salatka-z-pieczona-dynia (0), zupa-krem-z-dyni (0), dorsz-pieczony-z-ziemniakami (0) |
-| śródziemnomorskie smaki | 0,60 | 0,25 | dorsz-pieczony-z-ziemniakami (0), salatka-ziemniaczana-z-makrela (0), makaron-z-krewetkami (3) |
+| coś dla dzieci | 0,47 | 0,50 | nalesniki-z-twarogiem (3), kulki-owsiane (2), jajka-na-miekko-z-rzodkiewka (0) |
+| danie w stylu azjatyckim | 0,00 | 0,00 | salatka-z-pieczona-dynia (0), zupa-krem-z-dyni (0), dorsz-pieczony-z-ziemniakami (0) |
+| śródziemnomorskie smaki | 0,50 | 0,25 | dorsz-pieczony-z-ziemniakami (0), salatka-ziemniaczana-z-makrela (0), makaron-z-krewetkami (3) |
 | sushi | - | - | szakszuka (0), makaron-z-lososiem-i-szpinakiem (0), kuskus-z-warzywami-i-ciecierzyca (0) |
 | sernik | - | - | dorsz-pieczony-z-ziemniakami (0), kurczak-pieczony-z-warzywami (0), salatka-grecka (0) |
-| pierogi ruskie | - | - | dorsz-pieczony-z-ziemniakami (0), szakszuka (0), tortilla-z-kurczakiem (0) |
+| pierogi ruskie | - | - | prazona-ciecierzyca (0), twarozek-z-jagodami (0), dorsz-pieczony-z-ziemniakami (0) |
 | wymiana opon w samochodzie | - | - | kotlet-schabowy (0), omlet-ze-szpinakiem-i-feta (0), makaron-z-cukinia-i-feta (0) |

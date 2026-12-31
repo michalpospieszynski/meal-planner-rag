@@ -20,7 +20,7 @@ Retrieval i generowanie mierzymy osobno, inaczej nie wiadomo, co się zepsuło.
 | p50, p95 | czas zapytania razem z embeddingiem; przy 50 zapytaniach p95 jest przybliżone |
 
 Zapytania bez pasującego przepisu nie wchodzą do trzech pierwszych miar. Raport podaje dla nich podobieństwo
-najlepszego wyniku. Przy 60 przepisach Recall@20 jest zawyżony, bo dwudziestka to jedna trzecia bazy.
+najlepszego wyniku. Przy 70 przepisach Recall@20 jest zawyżony, bo dwudziestka to ponad jedna czwarta bazy.
 
 ## Metryki planu
 | Metryka | Sposób pomiaru | Cel |
@@ -111,6 +111,27 @@ Osobne cele 1700 i 2500 kcal (krok 5d, 2026-12-31), zapytania `dev`, waga 5, dni
 - naruszeń ograniczeń, podziałów na dwa sklepy i powtórzeń: 0 w każdym wariancie
 - odczytu celu ze zdania nie mierzymy, bo robi go kod, a nie model; przykłady sprawdzają testy
 
+Przekąska jako czwarty posiłek (krok 5e, 2026-12-31), cele 1700 i 2500 kcal, 70 przepisów, dni z planów całodziennych
+(48 na `dev`, 36 na `test`):
+
+| Zbiór | Posiłki | Resztki | Odsetek resztek | Dopasowanie | Odchylenie energii, 1700 | Dni w granicach 10% | Odchylenie energii, 2500 | Dni w granicach 10% |
+|---|---|---|---|---|---|---|---|---|
+| `dev` | 3 | 7,89 | 31,9% | 0,613 | 4,5% | 75% | 9,5% | 69% |
+| `dev` | 4 | 7,77 | 31,4% | 0,566 | 3,4% | 92% | 7,8% | 62% |
+| `test` | 3 | 7,23 | 31,8% | 0,522 | 4,6% | 81% | 10,8% | 61% |
+| `test` | 4 | 7,39 | 31,4% | 0,542 | 2,4% | 92% | 6,3% | 69% |
+
+- przekąska zmniejsza średnie odchylenie obu osób, ale celu 2500 kcal nie rozwiązuje: na `dev` w granicach 10% jest
+  nawet mniej dni (62% zamiast 69%)
+- plan na 7 dni, „domowe jedzenie” (jedno zapytanie): średnio 1637 zamiast 1603 kcal przy celu 1700 i 2272 zamiast 2214
+  przy celu 2500; powstaje w około 4,2 s zamiast 2,9 s
+- plany bez przekąski są takie same jak przed zmianą
+- naruszeń ograniczeń, podziałów na dwa sklepy i powtórzeń: 0 w każdym wariancie
+- opisy planów z przekąską: 3 próby udane, a czwarta (plan na 7 dni) odrzucona dwa razy, czyli bez opisu; to za mało,
+  żeby porównać z planami bez przekąski
+
+Uruchomienie z przekąską: `python evaluation/planning/run.py http://127.0.0.1:8080 --snack 1700 2500`.
+
 Uruchomienie z celem: `python evaluation/planning/run.py http://127.0.0.1:8080 2000`, a z osobnymi celami `... 1700 2500`.
 
 Pierwszy pomiar odsetka resztek (krok 5.4, 2026-12-31, waga 0,2): 37,6% na `dev` i 35,3% na `test`. To niezużyta część
@@ -170,6 +191,10 @@ gemma4:e4b tylko przepisuje wykluczenia, a zamienia je kod. Nowe prośby (`cases
 - czasu bez karty graficznej dla tej wersji nie zmierzyliśmy
 
 Uruchomienie przy działającej aplikacji: `python evaluation/requests/run.py http://localhost:8080 evaluation/requests/cases-new.json`.
+
+Po kroku 5e (2026-12-31) wyniki są te same: 38/40 i 17/20 próśb w pełni poprawnych. Prompt się nie zmienił, a przekąskę
+i liczbę posiłków odczytuje kod, więc sprawdzają je testy. Model bywa, że zamiast pustej ochoty wpisuje „brak”; kod
+traktuje to jak brak odpowiedzi.
 
 ## Opis planu (krok 5.6, 2026-12-31)
 26 planów na 3 dni dla zapytań z części `dev`, model gemma4:e4b.
@@ -282,13 +307,30 @@ odczytał człowiek, więc wyniki zakładają bezbłędny odczyt. Filtr zmniejsz
 
 | Wariant | Recall@20 | nDCG@10 | MRR@10 | p95 | Koszt / zapytanie |
 |---|---|---|---|---|---|
-| A. tylko pełnotekstowe | 0,728 | 0,708 | 0,722 | 4 ms | 0 |
-| B. tylko wektorowe (`bge-m3`) | 0,855 | 0,798 | 0,846 | 26 ms | 0 |
-| C. hybrydowe + RRF | 0,864 | 0,827 | 0,873 | 28 ms | 0 |
-| D. C + reranker `d1:3b` | 0,864 | 0,863 | 0,972 | 1360 ms (karta graficzna) | 0 |
-| E. C + reranker `polish-reranker-roberta-v3` | 0,864 | 0,818 | 0,906 | 3964 ms (procesor) | 0 |
+| A. tylko pełnotekstowe | 0,722 | 0,705 | 0,722 | 4 ms | 0 |
+| B. tylko wektorowe (`bge-m3`) | 0,838 | 0,772 | 0,806 | 32 ms | 0 |
+| C. hybrydowe + RRF | 0,847 | 0,822 | 0,852 | 30 ms | 0 |
+| D. C + reranker `d1:3b` | 0,847 | 0,868 | 0,944 | 1415 ms (karta graficzna) | 0 |
+| E. C + reranker `polish-reranker-roberta-v3` | 0,847 | 0,824 | 0,906 | 4472 ms (procesor) | 0 |
 
 Wybór: ADR 0007.
+
+### 70 przepisów z przekąskami (krok 5e, 2026-12-31)
+Tabela wyżej pochodzi z tego pomiaru. Doszło 10 przekąsek i ich oceny, więc wyników nie da się porównać wprost ze
+starszymi sekcjami niżej (60 przepisów).
+
+| nDCG@10 | A | B | C | D | E |
+|---|---|---|---|---|---|
+| `test` | 0,705 | 0,772 | 0,822 | 0,868 | 0,824 |
+| `dev` | 0,666 | 0,785 | 0,785 | 0,808 | 0,813 |
+| z negacją (cały zbiór) | 0,645 | 0,898 | 0,960 | 0,879 | 0,882 |
+| nieprecyzyjne (cały zbiór) | 0,000 | 0,182 | 0,178 | 0,356 | 0,328 |
+
+- wybory zostają: na `dev` C nie różni się od B (0,000, przedział od -0,013 do 0,015), a zysk D (0,024, od -0,035 do 0,084)
+  i E (0,027, od -0,052 do 0,109) wobec C nadal nie jest wykazany
+- zysk rerankerów na `dev` jest mniejszy niż przy 60 przepisach (było 0,048 i 0,042)
+- nowe przepisy konkurują z innymi tylko w zapytaniach bez posiłku, bo filtr posiłku je odrzuca
+- przedziały liczymy z wyników zapytań zaokrąglonych w raporcie do 0,01
 
 ### Dwa rerankery (krok 4.4, 2026-12-31)
 Oba dostają ten sam tekst przepisu, od tego kroku z polskimi opisami posiłków, dlatego D zmierzyliśmy ponownie.

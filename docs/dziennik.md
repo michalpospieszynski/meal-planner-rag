@@ -2,6 +2,25 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5e, przekąska
+
+### Ustalone przez autora
+- przekąska to czwarty posiłek, tylko na życzenie; domyślnie zostają trzy
+- udziały z przekąską: śniadanie 25%, obiad 35%, przekąska 10%, kolacja 30%
+
+### Zrobione
+- `SNACK` w bazie (V15), API, planowaniu, opisie i na stronie; przekąskę i liczbę posiłków ze zdania odczytuje kod
+- 10 nowych przepisów i 3 istniejące oznaczone też jako przekąska; ponowny import jest potrzebny
+- ewaluacja wyszukiwania (6 wariantów), planów i odczytu próśb powtórzona; ADR 0007 bez zmian
+
+### Otwarte
+- oceny nowych przepisów w `evaluation/search/queries.json` zatwierdza autor w pull requeście
+- cel 2500 kcal nadal bywa nieosiągany, także z przekąską (`docs/ewaluacja.md`)
+
+### Następny krok
+5b.4 (witaminy i minerały, tylko informacyjnie) albo etap 6 (konta), do wyboru przez autora. Wdrożenie: autor konfiguruje
+VPS i środowisko `production` na GitHubie.
+
 ## 2026-12-31: krok 5d, cele osób
 
 ### Ustalone przez autora

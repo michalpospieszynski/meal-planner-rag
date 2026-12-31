@@ -30,6 +30,7 @@ record RecipeText(String value) {
         return switch (mealType) {
             case BREAKFAST -> "śniadanie";
             case LUNCH -> "obiad";
+            case SNACK -> "przekąska";
             case DINNER -> "kolacja";
         };
     }

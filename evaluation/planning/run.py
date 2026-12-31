@@ -5,7 +5,7 @@ Dla każdego zapytania z evaluation/search/queries.json, które ma pasujące prz
 Dopasowanie to suma ocen przepisów z planu podzielona przez najwyższą możliwą (najlepiej ocenione przepisy, bez reguł).
 Odsetek resztek to niezużyta część wszystkich kupionych opakowań produktów nietrwałych.
 Kolejne argumenty, np. 1700 2500, to cele w kcal obu osób; jeden dotyczy każdej. Skrypt wypisuje, jak blisko nich są
-dni planów całodziennych.
+dni planów całodziennych. Opcja --snack dodaje do nich przekąskę.
 Ostatnia linia to wyniki poszczególnych zapytań w JSON, do porównania wariantów.
 """
 import json
@@ -104,6 +104,9 @@ def print_days(results, person, energy):
 
 
 def main():
+    if "--snack" in sys.argv:
+        sys.argv.remove("--snack")
+        MEALS.insert(2, "SNACK")
     sys.stdout.reconfigure(encoding="utf8")
     targets = [int(energy) for energy in sys.argv[2:]]
     targets = targets * PEOPLE if len(targets) == 1 else targets

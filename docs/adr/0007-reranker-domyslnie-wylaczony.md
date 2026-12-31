@@ -14,6 +14,9 @@ za interfejsem `RecipeReranker`, na tym samym tekście przepisu. Wariant wybiera
 | całe zapytanie, p95 | 28 ms | 1360 ms na RTX 3060 | 3964 ms na procesorze (i9-12900K) |
 | 20 ocen na procesorze | - | około 34 s | około 2,4 s |
 
+Pomiar po dodaniu 10 przekąsek (krok 5e, 70 przepisów) potwierdza decyzję: zysk na `dev` to 0,024 (od -0,035 do 0,084)
+i 0,027 (od -0,052 do 0,109).
+
 ## Rozważane warianty
 - włączyć `d1:3b`: najlepszy wynik, ale poprawa nie jest wykazana, a bez karty graficznej jest nieużywalny
 - włączyć `polish-reranker-roberta-v3`: szybszy na procesorze, ale na `test` nie pomaga i wymaga osobnej usługi

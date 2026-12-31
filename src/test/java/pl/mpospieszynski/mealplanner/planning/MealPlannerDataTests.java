@@ -57,9 +57,9 @@ class MealPlannerDataTests {
     }
 
     @ParameterizedTest
-    @CsvSource({"3, LIDL", "3, BIEDRONKA", "7, LIDL", "7, BIEDRONKA"})
-    void longerPlansFollowRules(int days, Store store) {
-        PlanRequest request = request(days, store);
+    @CsvSource({"3, LIDL, 3", "3, BIEDRONKA, 3", "7, LIDL, 3", "7, BIEDRONKA, 3", "7, LIDL, 4", "7, BIEDRONKA, 4"})
+    void longerPlansFollowRules(int days, Store store, int mealsPerDay) {
+        PlanRequest request = request(days, store, mealsPerDay == 4 ? EnumSet.allOf(MealType.class) : MealType.MAIN_MEALS);
 
         long start = System.nanoTime();
         MealPlan plan = new MealPlanner(0, 2).plan(request).orElseThrow();
@@ -68,7 +68,7 @@ class MealPlannerDataTests {
                 plan.meals().stream().map(meal -> meal.recipe().title()).toList());
 
         List<Recipe> recipes = plan.meals().stream().map(MealPlan.Meal::recipe).toList();
-        assertThat(plan.meals()).hasSize(days * 3)
+        assertThat(plan.meals()).hasSize(days * mealsPerDay)
                 .allMatch(meal -> meal.recipe().mealTypes().contains(meal.type()));
         assertThat(followsRules(recipes, days, request.products())).isTrue();
         assertThat(plan.wastedPackages()).isEqualTo(waste(recipes, request.products()), within(1e-6));
@@ -125,14 +125,15 @@ class MealPlannerDataTests {
         assertThat(new MealPlanner(0, 2).plan(request(3, Store.LIDL))).isEqualTo(new MealPlanner(0, 2).plan(request(3, Store.LIDL)));
     }
 
-    /** Zakłada po 3 posiłki dziennie, dzień po dniu. */
+    /** Zakłada tyle samo posiłków każdego dnia, dzień po dniu. */
     private static boolean followsRules(List<Recipe> recipes, int days, List<Product> products) {
         Set<String> limited = new HashSet<>();
         products.stream().filter(p -> !p.durable() && !p.staple()).forEach(p -> limited.add(p.ingredient()));
         Map<String, Integer> inPlan = new HashMap<>();
+        int perDay = recipes.size() / days;
         for (int day = 0; day < days; day++) {
             Map<String, Integer> onDay = new HashMap<>();
-            for (Recipe recipe : recipes.subList(day * 3, day * 3 + 3)) {
+            for (Recipe recipe : recipes.subList(day * perDay, (day + 1) * perDay)) {
                 recipe.ingredients().stream().map(RecipeIngredient::name).filter(limited::contains).distinct()
                         .forEach(name -> {
                             onDay.merge(name, 1, Integer::sum);
@@ -164,6 +165,10 @@ class MealPlannerDataTests {
     }
 
     private static PlanRequest request(int days, Store store) {
+        return request(days, store, MealType.MAIN_MEALS);
+    }
+
+    private static PlanRequest request(int days, Store store, Set<MealType> meals) {
         Map<String, JsonNode> ingredients = new HashMap<>();
         read("ingredients").forEach(node -> ingredients.put(node.get("name").asString(), node));
         List<Product> products = new ArrayList<>();
@@ -186,7 +191,7 @@ class MealPlannerDataTests {
                     decimal(item.get("amount")), Unit.valueOf(item.get("unit").asString()), null, null)));
             Recipe recipe = new Recipe(++id, node.get("title").asString(), "", node.get("totalTimeMinutes").asInt(),
                     node.get("servings").asInt(), types, used);
-            types.forEach(type -> candidates.computeIfAbsent(type, key -> new ArrayList<>()).add(new RecipeMatch(recipe, 0, List.of())));
+            types.stream().filter(meals::contains).forEach(type -> candidates.computeIfAbsent(type, key -> new ArrayList<>()).add(new RecipeMatch(recipe, 0, List.of())));
         }
         return new PlanRequest(days, PEOPLE, candidates, store, products, List.of(), List.of());
     }

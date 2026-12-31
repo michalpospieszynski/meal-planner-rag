@@ -1,6 +1,6 @@
 // Strona nie używa bibliotek. Teksty wstawiamy tylko przez textContent, więc przepis nie wstrzyknie kodu.
 
-const MEALS = {BREAKFAST: 'Śniadanie', LUNCH: 'Obiad', DINNER: 'Kolacja'};
+const MEALS = {BREAKFAST: 'Śniadanie', LUNCH: 'Obiad', SNACK: 'Przekąska', DINNER: 'Kolacja'};
 const DIETS = {'': 'Bez diety', VEGETARIAN: 'Wegetariańska', VEGAN: 'Wegańska'};
 const STORES = {LIDL: 'Lidl', BIEDRONKA: 'Biedronka'};
 const UNITS = {GRAM: 'g', MILLILITRE: 'ml', PIECE: 'szt.'};
@@ -117,7 +117,7 @@ function choices(legend, name, options, selected) {
 
 /** Odczyt prośby do poprawienia. Pytania o wykluczenia trzeba potwierdzić, żeby nie przeoczyć alergenu. */
 function showUnderstanding({request, questions}) {
-  const mustConfirm = questions.some(question => ['EXCLUSIONS', 'DIET', 'TARGETS'].includes(question.topic));
+  const mustConfirm = questions.some(question => ['EXCLUSIONS', 'DIET', 'TARGETS', 'MEALS'].includes(question.topic));
   const button = el('button', {}, 'Ułóż plan');
   const targets = el('fieldset', {});
   const form = el('form', {},
@@ -151,6 +151,10 @@ function showUnderstanding({request, questions}) {
   form.addEventListener('submit', event => {
     event.preventDefault();
     const plan = readPlanRequest(new FormData(form));
+    if (plan.meals.length === 0) {
+      say('app error', el('p', {}, 'Zaznacz co najmniej jeden posiłek.'));
+      return;
+    }
     busy(button, 'Układam plan…', {
       400: 'Nie znam któregoś z wykluczonych składników albo pole ma złą wartość. Popraw formularz.',
       422: 'Nie da się ułożyć takiego planu z obecnych przepisów. Zmniejsz liczbę dni albo wykluczeń.',
@@ -161,12 +165,11 @@ function showUnderstanding({request, questions}) {
 
 function readPlanRequest(data) {
   const number = name => data.get(name) ? Number(data.get(name)) : null;
-  const meals = data.getAll('meals');
   return {
     query: data.get('query'),
     days: number('days'),
     people: number('people'),
-    meals: meals.length > 0 ? meals : Object.keys(MEALS),
+    meals: data.getAll('meals'),
     maxTimeMinutes: number('maxTimeMinutes'),
     diet: data.get('diet') || null,
     withoutAllergens: data.getAll('withoutAllergens'),

@@ -65,7 +65,7 @@ class RecipeImporterTests {
         long ingredients = count("recipe_ingredient");
         assertThat(importer.importFile(file).saved()).isEqualTo((int) recipes);
 
-        assertThat(recipes).isEqualTo(60);
+        assertThat(recipes).isEqualTo(70);
         assertThat(count("recipe")).isEqualTo(recipes);
         assertThat(count("recipe_ingredient")).isEqualTo(ingredients);
         assertThat(count("recipe_embedding")).isEqualTo(recipes);

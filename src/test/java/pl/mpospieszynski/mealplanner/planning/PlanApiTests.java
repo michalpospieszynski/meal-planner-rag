@@ -177,7 +177,7 @@ class PlanApiTests {
             days             | "people": 2
             people           | "days": 1, "people": 21
             meals            | "days": 1, "people": 2, "meals": []
-            meals            | "days": 1, "people": 2, "meals": ["SNACK"]
+            meals            | "days": 1, "people": 2, "meals": ["BRUNCH"]
             maxTimeMinutes   | "days": 1, "people": 2, "maxTimeMinutes": 0
             withoutAllergens | "days": 1, "people": 2, "withoutAllergens": ["MLEKO"]
             pantry[0].amount | "days": 1, "people": 2, "pantry": [{"ingredient": "feta", "amount": 0, "unit": "GRAM"}]

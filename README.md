@@ -46,6 +46,8 @@ The database listens on `localhost:5433`, so it does not clash with a local Post
 
 Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/{id}/nutrition`, `GET /api/recipes/search?query=...` (optional filters: `withoutAllergens`, `withoutIngredients`, `maxTimeMinutes`, `mealType`, `withoutGroups`, `diet`), `GET /api/ingredients`, `PUT /api/ingredients/{id}/allergens`, `PUT /api/ingredients/{id}/possible-allergens`, `PUT /api/ingredients/{id}/food-groups`, `PUT /api/ingredients/{id}/aliases/{alias}`, `GET /api/ingredients/recognitions`, `POST /api/ingredients/{id}/recognition` and `PUT /api/ingredients/{id}/recognition/separate`. `POST /api/plans` builds a meal plan with shopping from a single store, or from two only when no single store is enough. It uses up what you already have (`pantry`) first and returns the shopping list, leftovers and what goes to the pantry. Ingredient recognition uses a paid Anthropic model and is off by default. There is no authentication yet, so run it locally only.
 
+Plans have breakfast, lunch and dinner by default. A snack is planned only on request: add `"SNACK"` to `meals`, or write e.g. "z przekąską" or "4 posiłki" in the sentence.
+
 Every plan includes `nutrition`: estimated energy, protein, fat, carbohydrates (without fibre) and fibre per person for each day and meal. Values come from raw ingredients, so treat them as an estimate, not dietary advice. When a value of any ingredient is unknown, the sum is `null` and `missingIngredients` names it. Add `"targets": [{"energyKcal": 1700}, {"energyKcal": 2500}]`, one entry per person (`null` for a person without a target, optionally `protein` and `fibre` minimums in grams), to give everyone their own portion of the shared meals and prefer recipes that reach the daily targets; without it nutrition does not affect the plan.
 
 `POST /api/plan-requests` reads a request written as a plain sentence, e.g. `{"text": "Obiady na 3 dni dla dwóch osób, bez soi"}`. It returns `request`, ready to be sent to `POST /api/plans`, and `questions` about anything missing or unclear. A local model (`gemma4:e4b`) only copies the user's words; code maps them to allergens, food groups and ingredients, and asks when it cannot or when the model skipped an allergen mentioned in the text. Daily energy targets such as "1700 kcal i 2500 kcal" are read by code, not by the model.
@@ -65,27 +67,25 @@ POST /api/plans
 Tests (`./mvnw verify`) start their own temporary database, so they need Docker, but not Ollama.
 
 ## Results
-Full-text search with Polish stemming, vector search (`bge-m3`), both merged with RRF, and reranking with two local models, measured on 2026-12-31 with 60 recipes and 18 held-out queries that have a matching recipe.
+Full-text search with Polish stemming, vector search (`bge-m3`), both merged with RRF, and reranking with two local models, measured on 2026-12-31 with 70 recipes and 18 held-out queries that have a matching recipe.
 
 | Variant | Recall@20 | nDCG@10 | MRR@10 | p95 latency |
 |---|---|---|---|---|
-| Full-text only, no filters | 0.672 | 0.595 | 0.601 | 3 ms |
-| Vector only, no filters | 0.831 | 0.622 | 0.612 | 32 ms |
-| Full-text + SQL filters | 0.728 | 0.708 | 0.722 | 4 ms |
-| Vector + SQL filters | 0.855 | 0.798 | 0.846 | 26 ms |
-| Hybrid (RRF) + SQL filters | 0.864 | 0.827 | 0.873 | 28 ms |
-| Hybrid + SQL filters + reranker `d1:3b` | 0.864 | 0.863 | 0.972 | 1360 ms (RTX 3060) |
-| Hybrid + SQL filters + reranker `polish-reranker-roberta-v3` | 0.864 | 0.818 | 0.906 | 3964 ms (CPU) |
+| Full-text + SQL filters | 0.722 | 0.705 | 0.722 | 4 ms |
+| Vector + SQL filters | 0.838 | 0.772 | 0.806 | 32 ms |
+| Hybrid (RRF) + SQL filters | 0.847 | 0.822 | 0.852 | 30 ms |
+| Hybrid + SQL filters + reranker `d1:3b` | 0.847 | 0.868 | 0.944 | 1415 ms (RTX 3060) |
+| Hybrid + SQL filters + reranker `polish-reranker-roberta-v3` | 0.847 | 0.824 | 0.906 | 4472 ms (CPU) |
 
-SQL filters reject recipes that break an allergen, ingredient, food group, diet, time or meal constraint. On the development queries the first filters raised nDCG@10 of vector search by 0.131 (95% bootstrap interval 0.065 to 0.208), and food groups and diets by another 0.046 (0.002 to 0.112). The constraints were read from the queries by hand, so these figures assume perfect extraction, which a model will have to do later.
+SQL filters reject recipes that break an allergen, ingredient, food group, diet, time or meal constraint. In an earlier run with 60 recipes, on the development queries, the first filters raised nDCG@10 of vector search by 0.131 (95% bootstrap interval 0.065 to 0.208), and food groups and diets by another 0.046 (0.002 to 0.112). The constraints were read from the queries by hand, so these figures assume perfect extraction, which a model will have to do later.
 
-Vector search is the default: hybrid search is ahead on the held-out queries but ties with it on the development queries (nDCG@10 difference 0.000, 95% interval -0.014 to 0.015), and variants are chosen on the development queries only. With filters, full-text search scores lower on the development queries (nDCG@10 -0.118, 95% interval -0.209 to -0.047) and finds nothing for vague requests, but it is faster because it needs no query embedding.
+Vector search is the default: hybrid search is ahead on the held-out queries but ties with it on the development queries (nDCG@10 difference 0.000, 95% interval -0.013 to 0.015), and variants are chosen on the development queries only. With filters, full-text search scores lower on the development queries (nDCG@10 -0.118, 95% interval -0.213 to -0.043) and finds nothing for vague requests, but it is faster because it needs no query embedding.
 
-Reranking is off by default ([ADR 0007](docs/adr/0007-reranker-domyslnie-wylaczony.md)). On the development queries `d1:3b` raises nDCG@10 from 0.785 to 0.833 and the Polish cross-encoder to 0.828, but both 95% intervals of the difference (-0.004 to 0.103 and -0.037 to 0.124) include zero. Both help vague requests (0.167 to 0.381 and 0.348 over all 8 of them) and hurt negations (0.960 to 0.914 and 0.894). They are also slow: scoring 20 recipes on a CPU takes about 34 s with `d1:3b` and 2.4 s with the cross-encoder.
+Reranking is off by default ([ADR 0007](docs/adr/0007-reranker-domyslnie-wylaczony.md)). On the development queries `d1:3b` raises nDCG@10 from 0.785 to 0.808 and the Polish cross-encoder to 0.813, but both 95% intervals of the difference (-0.035 to 0.084 and -0.052 to 0.109) include zero. Both help vague requests (0.178 to 0.356 and 0.328 over all 8 of them) and hurt negations (0.960 to 0.879 and 0.882). They are also slow: scoring 20 recipes on a CPU takes about 34 s with `d1:3b` and 2.4 s with the cross-encoder.
 
-With filtered vector search, simple queries (nDCG@10 0.973) and negations (0.948, up from 0.414 without filters) work well, but vague requests (0.167) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full reports: [full-text](evaluation/reports/full-text.md), [vector](evaluation/reports/vector-bge-m3.md), [hybrid](evaluation/reports/hybrid-bge-m3.md), [hybrid with `d1:3b`](evaluation/reports/hybrid-bge-m3-rerank-d1-3b.md), [hybrid with the cross-encoder](evaluation/reports/hybrid-bge-m3-rerank-polish-reranker-roberta-v3.md), [vector with `d1:3b`](evaluation/reports/vector-bge-m3-rerank-d1-3b.md).
+With filtered vector search, simple queries (nDCG@10 0.970) and negations (0.898) work well, but vague requests (0.182) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full reports: [full-text](evaluation/reports/full-text.md), [vector](evaluation/reports/vector-bge-m3.md), [hybrid](evaluation/reports/hybrid-bge-m3.md), [hybrid with `d1:3b`](evaluation/reports/hybrid-bge-m3-rerank-d1-3b.md), [hybrid with the cross-encoder](evaluation/reports/hybrid-bge-m3-rerank-polish-reranker-roberta-v3.md), [vector with `d1:3b`](evaluation/reports/vector-bge-m3-rerank-d1-3b.md).
 
-Replacing `bge-m3` with `qwen3-embedding:0.6b`, or adding ingredient names to the embedded text, made no difference beyond noise without filters (at most 0.010 nDCG@10 on the development queries), so the simplest variant stays.
+Replacing `bge-m3` with `qwen3-embedding:0.6b`, or adding ingredient names to the embedded text, made no difference beyond noise in an earlier run with 60 recipes and no filters (at most 0.010 nDCG@10 on the development queries), so the simplest variant stays.
 
 Run the evaluation (it uses a separate database schema, so your data stays untouched):
 

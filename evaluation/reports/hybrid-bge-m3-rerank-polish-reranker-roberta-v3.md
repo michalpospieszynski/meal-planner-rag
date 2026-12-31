@@ -2,24 +2,24 @@
 
 Plik tworzy profil `evaluate`, nie edytuj go ręcznie. Opis miar: `docs/ewaluacja.md`.
 
-- data: 2026-12-31, commit: 35897f2
+- data: 2026-12-31, commit: 16d3e6a
 - filtr SQL: warunki z `queries.json`, odczytane z zapytań przez człowieka
 - słowa szukane w: tytule, składnikach i opisie, w tej kolejności ważności
 - model embeddingów: `bge-m3`
 - wektor przepisu obejmuje: tytuł i opis
 - tekst przed zapytaniem: brak
 - reranker: `polish-reranker-roberta-v3` (cross-encoder)
-- czas całego zapytania: p50 3646 ms, p95 3964 ms
+- czas całego zapytania: p50 3967 ms, p95 4472 ms
 
 ## Wyniki
 | Zapytania | Liczba | Recall@20 | nDCG@10 | MRR@10 |
 |---|---|---|---|---|
-| część `test` (do raportu) | 18 | 0,864 | 0,818 | 0,906 |
-| część `dev` (do ulepszania) | 26 | 0,888 | 0,828 | 0,917 |
-| wszystkie: proste | 14 | 0,974 | 0,949 | 1,000 |
-| wszystkie: z kilkoma warunkami | 14 | 0,982 | 0,930 | 0,964 |
-| wszystkie: z negacją | 8 | 1,000 | 0,894 | 0,854 |
-| wszystkie: nieprecyzyjne | 8 | 0,407 | 0,348 | 0,726 |
+| część `test` (do raportu) | 18 | 0,847 | 0,824 | 0,906 |
+| część `dev` (do ulepszania) | 26 | 0,877 | 0,813 | 0,891 |
+| wszystkie: proste | 14 | 0,964 | 0,947 | 1,000 |
+| wszystkie: z kilkoma warunkami | 14 | 0,982 | 0,931 | 0,964 |
+| wszystkie: z negacją | 8 | 1,000 | 0,882 | 0,833 |
+| wszystkie: nieprecyzyjne | 8 | 0,351 | 0,328 | 0,663 |
 
 ## Punkty najlepszego wyniku
 Pokazują, czy po samych punktach da się poznać, że nie mamy pasującego przepisu. 0 oznacza brak wyników.
@@ -52,15 +52,15 @@ Szczegółów części `test` celowo nie ma, żeby niczego pod nią nie stroić.
 | ciepła kolacja wegetariańska do 30 minut | 1,00 | 0,82 | tofu-z-warzywami-i-ryzem (3), zupa-krem-z-brokulow (3), placki-z-cukinii (3) |
 | obiad z wołowiną dla czterech osób | 1,00 | 0,76 | kotlet-schabowy (0), chili-z-fasola (3), gulasz-wolowy (3) |
 | obiad bez mięsa i ryb | 1,00 | 1,00 | tofu-z-warzywami-i-ryzem (3), zupa-krem-z-brokulow (3), krem-z-burakow (3) |
-| makaron bez śmietany | 1,00 | 0,50 | peczotto-z-pieczarkami (0), nalesniki-z-twarogiem (0), lazanki-z-kapusta-i-pieczarkami (3) |
-| sałatka bez sera | 1,00 | 0,65 | szakszuka (0), salatka-ziemniaczana-z-makrela (3), kuskus-z-warzywami-i-ciecierzyca (0) |
+| makaron bez śmietany | 1,00 | 0,51 | peczotto-z-pieczarkami (0), nalesniki-z-twarogiem (0), lazanki-z-kapusta-i-pieczarkami (3) |
+| sałatka bez sera | 1,00 | 0,54 | warzywa-z-dipem-jogurtowym (0), szakszuka (0), salatka-ziemniaczana-z-makrela (3) |
 | obiad z kurczakiem bez glutenu | 1,00 | 1,00 | kurczak-w-mleku-kokosowym (3), kurczak-pieczony-z-warzywami (3), curry-z-ciecierzyca (0) |
 | ryba na obiad bez glutenu | 1,00 | 1,00 | losos-pieczony-z-ryzem (3), dorsz-pieczony-z-ziemniakami (3), salatka-z-tunczykiem-i-fasola (3) |
 | coś lekkiego na kolację | 0,45 | 0,40 | salatka-z-mozzarella-i-oliwkami (2), salatka-grecka (3), curry-z-ciecierzyca (0) |
 | tradycyjny polski obiad | 0,80 | 0,80 | kotlet-schabowy (3), lazanki-z-kapusta-i-pieczarkami (3), zupa-ogorkowa (3) |
-| coś dla dzieci | 0,40 | 0,46 | placuszki-bananowe (3), owsianka-z-jagodami (0), owsianka-z-bananem-i-kakao (2) |
-| danie w stylu azjatyckim | 0,25 | 0,25 | szakszuka (0), curry-z-ciecierzyca (3), kuskus-z-warzywami-i-ciecierzyca (0) |
-| śródziemnomorskie smaki | 0,60 | 0,42 | makaron-z-krewetkami (3), kanapki-z-pasta-z-makreli (0), salatka-z-tunczykiem-i-fasola (0) |
+| coś dla dzieci | 0,47 | 0,47 | kulki-owsiane (2), placuszki-bananowe (3), owsianka-z-jagodami (0) |
+| danie w stylu azjatyckim | 0,00 | 0,00 | szakszuka (0), kuskus-z-warzywami-i-ciecierzyca (0), placki-z-cukinii (0) |
+| śródziemnomorskie smaki | 0,50 | 0,37 | makaron-z-krewetkami (3), kanapki-z-pasta-z-makreli (0), salatka-z-tunczykiem-i-fasola (0) |
 | sushi | - | - | makaron-z-lososiem-i-szpinakiem (0), losos-pieczony-z-ryzem (0), dorsz-w-pomidorach (0) |
 | sernik | - | - | twarozek-z-rzodkiewka (0), szakszuka (0), krem-z-burakow (0) |
 | pierogi ruskie | - | - | szakszuka (0), nalesniki-z-twarogiem (0), peczotto-z-pieczarkami (0) |

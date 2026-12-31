@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import pl.mpospieszynski.mealplanner.catalog.Allergen;
 import pl.mpospieszynski.mealplanner.catalog.FoodGroup;
+import pl.mpospieszynski.mealplanner.catalog.MealType;
 
 /** Brak nazwy na stronie ukryłby przed użytkownikiem odczytane wykluczenie. */
 @Import(TestcontainersConfiguration.class)
@@ -33,6 +34,12 @@ class ChatPageTests {
     @EnumSource(Allergen.class)
     void everyAllergenHasName(Allergen allergen) {
         assertThat(script("const ALLERGENS = {")).contains(allergen.name() + ": '");
+    }
+
+    @ParameterizedTest
+    @EnumSource(MealType.class)
+    void everyMealHasName(MealType meal) {
+        assertThat(script("const MEALS = {")).contains(meal.name() + ": '");
     }
 
     @ParameterizedTest
