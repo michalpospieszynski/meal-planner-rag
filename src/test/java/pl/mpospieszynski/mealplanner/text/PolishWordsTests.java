@@ -11,7 +11,7 @@ class PolishWordsTests {
     @CsvSource({
             "koperek, koperku", "cukinia, cukinii", "pieczarki, pieczarek", "jajko, jajek", "ogórek, ogórków",
             "jajko, jaja", "kurczak, kurczakiem", "dynia, dynią", "ryż, ryżem", "twaróg, twarogu", "łosoś, łososia", "czosnek, czosnku",
-            "sezam, sezamu", "orzechy ziemne, orzechów ziemnych", "Śmietana, smietany"})
+            "mąka, mąki", "mąkę, mące", "mak, maku", "sezam, sezamu", "orzechy ziemne, orzechów ziemnych", "Śmietana, smietany"})
     void joinsFormsOfSameWord(String first, String second) {
         assertThat(PolishWords.stems(first)).isEqualTo(PolishWords.stems(second));
     }
@@ -19,7 +19,7 @@ class PolishWordsTests {
     @ParameterizedTest
     @CsvSource({
             "ser, seler", "kakao, kaki", "pestki, pesto", "orzechy, orzechowe", "soja, soczewica", "kolendra, koperek",
-            "kumin, kurkuma", "kasza, kapusta", "ziemne, ziemniaki"})
+            "mąka, mak", "mąki, makiem", "kumin, kurkuma", "kasza, kapusta", "ziemne, ziemniaki"})
     void keepsDifferentWordsApart(String first, String second) {
         assertThat(PolishWords.stems(first)).isNotEqualTo(PolishWords.stems(second));
     }

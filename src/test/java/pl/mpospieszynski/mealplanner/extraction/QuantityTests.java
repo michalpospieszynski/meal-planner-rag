@@ -19,6 +19,9 @@ class QuantityTests {
             ok. 900 ml           | 900   | MILLILITRE
             1 puszka (400 g)     | 400   | GRAM
             dwie puszki po 400 g | 800   | GRAM
+            2 x 15 g             | 30    | GRAM
+            2x125g               | 250   | GRAM
+            2 opakowania (2 x 15 g) | 30 | GRAM
             4 szt.               | 4     | PIECE
             1/2                  | 0.5   | PIECE
             dwie                 | 2     | PIECE
@@ -45,7 +48,7 @@ class QuantityTests {
 
     @ParameterizedTest
     @ValueSource(strings = {
-        "garść", "1 pęczek", "puszka", "do smaku", "1-2 łyżki", "2 lub 3", "2 puszki (400 g)", "0 g", "1/0 kg", "9999999 kg"})
+        "garść", "1 pęczek", "puszka", "do smaku", "1-2 łyżki", "2 lub 3", "2 puszki (400 g)", "3 opakowania (2 x 15 g)", "0 g", "1/0 kg", "9999999 kg"})
     void doesNotGuess(String text) {
         assertThat(Quantity.read(text, "miód")).isEmpty();
     }

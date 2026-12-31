@@ -59,14 +59,14 @@ class IngredientImporterTests {
         given(embeddingModel.embed(anyString())).willReturn(new float[1024]);
         recipeImporter.importFile(Path.of("data/recipes.json"));
 
-        assertThat(importer.importFile(Path.of("data/ingredients.json"))).isEqualTo(85);
+        assertThat(importer.importFile(Path.of("data/ingredients.json"))).isEqualTo(178);
         assertThat(ingredientService.findNamesWithUnknownAllergens()).isEmpty();
         assertThat(jdbcClient.sql("select name from ingredient where food_groups is null").query(String.class).list())
                 .isEmpty();
         assertThat(importer.importFile(Path.of("data/ingredients.json"))).isZero();
     }
 
-    /** Kryterium etapu 2. Wodę bierzemy z kranu, więc nie ma produktu. */
+    /** Kryterium etapu 2. Wodę bierzemy z kranu, a owoców liofilizowanych sklepy nie mają na stałe. */
     @Test
     void allAmountsInRepositoryRecipesCanBeConvertedToPackages() {
         given(embeddingModel.embed(anyString())).willReturn(new float[1024]);
@@ -75,13 +75,14 @@ class IngredientImporterTests {
         assertThat(productImporter.importFile(Path.of("data/products.json")).skipped()).isEmpty();
 
         for (Store store : Store.values()) {
-            assertThat(productService.findIngredientsMissingIn(store)).containsExactly("woda");
+            assertThat(productService.findIngredientsMissingIn(store)).containsExactlyInAnyOrder(
+                    "woda", "jagody liofilizowane", "maliny liofilizowane", "mango liofilizowane", "truskawki liofilizowane");
             assertThat(productService.findIngredientsNotConvertibleIn(store)).isEmpty();
         }
     }
 
     @Test
-    void fillsOnlyUnknownAllergens() throws IOException {
+    void addsMissingIngredientsAndFillsOnlyUnknownAllergens() throws IOException {
         jdbcClient.sql("""
                 insert into ingredient (name, allergens)
                 values ('masło', null), ('woda', null), ('chleb', '{GLUTEN,SESAME}'), ('ryż', '{}'), ('ser', null)
@@ -93,9 +94,9 @@ class IngredientImporterTests {
                  {"name": "spoza bazy", "allergens": []}]
                 """);
 
-        assertThat(filled).isEqualTo(2);
+        assertThat(filled).isEqualTo(3);
         assertThat(ingredients()).containsExactlyInAnyOrder(
-                "masło {MILK}", "woda {}", "chleb {GLUTEN,SESAME}", "ryż {}", "ser ?");
+                "masło {MILK}", "woda {}", "chleb {GLUTEN,SESAME}", "ryż {}", "ser ?", "spoza bazy {}");
         assertThat(ingredientService.findNamesWithUnknownAllergens()).containsExactly("ser");
     }
 

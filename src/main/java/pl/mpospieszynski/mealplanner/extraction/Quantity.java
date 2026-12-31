@@ -45,6 +45,8 @@ record Quantity(BigDecimal amount, Unit unit, boolean estimated) {
     private static final Pattern NUMBER = Pattern.compile(Numbers.NUMBER);
     private static final Pattern PERCENT = Pattern.compile("\\d+(?:[.,]\\d+)? ?%");
     private static final Pattern PACKAGE = Pattern.compile("\\b(?:pusz|opak|pacz|sloi|karton|kost|butel|toreb)");
+    /** "2 x " przed wagą jednej sztuki. */
+    private static final Pattern MULTIPLIER = Pattern.compile("(" + Numbers.NUMBER + ") ?[x×*] ?$");
     private static final Pattern IGNORED = Pattern.compile("ok|okolo|szt\\w*|duz\\w*|mal\\w*|sredni\\w*|plask\\w*|czubat\\w*");
 
     /** {@code name} to nazwa składnika, którą model czasem powtarza w ilości. */
@@ -74,15 +76,27 @@ record Quantity(BigDecimal amount, Unit unit, boolean estimated) {
                         numbers.isEmpty() ? BigDecimal.ONE : numbers.getFirst(), measure.getValue(), true));
     }
 
-    /** "2 puszki po 400 g" to 800 g, ale "2 puszki (400 g)" jest niejasne. Poza tym waga dotyczy całości. */
+    /**
+     * "2 puszki po 400 g" to 800 g, a "2 opakowania (2 x 15 g)" to 30 g, ale "2 puszki (400 g)" jest niejasne.
+     * Poza tym waga dotyczy całości.
+     */
     private static Optional<Quantity> readMetric(String text, Matcher metric) {
         String unit = metric.group(2);
         Measure measure = METRIC.get(unit.length() <= 3 ? unit
                 : unit.startsWith("k") ? "kg" : unit.startsWith("g") ? "g" : unit.startsWith("m") ? "ml" : "l");
         BigDecimal amount = Numbers.parse(metric.group(1));
         String before = text.substring(0, metric.start());
+        Matcher multiplier = MULTIPLIER.matcher(before);
         Matcher count = NUMBER.matcher(before);
-        if (count.find() && PACKAGE.matcher(before).find()) {
+        if (multiplier.find()) {
+            BigDecimal pieces = Numbers.parse(multiplier.group(1));
+            count.find();
+            // Przy "3 opakowania (2 x 15 g)" nie wiadomo, czy to 30 g, czy 90 g.
+            if (count.start() != multiplier.start() && Numbers.parse(count.group()).compareTo(pieces) != 0) {
+                return Optional.empty();
+            }
+            amount = amount.multiply(pieces);
+        } else if (count.find() && PACKAGE.matcher(before).find()) {
             BigDecimal packages = Numbers.parse(count.group());
             if (before.endsWith("po ")) {
                 amount = amount.multiply(packages);

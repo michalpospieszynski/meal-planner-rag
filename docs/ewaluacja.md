@@ -312,6 +312,21 @@ Te same polecenia i zbiory, `claude-haiku-5-5` przez API. Wynik gemmy z wcześni
 - opisy przeczytał Claude: poprawne po polsku i naturalniejsze niż z gemmy, z pojedynczymi potknięciami
 - każdy wariant zmierzyliśmy raz, a wyniki różnią się między przebiegami; prośby z drugiego zbioru też napisał Claude
 
+## Większy słownik składników (krok 8.3, 2026-12-31)
+Słownik urósł z 85 do 178 składników. Model: `gemma4:e4b` lokalnie, te same teksty i prośby.
+
+| Zbiór | 85 składników | 178 składników |
+|---|---|---|
+| 20 przepisów: poprawna ilość i jednostka albo wykryty brak | 112/119 | 113/119 |
+| 20 przepisów: zbędne składniki | 0 | 0 |
+| 40 znanych próśb, wszystko poprawne | 38/40 | 38/40 |
+| 20 nowych próśb, wszystko poprawne | 17/20 | 17/20 |
+
+- pierwszy pomiar wykrył błąd: „mąka” zamieniała się na „mak”, bo miały ten sam rdzeń; teraz są rozdzielone
+- w prośbach 113 i 117 zmieniła się oczekiwana odpowiedź, bo w słowniku są już bakłażan i udo z kurczaka
+- gdy pomiary szły równolegle, jeden przepis stracił trzy ilości, a w powtórkach nie; model różni się między przebiegami
+- wyszukiwania i planowania nie mierzono, bo przepisy i ich składniki się nie zmieniły
+
 ## Odczyt przepisu z tekstu (krok 7.1)
 Zbiór: 20 tekstów napisanych przez Claude, 119 składników, 32 celowe braki (czas, porcje lub ilość). Są w nim listy, zwykła
 proza i udawane strony z reklamami. Na pierwszych 10 tekstach poprawialiśmy reguły, drugie 10 zmierzyliśmy raz, na końcu.

@@ -100,6 +100,18 @@ class IngredientRepository {
                 .update();
     }
 
+    /** Dodaje składnik, chyba że nazwa jest już składnikiem albo odmianą innego. */
+    void insertIfUnknown(String name) {
+        jdbcClient.sql("""
+                        insert into ingredient (name)
+                        select :name
+                        where not exists (select from ingredient_alias a where a.name = :name)
+                        on conflict (name) do nothing
+                        """)
+                .param("name", name)
+                .update();
+    }
+
     /**
      * Zapisuje alergeny, tylko gdy są nieznane. Szuka po nazwie składnika, nie po odmianach, żeby alergeny
      * odmiany nie trafiły do innego składnika. Zwraca 1, gdy zapisał, a w przeciwnym razie 0.
