@@ -29,8 +29,8 @@ public class MealPlanner {
     /** Stałe ziarno: te same dane dają ten sam plan. */
     private static final long SEED = 1;
 
-    /** Mniejsza zmiana to błąd zaokrąglenia, a nie poprawa. */
-    private static final double MIN_IMPROVEMENT = 1e-9;
+    /** Mniejsza zmiana może być błędem zaokrąglenia przy dużych karach, a nie poprawą. */
+    private static final double MIN_IMPROVEMENT = 1e-6;
 
     private final double positionCost;
 
@@ -62,8 +62,7 @@ public class MealPlanner {
             for (int position = 0; position < candidates.size(); position++) {
                 RecipeMatch candidate = candidates.get(position);
                 int number = recipeNumbers.computeIfAbsent(candidate.recipe().id(), id -> recipeNumbers.size());
-                PlannedRecipe.of(number, position * positionCost, candidate,
-                                request.people(), request.products(), productNumbers)
+                PlannedRecipe.of(number, position * positionCost, candidate, request, productNumbers)
                         .ifPresent(available::add);
             }
             options.put(type, available);

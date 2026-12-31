@@ -8,6 +8,7 @@ import java.math.RoundingMode;
  * a {@code staple} może powtarzać się w planie. Gdy {@code gramsPerPiece} to {@code null}, waga sztuki jest nieznana.
  */
 public record Product(
+        Store store,
         String ingredient,
         String name,
         BigDecimal packageAmount,

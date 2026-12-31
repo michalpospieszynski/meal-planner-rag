@@ -3,6 +3,6 @@ package pl.mpospieszynski.mealplanner.planning;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import pl.mpospieszynski.mealplanner.catalog.Store;
 
-/** Plan z zakupami w jednym sklepie. */
-record StorePlan(Store store, @JsonUnwrapped MealPlan plan) {
+/** Plan z zakupami w jednym sklepie. Gdy to niemożliwe, {@code secondStore} to sklep z brakującymi produktami. */
+record StorePlan(Store store, Store secondStore, @JsonUnwrapped MealPlan plan) {
 }

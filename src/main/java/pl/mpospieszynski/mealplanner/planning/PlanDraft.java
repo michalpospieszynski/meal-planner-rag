@@ -3,11 +3,16 @@ package pl.mpospieszynski.mealplanner.planning;
 /** Układany plan: pamięta zużycie i powtórzenia, więc szybko liczy, ile kosztuje dodanie przepisu. */
 class PlanDraft {
 
-    /** Kara za przepis z ostrzeżeniem. Większa niż resztki i niedopasowanie w całym planie, więc taki przepis wchodzi z konieczności. */
-    static final double WARNING = 1000;
+    // Każda kara jest większa niż suma mniejszych w całym planie, więc rozstrzyga ważniejsza zasada.
 
-    /** Większa niż pozostałe koszty całego planu, więc plan bez naruszeń zawsze wygrywa. */
-    static final double VIOLATION = 100_000;
+    /** Za każdy produkt z drugiego sklepu. */
+    static final double SECOND_STORE = 1000;
+
+    /** Za przepis z ostrzeżeniem o alergenie. */
+    static final double WARNING = 100_000;
+
+    /** Za złamanie reguły różnorodności. Plan z taką karą jest odrzucany. */
+    static final double VIOLATION = 10_000_000;
 
     /** Chroni przed kupnem opakowania z powodu błędu zaokrąglenia, np. przy 3 razy 1/3. */
     private static final double EPSILON = 1e-9;
@@ -34,13 +39,18 @@ class PlanDraft {
         return packagesFor(used) - used;
     }
 
-    /** O ile wzrosną resztki, niedopasowanie do zapytania oraz kary za ostrzeżenia i powtórzenia. Wynik jest ujemny, gdy przepis zużywa resztki innych. */
+    /** O ile wzrosną resztki, niedopasowanie do zapytania i kary. Wynik jest ujemny, gdy przepis zużywa resztki innych. */
     double costOfAdding(PlannedRecipe recipe, int day) {
         double cost = recipe.mismatchCost() + VIOLATION * timesUsed[recipe.index()];
         cost += recipe.match().warnings().isEmpty() ? 0 : WARNING;
-        for (PlannedRecipe.Usage usage : recipe.perishables()) {
+        for (PlannedRecipe.Usage usage : recipe.priced()) {
             int product = usage.product();
-            cost += waste(used[product] + usage.packages()) - waste(used[product]);
+            if (!usage.durable()) {
+                cost += waste(used[product] + usage.packages()) - waste(used[product]);
+            }
+            if (usage.fromSecondStore() && mealsWithProduct[product] == 0) {
+                cost += SECOND_STORE;
+            }
             if (usage.limited()) {
                 cost += mealsWithProductOnDay[day][product] >= 1 ? VIOLATION : 0;
                 cost += mealsWithProduct[product] >= maxPerPlan ? VIOLATION : 0;
@@ -59,7 +69,7 @@ class PlanDraft {
 
     private void change(PlannedRecipe recipe, int day, int sign) {
         timesUsed[recipe.index()] += sign;
-        for (PlannedRecipe.Usage usage : recipe.perishables()) {
+        for (PlannedRecipe.Usage usage : recipe.priced()) {
             used[usage.product()] += sign * usage.packages();
             mealsWithProduct[usage.product()] += sign;
             mealsWithProductOnDay[day][usage.product()] += sign;
