@@ -120,7 +120,7 @@ class DescriptionApiTests {
     }
 
     private long save(String title, String... ingredients) {
-        return recipeService.save(null, new NewRecipe(title, "Ugotuj.", 20, 2, Set.of(MealType.LUNCH),
+        return recipeService.saveShared(null, new NewRecipe(title, "Ugotuj.", 20, 2, Set.of(MealType.LUNCH),
                 Arrays.stream(ingredients)
                         .map(name -> new NewRecipeIngredient(name, new BigDecimal(100), Unit.GRAM))
                         .toList())).id();

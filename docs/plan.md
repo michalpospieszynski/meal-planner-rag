@@ -91,7 +91,8 @@ Przed 5b.4 i kontami, żeby autor mógł sam wypróbować to, co już działa.
 ## Etap 6. Konta i dane użytkownika
 - [x] 6.1a: logowanie przez Auth0 (ADR 0009), nowe konto czeka na zatwierdzenie i niczego nie widzi
 - [x] 6.1b: ekran administratora: zatwierdzenie, odrzucenie i odebranie dostępu
-- [ ] właściciel przepisu i preferencje, filtr użytkownika w każdym zapytaniu
+- [x] 6.2: właściciel przepisu, filtr użytkownika w każdym zapytaniu o przepisy
+- [ ] zapisane preferencje, widoczne tylko dla właściciela
 - [ ] zmiana alergenów i odmian składnika tylko dla uprawnionych osób
 - [ ] zgoda na dane o alergiach, usuwanie konta z danymi
 - [ ] ocena dania na plus lub minus i częstsze proponowanie lubianych (życzenie autora; sposób działania: `zalozenia.md`, decyzja 15)

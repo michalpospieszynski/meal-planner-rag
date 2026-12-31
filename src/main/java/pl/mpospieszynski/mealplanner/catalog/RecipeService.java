@@ -43,16 +43,17 @@ public class RecipeService {
         this.queryPrefix = queryPrefix;
     }
 
-    Recipe add(NewRecipe newRecipe) {
-        return save(null, newRecipe);
+    /** Liczy embedding przed zapisem, więc gdy model nie działa, do bazy nic nie trafia. */
+    Recipe addOwn(long userId, NewRecipe newRecipe) {
+        return recipeRepository.save(null, userId, newRecipe, embed(textOf(newRecipe)));
     }
 
     /**
-     * Liczy embedding przed zapisem, więc gdy model nie działa, do bazy nic nie trafia.
+     * Zapisuje przepis wspólny, widoczny dla wszystkich. Embedding liczy przed zapisem.
      * Gdy przepis z takim kluczem już istnieje, zastępuje go w całości. Klucz {@code null} zawsze tworzy nowy.
      */
-    public Recipe save(String importKey, NewRecipe newRecipe) {
-        return recipeRepository.save(importKey, newRecipe, embed(textOf(newRecipe)));
+    public Recipe saveShared(String importKey, NewRecipe newRecipe) {
+        return recipeRepository.save(importKey, null, newRecipe, embed(textOf(newRecipe)));
     }
 
     /** Składniki mają tu nazwy z przepisu, a przy {@link #reindex} ze słownika, bo słownik poznajemy dopiero w bazie. */
@@ -86,46 +87,51 @@ public class RecipeService {
         return new RecipeEmbedding(embeddingModelName, text.hash(), embeddingModel.embed(text.value()));
     }
 
-    List<RecipeMatch> search(String query, RecipeFilter filter) {
-        return search(query, filter, SEARCH_LIMIT);
+    List<RecipeMatch> search(Long userId, String query, RecipeFilter filter) {
+        return search(userId, query, filter, SEARCH_LIMIT);
     }
 
     /**
-     * Zwraca tylko przepisy spełniające filtr. Te, które mogą zawierać wykluczony alergen, są po pewnych
+     * Zwraca tylko przepisy spełniające filtr: wspólne i własne użytkownika, a dla {@code null} same wspólne.
+     * {@code userId} nie należy do filtra, bo filtr powstaje z parametrów żądania.
+     * Te, które mogą zawierać wykluczony alergen, są po pewnych
      * i mają ostrzeżenie, więc trafiają do wyniku dopiero, gdy pewnych jest mniej niż {@code limit}.
      */
-    public List<RecipeMatch> search(String query, RecipeFilter filter, int limit) {
+    public List<RecipeMatch> search(Long userId, String query, RecipeFilter filter, int limit) {
         Long[] withoutIngredients = filter.withoutIngredients().stream()
                 .map(name -> ingredientService.getByNameOrAlias(name).id())
                 .toArray(Long[]::new);
         if (reranker.isEmpty()) {
-            return find(query, filter, withoutIngredients, limit);
+            return find(userId, query, filter, withoutIngredients, limit);
         }
-        List<RecipeMatch> candidates = find(query, filter, withoutIngredients, Math.max(limit, CANDIDATES));
+        List<RecipeMatch> candidates = find(userId, query, filter, withoutIngredients, Math.max(limit, CANDIDATES));
         return reranker.get().rerank(query, candidates).stream().limit(limit).toList();
     }
 
-    private List<RecipeMatch> find(String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+    private List<RecipeMatch> find(
+            Long userId, String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
         return switch (searchMode) {
-            case VECTOR -> findNearest(query, filter, withoutIngredients, limit);
-            case FULL_TEXT -> findByWords(query, filter, withoutIngredients, limit);
+            case VECTOR -> findNearest(userId, query, filter, withoutIngredients, limit);
+            case FULL_TEXT -> findByWords(userId, query, filter, withoutIngredients, limit);
             case HYBRID -> {
                 int candidates = Math.max(limit, CANDIDATES);
                 yield RankFusion.fuse(
-                        List.of(findNearest(query, filter, withoutIngredients, candidates),
-                                findByWords(query, filter, withoutIngredients, candidates)),
+                        List.of(findNearest(userId, query, filter, withoutIngredients, candidates),
+                                findByWords(userId, query, filter, withoutIngredients, candidates)),
                         limit);
             }
         };
     }
 
-    private List<RecipeMatch> findNearest(String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+    private List<RecipeMatch> findNearest(
+            Long userId, String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
         return recipeRepository.findNearest(
-                embeddingModel.embed(queryPrefix + query), embeddingModelName, filter, withoutIngredients, limit);
+                userId, embeddingModel.embed(queryPrefix + query), embeddingModelName, filter, withoutIngredients, limit);
     }
 
-    private List<RecipeMatch> findByWords(String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
-        return recipeRepository.findByWords(FullTextQuery.of(query), filter, withoutIngredients, limit);
+    private List<RecipeMatch> findByWords(
+            Long userId, String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+        return recipeRepository.findByWords(userId, FullTextQuery.of(query), filter, withoutIngredients, limit);
     }
 
     /** Klucze importu według id przepisu, {@code null} dla przepisów dodanych bez importu. */
@@ -133,12 +139,13 @@ public class RecipeService {
         return recipeRepository.findImportKeys();
     }
 
-    /** Tytuły wszystkich przepisów według id. */
-    public Map<Long, String> findTitles() {
-        return recipeRepository.findTitles();
+    /** Tytuły przepisów widocznych dla użytkownika, według id. */
+    public Map<Long, String> findTitles(Long userId) {
+        return recipeRepository.findTitles(userId);
     }
 
-    public Optional<Recipe> findById(long id) {
-        return recipeRepository.findById(id);
+    /** Cudzy przepis zachowuje się tak, jakby nie istniał. */
+    public Optional<Recipe> findById(Long userId, long id) {
+        return recipeRepository.findById(userId, id);
     }
 }

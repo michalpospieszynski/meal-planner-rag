@@ -218,6 +218,6 @@ class SwapApiTests {
     private long save(String title, String... ingredients) {
         List<NewRecipeIngredient> amounts = Arrays.stream(ingredients)
                 .map(name -> new NewRecipeIngredient(name, new BigDecimal(100), Unit.GRAM)).toList();
-        return recipeService.save(null, new NewRecipe(title, "Ugotuj.", 20, 2, Set.of(MealType.DINNER), amounts)).id();
+        return recipeService.saveShared(null, new NewRecipe(title, "Ugotuj.", 20, 2, Set.of(MealType.DINNER), amounts)).id();
     }
 }

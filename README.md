@@ -46,6 +46,8 @@ After changing the embedding model or the text used for embeddings, update the o
 After starting the application, open http://localhost:8080 and describe the plan you want in Polish. The page shows how the request was understood, builds the plan after you confirm it, and lets you swap single meals. Health check: http://localhost:8080/actuator/health.
 The database listens on `localhost:5433`, so it does not clash with a local PostgreSQL on 5432.
 
+Recipes added through the API are private: only their owner finds them in search, plans or by ID. Imported recipes are shared.
+
 Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/{id}/nutrition`, `GET /api/recipes/search?query=...` (optional filters: `withoutAllergens`, `withoutIngredients`, `maxTimeMinutes`, `mealType`, `withoutGroups`, `diet`), `GET /api/ingredients`, `PUT /api/ingredients/{id}/allergens`, `PUT /api/ingredients/{id}/possible-allergens`, `PUT /api/ingredients/{id}/food-groups`, `PUT /api/ingredients/{id}/aliases/{alias}`, `GET /api/ingredients/recognitions`, `POST /api/ingredients/{id}/recognition` and `PUT /api/ingredients/{id}/recognition/separate`. `POST /api/plans` builds a meal plan with shopping from a single store, or from two only when no single store is enough. It uses up what you already have (`pantry`) first and returns the shopping list, leftovers and what goes to the pantry. Ingredient recognition uses a paid Anthropic model and is off by default. `GET /api/admin/accounts` and `PUT /api/admin/accounts/{id}/status` let the administrator approve accounts and revoke access. Every endpoint except the health check needs a signed-in, approved account ([ADR 0009](docs/adr/0009-logowanie-przez-auth0.md)), and requests that change data need the `XSRF-TOKEN` cookie value in the `X-XSRF-TOKEN` header.
 
 Plans have breakfast, lunch and dinner by default. A snack is planned only on request: add `"SNACK"` to `meals`, or write e.g. "z przekąską" or "4 posiłki" in the sentence.
@@ -76,8 +78,8 @@ Full-text search with Polish stemming, vector search (`bge-m3`), both merged wit
 | Variant | Recall@20 | nDCG@10 | MRR@10 | p95 latency |
 |---|---|---|---|---|
 | Full-text + SQL filters | 0.722 | 0.705 | 0.722 | 4 ms |
-| Vector + SQL filters | 0.838 | 0.772 | 0.806 | 32 ms |
-| Hybrid (RRF) + SQL filters | 0.847 | 0.822 | 0.852 | 30 ms |
+| Vector + SQL filters | 0.838 | 0.772 | 0.806 | 26 ms |
+| Hybrid (RRF) + SQL filters | 0.847 | 0.822 | 0.852 | 37 ms |
 | Hybrid + SQL filters + reranker `d1:3b` | 0.847 | 0.868 | 0.944 | 1415 ms (RTX 3060) |
 | Hybrid + SQL filters + reranker `polish-reranker-roberta-v3` | 0.847 | 0.824 | 0.906 | 4472 ms (CPU) |
 

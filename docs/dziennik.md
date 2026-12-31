@@ -2,6 +2,20 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 6.2, własne przepisy
+
+### Zrobione
+- przepis dodany przez API ma właściciela i widzi go tylko on (V18); przepisy z importu i dodane wcześniej są wspólne
+- jeden warunek SQL dla wyszukiwania, planu, wymiany, opisu i odczytu po ID; testy z dwiema osobami
+- ewaluacja trzech sposobów wyszukiwania: ta sama jakość; wariantów z rerankerem nie powtarzano
+
+### Otwarte
+- słownik składników jest wspólny: nazwę nowego składnika z prywatnego przepisu widzą inni zatwierdzeni użytkownicy
+- na stronie nie ma jeszcze dodawania przepisu, działa tylko przez API (etapy 7 i 8)
+
+### Następny krok
+6.3: zmiana alergenów i odmian składnika tylko dla administratora.
+
 ## 2026-12-31: krok 6.1b, ekran administratora
 
 ### Zrobione
