@@ -204,7 +204,7 @@ public class MealPlanner {
         for (int i = 0; i < slots.size(); i++) {
             PlannedRecipe recipe = solution.recipes()[i];
             meals.add(new MealPlan.Meal(slots.get(i).day() + 1, slots.get(i).type(),
-                    recipe.match().recipe(), recipe.portion(), recipe.match().warnings()));
+                    recipe.match().recipe(), recipe.portions(), recipe.match().warnings()));
             recipe.usages().forEach(usage -> used[usage.product()] += usage.packages());
         }
         List<MealPlan.Purchase> shoppingList = new ArrayList<>();

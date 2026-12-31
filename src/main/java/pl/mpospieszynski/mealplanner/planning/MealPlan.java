@@ -22,10 +22,10 @@ public record MealPlan(
         @JsonIgnore double cost) {
 
     /**
-     * Dni są liczone od 1. {@code portion} mówi, ile zwykłych porcji zjada jedna osoba, a zakupy już to uwzględniają.
+     * Dni są liczone od 1. {@code portions} mówi, ile zwykłych porcji zjada każda osoba, a zakupy już to uwzględniają.
      * {@code warnings} mówią, że przepis może zawierać wykluczony alergen.
      */
-    public record Meal(int day, MealType type, Recipe recipe, double portion, List<AllergenWarning> warnings) {
+    public record Meal(int day, MealType type, Recipe recipe, List<Double> portions, List<AllergenWarning> warnings) {
     }
 
     public record Purchase(Product product, int packages) {

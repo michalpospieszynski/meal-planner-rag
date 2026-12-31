@@ -1,16 +1,19 @@
 package pl.mpospieszynski.mealplanner.planning;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -155,10 +158,10 @@ class PlanService {
     }
 
     private NutritionGoal goal(NewPlan request, Map<MealType, List<RecipeMatch>> candidates) {
-        if (request.target() == null) {
+        if (request.targets().stream().allMatch(Objects::isNull)) {
             return null;
         }
-        return new NutritionGoal(request.target(), nutritionService.calculate(candidates.values().stream()
+        return new NutritionGoal(request.targets(), nutritionService.calculate(candidates.values().stream()
                 .flatMap(List::stream)
                 .map(RecipeMatch::recipe)
                 .toList()));
@@ -172,17 +175,26 @@ class PlanService {
         List<DayNutrition> days = new ArrayList<>();
         byDay.forEach((day, planned) -> {
             Map<MealType, DayNutrition.Meal> meals = new EnumMap<>(MealType.class);
-            Nutrition total = Nutrition.ZERO;
+            List<Nutrition> total = Collections.nCopies(planned.getFirst().portions().size(), Nutrition.ZERO);
             for (MealPlan.Meal meal : planned) {
                 RecipeNutrition recipe = byRecipe.get(meal.recipe().id());
-                Nutrition eaten = recipe.perServing() == null ? null : recipe.perServing().times(meal.portion());
-                meals.put(meal.type(),
-                        new DayNutrition.Meal(eaten == null ? null : eaten.rounded(), recipe.missingIngredients()));
-                total = total == null || eaten == null ? null : total.plus(eaten);
+                List<Nutrition> eaten = recipe.perServing() == null
+                        ? null
+                        : meal.portions().stream().map(recipe.perServing()::times).toList();
+                meals.put(meal.type(), new DayNutrition.Meal(rounded(eaten), recipe.missingIngredients()));
+                total = total == null || eaten == null ? null : sum(total, eaten);
             }
-            days.add(new DayNutrition(day, total == null ? null : total.rounded(), meals));
+            days.add(new DayNutrition(day, rounded(total), meals));
         });
         return days;
+    }
+
+    private static List<Nutrition> sum(List<Nutrition> first, List<Nutrition> second) {
+        return IntStream.range(0, first.size()).mapToObj(person -> first.get(person).plus(second.get(person))).toList();
+    }
+
+    private static List<Nutrition> rounded(List<Nutrition> people) {
+        return people == null ? null : people.stream().map(Nutrition::rounded).toList();
     }
 
     /** Produkty głównego sklepu i te z drugiego, których w głównym nie ma. */

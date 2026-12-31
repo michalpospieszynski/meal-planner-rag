@@ -2,6 +2,7 @@ package pl.mpospieszynski.mealplanner.planning;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,14 +18,14 @@ import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
  * Przepis z ilościami przeliczonymi na liczbę osób i części opakowań, np. 0,4 kostki fety.
  * {@code priced} to zużycie, które zmienia koszt planu: produkty nietrwałe i te z drugiego sklepu.
  * {@code index} jest wspólny dla wszystkich posiłków, a {@code mismatchCost} zależy od miejsca w wynikach dla posiłku.
- * {@code portion} to część zwykłej porcji dla jednej osoby, np. 1,25, a {@code eaten} to jej wartości odżywcze.
+ * {@code portions} to porcje kolejnych osób, np. 1,25 zwykłej, a {@code eaten} to wartości porcji osób z celem.
  */
 record PlannedRecipe(
         int index,
         double mismatchCost,
         RecipeMatch match,
-        double portion,
-        Nutrition eaten,
+        List<Double> portions,
+        List<Nutrition> eaten,
         List<Usage> usages,
         List<Usage> priced) {
 
@@ -45,8 +46,11 @@ record PlannedRecipe(
             Map<String, Integer> productNumbers) {
         Recipe recipe = match.recipe();
         NutritionGoal goal = request.goal();
-        double portion = goal == null ? 1 : goal.portion(recipe.id(), meal);
-        Nutrition eaten = goal == null ? Nutrition.ZERO : goal.perServing(recipe.id()).times(portion);
+        List<Double> portions = goal == null
+                ? Collections.nCopies(request.people(), 1.0)
+                : goal.portions(recipe.id(), meal);
+        List<Nutrition> eaten = goal == null ? List.of() : goal.eaten(recipe.id(), portions);
+        double allPortions = portions.stream().mapToDouble(Double::doubleValue).sum();
         Map<Integer, Double> packages = new LinkedHashMap<>();
         for (RecipeIngredient ingredient : recipe.ingredients()) {
             if (ingredient.name().equals(TAP_WATER)) {
@@ -61,7 +65,7 @@ record PlannedRecipe(
             if (amount == null) {
                 return Optional.empty();
             }
-            double share = amount.doubleValue() * request.people() * portion / recipe.servings()
+            double share = amount.doubleValue() * allPortions / recipe.servings()
                     / product.packageAmount().doubleValue();
             packages.merge(number, share, Double::sum);
         }
@@ -72,6 +76,6 @@ record PlannedRecipe(
                     product.store() != request.mainStore()));
         });
         List<Usage> priced = usages.stream().filter(usage -> !usage.durable() || usage.fromSecondStore()).toList();
-        return Optional.of(new PlannedRecipe(index, mismatchCost, match, portion, eaten, usages, priced));
+        return Optional.of(new PlannedRecipe(index, mismatchCost, match, portions, eaten, usages, priced));
     }
 }

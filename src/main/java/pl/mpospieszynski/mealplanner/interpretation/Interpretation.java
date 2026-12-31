@@ -20,13 +20,18 @@ record Interpretation(PlanInput request, List<Question> questions) {
             Diet diet,
             Set<Allergen> withoutAllergens,
             Set<FoodGroup> withoutGroups,
-            Set<String> withoutIngredients) {
+            Set<String> withoutIngredients,
+            List<Target> targets) {
+    }
+
+    /** Cel dzienny jednej osoby. */
+    record Target(int energyKcal) {
     }
 
     record Question(Topic topic, String text) {
     }
 
     enum Topic {
-        DAYS, PEOPLE, DIET, EXCLUSIONS
+        DAYS, PEOPLE, DIET, EXCLUSIONS, TARGETS
     }
 }

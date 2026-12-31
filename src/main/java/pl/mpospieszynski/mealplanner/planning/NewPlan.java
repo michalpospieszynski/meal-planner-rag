@@ -2,6 +2,7 @@ package pl.mpospieszynski.mealplanner.planning;
 
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -21,7 +22,8 @@ import pl.mpospieszynski.mealplanner.catalog.RecipeFilter;
 /**
  * Prośba o plan. Pominięte {@code meals} oznaczają wszystkie posiłki, a pominięty filtr niczego nie ogranicza.
  * {@code pantry} to zapasy z domu, które plan zużywa przed zakupami.
- * {@code target} to cel jednej osoby na dzień. Bez niego porcje są zwykłe, a wartości odżywcze nie wpływają na wybór.
+ * {@code targets} to cele dzienne kolejnych osób, po jednym na osobę, a {@code null} to osoba bez celu, która je zwykłe
+ * porcje. Bez żadnego celu wartości odżywcze nie wpływają na wybór.
  * {@code unknownFields} zbiera nieznane pola, żeby literówka w nazwie filtra była błędem, a nie cichym pominięciem.
  */
 record NewPlan(
@@ -35,12 +37,18 @@ record NewPlan(
         Set<@NotNull FoodGroup> withoutGroups,
         Diet diet,
         @Size(max = 200) List<@NotNull @Valid StockItem> pantry,
-        @Valid NutritionTarget target,
+        List<@Valid NutritionTarget> targets,
         @JsonAnySetter @Size(max = 0, message = "must be a supported field") Map<String, Object> unknownFields) {
 
     NewPlan {
         meals = meals == null ? EnumSet.allOf(MealType.class) : meals;
         pantry = pantry == null ? List.of() : pantry;
+        targets = targets == null ? List.of() : targets;
+    }
+
+    @AssertTrue(message = "targets must have one entry per person")
+    boolean isTargetForEveryPerson() {
+        return targets.isEmpty() || people == null || targets.size() == people;
     }
 
     RecipeFilter filterFor(MealType meal) {

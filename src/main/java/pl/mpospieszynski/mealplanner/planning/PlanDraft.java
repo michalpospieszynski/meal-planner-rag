@@ -27,14 +27,14 @@ class PlanDraft {
     private final int[][] mealsWithProductOnDay;
     private final int[] timesUsed;
 
-    /** {@code null}, gdy prośba nie ma celu. */
-    private final NutritionGoal.DayGoal goal;
+    /** Cele osób, które je podały. Ich kolejność jest taka jak w {@link PlannedRecipe#eaten()}. */
+    private final NutritionGoal.DayGoal[] goals;
     private final double nutritionCost;
-    private final double[] energyOnDay;
-    private final double[] proteinOnDay;
-    private final double[] fibreOnDay;
+    private final double[][] energyOnDay;
+    private final double[][] proteinOnDay;
+    private final double[][] fibreOnDay;
 
-    /** {@code nutritionCost}: ile opakowań resztek jest wart dzień, w którym jedna z wartości mija się z celem o 100%. */
+    /** {@code nutritionCost}: ile opakowań resztek jest wart dzień, w którym jedna z wartości mija się z celem o 100% u każdej osoby. */
     PlanDraft(PlanRequest request, double[] stock, int recipes, int maxPerPlan, double nutritionCost) {
         this.stock = stock;
         this.maxPerPlan = maxPerPlan;
@@ -42,11 +42,13 @@ class PlanDraft {
         this.mealsWithProduct = new int[stock.length];
         this.mealsWithProductOnDay = new int[request.days()][stock.length];
         this.timesUsed = new int[recipes];
-        this.goal = request.goal() == null ? null : request.goal().forMeals(request.candidates().keySet());
+        this.goals = request.goal() == null
+                ? new NutritionGoal.DayGoal[0]
+                : request.goal().forMeals(request.candidates().keySet()).toArray(NutritionGoal.DayGoal[]::new);
         this.nutritionCost = nutritionCost;
-        this.energyOnDay = new double[request.days()];
-        this.proteinOnDay = new double[request.days()];
-        this.fibreOnDay = new double[request.days()];
+        this.energyOnDay = new double[request.days()][goals.length];
+        this.proteinOnDay = new double[request.days()][goals.length];
+        this.fibreOnDay = new double[request.days()][goals.length];
     }
 
     /** Ile opakowań trzeba kupić, gdy najpierw zużywamy zapasy. */
@@ -63,12 +65,14 @@ class PlanDraft {
     double costOfAdding(PlannedRecipe recipe, int day) {
         double cost = recipe.mismatchCost() + VIOLATION * timesUsed[recipe.index()];
         cost += recipe.match().warnings().isEmpty() ? 0 : WARNING;
-        if (goal != null) {
-            Nutrition eaten = recipe.eaten();
-            double energy = energyOnDay[day];
-            double protein = proteinOnDay[day];
-            double fibre = fibreOnDay[day];
-            cost += nutritionCost
+        for (int person = 0; person < goals.length; person++) {
+            NutritionGoal.DayGoal goal = goals[person];
+            Nutrition eaten = recipe.eaten().get(person);
+            double energy = energyOnDay[day][person];
+            double protein = proteinOnDay[day][person];
+            double fibre = fibreOnDay[day][person];
+            // Średnia po osobach, żeby waga celu względem resztek nie zależała od ich liczby.
+            cost += nutritionCost / goals.length
                     * (goal.deviation(energy + eaten.energyKcal(), protein + eaten.protein(), fibre + eaten.fibre())
                             - goal.deviation(energy, protein, fibre));
         }
@@ -101,9 +105,12 @@ class PlanDraft {
 
     private void change(PlannedRecipe recipe, int day, int sign) {
         timesUsed[recipe.index()] += sign;
-        energyOnDay[day] += sign * recipe.eaten().energyKcal();
-        proteinOnDay[day] += sign * recipe.eaten().protein();
-        fibreOnDay[day] += sign * recipe.eaten().fibre();
+        for (int person = 0; person < goals.length; person++) {
+            Nutrition eaten = recipe.eaten().get(person);
+            energyOnDay[day][person] += sign * eaten.energyKcal();
+            proteinOnDay[day][person] += sign * eaten.protein();
+            fibreOnDay[day][person] += sign * eaten.fibre();
+        }
         for (PlannedRecipe.Usage usage : recipe.priced()) {
             used[usage.product()] += sign * usage.packages();
             mealsWithProduct[usage.product()] += sign;

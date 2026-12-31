@@ -6,12 +6,12 @@ import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.catalog.Nutrition;
 
 /**
- * Szacunek dla jednej osoby, z uwzględnieniem wielkości porcji. Posiłków spoza planu nie obejmuje.
- * {@code perPerson} to {@code null}, gdy wartości któregoś posiłku nie da się policzyć.
+ * Szacunek dla kolejnych osób, z uwzględnieniem wielkości ich porcji. Posiłków spoza planu nie obejmuje.
+ * {@code people} to {@code null}, gdy wartości któregoś posiłku nie da się policzyć.
  */
-record DayNutrition(int day, Nutrition perPerson, Map<MealType, Meal> meals) {
+record DayNutrition(int day, List<Nutrition> people, Map<MealType, Meal> meals) {
 
     /** {@code missingIngredients} to składniki, przez które wartości nie da się policzyć. */
-    record Meal(Nutrition perPerson, List<String> missingIngredients) {
+    record Meal(List<Nutrition> people, List<String> missingIngredients) {
     }
 }

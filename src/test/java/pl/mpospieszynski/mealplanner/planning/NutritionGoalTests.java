@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -33,17 +34,17 @@ class NutritionGoalTests {
 
     /** Obiad ma 800 z 2000 kcal, śniadanie 500, a kolacja 700. */
     @ParameterizedTest
-    @CsvSource({"800, LUNCH, 1", "640, LUNCH, 1.25", "630, LUNCH, 1.25", "200, LUNCH, 1.5", "2000, LUNCH, 0.75",
+    @CsvSource({"800, LUNCH, 1", "640, LUNCH, 1.25", "630, LUNCH, 1.25", "200, LUNCH, 2", "2000, LUNCH, 0.75",
             "500, BREAKFAST, 1", "500, DINNER, 1.4", "0, DINNER, 1"})
     void portionFollowsEnergyOfMealWithinLimits(double energy, MealType meal, double portion) {
-        assertThat(goal(Map.of(1L, nutrition(energy, 0, 0))).portion(1, meal)).isEqualTo(portion);
+        assertThat(goal(Map.of(1L, nutrition(energy, 0, 0))).portions(1, meal)).containsExactly(portion);
     }
 
     @Test
     void unknownNutritionKeepsPortionAndCountsAsNothing() {
         NutritionGoal goal = goal(Map.of(1L, new RecipeNutrition(null, List.of("feta"))));
 
-        assertThat(goal.portion(1, MealType.LUNCH)).isEqualTo(1);
+        assertThat(goal.portions(1, MealType.LUNCH)).containsExactly(1.0);
         assertThat(goal.perServing(1)).isEqualTo(Nutrition.ZERO);
         assertThat(goal.perServing(2)).isEqualTo(Nutrition.ZERO);
     }
@@ -52,10 +53,10 @@ class NutritionGoalTests {
     void deviationCountsEnergyBothWaysButOnlyShortageOfProteinAndFibre() {
         NutritionGoal goal = goal(Map.of());
 
-        assertThat(goal.forMeals(WHOLE_DAY).deviation(2000, 150, 40)).isCloseTo(0, within(1e-9));
-        assertThat(goal.forMeals(WHOLE_DAY).deviation(2200, 100, 20)).isCloseTo(0.1, within(1e-9));
-        assertThat(goal.forMeals(WHOLE_DAY).deviation(1800, 50, 15)).isCloseTo(0.1 + 0.5 + 0.25, within(1e-9));
-        assertThat(goal.forMeals(Set.of(MealType.DINNER)).deviation(700, 35, 7)).isCloseTo(0, within(1e-9));
+        assertThat(goal.forMeals(WHOLE_DAY).getFirst().deviation(2000, 150, 40)).isCloseTo(0, within(1e-9));
+        assertThat(goal.forMeals(WHOLE_DAY).getFirst().deviation(2200, 100, 20)).isCloseTo(0.1, within(1e-9));
+        assertThat(goal.forMeals(WHOLE_DAY).getFirst().deviation(1800, 50, 15)).isCloseTo(0.1 + 0.5 + 0.25, within(1e-9));
+        assertThat(goal.forMeals(Set.of(MealType.DINNER)).getFirst().deviation(700, 35, 7)).isCloseTo(0, within(1e-9));
     }
 
     /** Pierwszy przepis lepiej pasuje do zapytania, a drugi ma dość białka. Resztki są takie same. */
@@ -71,14 +72,36 @@ class NutritionGoalTests {
 
     @Test
     void shoppingIncludesPortionSize() {
-        NutritionGoal goal = goal(Map.of(1L, nutrition(500, 35, 7)));
+        NutritionGoal goal = new NutritionGoal(List.of(TARGET, TARGET), Map.of(1L, nutrition(500, 35, 7)));
 
         MealPlan plan = plan(List.of(match(1, "feta")), goal, 2);
 
         // Zwykła porcja to 100 g na osobę, a ta jest 1,4 raza większa: 280 g z dwóch opakowań po 200 g.
-        assertThat(plan.meals()).extracting(MealPlan.Meal::portion).containsExactly(1.4);
+        assertThat(plan.meals()).extracting(MealPlan.Meal::portions).containsExactly(List.of(1.4, 1.4));
         assertThat(plan.shoppingList()).extracting(MealPlan.Purchase::packages).containsExactly(2);
         assertThat(plan.leftovers()).extracting(StockItem::amount).containsExactly(new BigDecimal("120"));
+    }
+
+    /** Kolacja to 595 i 875 kcal, a zwykła porcja ma 700: osoby jedzą 0,85 i 1,25 porcji, razem 210 g fety. */
+    @Test
+    void everyPersonGetsOwnPortion() {
+        NutritionGoal goal = new NutritionGoal(
+                List.of(new NutritionTarget(1700, null, null), new NutritionTarget(2500, null, null)),
+                Map.of(1L, nutrition(700, 35, 9)));
+
+        MealPlan plan = plan(List.of(match(1, "feta")), goal, 2);
+
+        assertThat(plan.meals()).extracting(MealPlan.Meal::portions).containsExactly(List.of(0.85, 1.25));
+        assertThat(plan.leftovers()).extracting(StockItem::amount).containsExactly(new BigDecimal("190"));
+    }
+
+    @Test
+    void personWithoutTargetKeepsUsualPortion() {
+        NutritionGoal goal = new NutritionGoal(Arrays.asList(null, TARGET), Map.of(1L, nutrition(500, 35, 7)));
+
+        assertThat(goal.portions(1, MealType.DINNER)).containsExactly(1.0, 1.4);
+        assertThat(goal.eaten(1, List.of(1.0, 1.4))).extracting(Nutrition::energyKcal).containsExactly(700.0);
+        assertThat(goal.forMeals(WHOLE_DAY)).hasSize(1);
     }
 
     private static long planned(List<RecipeMatch> dinners, NutritionGoal goal, double nutritionCost) {
@@ -102,7 +125,7 @@ class NutritionGoalTests {
     }
 
     private static NutritionGoal goal(Map<Long, RecipeNutrition> recipes) {
-        return new NutritionGoal(TARGET, recipes);
+        return new NutritionGoal(List.of(TARGET), recipes);
     }
 
     private static RecipeNutrition nutrition(double energy, double protein, double fibre) {

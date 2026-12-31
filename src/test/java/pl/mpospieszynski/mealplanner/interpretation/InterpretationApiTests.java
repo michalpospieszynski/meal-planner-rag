@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.retry.NonTransientAiException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -74,7 +75,8 @@ class InterpretationApiTests {
                 {
                   "request": {
                     "query": "zupy", "days": 3, "people": 2, "meals": ["LUNCH"], "maxTimeMinutes": 30, "diet": "VEGETARIAN",
-                    "withoutAllergens": ["SOYBEANS"], "withoutGroups": [], "withoutIngredients": ["koperek"]
+                    "withoutAllergens": ["SOYBEANS"], "withoutGroups": [], "withoutIngredients": ["koperek"],
+                    "targets": []
                   },
                   "questions": []
                 }
@@ -95,6 +97,39 @@ class InterpretationApiTests {
         assertThat(body.get("request").get("people").isNull()).isTrue();
         assertThat(body.get("request").get("meals").size()).isEqualTo(3);
         assertThat(body.get("request").get("query").asString()).isEqualTo("domowe jedzenie");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', textBlock = """
+            plan na tydzień dla dwóch osób, 1700kcal oraz 2500kcal | 2 | 1700,2500
+            dla 2 osób po 1700 i 2500 kcal                         | 2 | 1700,2500
+            dla 2 osób, 1 700 kcal / 2 500 kcal                    | 2 | 1700,2500
+            dla 2 osób po 2000 kcal                                | 2 | 2000,2000
+            2000 kalorii dziennie dla jednej osoby                 | 1 | 2000
+            """)
+    void readsEnergyTargetOfEveryPerson(String text, int people, String expected) {
+        modelReads(new Reading("", 3, people, List.of(), null, null, List.of()));
+
+        JsonNode body = json(interpret(text));
+
+        assertThat(String.join(",", body.get("request").get("targets").findValuesAsString("energyKcal")))
+                .isEqualTo(expected);
+        assertThat(body.get("questions").size()).isZero();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "dla 3 osób, 1700 kcal i 2500 kcal",
+            "dla 3 osób, pierwsza 1700 kcal, pozostałe 2500",
+            "dla 3 osób, obiad do 600 kcal",
+            "dla 3 osób, mało kalorii"})
+    void asksAboutUnclearEnergyTargets(String text) {
+        modelReads(new Reading("", 3, 3, List.of(), null, null, List.of()));
+
+        JsonNode body = json(interpret(text));
+
+        assertThat(body.get("questions").findValuesAsString("topic")).containsExactly("TARGETS");
+        assertThat(body.get("request").get("targets").size()).isZero();
     }
 
     @ParameterizedTest
