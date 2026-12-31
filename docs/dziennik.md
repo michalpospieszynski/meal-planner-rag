@@ -6,6 +6,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 
 ### Zgłoszone przez autora
 - Android: zapis odczytanego przepisu kończy się komunikatem „Coś poszło nie tak”, także po ponownej próbie
+- po wdrożeniu PR 70 i 72 przepis zapisał się na telefonie
 
 ### Zrobione
 - tekst ze znakiem zerowym albo uciętym emoji dawał błąd 500; takie znaki są teraz usuwane przed zapisem
@@ -19,7 +20,8 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - alergeny nowych składników przypisał Claude; obowiązują po sprawdzeniu przez autora w PR
 - „bez śliwek” wyklucza tylko świeże, a nie suszone; tak samo inne owoce, które mają osobną suszoną wersję
 - panel administratora do uzupełniania składników dodanych przez użytkowników, do decyzji autora
-- nie wiadomo, czy to przyczyna zgłoszonego błędu; inna możliwa to model wyszukiwania na serwerze (kod 503)
+- przyczyna błędu zapisu nie jest potwierdzona: najbardziej prawdopodobne są znaki, których baza nie przyjmuje
+- na telefonie zostały do sprawdzenia: plan, wymiana, ocena, PDF, preferencje i przepis z aparatu
 - wdrożenie wylogowuje wszystkich, bo sesje są w pamięci, a żądania w czasie restartu się nie udają; do decyzji autora
 
 ## 2026-12-31: krok 8.2, lista zakupów w PDF
