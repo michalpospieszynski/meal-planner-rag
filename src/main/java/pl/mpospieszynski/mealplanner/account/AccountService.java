@@ -41,6 +41,11 @@ public class AccountService {
         return find(user).filter(account -> account.status() == AccountStatus.APPROVED).isPresent();
     }
 
+    /** Id zalogowanej osoby w naszej bazie. Tylko stąd wiemy, czyje przepisy pokazać. */
+    public long getId(OidcUser user) {
+        return find(user).orElseThrow().id();
+    }
+
     Optional<Account> find(OidcUser user) {
         return accountRepository.find(user.getIssuer().toString(), user.getSubject());
     }

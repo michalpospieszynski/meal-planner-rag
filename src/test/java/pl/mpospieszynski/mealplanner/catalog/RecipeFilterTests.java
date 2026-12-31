@@ -87,7 +87,7 @@ class RecipeFilterTests {
                 List.of(),
                 List.of(new AllergenWarning("chleb", Set.of(Allergen.MILK))),
                 List.of(new AllergenWarning("bułka", Set.of(Allergen.MILK, Allergen.SOYBEANS))));
-        assertThat(recipeService.search("coś", without(Allergen.MILK), 1))
+        assertThat(recipeService.search(null, "coś", without(Allergen.MILK), 1))
                 .extracting(match -> match.recipe().title()).containsExactly("Daleki ryż");
     }
 
@@ -172,7 +172,7 @@ class RecipeFilterTests {
     }
 
     private List<RecipeMatch> search(RecipeFilter filter) {
-        return recipeService.search("coś", filter);
+        return recipeService.search(null, "coś", filter);
     }
 
     private List<String> titles(RecipeFilter filter) {
@@ -184,7 +184,7 @@ class RecipeFilterTests {
     }
 
     private void save(String title, int minutes, MealType mealType, String... ingredients) {
-        recipeService.save(null, new NewRecipe(title, "Zrób.", minutes, 1, Set.of(mealType),
+        recipeService.saveShared(null, new NewRecipe(title, "Zrób.", minutes, 1, Set.of(mealType),
                 Arrays.stream(ingredients.length == 0 ? new String[] {"ryż"} : ingredients)
                         .map(name -> new NewRecipeIngredient(name, BigDecimal.ONE, Unit.GRAM))
                         .toList()));

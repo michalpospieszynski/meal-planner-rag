@@ -77,7 +77,7 @@ class RecipeFullTextSearchTests {
     void returnsIngredientsAndPositiveScore() {
         save(null, "Omlet", "Usmaż.", "mleko");
 
-        RecipeMatch match = recipeService.search("omlet", RecipeFilter.NONE).getFirst();
+        RecipeMatch match = recipeService.search(null, "omlet", RecipeFilter.NONE).getFirst();
 
         assertThat(match.recipe().ingredients()).extracting(RecipeIngredient::name).containsExactly("mleko");
         assertThat(match.score()).isPositive();
@@ -118,16 +118,16 @@ class RecipeFullTextSearchTests {
         save(null, "Zupa mleczna", "Gotuj.", "mleko");
         save(null, "Zupa jarzynowa", "Gotuj.", "marchew");
 
-        assertThat(recipeService.search("zupa", new RecipeFilter(null, Set.of("mleko"), null, null, null, null)))
+        assertThat(recipeService.search(null, "zupa", new RecipeFilter(null, Set.of("mleko"), null, null, null, null)))
                 .extracting(match -> match.recipe().title()).containsExactly("Zupa jarzynowa");
     }
 
     private List<String> titles(String query) {
-        return recipeService.search(query, RecipeFilter.NONE).stream().map(match -> match.recipe().title()).toList();
+        return recipeService.search(null, query, RecipeFilter.NONE).stream().map(match -> match.recipe().title()).toList();
     }
 
     private void save(String importKey, String title, String instructions, String... ingredients) {
-        recipeService.save(importKey, new NewRecipe(title, instructions, 10, 1, Set.of(MealType.DINNER),
+        recipeService.saveShared(importKey, new NewRecipe(title, instructions, 10, 1, Set.of(MealType.DINNER),
                 Arrays.stream(ingredients)
                         .map(name -> new NewRecipeIngredient(name, BigDecimal.ONE, Unit.GRAM))
                         .toList()));

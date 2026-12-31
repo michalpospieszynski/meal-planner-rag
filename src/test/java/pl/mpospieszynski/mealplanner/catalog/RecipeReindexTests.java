@@ -105,7 +105,7 @@ class RecipeReindexTests {
     }
 
     private void save(String title) {
-        recipeService.add(new NewRecipe(title, "Usmaż.", 10, 1, Set.of(MealType.BREAKFAST),
+        recipeService.saveShared(null, new NewRecipe(title, "Usmaż.", 10, 1, Set.of(MealType.BREAKFAST),
                 List.of(new NewRecipeIngredient("jajko", BigDecimal.ONE, Unit.PIECE))));
     }
 }

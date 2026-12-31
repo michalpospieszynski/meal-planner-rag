@@ -47,7 +47,7 @@ class RecipeHybridSearchTests {
 
     @Test
     void combinesMeaningAndWords() {
-        List<RecipeMatch> matches = recipeService.search("grzyby", RecipeFilter.NONE);
+        List<RecipeMatch> matches = recipeService.search(null, "grzyby", RecipeFilter.NONE);
 
         // Zupa: 2. i 2. miejsce, Kasza: 3. i 1., Placki: tylko 1. według znaczenia.
         assertThat(titles(matches)).containsExactly("Kasza z grzybami", "Zupa", "Placki");
@@ -55,19 +55,19 @@ class RecipeHybridSearchTests {
 
     @Test
     void usesOnlyMeaningWhenNoWordMatches() {
-        assertThat(titles(recipeService.search("sushi", RecipeFilter.NONE)))
+        assertThat(titles(recipeService.search(null, "sushi", RecipeFilter.NONE)))
                 .containsExactly("Placki", "Zupa", "Kasza z grzybami");
     }
 
     /** Listy są łączone przed ucięciem, więc krótki wynik to początek długiego. */
     @Test
     void shortResultIsPrefixOfLongOne() {
-        assertThat(titles(recipeService.search("grzyby", RecipeFilter.NONE, 1))).containsExactly("Kasza z grzybami");
+        assertThat(titles(recipeService.search(null, "grzyby", RecipeFilter.NONE, 1))).containsExactly("Kasza z grzybami");
     }
 
     @Test
     void appliesFilterToBothSearches() {
-        assertThat(titles(recipeService.search("grzyby", new RecipeFilter(null, Set.of("kasza"), null, null, null, null))))
+        assertThat(titles(recipeService.search(null, "grzyby", new RecipeFilter(null, Set.of("kasza"), null, null, null, null))))
                 .containsExactly("Zupa", "Placki");
     }
 
@@ -76,7 +76,7 @@ class RecipeHybridSearchTests {
     }
 
     private void save(String title, String instructions, String ingredient) {
-        recipeService.save(null, new NewRecipe(title, instructions, 10, 1, Set.of(MealType.DINNER),
+        recipeService.saveShared(null, new NewRecipe(title, instructions, 10, 1, Set.of(MealType.DINNER),
                 List.of(new NewRecipeIngredient(ingredient, BigDecimal.ONE, Unit.GRAM))));
     }
 }

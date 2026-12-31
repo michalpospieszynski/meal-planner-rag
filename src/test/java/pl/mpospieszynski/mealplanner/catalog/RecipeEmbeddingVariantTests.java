@@ -73,7 +73,7 @@ class RecipeEmbeddingVariantTests {
 
     @Test
     void addsInstructionOnlyToQuery() {
-        recipeService.search("omlet", RecipeFilter.NONE);
+        recipeService.search(null, "omlet", RecipeFilter.NONE);
 
         assertThat(model).isEqualTo("qwen3-embedding:0.6b");
         then(embeddingModel).should().embed(
@@ -81,7 +81,7 @@ class RecipeEmbeddingVariantTests {
     }
 
     private void save() {
-        recipeService.add(new NewRecipe("Omlet", "Usmaż.", 10, 1, Set.of(MealType.BREAKFAST), List.of(
+        recipeService.saveShared(null, new NewRecipe("Omlet", "Usmaż.", 10, 1, Set.of(MealType.BREAKFAST), List.of(
                 new NewRecipeIngredient(" Mleko", BigDecimal.ONE, Unit.MILLILITRE),
                 new NewRecipeIngredient("jajko", BigDecimal.ONE, Unit.PIECE))));
     }

@@ -206,6 +206,6 @@ class PlanApiTests {
     private void save(String title, Set<MealType> meals, String... ingredients) {
         List<NewRecipeIngredient> amounts = List.of(ingredients).stream()
                 .map(name -> new NewRecipeIngredient(name, new BigDecimal(100), Unit.GRAM)).toList();
-        recipeService.save(null, new NewRecipe(title, "Ugotuj.", 20, 2, meals, amounts));
+        recipeService.saveShared(null, new NewRecipe(title, "Ugotuj.", 20, 2, meals, amounts));
     }
 }

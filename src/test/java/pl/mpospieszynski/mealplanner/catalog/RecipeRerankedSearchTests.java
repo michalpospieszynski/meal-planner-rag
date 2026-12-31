@@ -55,11 +55,11 @@ class RecipeRerankedSearchTests {
                     .build();
         });
         for (String title : List.of("Placki", "Zupa")) {
-            recipeService.save(null, new NewRecipe(title, "Ugotuj.", 10, 1, Set.of(MealType.DINNER),
+            recipeService.saveShared(null, new NewRecipe(title, "Ugotuj.", 10, 1, Set.of(MealType.DINNER),
                     List.of(new NewRecipeIngredient("woda", BigDecimal.ONE, Unit.GRAM))));
         }
 
-        assertThat(recipeService.search("sushi", RecipeFilter.NONE, 1))
+        assertThat(recipeService.search(null, "sushi", RecipeFilter.NONE, 1))
                 .singleElement()
                 .satisfies(match -> assertThat(match.recipe().title()).isEqualTo("Zupa"));
     }

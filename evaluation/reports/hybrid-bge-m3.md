@@ -2,13 +2,13 @@
 
 Plik tworzy profil `evaluate`, nie edytuj go ręcznie. Opis miar: `docs/ewaluacja.md`.
 
-- data: 2026-12-31, commit: 16d3e6a
+- data: 2026-12-31, commit: ca8abf0 i niezapisane zmiany
 - filtr SQL: warunki z `queries.json`, odczytane z zapytań przez człowieka
 - słowa szukane w: tytule, składnikach i opisie, w tej kolejności ważności
 - model embeddingów: `bge-m3`
 - wektor przepisu obejmuje: tytuł i opis
 - tekst przed zapytaniem: brak
-- czas całego zapytania: p50 28 ms, p95 30 ms
+- czas całego zapytania: p50 32 ms, p95 37 ms
 
 ## Wyniki
 | Zapytania | Liczba | Recall@20 | nDCG@10 | MRR@10 |

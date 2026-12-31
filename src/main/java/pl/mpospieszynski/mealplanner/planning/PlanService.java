@@ -63,8 +63,8 @@ class PlanService {
      * Najpierw układa plan osobno dla każdego sklepu i wybiera tańszy, czyli ten z mniejszą liczbą ostrzeżeń, a potem
      * z mniejszymi resztkami i lepszym dopasowaniem. Dopiero gdy żaden sklep nie wystarcza, dzieli zakupy na dwa.
      */
-    StorePlan plan(NewPlan request) {
-        Map<MealType, List<RecipeMatch>> candidates = findCandidates(request);
+    StorePlan plan(long userId, NewPlan request) {
+        Map<MealType, List<RecipeMatch>> candidates = findCandidates(userId, request);
         return findBest(request, candidates, List.of(Store.values()), List.of())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,
                         "No plan follows the rules, even with two stores. Recipes found: " + count(candidates)));
@@ -74,13 +74,13 @@ class PlanService {
      * Zmienia przepis w jednym miejscu, a resztę planu i główny sklep zostawia. Przepisy wyszukuje od nowa,
      * więc nowy spełnia wszystkie ograniczenia prośby, a zostawione są sprawdzane jeszcze raz.
      */
-    StorePlan swap(MealSwap swap) {
+    StorePlan swap(long userId, MealSwap swap) {
         NewPlan request = swap.request();
         Map<MealSwap.Place, Long> recipes = recipesByPlace(swap);
         Set<Long> rejected = new HashSet<>(swap.rejectedRecipeIds());
         rejected.add(recipes.remove(swap.swap()));
 
-        Map<MealType, List<RecipeMatch>> candidates = findCandidates(request);
+        Map<MealType, List<RecipeMatch>> candidates = findCandidates(userId, request);
         candidates.replaceAll((meal, matches) -> matches.stream()
                 .filter(match -> !rejected.contains(match.recipe().id()))
                 .toList());
@@ -115,10 +115,11 @@ class PlanService {
         return recipes;
     }
 
-    private Map<MealType, List<RecipeMatch>> findCandidates(NewPlan request) {
+    private Map<MealType, List<RecipeMatch>> findCandidates(long userId, NewPlan request) {
         Map<MealType, List<RecipeMatch>> candidates = new EnumMap<>(MealType.class);
         for (MealType meal : request.meals()) {
-            candidates.put(meal, recipeService.search(request.query(), request.filterFor(meal), CANDIDATES_PER_MEAL));
+            candidates.put(meal, recipeService.search(
+                    userId, request.query(), request.filterFor(meal), CANDIDATES_PER_MEAL));
         }
         return candidates;
     }

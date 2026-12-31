@@ -16,12 +16,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Repository
 class RecipeRepository {
 
+    /** Przepisy wspólne i własne użytkownika. Gdy {@code userId} to {@code null}, tylko wspólne. */
+    private static final String VISIBLE = "(r.owner_id is null or r.owner_id = cast(:userId as bigint))";
+
     /**
      * Twarde warunki, wspólne dla obu wyszukiwań. Alergeny i grupy nieznane traktujemy jak obecne,
      * więc składnik z NULL odrzuca przepis, gdy wykluczono jakikolwiek alergen lub jakąkolwiek grupę.
      */
-    private static final String FILTER = """
-            r.total_time_minutes <= :maxTimeMinutes
+    private static final String FILTER = VISIBLE + """
+             and r.total_time_minutes <= :maxTimeMinutes
             and r.meal_types @> cast(:mealTypes as text[])
             and not exists (
                 select from recipe_ingredient ri
@@ -54,11 +57,12 @@ class RecipeRepository {
 
     /**
      * Zapisuje przepis, jego składniki i embedding: albo wszystko, albo nic.
+     * {@code ownerId} równy {@code null} oznacza przepis wspólny.
      * Przepis z istniejącym {@code importKey} zostaje zastąpiony, ale zachowuje swoje id.
      */
     @Transactional
-    Recipe save(String importKey, NewRecipe newRecipe, RecipeEmbedding embedding) {
-        Recipe recipe = upsertRecipe(importKey, newRecipe);
+    Recipe save(String importKey, Long ownerId, NewRecipe newRecipe, RecipeEmbedding embedding) {
+        Recipe recipe = upsertRecipe(importKey, ownerId, newRecipe);
         jdbcClient.sql("delete from recipe_ingredient where recipe_id = :recipeId")
                 .param("recipeId", recipe.id())
                 .update();
@@ -100,7 +104,7 @@ class RecipeRepository {
                 .collect(Collectors.toMap(Row::recipeId, Row::textHash));
     }
 
-    /** Teksty wszystkich przepisów, z których powinny powstać embeddingi. */
+    /** Teksty wszystkich przepisów, także prywatnych, z których powinny powstać embeddingi. */
     Map<Long, RecipeText> findTexts(boolean includeIngredients) {
         record Row(long id, String title, String instructions, String[] ingredients) {
 
@@ -129,10 +133,11 @@ class RecipeRepository {
                 .collect(Collectors.toMap(Row::id, row -> row.text(includeIngredients)));
     }
 
-    private Recipe upsertRecipe(String importKey, NewRecipe recipe) {
+    private Recipe upsertRecipe(String importKey, Long ownerId, NewRecipe recipe) {
         return jdbcClient.sql("""
-                        insert into recipe (import_key, title, instructions, total_time_minutes, servings, meal_types)
-                        values (:importKey, :title, :instructions, :totalTimeMinutes, :servings, :mealTypes)
+                        insert into recipe
+                            (import_key, owner_id, title, instructions, total_time_minutes, servings, meal_types)
+                        values (:importKey, :ownerId, :title, :instructions, :totalTimeMinutes, :servings, :mealTypes)
                         on conflict (import_key) do update
                         set title = excluded.title,
                             instructions = excluded.instructions,
@@ -142,6 +147,7 @@ class RecipeRepository {
                         returning id, title, instructions, total_time_minutes, servings, meal_types
                         """)
                 .param("importKey", importKey)
+                .param("ownerId", ownerId)
                 .param("title", recipe.title())
                 .param("instructions", recipe.instructions())
                 .param("totalTimeMinutes", recipe.totalTimeMinutes())
@@ -184,21 +190,23 @@ class RecipeRepository {
         }
     }
 
-    Map<Long, String> findTitles() {
+    Map<Long, String> findTitles(Long userId) {
         Map<Long, String> titles = new HashMap<>();
-        jdbcClient.sql("select id, title from recipe")
+        jdbcClient.sql("select r.id, r.title from recipe r where " + VISIBLE)
+                .param("userId", userId)
                 .query(row -> {
                     titles.put(row.getLong("id"), row.getString("title"));
                 });
         return titles;
     }
 
-    Optional<Recipe> findById(long id) {
+    Optional<Recipe> findById(Long userId, long id) {
         return jdbcClient.sql("""
-                        select id, title, instructions, total_time_minutes, servings, meal_types
-                        from recipe
-                        where id = :id
-                        """)
+                        select r.id, r.title, r.instructions, r.total_time_minutes, r.servings, r.meal_types
+                        from recipe r
+                        where r.id = :id and
+                        """ + VISIBLE)
+                .param("userId", userId)
                 .param("id", id)
                 .query(RecipeRepository::toRecipe)
                 .optional()
@@ -219,7 +227,8 @@ class RecipeRepository {
      * {@code withoutIngredients} to id składników z filtra.
      */
     List<RecipeMatch> findNearest(
-            float[] queryEmbedding, String embeddingModelName, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+            Long userId, float[] queryEmbedding, String embeddingModelName,
+            RecipeFilter filter, Long[] withoutIngredients, int limit) {
         return search("""
                         select r.id, r.title, r.instructions, r.total_time_minutes, r.servings, r.meal_types,
                                1 - (e.embedding <=> cast(:queryEmbedding as vector)) as score
@@ -228,14 +237,15 @@ class RecipeRepository {
                         where e.model = :model and
                         """,
                 Map.of("queryEmbedding", Arrays.toString(queryEmbedding), "model", embeddingModelName),
-                filter, withoutIngredients, limit);
+                userId, filter, withoutIngredients, limit);
     }
 
     /**
      * Zwraca przepisy, które zawierają choć jedno słowo z zapytania w dowolnej odmianie, od najlepszego.
      * {@code query} to wynik {@link FullTextQuery#of}, a {@code withoutIngredients} to id składników z filtra.
      */
-    List<RecipeMatch> findByWords(String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+    List<RecipeMatch> findByWords(
+            Long userId, String query, RecipeFilter filter, Long[] withoutIngredients, int limit) {
         return search("""
                         select r.id, r.title, r.instructions, r.total_time_minutes, r.servings, r.meal_types,
                                ts_rank(r.search_vector, q.words) as score
@@ -243,15 +253,17 @@ class RecipeRepository {
                         cross join to_tsquery('polish', :query) as q(words)
                         where r.search_vector @@ q.words and
                         """,
-                Map.of("query", query), filter, withoutIngredients, limit);
+                Map.of("query", query), userId, filter, withoutIngredients, limit);
     }
 
     private List<RecipeMatch> search(
-            String select, Map<String, ?> params, RecipeFilter filter, Long[] withoutIngredients, int limit) {
+            String select, Map<String, ?> params,
+            Long userId, RecipeFilter filter, Long[] withoutIngredients, int limit) {
         record Row(Recipe recipe, double score) {
         }
         List<Row> rows = jdbcClient.sql(select + FILTER + ORDER)
                 .params(params)
+                .param("userId", userId)
                 .param("maxTimeMinutes", filter.maxTimeMinutes() == null ? Integer.MAX_VALUE : filter.maxTimeMinutes())
                 .param("mealTypes", EnumArrays.toNames(filter.mealType() == null ? Set.of() : Set.of(filter.mealType())))
                 .param("withoutIngredients", withoutIngredients)

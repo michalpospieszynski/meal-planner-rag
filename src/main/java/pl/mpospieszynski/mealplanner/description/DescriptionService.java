@@ -51,14 +51,14 @@ class DescriptionService {
         this.productService = productService;
     }
 
-    PlanDescription describe(NewDescription request) {
+    PlanDescription describe(long userId, NewDescription request) {
         Map<Long, Recipe> planned = new LinkedHashMap<>();
         for (NewDescription.Meal meal : request.meals()) {
-            planned.computeIfAbsent(meal.recipeId(), id -> recipeService.findById(id).orElseThrow(() ->
+            planned.computeIfAbsent(meal.recipeId(), id -> recipeService.findById(userId, id).orElseThrow(() ->
                     new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown recipe " + id)));
         }
         DescriptionChecker checker = new DescriptionChecker(
-                planned, recipeService.findTitles(), ingredientService.findNamesByNameOrAlias());
+                planned, recipeService.findTitles(userId), ingredientService.findNamesByNameOrAlias());
         String facts = facts(request.meals(), planned);
 
         List<String> problems = List.of();

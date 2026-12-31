@@ -52,7 +52,7 @@ public class RecipeImporter {
                 if (!usedKeys.add(key)) {
                     throw new InvalidRecipeException("duplicate key");
                 }
-                recipeService.save(key, recipe);
+                recipeService.saveShared(key, recipe);
                 saved++;
             } catch (InvalidRecipeException exception) {
                 errors.add("recipe " + (index + 1) + " (" + key + "): " + exception.getMessage());

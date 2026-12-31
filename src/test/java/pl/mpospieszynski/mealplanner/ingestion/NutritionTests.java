@@ -108,7 +108,7 @@ class NutritionTests {
 
         assertThat(nutritionService.findIngredientsWithoutNutrition()).isEmpty();
         List<Recipe> recipes = jdbcClient.sql("select id from recipe").query(Long.class).list().stream()
-                .map(id -> recipeService.findById(id).orElseThrow()).toList();
+                .map(id -> recipeService.findById(null, id).orElseThrow()).toList();
         assertThat(recipes).hasSize(70);
         assertThat(nutritionService.calculate(recipes).values())
                 .allSatisfy(nutrition -> assertThat(nutrition.missingIngredients()).isEmpty())
@@ -135,7 +135,7 @@ class NutritionTests {
     void sumsKnownMicronutrientsAndNamesIngredientsWithoutValue() throws IOException {
         insertIngredients();
         importNutrition(RICE, MILK, EGG);
-        Recipe recipe = recipeService.findById(saveRecipe()).orElseThrow();
+        Recipe recipe = recipeService.findById(null, saveRecipe()).orElseThrow();
 
         Map<Micronutrient, MicronutrientAmount> amounts =
                 nutritionService.calculateMicronutrients(List.of(recipe)).get(recipe.id());
@@ -211,7 +211,7 @@ class NutritionTests {
     }
 
     private long saveRecipe() {
-        return recipeService.save(null, new NewRecipe("Ryż z jajkiem", "Ugotuj.", 20, 2, Set.of(MealType.DINNER), List.of(
+        return recipeService.saveShared(null, new NewRecipe("Ryż z jajkiem", "Ugotuj.", 20, 2, Set.of(MealType.DINNER), List.of(
                 new NewRecipeIngredient("ryż", new BigDecimal(200), Unit.GRAM),
                 new NewRecipeIngredient("mleko", new BigDecimal(100), Unit.MILLILITRE),
                 new NewRecipeIngredient("jajko", new BigDecimal(2), Unit.PIECE)))).id();

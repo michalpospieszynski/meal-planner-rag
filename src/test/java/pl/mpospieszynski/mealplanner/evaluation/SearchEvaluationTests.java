@@ -131,7 +131,7 @@ class SearchEvaluationTests {
 
         assertThat(results).allSatisfy(result -> {
             EvaluationQuery query = result.query();
-            assertThat(recipeService.search(query.query(), query.filter(), 70))
+            assertThat(recipeService.search(null, query.query(), query.filter(), 70))
                     .extracting(match -> keys.get(match.recipe().id()))
                     .as(query.query())
                     .containsAll(query.grades().keySet());

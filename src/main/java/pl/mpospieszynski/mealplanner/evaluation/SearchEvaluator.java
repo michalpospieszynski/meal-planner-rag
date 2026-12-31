@@ -61,13 +61,13 @@ class SearchEvaluator {
             throw new IllegalStateException("The database contains recipes that are not in " + recipesFile);
         }
 
-        recipeService.search(queries.getFirst().query(), RecipeFilter.NONE, LIMIT); // rozgrzewka, żeby nie zawyżyć czasu pierwszego
+        recipeService.search(null, queries.getFirst().query(), RecipeFilter.NONE, LIMIT); // rozgrzewka, żeby nie zawyżyć czasu pierwszego
         return queries.stream().map(query -> measure(query, keys)).toList();
     }
 
     private Result measure(EvaluationQuery query, Map<Long, String> keys) {
         long start = System.nanoTime();
-        List<RecipeMatch> matches = recipeService.search(query.query(), query.filter(), LIMIT);
+        List<RecipeMatch> matches = recipeService.search(null, query.query(), query.filter(), LIMIT);
         double millis = (System.nanoTime() - start) / 1e6;
         return new Result(
                 query,

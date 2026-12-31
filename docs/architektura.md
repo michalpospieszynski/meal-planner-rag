@@ -80,8 +80,10 @@ flowchart LR
   Reranker tylko porządkuje dania i nie powie, że któreś się nie nadaje. O miejscu dania w planie
   decyduje algorytm. Przy dodawaniu przepisu z pliku posiłki może zaproponować model,
   a zatwierdza je użytkownik (propozycja).
-- **Dane użytkownika oddziela SQL (propozycja).** Każde wyszukiwanie zwraca tylko przepisy wspólne
-  i własne użytkownika. Identyfikator użytkownika pochodzi z sesji, nigdy z treści zapytania.
+- **Dane użytkownika oddziela SQL.** Wyszukiwanie, plan, wymiana, opis i odczyt po ID zwracają tylko przepisy wspólne
+  i własne użytkownika. Cudzy przepis zachowuje się jak nieistniejący (404), także dla administratora. Identyfikator
+  użytkownika pochodzi z sesji i jest osobnym parametrem, a nie częścią filtra, który powstaje z parametrów adresu.
+  Przepisy wspólne dodaje tylko import. Słownik składników jest wspólny, więc nazwę nowego składnika widzą wszyscy.
 
 ## Spring AI 2.1: co jest, co piszemy
 | Element | Źródło |
@@ -95,7 +97,7 @@ flowchart LR
 | Wyszukiwanie pełnotekstowe | własne zapytanie SQL, konfiguracja `polish` z PostgreSQL 19 (ADR 0006) |
 
 ## Model danych (szkic)
-- `recipe` - id, tytuł, opis, kroki, czas, porcje, posiłki, do których pasuje (co najmniej jeden), klucz importu (NULL = dodany przez API),
+- `recipe` - id, tytuł, opis, kroki, czas, porcje, posiłki, do których pasuje (co najmniej jeden), klucz importu (NULL = dodany przez API), właściciel (NULL = wspólny),
   rdzenie słów do wyszukiwania pełnotekstowego, kuchnia, źródło, licencja
 - `app_user` - dostawca i numer konta (razem unikalne), e-mail, czy potwierdzony, nazwa, status (oczekuje, zatwierdzone, odrzucone)
 - `ingredient` - id, nazwa znormalizowana, alergeny (14 grup z rozporządzenia UE 1169/2011; NULL = nieznane),
@@ -112,7 +114,6 @@ flowchart LR
   (NULL = niepotrzebna), osiem witamin i składników mineralnych (NULL = źródło nie podaje), źródło; pochodzi z `data/nutrition.json`, import zastępuje całą tabelę
 - osobna tabela przeliczników (szklanka, łyżka) dopiero, gdy będzie potrzebna, np. przy odczycie zdjęć (etap 7)
 - `pantry_item` - użytkownik, składnik, ilość pozostała w spiżarni
-- `app_user` - id, identyfikator od dostawcy tożsamości
 - `user_preference` - użytkownik, alergeny, wykluczenia, domyślna liczba osób
 - `recipe` dostaje właściciela; brak właściciela oznacza przepis wspólny
 
