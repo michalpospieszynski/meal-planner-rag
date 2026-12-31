@@ -10,9 +10,12 @@ import sys
 import time
 import urllib.request
 
+# Aplikacja musi działać z profilem local-login. Serwer porównuje token z ciasteczka z tokenem z nagłówka.
+HEADERS = {"Content-Type": "application/json", "Cookie": "XSRF-TOKEN=pomiar", "X-XSRF-TOKEN": "pomiar"}
+
 
 def post(url, body):
-    request = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
+    request = urllib.request.Request(url, json.dumps(body).encode(), HEADERS)
     with urllib.request.urlopen(request, timeout=120) as response:
         return json.load(response)
 

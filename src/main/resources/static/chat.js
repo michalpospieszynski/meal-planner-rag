@@ -17,6 +17,11 @@ const ALLERGENS = {
   SESAME: 'sezam', SULPHITES: 'siarczyny', LUPIN: 'łubin',
 };
 
+const SESSION_PROBLEMS = {
+  401: 'Sesja wygasła. Odśwież stronę i zaloguj się ponownie.',
+  403: 'Brak dostępu. Odśwież stronę, żeby sprawdzić stan konta.',
+};
+
 const messages = document.querySelector('#messages');
 const askForm = document.querySelector('#ask');
 const askText = document.querySelector('#text');
@@ -42,10 +47,15 @@ class ApiError extends Error {
   }
 }
 
+/** Serwer zapisuje token w ciasteczku. Obca strona go nie odczyta, więc nie wyśle żądania w imieniu użytkownika. */
+function csrfToken() {
+  return document.cookie.split('; ').find(cookie => cookie.startsWith('XSRF-TOKEN='))?.split('=')[1] ?? '';
+}
+
 async function post(path, body) {
   const response = await fetch(path, {
     method: 'POST',
-    headers: {'Content-Type': 'application/json'},
+    headers: {'Content-Type': 'application/json', 'X-XSRF-TOKEN': csrfToken()},
     body: JSON.stringify(body),
   });
   if (!response.ok) {
@@ -75,7 +85,7 @@ async function busy(button, waiting, problems, work) {
     await work();
   } catch (error) {
     console.error(error);
-    show('error', problems[error.status] ?? 'Coś poszło nie tak. Sprawdź, czy aplikacja i Ollama działają.');
+    show('error', {...problems, ...SESSION_PROBLEMS}[error.status] ?? 'Coś poszło nie tak. Sprawdź, czy aplikacja i Ollama działają.');
   } finally {
     status.remove();
     button.disabled = false;
@@ -287,3 +297,37 @@ function mealView(card, request, plan, rejected, meal, nutrition) {
   view.dataset.place = `${meal.day}-${meal.type}`;
   return view;
 }
+
+/** Rozmowa jest dostępna dopiero dla zatwierdzonego konta. Pilnuje tego serwer, a strona tylko to pokazuje. */
+async function showAccount() {
+  const response = await fetch('/api/account');
+  if (response.status === 401) {
+    if (new URLSearchParams(location.search).get('login') === 'failed') {
+      say('app error', el('p', {}, 'Logowanie się nie udało. Spróbuj ponownie.'));
+    }
+    say('app', el('p', {}, 'Zaloguj się, żeby układać plany. Nowe konto musi najpierw zatwierdzić administrator.'),
+      el('p', {}, el('a', {className: 'button', href: '/oauth2/authorization/auth0'}, 'Zaloguj się lub zarejestruj')));
+    return;
+  }
+  if (!response.ok) {
+    throw new ApiError(response.status);
+  }
+  const {name, email, status} = await response.json();
+  document.querySelector('#account').replaceChildren(el('span', {}, name ?? email ?? 'Zalogowano'),
+    el('form', {method: 'post', action: '/logout'},
+      el('input', {type: 'hidden', name: '_csrf', value: csrfToken()}),
+      el('button', {className: 'secondary'}, 'Wyloguj')));
+  if (status === 'APPROVED') {
+    document.querySelector('#intro').hidden = false;
+    askForm.hidden = false;
+  } else {
+    say('app', el('p', {}, status === 'PENDING'
+      ? 'Konto czeka na zatwierdzenie przez administratora. Odśwież stronę później.'
+      : 'Administrator nie przyznał temu kontu dostępu.'));
+  }
+}
+
+showAccount().catch(error => {
+  console.error(error);
+  say('app error', el('p', {}, 'Nie udało się sprawdzić konta. Odśwież stronę.'));
+});

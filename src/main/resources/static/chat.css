@@ -12,6 +12,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0 auto;
@@ -51,7 +52,7 @@ input:not([type=checkbox]), select, textarea {
   width: 100%; padding: .5rem .6rem; border: 1px solid var(--muted); border-radius: .4rem; background: var(--surface);
 }
 textarea { resize: vertical; }
-button { padding: .5rem 1rem; border: 1px solid var(--accent); border-radius: .4rem; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+button, .button { padding: .5rem 1rem; border: 1px solid var(--accent); border-radius: .4rem; background: var(--accent); color: var(--on-accent); cursor: pointer; }
 button { flex: none; overflow-wrap: normal; }
 button.secondary { padding: .2rem .7rem; background: transparent; color: var(--accent); font-size: .9rem; }
 button:disabled { opacity: .55; cursor: progress; }
@@ -69,3 +70,7 @@ fieldset { margin: 0 0 .75rem; padding: .5rem .75rem; border: 1px solid var(--li
 .meal p { margin: .1rem 0; }
 .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0 1.5rem; }
 summary { cursor: pointer; font-size: .9rem; color: var(--accent); }
+
+.button { display: inline-block; text-decoration: none; }
+#account { display: flex; align-items: center; justify-content: space-between; gap: .75rem; overflow-wrap: anywhere; }
+#account:empty { display: none; }

@@ -20,6 +20,9 @@ MEALS = ["BREAKFAST", "LUNCH", "DINNER"]
 DIETS = {"VEGETARIAN": ["MEAT", "FISH", "SEAFOOD"],
          "VEGAN": ["MEAT", "FISH", "SEAFOOD", "DAIRY", "CHEESE", "EGGS", "HONEY"]}
 
+# Aplikacja musi działać z profilem local-login. Serwer porównuje token z ciasteczka z tokenem z nagłówka.
+HEADERS = {"Content-Type": "application/json", "Cookie": "XSRF-TOKEN=pomiar", "X-XSRF-TOKEN": "pomiar"}
+
 
 def load(path):
     with open(path, encoding="utf8") as file:
@@ -29,7 +32,7 @@ def load(path):
 def ask(url, body):
     """Zwraca plan albo None, gdy nie da się go ułożyć."""
     request = urllib.request.Request(
-        url + "/api/plans", json.dumps(body).encode(), {"Content-Type": "application/json"})
+        url + "/api/plans", json.dumps(body).encode(), HEADERS)
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             return json.load(response)

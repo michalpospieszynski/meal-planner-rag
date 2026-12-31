@@ -1,0 +1,87 @@
+package pl.mpospieszynski.mealplanner.account;
+
+import jakarta.servlet.DispatcherType;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.oauth2.client.oidc.userinfo.OidcUserService;
+import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+
+/**
+ * Bez logowania dostępna jest tylko strona startowa, a reszta wymaga konta zatwierdzonego przez administratora.
+ * Gdy nie włączono żadnego sposobu logowania (profil {@code auth0} lub {@code local-login}), nikt nie wejdzie.
+ */
+@Configuration(proxyBeanMethods = false)
+@ConditionalOnWebApplication
+class SecurityConfiguration {
+
+    @Bean
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            AccountService accountService,
+            ObjectProvider<ClientRegistrationRepository> clientRegistrations,
+            ObjectProvider<LocalLoginFilter> localLogin) throws Exception {
+        http.authorizeHttpRequests(requests -> requests
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers("/", "/index.html", "/chat.css", "/chat.js", "/actuator/health").permitAll()
+                .requestMatchers("/api/account").authenticated()
+                .anyRequest().access((authentication, request) -> new AuthorizationDecision(
+                        authentication.get().getPrincipal() instanceof OidcUser user && accountService.isApproved(user))));
+        // Strona sama pokazuje przycisk logowania, więc API odpowiada kodem 401, a nie przekierowaniem.
+        http.exceptionHandling(errors ->
+                errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
+        http.csrf(csrf -> csrf
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(csrfTokenHandler()));
+
+        ClientRegistrationRepository registrations = clientRegistrations.getIfAvailable();
+        LocalLoginFilter localLoginFilter = localLogin.getIfAvailable();
+        if (registrations != null && localLoginFilter != null) {
+            throw new IllegalStateException("Profil local-login omija logowanie, więc nie można go łączyć z auth0");
+        }
+        if (registrations != null) {
+            OidcUserService oidcUserService = new OidcUserService();
+            http.oauth2Login(login -> login
+                    .loginPage("/")
+                    .defaultSuccessUrl("/", true)
+                    .failureUrl("/?login=failed")
+                    .userInfoEndpoint(endpoint -> endpoint.oidcUserService(request -> {
+                        OidcUser user = oidcUserService.loadUser(request);
+                        accountService.signIn(user);
+                        return user;
+                    })));
+            // Kończy też sesję u dostawcy. Bez tego następne logowanie wpuściłoby tę samą osobę bez pytania.
+            OidcClientInitiatedLogoutSuccessHandler logoutHandler =
+                    new OidcClientInitiatedLogoutSuccessHandler(registrations);
+            logoutHandler.setPostLogoutRedirectUri("{baseUrl}/");
+            http.logout(logout -> logout.logoutSuccessHandler(logoutHandler));
+        } else {
+            http.logout(logout -> logout.logoutSuccessUrl("/"));
+        }
+        if (localLoginFilter != null) {
+            http.addFilterBefore(localLoginFilter, AnonymousAuthenticationFilter.class);
+        }
+        return http.build();
+    }
+
+    /**
+     * Token jest zwykłym tekstem w ciasteczku, które strona odczytuje i odsyła. Nie trafia do treści odpowiedzi,
+     * więc nie trzeba go maskować. {@code null} sprawia, że ciasteczko powstaje już przy pierwszym wejściu.
+     */
+    private static CsrfTokenRequestAttributeHandler csrfTokenHandler() {
+        CsrfTokenRequestAttributeHandler handler = new CsrfTokenRequestAttributeHandler();
+        handler.setCsrfRequestAttributeName(null);
+        return handler;
+    }
+}

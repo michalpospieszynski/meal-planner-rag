@@ -1,0 +1,38 @@
+package pl.mpospieszynski.mealplanner.account;
+
+import java.util.Optional;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.oauth2.core.oidc.user.OidcUser;
+import org.springframework.stereotype.Service;
+
+@Service
+public class AccountService {
+
+    private final AccountRepository accountRepository;
+    private final String adminEmail;
+
+    AccountService(AccountRepository accountRepository, @Value("${mealplanner.admin-email}") String adminEmail) {
+        this.accountRepository = accountRepository;
+        this.adminEmail = adminEmail.strip();
+    }
+
+    /**
+     * Zapisuje konto przy logowaniu. Konto administratora jest od razu zatwierdzone, ale tylko z potwierdzonym adresem,
+     * bo przy rejestracji hasłem każdy może wpisać cudzy.
+     */
+    public void signIn(OidcUser user) {
+        boolean emailVerified = Boolean.TRUE.equals(user.getEmailVerified());
+        boolean admin = emailVerified && !adminEmail.isEmpty() && adminEmail.equalsIgnoreCase(user.getEmail());
+        accountRepository.save(
+                user.getIssuer().toString(), user.getSubject(), user.getEmail(), emailVerified, user.getFullName(), admin);
+    }
+
+    /** Pyta bazę przy każdym żądaniu, więc odebranie dostępu działa od razu, bez czekania na koniec sesji. */
+    boolean isApproved(OidcUser user) {
+        return find(user).filter(account -> account.status() == AccountStatus.APPROVED).isPresent();
+    }
+
+    Optional<Account> find(OidcUser user) {
+        return accountRepository.find(user.getIssuer().toString(), user.getSubject());
+    }
+}

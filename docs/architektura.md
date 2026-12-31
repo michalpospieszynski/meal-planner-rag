@@ -81,7 +81,7 @@ flowchart LR
   decyduje algorytm. Przy dodawaniu przepisu z pliku posiłki może zaproponować model,
   a zatwierdza je użytkownik (propozycja).
 - **Dane użytkownika oddziela SQL (propozycja).** Każde wyszukiwanie zwraca tylko przepisy wspólne
-  i własne użytkownika. Identyfikator użytkownika pochodzi z tokenu, nigdy z treści zapytania.
+  i własne użytkownika. Identyfikator użytkownika pochodzi z sesji, nigdy z treści zapytania.
 
 ## Spring AI 2.1: co jest, co piszemy
 | Element | Źródło |
@@ -97,6 +97,7 @@ flowchart LR
 ## Model danych (szkic)
 - `recipe` - id, tytuł, opis, kroki, czas, porcje, posiłki, do których pasuje (co najmniej jeden), klucz importu (NULL = dodany przez API),
   rdzenie słów do wyszukiwania pełnotekstowego, kuchnia, źródło, licencja
+- `app_user` - dostawca i numer konta (razem unikalne), e-mail, czy potwierdzony, nazwa, status (oczekuje, zatwierdzone, odrzucone)
 - `ingredient` - id, nazwa znormalizowana, alergeny (14 grup z rozporządzenia UE 1169/2011; NULL = nieznane),
   alergeny zależne od producenta (NULL = niesprawdzone),
   grupy: mięso, ryby, owoce morza, nabiał, sery, jajka, miód (NULL = nieznane), waga jednej sztuki w gramach (NULL = nieznana lub niepotrzebna),
@@ -208,7 +209,7 @@ budowania, bo to narzędzie do prób; etap 8 (PWA) może je zastąpić.
 - plan powstaje dopiero po potwierdzeniu odczytanej prośby; pytania o wykluczenia i dietę trzeba osobno potwierdzić
 - teksty wstawia przez `textContent`, więc treść przepisu nie uruchomi kodu na stronie
 - nic nie zapisuje: odświeżenie usuwa rozmowę, a każda wiadomość jest czytana osobno
-- nie ma logowania, więc działa tylko lokalnie
+- wymaga zalogowania i konta zatwierdzonego przez administratora; pilnuje tego serwer (ADR 0009, `logowanie.md`)
 
 ## Opis planu
 `POST /api/plan-descriptions` dostaje dni, posiłki i id przepisów, a resztę bierze z bazy. Działa osobno od planu,
