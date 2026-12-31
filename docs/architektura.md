@@ -190,6 +190,15 @@ jak został zrozumiany, a potem te same pola trafiają do `POST /api/plans`.
 
 Pominięcie pojedynczego składnika, który nie jest alergenem, nie budzi pytania. Widać je tylko w odczytanej prośbie.
 
+## Strona czatu
+Trzy pliki w `src/main/resources/static` (HTML, CSS, JavaScript), które podaje sama aplikacja. Bez bibliotek i osobnego
+budowania, bo to narzędzie do prób; etap 8 (PWA) może je zastąpić.
+- korzysta tylko z publicznego API: `plan-requests`, `plans` i `plans/swaps`
+- plan powstaje dopiero po potwierdzeniu odczytanej prośby; pytania o wykluczenia i dietę trzeba osobno potwierdzić
+- teksty wstawia przez `textContent`, więc treść przepisu nie uruchomi kodu na stronie
+- nic nie zapisuje: odświeżenie usuwa rozmowę, a każda wiadomość jest czytana osobno
+- nie ma logowania, więc działa tylko lokalnie
+
 ## Opis planu
 `POST /api/plan-descriptions` dostaje dni, posiłki i id przepisów, a resztę bierze z bazy. Działa osobno od planu,
 żeby plan nie czekał na model i powstawał także bez niego.

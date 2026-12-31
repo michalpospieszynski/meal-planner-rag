@@ -3,7 +3,7 @@
 A retrieval-augmented meal planner: it stores recipes and builds a multi-day meal plan
 that respects dietary constraints, using only recipes that exist in the database.
 
-> **Status:** early development. Recipes can be saved, read and found by meaning or by words over REST; no meal planning or benchmark results yet.
+> **Status:** early development. A local web page turns a plain sentence into a meal plan with a shopping list; there are no accounts yet, so it is for local use only.
 
 ## Planned design
 - **Hard constraints in SQL and code**, not in the prompt (search filters are done)
@@ -41,7 +41,7 @@ After changing the embedding model or the text used for embeddings, update the o
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=reindex
 ```
 
-After starting the application, open http://localhost:8080/actuator/health, which should report `UP`.
+After starting the application, open http://localhost:8080 and describe the plan you want in Polish. The page shows how the request was understood, builds the plan after you confirm it, and lets you swap single meals. Health check: http://localhost:8080/actuator/health.
 The database listens on `localhost:5433`, so it does not clash with a local PostgreSQL on 5432.
 
 Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/{id}/nutrition`, `GET /api/recipes/search?query=...` (optional filters: `withoutAllergens`, `withoutIngredients`, `maxTimeMinutes`, `mealType`, `withoutGroups`, `diet`), `GET /api/ingredients`, `PUT /api/ingredients/{id}/allergens`, `PUT /api/ingredients/{id}/possible-allergens`, `PUT /api/ingredients/{id}/food-groups`, `PUT /api/ingredients/{id}/aliases/{alias}`, `GET /api/ingredients/recognitions`, `POST /api/ingredients/{id}/recognition` and `PUT /api/ingredients/{id}/recognition/separate`. `POST /api/plans` builds a meal plan with shopping from a single store, or from two only when no single store is enough. It uses up what you already have (`pantry`) first and returns the shopping list, leftovers and what goes to the pantry. Ingredient recognition uses a paid Anthropic model and is off by default. There is no authentication yet, so run it locally only.

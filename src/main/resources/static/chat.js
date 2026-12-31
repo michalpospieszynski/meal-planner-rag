@@ -1,0 +1,245 @@
+// Strona nie używa bibliotek. Teksty wstawiamy tylko przez textContent, więc przepis nie wstrzyknie kodu.
+
+const MEALS = {BREAKFAST: 'Śniadanie', LUNCH: 'Obiad', DINNER: 'Kolacja'};
+const DIETS = {'': 'Bez diety', VEGETARIAN: 'Wegetariańska', VEGAN: 'Wegańska'};
+const STORES = {LIDL: 'Lidl', BIEDRONKA: 'Biedronka'};
+const UNITS = {GRAM: 'g', MILLILITRE: 'ml', PIECE: 'szt.'};
+const GROUPS = {
+  MEAT: 'mięso', FISH: 'ryby', SEAFOOD: 'owoce morza', DAIRY: 'nabiał', CHEESE: 'sery', EGGS: 'jajka', HONEY: 'miód',
+};
+const ALLERGENS = {
+  GLUTEN: 'gluten', MILK: 'mleko', EGGS: 'jaja', NUTS: 'orzechy', PEANUTS: 'orzeszki ziemne', SOYBEANS: 'soja',
+  FISH: 'ryby', CRUSTACEANS: 'skorupiaki', MOLLUSCS: 'mięczaki', CELERY: 'seler', MUSTARD: 'gorczyca',
+  SESAME: 'sezam', SULPHITES: 'siarczyny', LUPIN: 'łubin',
+};
+
+const messages = document.querySelector('#messages');
+const askForm = document.querySelector('#ask');
+const askText = document.querySelector('#text');
+
+/** Tworzy element. Dzieci to elementy albo teksty, a puste są pomijane. */
+function el(tag, properties = {}, ...children) {
+  const element = Object.assign(document.createElement(tag), properties);
+  element.append(...children.flat().filter(child => child !== null && child !== undefined && child !== ''));
+  return element;
+}
+
+function say(className, ...children) {
+  const message = el('article', {className: `message ${className}`}, ...children);
+  messages.append(message);
+  message.scrollIntoView({block: 'start', behavior: 'smooth'});
+  return message;
+}
+
+class ApiError extends Error {
+  constructor(status) {
+    super(`HTTP ${status}`);
+    this.status = status;
+  }
+}
+
+async function post(path, body) {
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    throw new ApiError(response.status);
+  }
+  return response.json();
+}
+
+/**
+ * Blokuje przycisk i pokazuje, co się dzieje, aż do końca pracy. Błąd opisuje słowami dla danej czynności.
+ * Przy wymianie posiłku pisze obok niego, żeby strona nie uciekała na dół.
+ */
+async function busy(button, waiting, problems, work) {
+  const meal = button.closest('.meal');
+  const show = (className, text) => {
+    const line = el('p', {className}, text);
+    if (!meal) {
+      return say('app', line);
+    }
+    meal.querySelector('.error')?.remove();
+    meal.append(line);
+    return line;
+  };
+  const status = show('muted', waiting);
+  button.disabled = true;
+  try {
+    await work();
+  } catch (error) {
+    console.error(error);
+    show('error', problems[error.status] ?? 'Coś poszło nie tak. Sprawdź, czy aplikacja i Ollama działają.');
+  } finally {
+    status.remove();
+    button.disabled = false;
+  }
+}
+
+askForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const text = askText.value.trim();
+  if (!text) {
+    return;
+  }
+  say('user', text);
+  busy(askForm.querySelector('button'), 'Czytam prośbę…', {}, async () => {
+    showUnderstanding(await post('/api/plan-requests', {text}));
+    askText.value = '';
+  });
+});
+
+askText.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    if (!askForm.querySelector('button').disabled) {
+      askForm.requestSubmit();
+    }
+  }
+});
+
+function field(label, input) {
+  return el('label', {}, label, input);
+}
+
+function select(name, options, selected) {
+  return el('select', {name}, Object.entries(options).map(([value, text]) =>
+    el('option', {value, selected: value === (selected ?? '')}, text)));
+}
+
+function choices(legend, name, options, selected) {
+  return el('fieldset', {}, el('legend', {}, legend), el('div', {className: 'choices'},
+    Object.entries(options).map(([value, text]) => el('label', {},
+      el('input', {type: 'checkbox', name, value, checked: selected.includes(value)}), text))));
+}
+
+/** Odczyt prośby do poprawienia. Pytania o wykluczenia trzeba potwierdzić, żeby nie przeoczyć alergenu. */
+function showUnderstanding({request, questions}) {
+  const mustConfirm = questions.some(question => ['EXCLUSIONS', 'DIET'].includes(question.topic));
+  const button = el('button', {}, 'Ułóż plan');
+  const form = el('form', {},
+    el('h2', {}, 'Tak rozumiem prośbę'),
+    questions.length === 0 ? null
+      : el('ul', {className: 'warning'}, questions.map(question => el('li', {}, question.text))),
+    el('div', {className: 'fields'},
+      field('Ochota na', el('input', {name: 'query', value: request.query, required: true})),
+      field('Dni', el('input', {name: 'days', type: 'number', min: 1, max: 7, required: true, value: request.days ?? ''})),
+      field('Osoby', el('input', {name: 'people', type: 'number', min: 1, max: 20, required: true, value: request.people ?? ''})),
+      field('Czas do (min)', el('input', {name: 'maxTimeMinutes', type: 'number', min: 1, value: request.maxTimeMinutes ?? ''})),
+      field('Cel kcal na osobę', el('input', {name: 'energyKcal', type: 'number', min: 1000, max: 5000, placeholder: 'bez celu'})),
+      field('Dieta', select('diet', DIETS, request.diet))),
+    choices('Posiłki', 'meals', MEALS, request.meals),
+    choices('Bez alergenów', 'withoutAllergens', ALLERGENS, request.withoutAllergens),
+    choices('Bez grup produktów', 'withoutGroups', GROUPS, request.withoutGroups),
+    field('Bez składników (po przecinku)',
+      el('input', {name: 'withoutIngredients', value: request.withoutIngredients.join(', ')})),
+    mustConfirm ? el('label', {className: 'confirm'},
+      el('input', {type: 'checkbox', required: true}), 'Pytania i wykluczenia powyżej są sprawdzone') : null,
+    el('p', {}, button));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const plan = readPlanRequest(new FormData(form));
+    busy(button, 'Układam plan…', {
+      400: 'Nie znam któregoś z wykluczonych składników albo pole ma złą wartość. Popraw formularz.',
+      422: 'Nie da się ułożyć takiego planu z obecnych przepisów. Zmniejsz liczbę dni albo wykluczeń.',
+    }, async () => showPlan(plan, await post('/api/plans', plan)));
+  });
+  say('app', form);
+}
+
+function readPlanRequest(data) {
+  const number = name => data.get(name) ? Number(data.get(name)) : null;
+  const energyKcal = number('energyKcal');
+  const meals = data.getAll('meals');
+  return {
+    query: data.get('query'),
+    days: number('days'),
+    people: number('people'),
+    meals: meals.length > 0 ? meals : Object.keys(MEALS),
+    maxTimeMinutes: number('maxTimeMinutes'),
+    diet: data.get('diet') || null,
+    withoutAllergens: data.getAll('withoutAllergens'),
+    withoutGroups: data.getAll('withoutGroups'),
+    withoutIngredients: data.get('withoutIngredients').split(',').map(name => name.trim()).filter(Boolean),
+    target: energyKcal ? {energyKcal} : null,
+  };
+}
+
+function number(value, digits = 0) {
+  return value.toLocaleString('pl-PL', {maximumFractionDigits: digits});
+}
+
+function amount(value, unit) {
+  return `${number(value, unit === 'PIECE' ? 2 : 0)} ${UNITS[unit]}`;
+}
+
+function nutritionText(nutrition) {
+  return nutrition === null ? 'brak wartości odżywczych'
+    : `${number(nutrition.energyKcal)} kcal, białko ${number(nutrition.protein)} g, tłuszcz ${number(nutrition.fat)} g, `
+      + `węglowodany ${number(nutrition.carbohydrates)} g, błonnik ${number(nutrition.fibre)} g`;
+}
+
+function list(title, items) {
+  return items.length === 0 ? null : el('section', {}, el('h3', {}, title), el('ul', {}, items.map(item => el('li', {}, item))));
+}
+
+function showPlan(request, plan) {
+  const card = say('app');
+  renderPlan(card, request, plan, []);
+}
+
+/** `rejected` to przepisy już wymienione, żeby kolejna wymiana ich nie proponowała. */
+function renderPlan(card, request, plan, rejected) {
+  const stores = plan.secondStore === null ? STORES[plan.store] : `${STORES[plan.store]} i ${STORES[plan.secondStore]}`;
+  const stock = items => items.map(item => `${item.ingredient}: ${amount(item.amount, item.unit)}`);
+  card.replaceChildren(
+    el('h2', {}, `Plan, zakupy: ${stores}`),
+    plan.secondStore === null ? '' : el('p', {className: 'warning'}, 'Jeden sklep nie wystarcza na ten plan.'),
+    ...plan.nutrition.map(day => el('section', {},
+      el('h3', {}, `Dzień ${day.day}`),
+      el('p', {className: 'muted'}, `Na osobę: ${nutritionText(day.perPerson)}`),
+      plan.meals.filter(meal => meal.day === day.day).map(meal =>
+        mealView(card, request, plan, rejected, meal, day.meals[meal.type])))),
+    el('div', {className: 'lists'},
+      list('Zakupy', plan.shoppingList.map(({product, packages}) =>
+        `${product.name}: ${packages} × ${amount(product.packageAmount, product.packageUnit)}`
+        + (plan.secondStore === null ? '' : ` (${STORES[product.store]})`))),
+      list('Resztki do zużycia', stock(plan.leftovers)),
+      list('Zostaje w spiżarni', stock(plan.pantry)),
+      list('Wspólne produkty', plan.sharedProducts.map(item => `${item.ingredient}: ${item.recipes.join(', ')}`))),
+    el('p', {className: 'muted'}, 'Wartości odżywcze to szacunek, a nie porada dietetyczna.'));
+}
+
+function mealView(card, request, plan, rejected, meal, nutrition) {
+  const {recipe} = meal;
+  const factor = request.people * meal.portion / recipe.servings;
+  const swapButton = el('button', {className: 'secondary', type: 'button', ariaLabel: `Wymień: ${recipe.title}`}, 'Wymień');
+  swapButton.addEventListener('click', () => busy(swapButton, 'Szukam innego dania…', {
+    409: 'Jeden z przepisów nie pasuje już do prośby. Ułóż plan od nowa.',
+    422: 'Nie ma innego przepisu, który pasuje w to miejsce.',
+  }, async () => {
+    const newRejected = [...rejected, recipe.id];
+    const changed = await post('/api/plans/swaps', {
+      request,
+      store: plan.store,
+      meals: plan.meals.map(({day, type, recipe: {id}}) => ({day, type, recipeId: id})),
+      swap: {day: meal.day, type: meal.type},
+      rejectedRecipeIds: rejected,
+    });
+    renderPlan(card, request, changed, newRejected);
+    card.querySelector(`[data-place="${meal.day}-${meal.type}"] button`).focus();
+  }));
+  const view = el('div', {className: 'meal'},
+    el('div', {className: 'meal-head'}, el('span', {}, `${MEALS[meal.type]}: `, el('strong', {}, recipe.title)), swapButton),
+    el('p', {className: 'muted'}, `${recipe.totalTimeMinutes} min, `
+      + (meal.portion === 1 ? '' : `porcja × ${number(meal.portion, 2)}, `) + nutritionText(nutrition.perPerson)),
+    meal.warnings.map(warning => el('p', {className: 'warning'},
+      `Sprawdź etykietę, ${warning.ingredient} może zawierać: ${warning.allergens.map(name => ALLERGENS[name]).join(', ')}`)),
+    el('details', {}, el('summary', {}, `Składniki dla ${request.people} os. i przygotowanie`),
+      el('ul', {}, recipe.ingredients.map(item => el('li', {}, `${item.name}: ${amount(item.amount * factor, item.unit)}`))),
+      el('p', {}, recipe.instructions)));
+  view.dataset.place = `${meal.day}-${meal.type}`;
+  return view;
+}

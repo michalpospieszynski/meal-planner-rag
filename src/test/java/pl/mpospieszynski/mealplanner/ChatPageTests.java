@@ -1,0 +1,50 @@
+package pl.mpospieszynski.mealplanner;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import pl.mpospieszynski.mealplanner.catalog.Allergen;
+import pl.mpospieszynski.mealplanner.catalog.FoodGroup;
+
+/** Brak nazwy na stronie ukryłby przed użytkownikiem odczytane wykluczenie. */
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@AutoConfigureMockMvc
+class ChatPageTests {
+
+    @Autowired
+    private MockMvcTester mvc;
+
+    @Test
+    void pageIsServedAtRoot() {
+        assertThat(mvc.get().uri("/")).hasStatusOk().hasForwardedUrl("index.html");
+        assertThat(mvc.get().uri("/index.html")).hasStatusOk().bodyText().contains("chat.js", "chat.css");
+    }
+
+    @ParameterizedTest
+    @EnumSource(Allergen.class)
+    void everyAllergenHasName(Allergen allergen) {
+        assertThat(script("const ALLERGENS = {")).contains(allergen.name() + ": '");
+    }
+
+    @ParameterizedTest
+    @EnumSource(FoodGroup.class)
+    void everyFoodGroupHasName(FoodGroup group) {
+        assertThat(script("const GROUPS = {")).contains(group.name() + ": '");
+    }
+
+    private String script(String start) {
+        String text = new String(
+                mvc.get().uri("/chat.js").exchange().getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
+        assertThat(text).contains(start);
+        return text.substring(text.indexOf(start), text.indexOf("};", text.indexOf(start)));
+    }
+}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plan posiłków</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="chat.css">
+  <script src="chat.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <h1>Plan posiłków</h1>
+    <p>Wersja testowa na przykładowych przepisach</p>
+  </header>
+  <main id="messages" aria-live="polite">
+    <article class="message app">
+      <p>Napisz, na co masz ochotę, na ile dni i dla ilu osób, na przykład:
+        „Szybkie obiady na 3 dni dla dwóch osób, bez soi”.</p>
+      <p>Pokażę, jak rozumiem prośbę, a plan ułożę dopiero po Twoim potwierdzeniu.
+        Każdą wiadomość czytam osobno, bez pamięci o poprzednich.</p>
+    </article>
+  </main>
+  <form id="ask">
+    <label for="text">Twoja prośba</label>
+    <div>
+      <textarea id="text" rows="2" maxlength="1000" required></textarea>
+      <button>Wyślij</button>
+    </div>
+    <p>Alergeny pochodzą z typowego składu produktów. Przy alergii zawsze sprawdź etykietę.</p>
+  </form>
+</body>
+</html>

@@ -78,6 +78,12 @@ To szacunki, a nie porada dietetyczna.
 
 **Gotowe, gdy:** każdy składnik ma wartości ze wskazanym źródłem, a odchylenie od celu jest zmierzone razem z resztkami.
 
+## Etap 5c. Strona czatu do testów lokalnych
+Przed 5b.4 i kontami, żeby autor mógł sam wypróbować to, co już działa.
+- [x] strona pod `/`: prośba zdaniem, sprawdzenie odczytu, plan z zakupami, wymiana posiłku
+
+**Gotowe, gdy:** cały scenariusz da się przejść w przeglądarce na przykładowych przepisach.
+
 ## Etap 6. Konta i dane użytkownika
 - [ ] wybór dostawcy tożsamości opisany w ADR, logowanie
 - [ ] właściciel przepisu i preferencje, filtr użytkownika w każdym zapytaniu
