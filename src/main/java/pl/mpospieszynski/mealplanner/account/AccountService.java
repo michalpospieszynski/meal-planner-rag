@@ -21,10 +21,19 @@ public class AccountService {
      * bo przy rejestracji hasłem każdy może wpisać cudzy.
      */
     public void signIn(OidcUser user) {
-        boolean emailVerified = Boolean.TRUE.equals(user.getEmailVerified());
-        boolean admin = emailVerified && !adminEmail.isEmpty() && adminEmail.equalsIgnoreCase(user.getEmail());
         accountRepository.save(
-                user.getIssuer().toString(), user.getSubject(), user.getEmail(), emailVerified, user.getFullName(), admin);
+                user.getIssuer().toString(), user.getSubject(), user.getEmail(),
+                Boolean.TRUE.equals(user.getEmailVerified()), user.getFullName(), hasAdminEmail(user));
+    }
+
+    boolean isAdmin(OidcUser user) {
+        return hasAdminEmail(user) && isApproved(user);
+    }
+
+    private boolean hasAdminEmail(OidcUser user) {
+        return Boolean.TRUE.equals(user.getEmailVerified())
+                && !adminEmail.isEmpty()
+                && adminEmail.equalsIgnoreCase(user.getEmail());
     }
 
     /** Pyta bazę przy każdym żądaniu, więc odebranie dostępu działa od razu, bez czekania na koniec sesji. */

@@ -205,7 +205,7 @@ Pominięcie pojedynczego składnika, który nie jest alergenem, nie budzi pytani
 ## Strona czatu
 Trzy pliki w `src/main/resources/static` (HTML, CSS, JavaScript), które podaje sama aplikacja. Bez bibliotek i osobnego
 budowania, bo to narzędzie do prób; etap 8 (PWA) może je zastąpić.
-- korzysta tylko z publicznego API: `plan-requests`, `plans` i `plans/swaps`
+- korzysta tylko z API: `plan-requests`, `plans`, `plans/swaps`, `account`, a u administratora także `admin/accounts`
 - plan powstaje dopiero po potwierdzeniu odczytanej prośby; pytania o wykluczenia i dietę trzeba osobno potwierdzić
 - teksty wstawia przez `textContent`, więc treść przepisu nie uruchomi kodu na stronie
 - nic nie zapisuje: odświeżenie usuwa rozmowę, a każda wiadomość jest czytana osobno

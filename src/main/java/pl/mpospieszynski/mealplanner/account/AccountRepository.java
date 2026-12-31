@@ -1,5 +1,6 @@
 package pl.mpospieszynski.mealplanner.account;
 
+import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -35,10 +36,32 @@ class AccountRepository {
     }
 
     Optional<Account> find(String issuer, String subject) {
-        return jdbcClient.sql("select name, email, status from app_user where issuer = :issuer and subject = :subject")
+        return jdbcClient.sql("""
+                        select id, name, email, email_verified, status, created_at
+                        from app_user
+                        where issuer = :issuer and subject = :subject
+                        """)
                 .param("issuer", issuer)
                 .param("subject", subject)
                 .query(Account.class)
                 .optional();
+    }
+
+    /** Najpierw konta czekające na decyzję, potem od najnowszych. */
+    List<Account> findAll() {
+        return jdbcClient.sql("""
+                        select id, name, email, email_verified, status, created_at
+                        from app_user
+                        order by status = 'PENDING' desc, created_at desc, id desc
+                        """)
+                .query(Account.class)
+                .list();
+    }
+
+    boolean updateStatus(long id, AccountStatus status) {
+        return jdbcClient.sql("update app_user set status = :status where id = :id")
+                .param("status", status.name())
+                .param("id", id)
+                .update() == 1;
     }
 }

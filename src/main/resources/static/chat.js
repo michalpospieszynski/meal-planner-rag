@@ -52,16 +52,20 @@ function csrfToken() {
   return document.cookie.split('; ').find(cookie => cookie.startsWith('XSRF-TOKEN='))?.split('=')[1] ?? '';
 }
 
-async function post(path, body) {
+async function send(method, path, body) {
   const response = await fetch(path, {
-    method: 'POST',
+    method,
     headers: {'Content-Type': 'application/json', 'X-XSRF-TOKEN': csrfToken()},
     body: JSON.stringify(body),
   });
   if (!response.ok) {
     throw new ApiError(response.status);
   }
-  return response.json();
+  return response;
+}
+
+async function post(path, body) {
+  return (await send('POST', path, body)).json();
 }
 
 /**
@@ -298,6 +302,75 @@ function mealView(card, request, plan, rejected, meal, nutrition) {
   return view;
 }
 
+const ACCOUNT_STATUSES = {PENDING: 'czeka na decyzję', APPROVED: 'ma dostęp', REJECTED: 'bez dostępu'};
+const DECISIONS = {
+  PENDING: [['APPROVED', 'Zatwierdź'], ['REJECTED', 'Odrzuć']],
+  APPROVED: [['REJECTED', 'Odbierz dostęp']],
+  REJECTED: [['APPROVED', 'Zatwierdź']],
+};
+
+/** Przycisk pokazuje, ile osób czeka, bo powiadomień nie ma. */
+function accountsButton(ownId) {
+  const panel = document.querySelector('#accounts');
+  const button = el('button', {type: 'button', className: 'secondary'}, 'Konta');
+  button.setAttribute('aria-controls', panel.id);
+  button.setAttribute('aria-expanded', 'false');
+
+  const refresh = async error => {
+    const problem = error ? el('p', {className: 'error', role: 'alert'}, error) : '';
+    try {
+      const response = await fetch('/api/admin/accounts');
+      if (!response.ok) {
+        throw new ApiError(response.status);
+      }
+      const accounts = await response.json();
+      const waiting = accounts.filter(account => account.status === 'PENDING').length;
+      button.textContent = waiting === 0 ? 'Konta' : `Konta (czeka: ${waiting})`;
+      panel.replaceChildren(el('h2', {tabIndex: -1}, 'Konta'), problem,
+        el('ul', {}, accounts.map(account => accountItem(account, account.id === ownId, refresh))));
+    } catch (failure) {
+      console.error(failure);
+      panel.replaceChildren(el('h2', {tabIndex: -1}, 'Konta'),
+        el('p', {className: 'error', role: 'alert'}, SESSION_PROBLEMS[failure.status] ?? 'Nie udało się wczytać kont. Odśwież stronę.'));
+    }
+  };
+  button.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded', String(!panel.hidden));
+    if (!panel.hidden) {
+      refresh();
+    }
+  });
+  refresh();
+  return button;
+}
+
+function accountItem(account, own, refresh) {
+  const label = account.name ?? account.email ?? 'Bez nazwy';
+  const buttons = own ? [] : DECISIONS[account.status].map(([status, text]) => {
+    const button = el('button', {type: 'button', className: 'secondary'}, text);
+    button.setAttribute('aria-label', `${text}: ${label}`);
+    button.addEventListener('click', async () => {
+      buttons.forEach(other => { other.disabled = true; });
+      try {
+        await send('PUT', `/api/admin/accounts/${account.id}/status`, {status});
+        await refresh();
+        // Kliknięty przycisk zniknął, więc klawiatura wraca na początek listy.
+        document.querySelector('#accounts h2').focus();
+      } catch (error) {
+        console.error(error);
+        await refresh(SESSION_PROBLEMS[error.status] ?? 'Nie udało się zmienić dostępu. Spróbuj ponownie.');
+      }
+    });
+    return button;
+  });
+  return el('li', {},
+    el('div', {}, el('strong', {}, label), own ? ' (Ty)' : '',
+      el('p', {className: 'muted'}, `${account.email ?? 'bez adresu'}, od ${new Date(account.createdAt).toLocaleDateString('pl-PL')}, ${ACCOUNT_STATUSES[account.status]}`),
+      account.emailVerified ? '' : el('p', {className: 'warning'}, 'Adres niepotwierdzony: to może być ktoś inny.')),
+    buttons);
+}
+
 /** Rozmowa jest dostępna dopiero dla zatwierdzonego konta. Pilnuje tego serwer, a strona tylko to pokazuje. */
 async function showAccount() {
   const response = await fetch('/api/account');
@@ -312,8 +385,9 @@ async function showAccount() {
   if (!response.ok) {
     throw new ApiError(response.status);
   }
-  const {name, email, status} = await response.json();
+  const {id, name, email, status, admin} = await response.json();
   document.querySelector('#account').replaceChildren(el('span', {}, name ?? email ?? 'Zalogowano'),
+    admin ? accountsButton(id) : '',
     el('form', {method: 'post', action: '/logout'},
       el('input', {type: 'hidden', name: '_csrf', value: csrfToken()}),
       el('button', {className: 'secondary'}, 'Wyloguj')));

@@ -1,5 +1,8 @@
 package pl.mpospieszynski.mealplanner.account;
 
-/** Dane do pokazania zalogowanej osobie. {@code name} i {@code email} to {@code null}, gdy dostawca ich nie podał. */
-record Account(String name, String email, AccountStatus status) {
+import java.time.OffsetDateTime;
+
+/** {@code name} i {@code email} to {@code null}, gdy dostawca ich nie podał. */
+record Account(
+        long id, String name, String email, boolean emailVerified, AccountStatus status, OffsetDateTime createdAt) {
 }

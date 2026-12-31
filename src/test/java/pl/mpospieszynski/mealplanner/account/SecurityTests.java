@@ -78,8 +78,8 @@ class SecurityTests {
         OidcUser user = TestcontainersConfiguration.user("1", "ola@example.com", true);
         accountService.signIn(user);
 
-        assertThat(mvc.get().uri(ACCOUNT).with(login(user))).hasStatusOk().bodyJson().isStrictlyEqualTo("""
-                {"name": "Osoba 1", "email": "ola@example.com", "status": "PENDING"}
+        assertThat(mvc.get().uri(ACCOUNT).with(login(user))).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {"name": "Osoba 1", "email": "ola@example.com", "status": "PENDING", "admin": false}
                 """);
         assertThat(mvc.get().uri("/api/ingredients").with(login(user))).hasStatus(HttpStatus.FORBIDDEN);
         assertThat(mvc.post().uri("/api/plans").with(login(user)).with(csrf())).hasStatus(HttpStatus.FORBIDDEN);

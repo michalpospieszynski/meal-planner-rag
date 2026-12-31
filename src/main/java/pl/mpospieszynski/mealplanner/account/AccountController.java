@@ -17,7 +17,12 @@ class AccountController {
     }
 
     @GetMapping("/api/account")
-    ResponseEntity<Account> account(@AuthenticationPrincipal OidcUser user) {
-        return ResponseEntity.of(accountService.find(user));
+    ResponseEntity<OwnAccount> account(@AuthenticationPrincipal OidcUser user) {
+        return ResponseEntity.of(accountService.find(user).map(account -> new OwnAccount(
+                account.id(), account.name(), account.email(), account.status(), accountService.isAdmin(user))));
+    }
+
+    /** {@code admin} mówi stronie, czy pokazać ekran kont. Dostępu do niego pilnuje {@link SecurityConfiguration}. */
+    record OwnAccount(long id, String name, String email, AccountStatus status, boolean admin) {
     }
 }
