@@ -153,6 +153,21 @@ summary .muted { display: block; font-weight: 400; }
 .items li > :first-child { flex: 1 1 9rem; }
 .items li > :last-child:not(:first-child) { font-variant-numeric: tabular-nums; }
 
+/* Składnik zajmuje na telefonie dwa wiersze: nazwę, a pod nią ilość z jednostką. */
+.ingredients { display: grid; gap: .75rem; margin-bottom: .75rem; padding: 0; list-style: none; }
+.ingredients li { display: grid; grid-template-columns: 1fr 5.5rem 2.75rem; gap: .4rem; align-items: center; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+.ingredients li > :is(input, select) { margin: 0; }
+.ingredients li > [name=name] { grid-column: 1 / -1; }
+.ingredients li > :is(p, .chip) { grid-column: 1 / -1; justify-self: start; }
+.draft :is(input:not([type=checkbox]), textarea):required:invalid { border-color: var(--warning); background: var(--warning-soft); }
+.original img { display: block; width: 100%; max-height: 60dvh; object-fit: contain; border-radius: .5rem; }
+
+@media (max-width: 30rem) {
+  .bar { flex-wrap: wrap; }
+  nav { margin-inline: -.6rem; }
+  nav a { padding: 0 .6rem; }
+}
+
 @media (max-width: 23rem) {
   .brand span { position: absolute; clip-path: inset(50%); }
   #steps a { font-size: .8rem; }
@@ -163,6 +178,8 @@ summary .muted { display: block; font-weight: 400; }
   .plan { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
   .shopping { position: sticky; top: 1rem; max-height: calc(100dvh - 2rem); overflow: auto; }
   .to-shopping { display: none; }
+  .original { order: 1; position: sticky; top: 1rem; }
+  .original img { max-height: calc(100dvh - 5rem); }
 }
 
 @media (hover: hover) and (pointer: fine) {

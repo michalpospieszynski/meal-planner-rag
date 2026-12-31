@@ -96,11 +96,11 @@ class RecipeDraftApiTests {
                   "title": "Omlet", "instructions": "Wymieszaj jajka z mlekiem i usmaż.",
                   "totalTimeMinutes": 10, "servings": 1, "mealTypes": ["BREAKFAST"],
                   "ingredients": [
-                    {"name": "jajka", "amount": 2, "unit": "PIECE", "text": "2", "estimated": false},
+                    {"name": "jajko", "amount": 2, "unit": "PIECE", "text": "2", "estimated": false},
                     {"name": "mleko", "amount": 15, "unit": "MILLILITRE", "text": "1 łyżka", "estimated": true},
                     {"name": "sól", "amount": null, "unit": null, "text": null, "estimated": false}
                   ],
-                  "questions": [{"topic": "INGREDIENTS", "text": "Ile potrzeba: „sól”?"}]
+                  "questions": [{"topic": "AMOUNT", "text": "Ile potrzeba: „sól”?"}]
                 }
                 """);
         assertThat(jdbcClient.sql("select count(*) from recipe").query(Integer.class).single()).isZero();
@@ -117,14 +117,14 @@ class RecipeDraftApiTests {
         assertThat(extract(TEXT)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
                 {
                   "totalTimeMinutes": null, "servings": null,
-                  "ingredients": [{"name": "jajka", "amount": null}, {"name": "mleko", "amount": 15},
+                  "ingredients": [{"name": "jajko", "amount": null}, {"name": "mleko", "amount": 15},
                                   {"name": "sól", "amount": null}, {"name": "szynka", "amount": null}],
                   "questions": [
                     {"topic": "TIME"}, {"topic": "SERVINGS"},
-                    {"topic": "INGREDIENTS", "text": "Ile potrzeba: „jajka”?"},
-                    {"topic": "INGREDIENTS", "text": "Ile potrzeba: „sól”?"},
+                    {"topic": "AMOUNT", "text": "Ile potrzeba: „jajka”?"},
+                    {"topic": "AMOUNT", "text": "Ile potrzeba: „sól”?"},
                     {"topic": "INGREDIENTS", "text": "Czy przepis zawiera „szynka”? Nie widzę tego w tekście."},
-                    {"topic": "INGREDIENTS", "text": "Ile potrzeba: „szynka”?"},
+                    {"topic": "AMOUNT", "text": "Ile potrzeba: „szynka”?"},
                     {"topic": "INSTRUCTIONS"}
                   ]
                 }
@@ -204,7 +204,7 @@ class RecipeDraftApiTests {
                 new Item("sól", null)), STEPS);
 
         assertThat(extractFromFile("file", photo())).hasStatusOk().bodyJson().isLenientlyEqualTo("""
-                [{"title": "Omlet", "ingredients": [{"name": "jajka", "amount": 2}, {"name": "mleko", "amount": null}, {}],
+                [{"title": "Omlet", "ingredients": [{"name": "jajko", "amount": 2}, {"name": "mleko", "amount": null}, {}],
                  "questions": [
                    {"topic": "SOURCE", "text": "Część tekstu jest nieczytelna. Porównaj cały przepis ze zdjęciem."},
                    {"text": "Ile potrzeba: „mleko”?"}, {"text": "Ile potrzeba: „sól”?"}]}]
@@ -240,6 +240,22 @@ class RecipeDraftApiTests {
         given(recipeReader.read(anyString())).willReturn(new Reading(null, List.of(), null, List.of(), List.of(), null));
 
         assertThat(extractFromFile("file", photo())).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    /** Bez tego zapis utworzyłby nowy składnik, a nie trafił w ten ze słownika. */
+    @Test
+    void usesNamesFromDictionary() {
+        jdbcClient.sql("insert into ingredient (name) values ('ziemniak'), ('pierś z kurczaka')").update();
+        jdbcClient.sql("""
+                insert into ingredient_alias (name, ingredient_id) select 'kartofel', id from ingredient where name = 'ziemniak'
+                """).update();
+        given(recipeReader.read("Obiad i kartofel")).willReturn(new Reading("Obiad", List.of(), null, List.of(MealType.LUNCH),
+                List.of(new Item("Kartofel", null), new Item("piersi z kurczaka", null), new Item("kapusta", null)), STEPS));
+
+        MvcTestResult result = extract("Obiad i kartofel");
+        assertThat(result).bodyJson().extractingPath("$.ingredients[*].name").asArray()
+                .containsExactly("ziemniak", "pierś z kurczaka", "kapusta");
+        assertThat(result).bodyText().doesNotContain("Czy potrzebny");
     }
 
     private static Reading reading(String title, Item ingredient, String instructions) {

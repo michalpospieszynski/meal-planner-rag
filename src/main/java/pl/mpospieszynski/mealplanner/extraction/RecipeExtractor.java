@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -133,8 +135,11 @@ class RecipeExtractor {
         if (mealTypes.isEmpty()) {
             questions.add(new Question(Topic.MEALS, "Do jakich posiłków pasuje to danie?"));
         }
-        List<Ingredient> ingredients = readIngredients(reading.ingredients(), source, questions);
-        askAboutMissed(ingredients, text, questions);
+        Map<String, String> knownNames = ingredientService.findNamesByNameOrAlias();
+        List<Ingredient> ingredients = readIngredients(reading.ingredients(), source, questions).stream()
+                .map(ingredient -> withKnownName(ingredient, knownNames))
+                .toList();
+        askAboutMissed(ingredients, text, knownNames, questions);
         String instructions = blankToNull(reading.instructions());
         if (instructions == null) {
             questions.add(new Question(Topic.INSTRUCTIONS, "Jak przygotować to danie?"));
@@ -179,7 +184,7 @@ class RecipeExtractor {
                 questions.add(new Question(Topic.INGREDIENTS, "Czy przepis zawiera „" + name + "”? Nie widzę tego w tekście."));
             }
             if (quantity.isEmpty()) {
-                questions.add(new Question(Topic.INGREDIENTS, "Ile potrzeba: „" + name + "”?"
+                questions.add(new Question(Topic.AMOUNT, "Ile potrzeba: „" + name + "”?"
                         + (quote == null ? "" : " W tekście jest „" + quote + "”.")));
             }
         }
@@ -189,16 +194,31 @@ class RecipeExtractor {
         return ingredients;
     }
 
+    /** Używa nazwy ze słownika, np. „ziemniak” zamiast „ziemniaki”. Inaczej zapis utworzyłby nowy składnik bez produktu. */
+    private static Ingredient withKnownName(Ingredient ingredient, Map<String, String> knownNames) {
+        String exact = knownNames.get(ingredient.name().toLowerCase(Locale.ROOT));
+        List<String> stems = PolishWords.stems(ingredient.name());
+        List<String> found = exact != null ? List.of(exact) : knownNames.entrySet().stream()
+                .filter(known -> PolishWords.stems(known.getKey()).equals(stems))
+                .map(Map.Entry::getValue)
+                .distinct()
+                .toList();
+        return found.size() != 1 ? ingredient : new Ingredient(
+                found.getFirst(), ingredient.amount(), ingredient.unit(), ingredient.text(), ingredient.estimated());
+    }
+
     /** Pominięty składnik mógłby ukryć alergen, więc kod sam szuka w tekście składników znanych z bazy. */
-    private void askAboutMissed(List<Ingredient> ingredients, String text, List<Question> questions) {
+    private static void askAboutMissed(
+            List<Ingredient> ingredients, String text, Map<String, String> knownNames, List<Question> questions) {
         List<String> textStems = PolishWords.stems(text);
         List<Set<String>> found = ingredients.stream()
                 .map(ingredient -> Set.copyOf(PolishWords.stems(ingredient.name())))
                 .toList();
         Set<String> missed = new TreeSet<>();
-        ingredientService.findNamesByNameOrAlias().forEach((nameOrAlias, name) -> {
+        knownNames.forEach((nameOrAlias, name) -> {
             List<String> stems = PolishWords.stems(nameOrAlias);
             if (!name.equals(WATER)
+                    && ingredients.stream().noneMatch(ingredient -> ingredient.name().equals(name))
                     && Collections.indexOfSubList(textStems, stems) >= 0
                     && found.stream().noneMatch(ingredient -> ingredient.containsAll(stems))) {
                 missed.add(name);

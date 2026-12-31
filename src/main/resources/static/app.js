@@ -29,7 +29,7 @@ const EXAMPLES = [
 ];
 
 const STEPS = ['start', 'sprawdz', 'plan'];
-const VIEWS = [...STEPS, 'preferencje', 'konta'];
+const VIEWS = [...STEPS, 'przepis', 'szkic', 'preferencje', 'konta'];
 
 const askForm = document.querySelector('#ask');
 const askText = document.querySelector('#text');
@@ -81,8 +81,9 @@ function csrfToken() {
 async function send(method, path, body) {
   const response = await fetch(path, {
     method,
-    headers: {'Content-Type': 'application/json', 'X-XSRF-TOKEN': csrfToken()},
-    body: JSON.stringify(body),
+    // Typ żądania z plikiem ustawia przeglądarka.
+    headers: {'X-XSRF-TOKEN': csrfToken(), ...(body instanceof FormData ? {} : {'Content-Type': 'application/json'})},
+    body: body instanceof FormData ? body : JSON.stringify(body),
   });
   if (!response.ok) {
     throw new ApiError(response.status);
@@ -134,7 +135,8 @@ async function busy(button, waiting, status, problems, work) {
 /** Widoki mają adresy, więc działa przycisk „Wstecz” w telefonie. Pusty widok zamienia się na początek. */
 function currentView() {
   const id = location.hash.slice(1);
-  const ready = {sprawdz: section('sprawdz').hasChildNodes(), plan: section('plan').hasChildNodes(), konta: user.admin};
+  const ready = {sprawdz: section('sprawdz').hasChildNodes(), plan: section('plan').hasChildNodes(),
+    szkic: section('szkic').hasChildNodes(), konta: user.admin};
   return VIEWS.includes(id) && (ready[id] ?? true) ? id : 'start';
 }
 
@@ -143,14 +145,16 @@ function showView(moveFocus) {
     return;
   }
   const id = currentView();
-  if (id === 'preferencje') {
+  if (id === 'przepis') {
+    showImport();
+  } else if (id === 'preferencje') {
     showPreferences();
   } else if (id === 'konta') {
     showAccounts();
   }
   VIEWS.forEach(view => { section(view).hidden = view !== id; });
   showSteps(id);
-  document.querySelectorAll('#nav a').forEach(link => setCurrent(link, link.hash === `#${id}`, 'page'));
+  document.querySelectorAll('#nav a').forEach(link => setCurrent(link, link.hash === `#${id === 'szkic' ? 'przepis' : id}`, 'page'));
   const heading = section(id).querySelector('h1');
   document.title = `${heading.textContent} - Meal Planner`;
   if (moveFocus) {
@@ -663,6 +667,233 @@ function preferencesForm(saved) {
     });
   });
   return form;
+}
+
+const SOURCES = {file: 'Zdjęcie lub PDF', url: 'Link', text: 'Tekst'};
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
+const MAX_IMAGE_SIDE = 2000;
+
+/** Formularz powstaje raz, więc po powrocie nadal jest w nim to, co ktoś wpisał. */
+function showImport() {
+  const panel = section('przepis');
+  if (panel.hasChildNodes()) {
+    return;
+  }
+  const inputs = {
+    // Bez image/heic, bo wtedy iPhone sam zamienia zdjęcie z galerii na JPEG.
+    file: field('Zdjęcie lub PDF z przepisem', el('input', {type: 'file', name: 'file', accept: 'image/jpeg,image/png,application/pdf'})),
+    url: field('Adres strony z przepisem', el('input', {type: 'url', name: 'url', placeholder: 'https://', maxLength: 2000})),
+    text: field('Tekst przepisu', el('textarea', {name: 'text', rows: 10, maxLength: 4000})),
+  };
+  const button = el('button', {className: 'wide'}, 'Odczytaj przepis');
+  const status = alertLine();
+  const form = el('form', {className: 'card'},
+    el('fieldset', {}, el('legend', {}, 'Skąd wziąć przepis?'), el('div', {className: 'chips'},
+      Object.entries(SOURCES).map(([value, text]) => el('label', {className: 'chip'},
+        el('input', {type: 'radio', name: 'source', value, checked: value === 'file'}), text)))),
+    Object.values(inputs), status, button);
+  const showSource = () => Object.entries(inputs).forEach(([source, label]) => {
+    label.hidden = source !== form.source.value;
+    label.querySelector('input, textarea').required = !label.hidden;
+  });
+  showSource();
+  form.addEventListener('change', showSource);
+  form.addEventListener('input', () => { status.textContent = ''; });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const source = form.source.value;
+    busy(button, 'Czytam przepis…', status, {
+      400: source === 'url' ? 'To nie jest poprawny adres strony. Musi zaczynać się od https://.' : 'Nie da się odczytać tych danych.',
+      413: 'Plik jest za duży. Może mieć najwyżej 10 MB.',
+      422: source === 'url' ? 'Nie udało się odczytać tej strony. Skopiuj z niej przepis i wybierz „Tekst”.'
+        : 'Nie udało się odczytać przepisu z tego pliku. Wybierz wyraźne zdjęcie JPEG lub PNG albo PDF bez hasła.',
+      503: 'Model, który czyta przepisy, teraz nie działa. Spróbuj ponownie za chwilę.',
+    }, async () => {
+      const known = get('/api/ingredients');
+      const [drafts, original] = await readRecipe(source, form);
+      showDrafts([drafts].flat(), original, await known);
+      moveOn('przepis', 'szkic');
+    });
+  });
+  panel.append(title('Dodaj przepis'),
+    el('p', {className: 'muted'}, 'Zanim zapiszę przepis, sprawdzisz go i uzupełnisz braki. Zobaczysz go w planach tylko Ty.'),
+    form,
+    el('p', {className: 'muted'}, 'Przepis czyta zewnętrzny model AI. Pliku nie zapisuję. Zadbaj, żeby na zdjęciu nie było danych osobowych.'));
+}
+
+/** Zwraca szkice i oryginał do porównania: plik albo adres strony. */
+async function readRecipe(source, form) {
+  if (source === 'text') {
+    return [await post('/api/recipe-drafts', {text: form.text.value}), null];
+  }
+  if (source === 'url') {
+    const url = form.url.value.trim();
+    return [await post('/api/recipe-drafts/from-link', {url}), url];
+  }
+  const file = await toReadableFile(form.file.files[0]);
+  if (file.size > MAX_FILE_SIZE) {
+    throw new ApiError(413);
+  }
+  const data = new FormData();
+  data.append('file', file);
+  return [await post('/api/recipe-drafts/from-file', data), file];
+}
+
+/**
+ * Zamienia na JPEG zdjęcie, którego serwer nie przyjmie: w innym formacie, np. HEIC z iPhone'a wybrany z „Plików”, albo
+ * za duże. HEIC odczyta tylko Safari. Gdy przeglądarka nie zna formatu, wysyłamy plik bez zmian, a serwer go sprawdzi.
+ */
+async function toReadableFile(file) {
+  const isPdf = file.type === 'application/pdf';
+  const isReadable = ['image/jpeg', 'image/png'].includes(file.type) && file.size <= MAX_FILE_SIZE;
+  if (isPdf || isReadable) {
+    return file;
+  }
+  const image = new Image();
+  image.src = URL.createObjectURL(file);
+  try {
+    await image.decode();
+    const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(image.naturalWidth, image.naturalHeight));
+    const canvas = el('canvas', {width: Math.round(image.naturalWidth * scale), height: Math.round(image.naturalHeight * scale)});
+    const context = canvas.getContext('2d');
+    context.fillStyle = 'white';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const jpeg = await new Promise(resolve => { canvas.toBlob(resolve, 'image/jpeg', 0.92); });
+    return jpeg === null ? file : new File([jpeg], 'przepis.jpg', {type: 'image/jpeg'});
+  } catch {
+    return file;
+  } finally {
+    URL.revokeObjectURL(image.src);
+  }
+}
+
+/** Adres pokazywanego pliku. Zwalniamy go przy następnym, bo trzyma cały plik w pamięci. */
+let originalUrl = null;
+
+/** Oryginał obok szkicu, bo tylko człowiek zauważy, że model źle przeczytał literę lub cyfrę. */
+function originalView(original) {
+  if (originalUrl !== null) {
+    URL.revokeObjectURL(originalUrl);
+    originalUrl = null;
+  }
+  if (original === null) {
+    return null;
+  }
+  const isFile = original instanceof File;
+  const href = isFile ? originalUrl = URL.createObjectURL(original) : original;
+  const link = (...children) => el('a', {href, target: '_blank', rel: 'noopener noreferrer'}, children);
+  return el('aside', {className: 'card original', ariaLabel: 'Oryginał'},
+    isFile && original.type.startsWith('image/') ? link(el('img', {src: href, alt: 'Zdjęcie przepisu, otwórz w nowej karcie'}))
+      : link(isFile ? 'Otwórz plik PDF' : 'Otwórz stronę z przepisem'));
+}
+
+function showDrafts(drafts, original, ingredients) {
+  // Składnik bez sprawdzonych alergenów dodał ktoś z przepisem, więc nie ma jeszcze produktu.
+  const known = new Set(ingredients.filter(({allergens}) => allergens !== null).flatMap(({name, aliases}) => [name, ...aliases]));
+  const isPhoto = original instanceof File && original.type.startsWith('image/');
+  section('szkic').classList.toggle('narrow', !isPhoto);
+  section('szkic').replaceChildren(
+    title(drafts.length === 1 ? 'Sprawdź przepis' : `Sprawdź przepisy (${drafts.length})`),
+    el('datalist', {id: 'ingredient-names'}, ingredients.map(({name}) => el('option', {value: name}))),
+    el('div', {className: isPhoto ? 'plan' : 'stack'}, ...[originalView(original),
+      el('div', {className: 'days'}, drafts.map(draft => draftForm(draft, known)))].filter(Boolean)));
+}
+
+function draftForm(draft, known) {
+  // Pytania o puste pola zastępuje oznaczenie tych pól.
+  const questions = draft.questions.filter(({topic}) => ['SOURCE', 'INGREDIENTS', 'INSTRUCTIONS'].includes(topic));
+  const hasGaps = draft.questions.length > questions.length;
+  const button = el('button', {className: 'wide'}, 'Zapisz przepis');
+  const status = alertLine();
+  const rows = el('ul', {className: 'ingredients'}, draft.ingredients.map(ingredientRow));
+  const add = el('button', {type: 'button', className: 'secondary'}, 'Dodaj składnik');
+  add.addEventListener('click', () => {
+    rows.append(ingredientRow({name: '', amount: null, unit: 'GRAM'}));
+    rows.lastElementChild.querySelector('input').focus();
+  });
+  const form = el('form', {className: 'card draft'},
+    questions.length === 0 && !hasGaps ? null : el('div', {className: 'notice'}, el('ul', {},
+      hasGaps ? el('li', {}, 'Uzupełnij zaznaczone pola, bo nie ma ich w przepisie albo są niejasne.') : null,
+      questions.map(question => el('li', {}, question.text)))),
+    field('Nazwa', el('input', {name: 'title', value: draft.title ?? '', required: true})),
+    el('div', {className: 'fields'},
+      field('Czas w minutach', el('input', {name: 'totalTimeMinutes', type: 'number', inputMode: 'numeric', min: 1, required: true,
+        value: draft.totalTimeMinutes ?? ''})),
+      field('Porcje', el('input', {name: 'servings', type: 'number', inputMode: 'numeric', min: 1, required: true,
+        value: draft.servings ?? ''}))),
+    choices('Do jakich posiłków pasuje?', 'mealTypes', MEALS, draft.mealTypes),
+    el('fieldset', {}, el('legend', {}, 'Składniki na wszystkie porcje'), rows, add),
+    field('Przygotowanie', el('textarea', {name: 'instructions', rows: 8, required: true, value: draft.instructions ?? ''})),
+    questions.length === 0 ? null : el('label', {className: 'confirm'}, el('input', {type: 'checkbox', required: true}),
+      questions.some(({topic}) => topic === 'SOURCE') ? 'Składniki i ilości zgadzają się z oryginałem'
+        : 'Odpowiedzi na pytania są już w formularzu'),
+    status, button);
+  form.addEventListener('input', () => { status.textContent = ''; });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const recipe = readRecipeForm(form);
+    if (recipe.mealTypes.length === 0 || recipe.ingredients.length === 0) {
+      status.textContent = recipe.ingredients.length === 0 ? 'Dodaj co najmniej jeden składnik.' : 'Zaznacz co najmniej jeden posiłek.';
+      return;
+    }
+    busy(button, 'Zapisuję…', status, {400: 'Nie zapisano. Któreś pole ma złą wartość.'}, async () => {
+      await post('/api/recipes', recipe);
+      const saved = savedView(recipe, known);
+      form.replaceWith(saved);
+      saved.querySelector('h2').focus();
+    });
+  });
+  return form;
+}
+
+function ingredientRow({name, amount: value, unit, text, estimated}) {
+  const amountInput = el('input', {name: 'amount', type: 'number', inputMode: 'decimal', min: 0.001, max: 999999, step: 'any', required: true,
+    value: value ?? '', ariaLabel: 'Ilość'});
+  const unitSelect = select('unit', UNITS, unit ?? 'GRAM');
+  unitSelect.ariaLabel = 'Jednostka';
+  const remove = el('button', {type: 'button', className: 'secondary icon', ariaLabel: `Usuń składnik ${name}`, title: 'Usuń'}, '×');
+  const pinch = el('button', {type: 'button', className: 'chip'}, 'Do smaku (1 g)');
+  pinch.addEventListener('click', () => {
+    amountInput.value = 1;
+    unitSelect.value = 'GRAM';
+    pinch.hidden = true;
+    amountInput.focus();
+  });
+  const row = el('li', {},
+    el('input', {name: 'name', value: name, required: true, ariaLabel: 'Składnik'}),
+    amountInput, unitSelect, remove,
+    text && (estimated || value === null) ? el('p', {className: 'muted'}, `W przepisie: ${text}`) : null,
+    value === null && !text ? pinch : null);
+  row.querySelector('input').setAttribute('list', 'ingredient-names');
+  remove.addEventListener('click', () => {
+    const next = row.nextElementSibling ?? row.previousElementSibling;
+    row.remove();
+    next?.querySelector('input').focus();
+  });
+  return row;
+}
+
+function readRecipeForm(form) {
+  const data = new FormData(form);
+  const [names, amounts, units] = ['name', 'amount', 'unit'].map(name => data.getAll(name));
+  return {
+    title: data.get('title').trim(),
+    instructions: data.get('instructions').trim(),
+    totalTimeMinutes: Number(data.get('totalTimeMinutes')),
+    servings: Number(data.get('servings')),
+    mealTypes: data.getAll('mealTypes'),
+    // Serwer przyjmuje najwyżej trzy miejsca po przecinku.
+    ingredients: names.map((name, i) => ({name: name.trim(), amount: Math.round(Number(amounts[i]) * 1000) / 1000, unit: units[i]})),
+  };
+}
+
+function savedView(recipe, known) {
+  const unknown = recipe.ingredients.map(({name}) => name).filter(name => !known.has(name.toLowerCase()));
+  return el('div', {className: 'card'}, el('h2', {tabIndex: -1}, `Zapisano: ${recipe.title}`),
+    unknown.length === 0 ? el('p', {}, 'Mogę go teraz proponować w Twoich planach.')
+      : el('p', {className: 'notice'}, `Nie znam jeszcze składników: ${unknown.join(', ')}. Na razie nie pokażę tego dania w planach, bo nie wiem, gdzie je kupić.`),
+    el('a', {className: 'button secondary', href: '#przepis'}, 'Dodaj kolejny przepis'));
 }
 
 function logoutForm() {
