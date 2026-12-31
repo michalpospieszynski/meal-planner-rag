@@ -10,6 +10,15 @@ spring:
     ollama:
       embedding:
         model: bge-m3
+      # Model, który odczytuje prośbę o plan zapisaną zwykłym zdaniem.
+      chat:
+        model: gemma4:e4b
+        # 0: ta sama prośba daje ten sam odczyt.
+        temperature: 0
+        # Bez głośnego rozumowania przed odpowiedzią, bo do odczytu pól jest zbędne, a trwa dłużej.
+        think: "false"
+        # Najwięcej tokenów odpowiedzi, żeby zapętlony model nie blokował żądania.
+        num-predict: 500
       # Model decyzyjny rerankera, potrzebny tylko przy reranker: decision.
       decision:
         model: d1:3b

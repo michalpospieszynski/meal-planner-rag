@@ -1,0 +1,182 @@
+package pl.mpospieszynski.mealplanner.interpretation;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import pl.mpospieszynski.mealplanner.catalog.Allergen;
+import pl.mpospieszynski.mealplanner.catalog.Diet;
+import pl.mpospieszynski.mealplanner.catalog.FoodGroup;
+import pl.mpospieszynski.mealplanner.catalog.IngredientService;
+import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.interpretation.Interpretation.PlanInput;
+import pl.mpospieszynski.mealplanner.interpretation.Interpretation.Question;
+import pl.mpospieszynski.mealplanner.interpretation.Interpretation.Topic;
+import pl.mpospieszynski.mealplanner.interpretation.RequestReader.Reading;
+
+/**
+ * Model tylko przepisuje, co użytkownik wykluczył. Na alergeny, grupy i składniki zamienia to kod, a gdy nie wie jak
+ * albo gdy model coś pominął, pyta użytkownika.
+ */
+@Service
+class RequestInterpreter {
+
+    static final int MAX_DAYS = 7;
+    static final int MAX_PEOPLE = 20;
+
+    /** Wyszukiwanie wymaga tekstu, a użytkownik nie zawsze mówi, na co ma ochotę. */
+    static final String DEFAULT_QUERY = "domowe jedzenie";
+
+    /** Słowa, które model czasem przepisuje razem z wykluczeniem. */
+    private static final Set<String> NEGATIONS = Set.of("bez", "nie", "zadnych", "zadnego", "zadnej", "zaden");
+
+    private final RequestReader requestReader;
+    private final IngredientService ingredientService;
+
+    RequestInterpreter(RequestReader requestReader, IngredientService ingredientService) {
+        this.requestReader = requestReader;
+        this.ingredientService = ingredientService;
+    }
+
+    Interpretation interpret(String text) {
+        Reading reading = requestReader.read(text);
+        List<Question> questions = new ArrayList<>();
+        Integer days = inRange(reading.days(), MAX_DAYS);
+        if (days == null) {
+            questions.add(new Question(Topic.DAYS, "Na ile dni ma być plan? Od 1 do " + MAX_DAYS + "."));
+        }
+        Integer people = inRange(reading.people(), MAX_PEOPLE);
+        if (people == null) {
+            questions.add(new Question(Topic.PEOPLE, "Dla ilu osób ma być plan? Od 1 do " + MAX_PEOPLE + "."));
+        }
+
+        List<String> textStems = PolishWords.stems(text);
+        Exclusions exclusions = new Exclusions();
+        for (String phrase : separate(reading.exclusions())) {
+            resolve(phrase, textStems, exclusions, questions);
+        }
+        askAboutDiet(text, reading.diet(), questions);
+        askAboutMissed(textStems, reading, exclusions, questions);
+
+        return new Interpretation(
+                new PlanInput(
+                        reading.query().isEmpty() ? DEFAULT_QUERY : reading.query(),
+                        days,
+                        people,
+                        reading.meals().isEmpty() ? EnumSet.allOf(MealType.class) : EnumSet.copyOf(reading.meals()),
+                        reading.maxTimeMinutes() != null && reading.maxTimeMinutes() > 0 ? reading.maxTimeMinutes() : null,
+                        reading.diet(),
+                        exclusions.allergens,
+                        exclusions.groups,
+                        exclusions.ingredients),
+                questions);
+    }
+
+    private static final class Exclusions {
+        private final Set<Allergen> allergens = EnumSet.noneOf(Allergen.class);
+        private final Set<FoodGroup> groups = EnumSet.noneOf(FoodGroup.class);
+        private final Set<String> ingredients = new TreeSet<>();
+    }
+
+    private static Integer inRange(Integer number, int max) {
+        return number != null && number >= 1 && number <= max ? number : null;
+    }
+
+    /** Rozdziela "soja i gluten" i pomija przeczenia. */
+    private static List<String> separate(List<String> exclusions) {
+        return exclusions.stream()
+                .flatMap(exclusion -> List.of(exclusion.split("(?iU),|\\b(?:i|ani|oraz|lub|albo)\\b")).stream())
+                .map(part -> List.of(part.strip().split("\\s+")).stream()
+                        .filter(word -> PolishWords.split(word).stream().noneMatch(NEGATIONS::contains))
+                        .collect(Collectors.joining(" ")))
+                .filter(part -> !PolishWords.split(part).isEmpty())
+                .distinct()
+                .toList();
+    }
+
+    private void resolve(String phrase, List<String> textStems, Exclusions exclusions, List<Question> questions) {
+        List<String> stems = PolishWords.stems(phrase);
+        List<FoodTerm> terms = FoodTerm.findIn(stems);
+        boolean wholePhrase = terms.size() == 1 && terms.getFirst().stems().size() == stems.size();
+        // "mleko kokosowe" to składnik, a nie mleko, dlatego baza ma pierwszeństwo przed częścią nazwy.
+        Set<String> ingredients = wholePhrase ? Set.of() : findIngredients(stems);
+        if (ingredients.isEmpty() && terms.isEmpty()) {
+            questions.add(new Question(Topic.EXCLUSIONS, "Nie znam składnika „" + phrase
+                    + "”, więc go nie wykluczam. Czy możesz nazwać go inaczej?"));
+            return;
+        }
+        List<FoodTerm> termsInText = FoodTerm.findIn(textStems);
+        boolean inText = ingredients.isEmpty()
+                ? terms.stream().allMatch(term -> termsInText.stream().anyMatch(term::sameMeaning))
+                : textStems.containsAll(stems);
+        if (!inText) {
+            questions.add(new Question(Topic.EXCLUSIONS, "Czy wykluczyć „" + phrase + "”? Nie widzę tego w prośbie."));
+            return;
+        }
+        if (ingredients.isEmpty()) {
+            terms.forEach(term -> {
+                exclusions.allergens.addAll(term.allergens());
+                exclusions.groups.addAll(term.groups());
+            });
+        }
+        exclusions.ingredients.addAll(ingredients);
+    }
+
+    /** Najpierw szuka dokładnej nazwy, a potem nazw z tymi słowami, np. "kurczak" to też "pierś z kurczaka". */
+    private Set<String> findIngredients(List<String> stems) {
+        Map<String, String> names = ingredientService.findNamesByNameOrAlias();
+        Set<String> wanted = Set.copyOf(stems);
+        Set<String> exact = new TreeSet<>();
+        Set<String> containing = new TreeSet<>();
+        names.forEach((nameOrAlias, name) -> {
+            Set<String> nameStems = new HashSet<>(PolishWords.stems(nameOrAlias));
+            if (nameStems.equals(wanted)) {
+                exact.add(name);
+            } else if (nameStems.containsAll(wanted)) {
+                containing.add(name);
+            }
+        });
+        return exact.isEmpty() ? containing : exact;
+    }
+
+    private static void askAboutDiet(String text, Diet diet, List<Question> questions) {
+        List<String> words = PolishWords.split(text);
+        boolean vegan = words.stream().anyMatch(word -> word.startsWith("wega") || word.startsWith("roslinn"));
+        boolean vegetarian = words.stream().anyMatch(word -> word.startsWith("wegetaria"));
+        if (vegan && diet != Diet.VEGAN) {
+            questions.add(new Question(Topic.DIET, "Czy plan ma być wegański?"));
+        } else if (vegetarian && diet == null) {
+            questions.add(new Question(Topic.DIET, "Czy plan ma być wegetariański?"));
+        }
+    }
+
+    /** Zabezpieczenie przed pominięciem alergenu przez model: pyta o każdy, który jest w prośbie, a nie w odczycie. */
+    private static void askAboutMissed(
+            List<String> textStems, Reading reading, Exclusions exclusions, List<Question> questions) {
+        List<String> queryStems = PolishWords.stems(reading.query());
+        boolean queryExcludes = PolishWords.split(reading.query()).stream().anyMatch(NEGATIONS::contains);
+        List<FoodTerm> wanted = queryExcludes ? List.of() : FoodTerm.findIn(queryStems);
+        FoodTerm.findIn(textStems).stream()
+                .filter(term -> !isExcluded(term, reading.diet(), exclusions))
+                .filter(term -> !wanted.contains(term))
+                .map(term -> new Question(Topic.EXCLUSIONS, "Czy wykluczyć „" + term.name()
+                        + "”? Jest o tym mowa w prośbie."))
+                .distinct()
+                .forEach(questions::add);
+    }
+
+    private static boolean isExcluded(FoodTerm term, Diet diet, Exclusions exclusions) {
+        Set<FoodGroup> groups = EnumSet.copyOf(exclusions.groups);
+        if (diet != null) {
+            groups.addAll(diet.excludedGroups());
+        }
+        return term.groups().isEmpty()
+                ? exclusions.allergens.containsAll(term.allergens())
+                : groups.containsAll(term.groups());
+    }
+}

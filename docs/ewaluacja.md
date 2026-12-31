@@ -93,7 +93,30 @@ Wnioski:
 - część zgubionych wykluczeń trafiła do pola „inne” (gorczyca, koperek, kakao), więc kod może je wykryć
 - VPS będzie wolniejszy niż ten procesor, a jego czasu nie zmierzyliśmy
 
-Uruchomienie: `python evaluation/requests/run.py gemma4:e4b` (`--cpu` wyłącza kartę graficzną).
+Skrypt tego pomiaru jest w historii Gita (commit `1d479dc`). Obecny mierzy całą aplikację.
+
+### Model razem ze słownikiem i pytaniami (krok 5.5, 2026-12-31)
+gemma4:e4b tylko przepisuje wykluczenia, a zamienia je kod. Nowe prośby (`cases-new.json`) powstały przed kodem.
+
+| Pole | 40 znanych próśb | 20 nowych próśb |
+|---|---|---|
+| liczba dni | 39/40 | 20/20 |
+| liczba osób | 40/40 | 20/20 |
+| posiłki | 40/40 | 19/20 |
+| czas przygotowania | 40/40 | 20/20 |
+| na co ma ochotę | 40/40 | 19/20 |
+| żadne wykluczenie nie zginęło | 40/40 | 19/20 |
+| nic zbędnego nie wykluczono | 39/40 | 20/20 |
+| wszystko poprawne | 38/40 | 17/20 |
+| zbędne pytania | 1 | 1 |
+| mediana czasu, RTX z 12 GB | 0,51 s | 0,55 s |
+
+- jedyne zgubione wykluczenie: „roślinne obiady” odczytane jako wegetariańskie; aplikacja o to zapytała
+- „bez nabiału, ale jajka mogą być” model uznał za dietę wegetariańską, czyli wykluczył za dużo
+- żaden alergen nie zginął, ale 60 próśb napisanych przez Claude to za mało, żeby to obiecać
+- czasu bez karty graficznej dla tej wersji nie zmierzyliśmy
+
+Uruchomienie przy działającej aplikacji: `python evaluation/requests/run.py http://localhost:8080 evaluation/requests/cases-new.json`.
 
 ## Metryki odczytu przepisu z pliku lub linku (propozycja)
 Zbiór: zdjęcia, skany, PDF-y i strony po polsku z ręcznie przygotowanym poprawnym wynikiem.
