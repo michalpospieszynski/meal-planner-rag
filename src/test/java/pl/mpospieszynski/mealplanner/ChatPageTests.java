@@ -28,7 +28,7 @@ class ChatPageTests {
     @Test
     void pageIsServedAtRoot() {
         assertThat(mvc.get().uri("/")).hasStatusOk().hasForwardedUrl("index.html");
-        assertThat(mvc.get().uri("/index.html")).hasStatusOk().bodyText().contains("chat.js", "chat.css");
+        assertThat(mvc.get().uri("/index.html")).hasStatusOk().bodyText().contains("chat.js", "chat.css", "privacy.html");
     }
 
     @ParameterizedTest

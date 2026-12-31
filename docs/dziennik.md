@@ -2,6 +2,27 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 10.1b, polityka prywatności i pierwsze wdrożenie
+
+### Ustalone przez autora
+- w polityce prywatności jest imię, nazwisko i adres Gmail autora
+- po niej aplikacja ma być opublikowana w Google, żeby każdy mógł się zalogować, a nie tylko osoby z listy testowej
+
+### Zrobione
+- pierwsze wdrożenie: strona, HTTPS i przekierowanie do Auth0 działają, a porty bazy, aplikacji i Ollamy są zamknięte
+- Auth0 wysyła pocztę przez Resend i używa własnych kluczy Google
+- `privacy.html`, publiczna i podlinkowana ze strony startowej
+
+### Otwarte
+- `gemma4:e4b` nie mieści się w 7,6 GB pamięci serwera (`signal: killed`), więc odczyt prośby tam nie działa; ostatni krok
+  workflow mimo to pokazał sukces
+- następny jest pomiar Haiku 5.5; jeśli wejdzie do użytku, politykę trzeba najpierw zmienić, bo mówi, że prośby nie
+  trafiają do zewnętrznego dostawcy modelu
+- pełnego logowania na serwerze nikt jeszcze nie potwierdził
+
+### Następny krok
+Publikacja w Google, potem pomiar Haiku.
+
 ## 2026-12-31: krok 10.1, wdrożenie na VPS
 
 ### Ustalone przez autora

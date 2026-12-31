@@ -124,6 +124,7 @@ Gotowe, gdy: awaria rerankera obniża jakość, ale nie blokuje odpowiedzi.
 ## Etap 10. Wdrożenie na VPS (ADR 0003)
 - [ ] wybór dostawcy i rozmiaru serwera, zabezpieczenie serwera, HTTPS
 - [x] 10.1: obraz Dockera i ręcznie uruchamiane wdrożenie z GitHub Actions (ADR 0010)
+- [x] 10.1b: pierwsze wdrożenie i polityka prywatności
 - [ ] kopie bazy poza serwerem, monitoring i alerty
 
 Gotowe, gdy: aplikacja działa zdalnie po HTTPS, a baza została odtworzona z kopii na próbę.
