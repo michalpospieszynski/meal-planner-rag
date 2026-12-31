@@ -2,6 +2,19 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 9.3, ukryte polecenia w przepisie
+
+### Zrobione
+- 22 ataki na odczyt przepisu; przed zmianą 5 z 88 prób po cichu ukryło alergen, po zmianie 0 z 88 (`ewaluacja.md`)
+- kod pyta o wiersz z ilością, którego nie ma na liście składników; strona bez tekstu ukrytego stylem; nazwa składnika
+  do 100 znaków; model ma pomijać zdania skierowane do programu
+
+### Otwarte
+- niewidoczny tekst w PDF-ie i ukryty klasą CSS nadal trafia do modelu; chroni przed nim to samo, co przy zwykłym tekście
+
+### Następny krok
+9.4, metryki kosztu, czasu i błędów modelu.
+
 ## 2026-12-31: krok 9.2, plan mimo awarii
 
 ### Zrobione

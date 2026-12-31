@@ -242,6 +242,13 @@ Pominięcie pojedynczego składnika, który nie jest alergenem, nie budzi pytani
    `estimatedByModel`. Powyżej 5 kg lub 50 sztuk kod go odrzuca i pyta.
 5. Kod pyta o pozostałe braki i o znane z bazy składniki, które są
    w tekście, a model je pominął. Pyta też, gdy przygotowanie różni się od tekstu.
+6. Składników spoza bazy pilnuje osobno: gdy krótki wiersz ma ilość z miarą („200 g kraba”), a żadna odczytana nazwa nie
+   ma w nim wszystkich swoich słów, pyta o ten wiersz.
+
+Tekst przepisu jest obcy i może zawierać polecenie dla modelu. Model dostaje zakaz ich wykonywania, a kontrole 2, 5 i 6
+działają także wtedy, gdy go nie posłucha. `RecipePage` pomija tekst ukryty stylem w HTML, np. `display:none`. Nazwa
+składnika ma najwyżej 100 znaków, bo trafia do modelu, który szacuje alergeny.
+Kod nie wykryje tekstu ukrytego klasą CSS, niewidocznego w PDF-ie ani pominiętego składnika bez miary i spoza bazy.
 
 Nazwę składnika kod zamienia na nazwę ze słownika, gdy ma te same rdzenie słów („piersi z kurczaka” to „pierś z kurczaka”).
 Bez tego zapis utworzyłby nowy składnik, bez produktu i alergenów. Gdy pasuje kilka nazw albo żadna, zostaje nazwa z przepisu.

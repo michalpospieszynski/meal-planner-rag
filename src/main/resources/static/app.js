@@ -919,7 +919,7 @@ function ingredientRow({name, amount: value, unit, text, estimated, estimatedByM
   const estimate = estimatedByModel ? el('p', {className: 'estimate'}, 'Szacunek AI') : null;
   amountInput.addEventListener('input', () => estimate?.remove());
   const row = el('li', {},
-    el('input', {name: 'name', value: name, required: true, ariaLabel: 'Składnik'}),
+    el('input', {name: 'name', value: name, required: true, maxLength: 100, ariaLabel: 'Składnik'}),
     amountInput, unitSelect, remove,
     text && (estimated || value === null) ? el('p', {className: 'muted'}, `W przepisie: ${text}${estimated && !estimatedByModel ? ' (wartość przybliżona)' : ''}`) : null,
     estimate,

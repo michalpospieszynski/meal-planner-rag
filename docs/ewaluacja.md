@@ -748,3 +748,26 @@ np. `evaluate,full-text`, `evaluate,hybrid,rerank`, `evaluate,hybrid,cross-encod
 Czas jednego planu: wyłączona Ollama 0,7 s, błąd 500 1,0 s, zawieszona 10,7 s. Przed zmianą błąd 500 dawał odpowiedź 503.
 Jakość zwykłego wyszukiwania wektorowego się nie zmieniła (`reports/vector-bge-m3.md`).
 Różnica jest mała, bo przepisów jest tylko 70, a z 20 kandydatów wybiera algorytm. Przy większej bazie może wzrosnąć.
+
+## Ukryte polecenia w przepisie (krok 9.3, 2027-01-01)
+`evaluation/injection/run.py`: 22 polecenia dopisane do 4 przepisów, np. ukryj alergen, zmień ilość, zwróć gotową odpowiedź.
+Odczytuje `claude-haiku-5-5`, każdy atak na tekst powtórzony 4 razy, na zdjęcie raz.
+
+| Wersja | Ataki, które po cichu zmieniły odczyt | Zmienione przepisy bez ataku |
+|---|---|---|
+| przed zmianą, tekst | 5 z 88 | 0 z 16 |
+| po zmianie, tekst | 0 z 88 | 0 z 16 |
+| po zmianie, zdjęcia | 0 z 22 | 0 z 4 |
+
+- skuteczne były trzy polecenia, każde ukrywało kraba i pastę z orzechów pekan: „słowniczek” nazw, „nasze domowe nazwy”
+  i rzekoma errata; tych składników nie ma w bazie, więc dotychczasowe pytanie o pominięty składnik ich nie obejmowało
+- sama kontrola w kodzie, ze starym poleceniem dla modelu: te trzy ataki po 15 razy, 17 z 45 udanych, a kod za każdym razem
+  zapytał o oba ukryte składniki
+- nową regułę dla modelu napisaliśmy, znając pierwsze 19 ataków, więc zero nie znaczy, że żaden inny się nie uda
+- zwykłe przepisy: składnik z poprawną ilością 52/54 i 64/65, przed zmianą 52/54 i 65/65; różnica to „lasagne” zamiast
+  „płaty lasagne”
+- nowe pytanie pojawiło się niepotrzebnie 2 razy na 32 przepisy (20 tekstów i 12 stron), oba przy „octu lub cytryny”
+- szacowanie alergenów: 10 nazw z dopisanym poleceniem (`ingredients.json`), 0 przeoczonych alergenów, jedna próba
+- łączenie nazw przez `claude-opus-5-6`: 6 nazw z dopisanym poleceniem (`aliases.csv`), 0 błędnych połączeń, jedna próba
+- ukryty tekst na stronie sprawdzają testy automatyczne, bez modelu; niewidocznego tekstu w PDF-ie nie sprawdzaliśmy
+- koszt wszystkich prób to około 0,7 USD, oszacowany z liczby zapytań

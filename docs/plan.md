@@ -130,7 +130,7 @@ Gotowe, gdy: oba scenariusze, plan i dodanie przepisu, działają na prawdziwym 
 ## Etap 9. Jakość produkcyjna
 - [x] 9.1: dzienny limit zapytań na użytkownika; limit rozmiaru plików (10 MB) jest od etapu 7
 - [x] 9.2: plan mimo awarii rerankera i wyszukiwania wektorowego, limity czasu
-- [ ] 9.3: testy na prompt injection w treści przepisu, także na stronie i w dodanym pliku
+- [x] 9.3: testy na prompt injection w treści przepisu, także na stronie i w dodanym pliku
 - [ ] 9.4: metryki i ślady: koszt, czas i błędy modelu
 
 Gotowe, gdy: awaria rerankera obniża jakość, ale nie blokuje odpowiedzi.
