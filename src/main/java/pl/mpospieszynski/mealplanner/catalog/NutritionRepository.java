@@ -1,13 +1,26 @@
 package pl.mpospieszynski.mealplanner.catalog;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
 @Repository
 class NutritionRepository {
+
+    private static final String MICRONUTRIENTS =
+            Arrays.stream(Micronutrient.values()).map(Micronutrient::column).collect(Collectors.joining(", "));
+
+    /** Parametry nazywają się tak jak kolumny. */
+    private static final String MICRONUTRIENT_PARAMS = Arrays.stream(Micronutrient.values())
+            .map(micronutrient -> "cast(:" + micronutrient.column() + " as numeric)")
+            .collect(Collectors.joining(", "));
 
     private final JdbcClient jdbcClient;
 
@@ -21,15 +34,20 @@ class NutritionRepository {
 
     /** Szuka składnika po nazwie lub odmianie. Zwraca {@code false}, gdy go nie ma. */
     boolean insert(NewNutrition nutrition) {
+        Map<String, Object> micronutrients = new HashMap<>();
+        for (Micronutrient micronutrient : Micronutrient.values()) {
+            micronutrients.put(micronutrient.column(), nutrition.micronutrients().get(micronutrient));
+        }
         return jdbcClient.sql("""
                         insert into ingredient_nutrition (ingredient_id, energy_kcal, protein, fat, carbohydrates, fibre,
-                                                          grams_per_millilitre, source, source_id)
+                                                          grams_per_millilitre, source, source_id, %s)
                         select id, :energyKcal, :protein, :fat, :carbohydrates, :fibre,
-                               cast(:gramsPerMillilitre as numeric), :source, :sourceId
+                               cast(:gramsPerMillilitre as numeric), :source, :sourceId, %s
                         from ingredient
                         where name = :ingredient
                            or id = (select a.ingredient_id from ingredient_alias a where a.name = :ingredient)
-                        """)
+                        """.formatted(MICRONUTRIENTS, MICRONUTRIENT_PARAMS))
+                .params(micronutrients)
                 .param("ingredient", IngredientRepository.normalizeName(nutrition.ingredient()))
                 .param("energyKcal", nutrition.energyKcal())
                 .param("protein", nutrition.protein())
@@ -47,10 +65,10 @@ class NutritionRepository {
         Map<String, IngredientNutrition> found = new HashMap<>();
         jdbcClient.sql("""
                         select i.name, i.grams_per_piece, n.grams_per_millilitre,
-                               n.energy_kcal, n.protein, n.fat, n.carbohydrates, n.fibre
+                               n.energy_kcal, n.protein, n.fat, n.carbohydrates, n.fibre, %s
                         from ingredient_nutrition n
                         join ingredient i on i.id = n.ingredient_id
-                        """)
+                        """.formatted(MICRONUTRIENTS))
                 .query(row -> {
                     found.put(row.getString("name"), new IngredientNutrition(
                             new Nutrition(
@@ -59,10 +77,22 @@ class NutritionRepository {
                                     row.getDouble("fat"),
                                     row.getDouble("carbohydrates"),
                                     row.getDouble("fibre")),
+                            micronutrients(row),
                             row.getBigDecimal("grams_per_millilitre"),
                             row.getBigDecimal("grams_per_piece")));
                 });
         return found;
+    }
+
+    private static Map<Micronutrient, Double> micronutrients(ResultSet row) throws SQLException {
+        Map<Micronutrient, Double> known = new EnumMap<>(Micronutrient.class);
+        for (Micronutrient micronutrient : Micronutrient.values()) {
+            double value = row.getDouble(micronutrient.column());
+            if (!row.wasNull()) {
+                known.put(micronutrient, value);
+            }
+        }
+        return known;
     }
 
     List<String> findIngredientsWithoutNutrition() {

@@ -108,7 +108,7 @@ flowchart LR
 - `product` - składnik, sklep, nazwa, wielkość opakowania, jednostka, trwały czy nie, szacunek czy prawdziwy produkt,
   cena i data ceny (NULL = nieznana); źródłem jest `data/products.json`, import zastępuje całą tabelę
 - `ingredient_nutrition` - składnik, energia, białko, tłuszcz, węglowodany bez błonnika i błonnik w 100 g, waga mililitra
-  (NULL = niepotrzebna), źródło; pochodzi z `data/nutrition.json`, import zastępuje całą tabelę
+  (NULL = niepotrzebna), osiem witamin i składników mineralnych (NULL = źródło nie podaje), źródło; pochodzi z `data/nutrition.json`, import zastępuje całą tabelę
 - osobna tabela przeliczników (szklanka, łyżka) dopiero, gdy będzie potrzebna, np. przy odczycie zdjęć (etap 7)
 - `pantry_item` - użytkownik, składnik, ilość pozostała w spiżarni
 - `app_user` - id, identyfikator od dostawcy tożsamości
@@ -168,6 +168,12 @@ Kod liczy je z surowych składników przepisu i dzieli przez liczbę porcji. Pla
 i sumę dnia dla każdej osoby, z uwzględnieniem wielkości jej porcji. To szacunek, a nie porada dietetyczna.
 - gdy brakuje wartości lub wagi choć jednego składnika, suma to `null`, a `missingIngredients` podaje jego nazwę
 - sumujemy wartości przed zaokrągleniem, więc suma dnia może się minimalnie różnić od sumy pokazanych posiłków
+
+Przy dniu plan podaje też `micronutrients`: wapń, żelazo, magnez, potas, witaminę C, foliany, witaminy B12 i D dla każdej osoby.
+- to tylko informacja: nie zmienia wyboru dań, porcji ani zakupów, a strona pokazuje procent bez oceny
+- `dailyIntake` to referencyjna wartość spożycia dla dorosłych (rozporządzenie UE 1169/2011, załącznik XIII), zawsze na cały dzień
+- brak wartości nie ukrywa sumy, bo te dane mają luki; `missingIngredients` podaje składniki bez wartości, a strona pisze „co najmniej”
+- gotowanie zmniejsza zwłaszcza ilość witaminy C i folianów, a tego nie liczymy
 
 Prośba może zawierać `targets`, czyli cel dzienny każdej osoby: energię oraz minimum białka i błonnika. Bez nich plan się nie
 zmienia. Wszyscy jedzą te same dania, ale każdy swoją porcję, a osoba bez celu (`null`) zwykłą.

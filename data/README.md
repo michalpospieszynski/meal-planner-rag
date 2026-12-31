@@ -17,6 +17,9 @@
 - pozycje USDA wybrał Claude, a sprawdza je autor; to typowe produkty amerykańskie, więc wartości są przybliżone
 - `carbohydrates` nie zawiera błonnika, tak jak na etykietach w UE; USDA go wlicza, więc skrypt go odejmuje
 - brak błonnika w źródle oznacza 0: krewetki, mleko kokosowe, twaróg
+- `micronutrients`: `CALCIUM`, `IRON`, `MAGNESIUM`, `POTASSIUM` i `VITAMIN_C` w mg, `FOLATE`, `VITAMIN_B12` i `VITAMIN_D` w µg;
+  brak pola oznacza, że źródło nie podaje wartości, a nie zero. Etykiety twarogu i makreli wędzonej nie podają żadnej,
+  a w USDA brakuje części wartości krewetek, tuńczyka z puszki, napoju owsianego i jagód mrożonych
 - `gramsPerMillilitre` pochodzi z wagi kubka w USDA; dla napoju owsianego przyjęto 1,0
 - wartości dotyczą produktu przed gotowaniem; mięso, warzywa i owoce to część jadalna
 

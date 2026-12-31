@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import pl.mpospieszynski.mealplanner.catalog.Allergen;
 import pl.mpospieszynski.mealplanner.catalog.FoodGroup;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.Micronutrient;
 
 /** Brak nazwy na stronie ukryłby przed użytkownikiem odczytane wykluczenie. */
 @Import(TestcontainersConfiguration.class)
@@ -40,6 +41,12 @@ class ChatPageTests {
     @EnumSource(MealType.class)
     void everyMealHasName(MealType meal) {
         assertThat(script("const MEALS = {")).contains(meal.name() + ": '");
+    }
+
+    @ParameterizedTest
+    @EnumSource(Micronutrient.class)
+    void everyMicronutrientHasName(Micronutrient micronutrient) {
+        assertThat(script("const MICRONUTRIENTS = {")).contains(micronutrient.name() + ": '");
     }
 
     @ParameterizedTest
