@@ -1,5 +1,6 @@
 package pl.mpospieszynski.mealplanner.language;
 
+import java.util.List;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.ollama.OllamaChatModel;
@@ -23,5 +24,10 @@ public class OllamaLanguageModel implements LanguageModel {
                 .options(OllamaChatOptions.builder().outputSchema(schema))
                 .call()
                 .content();
+    }
+
+    @Override
+    public String readImages(String instructions, List<byte[]> jpegs) {
+        return chatClient.prompt().system(instructions).messages(LanguageModel.toMessage(jpegs)).call().content();
     }
 }

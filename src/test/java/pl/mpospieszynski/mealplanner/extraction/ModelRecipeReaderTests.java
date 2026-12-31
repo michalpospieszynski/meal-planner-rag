@@ -2,6 +2,9 @@ package pl.mpospieszynski.mealplanner.extraction;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -12,6 +15,7 @@ import org.springframework.ai.retry.NonTransientAiException;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.extraction.RecipeReader.Item;
 import pl.mpospieszynski.mealplanner.extraction.RecipeReader.Reading;
+import pl.mpospieszynski.mealplanner.language.LanguageModel;
 import tools.jackson.databind.json.JsonMapper;
 
 class ModelRecipeReaderTests {
@@ -34,6 +38,8 @@ class ModelRecipeReaderTests {
     }
 
     private static RecipeReader reader(String answer) {
-        return new ModelRecipeReader((instructions, text, schema) -> answer, new JsonMapper());
+        LanguageModel model = mock();
+        given(model.answer(anyString(), anyString(), anyString())).willReturn(answer);
+        return new ModelRecipeReader(model, new JsonMapper());
     }
 }

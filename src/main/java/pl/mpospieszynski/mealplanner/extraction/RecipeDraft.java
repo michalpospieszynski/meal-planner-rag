@@ -23,7 +23,8 @@ record RecipeDraft(
     record Question(Topic topic, String text) {
     }
 
+    /** {@code SOURCE} dotyczy całego przepisu, a nie jednego pola. */
     enum Topic {
-        TITLE, TIME, SERVINGS, MEALS, INGREDIENTS, INSTRUCTIONS
+        SOURCE, TITLE, TIME, SERVINGS, MEALS, INGREDIENTS, INSTRUCTIONS
     }
 }
