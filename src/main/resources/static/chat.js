@@ -134,12 +134,13 @@ function choices(legend, name, options, selected) {
 }
 
 /** Odczyt prośby do poprawienia. Pytania o wykluczenia trzeba potwierdzić, żeby nie przeoczyć alergenu. */
-function showUnderstanding({request, questions}) {
+function showUnderstanding({request, questions, usedPreferences}) {
   const mustConfirm = questions.some(question => ['EXCLUSIONS', 'DIET', 'TARGETS', 'MEALS'].includes(question.topic));
   const button = el('button', {}, 'Ułóż plan');
   const targets = el('fieldset', {});
   const form = el('form', {},
     el('h2', {}, 'Tak rozumiem prośbę'),
+    usedPreferences ? el('p', {className: 'muted'}, 'Dodałem Twoje zapisane preferencje. W tym planie możesz je zmienić.') : null,
     questions.length === 0 ? null
       : el('ul', {className: 'warning'}, questions.map(question => el('li', {}, question.text))),
     el('div', {className: 'fields'},
@@ -312,10 +313,7 @@ const DECISIONS = {
 /** Przycisk pokazuje, ile osób czeka, bo powiadomień nie ma. */
 function accountsButton(ownId) {
   const panel = document.querySelector('#accounts');
-  const button = el('button', {type: 'button', className: 'secondary'}, 'Konta');
-  button.setAttribute('aria-controls', panel.id);
-  button.setAttribute('aria-expanded', 'false');
-
+  const button = panelButton('Konta', panel, () => refresh());
   const refresh = async error => {
     const problem = error ? el('p', {className: 'error', role: 'alert'}, error) : '';
     try {
@@ -334,15 +332,92 @@ function accountsButton(ownId) {
         el('p', {className: 'error', role: 'alert'}, SESSION_PROBLEMS[failure.status] ?? 'Nie udało się wczytać kont. Odśwież stronę.'));
     }
   };
+  refresh();
+  return button;
+}
+
+/** Przycisk, który pokazuje i chowa część strony. `load` wczytuje ją przy każdym pokazaniu. */
+function panelButton(text, panel, load) {
+  const button = el('button', {type: 'button', className: 'secondary'}, text);
+  button.setAttribute('aria-controls', panel.id);
+  button.setAttribute('aria-expanded', 'false');
   button.addEventListener('click', () => {
     panel.hidden = !panel.hidden;
     button.setAttribute('aria-expanded', String(!panel.hidden));
     if (!panel.hidden) {
-      refresh();
+      load();
     }
   });
-  refresh();
   return button;
+}
+
+function preferencesButton() {
+  const panel = document.querySelector('#preferences');
+  return panelButton('Preferencje', panel, async () => {
+    panel.replaceChildren(el('h2', {}, 'Preferencje'), el('p', {className: 'muted'}, 'Wczytuję…'));
+    try {
+      const response = await fetch('/api/preferences');
+      if (!response.ok) {
+        throw new ApiError(response.status);
+      }
+      panel.replaceChildren(preferencesForm(await response.json()));
+    } catch (error) {
+      console.error(error);
+      panel.replaceChildren(el('h2', {}, 'Preferencje'),
+        el('p', {className: 'error', role: 'alert'}, SESSION_PROBLEMS[error.status] ?? 'Nie udało się wczytać preferencji.'));
+    }
+  });
+}
+
+/** Alergeny można zaznaczyć dopiero po zgodzie, a jej wycofanie je usuwa. */
+function preferencesForm(saved) {
+  const allergens = choices('Bez alergenów', 'withoutAllergens', ALLERGENS, saved.withoutAllergens);
+  const consent = el('input', {type: 'checkbox', name: 'allergenConsent', checked: saved.allergenConsent});
+  const button = el('button', {}, 'Zapisz');
+  const status = el('p', {role: 'status'});
+  const form = el('form', {},
+    el('h2', {}, 'Preferencje'),
+    el('p', {className: 'muted'}, 'Dodam je do każdej prośby o plan. Przed ułożeniem planu zobaczysz je w formularzu.'),
+    el('div', {className: 'fields'},
+      field('Osoby', el('input', {name: 'people', type: 'number', min: 1, max: 20, value: saved.people ?? ''})),
+      field('Dieta', select('diet', DIETS, saved.diet))),
+    choices('Bez grup produktów', 'withoutGroups', GROUPS, saved.withoutGroups),
+    field('Bez składników (po przecinku)',
+      el('input', {name: 'withoutIngredients', value: saved.withoutIngredients.join(', ')})),
+    el('label', {className: 'confirm'}, consent,
+      'Zgadzam się na zapisanie moich alergenów, które mogą być danymi o zdrowiu. Służą tylko do układania planów. '
+      + 'Zgodę mogę wycofać w tym miejscu, a wtedy zostaną usunięte.'),
+    allergens,
+    status,
+    el('p', {}, button));
+  const showConsent = () => {
+    allergens.disabled = !consent.checked;
+    if (!consent.checked) {
+      allergens.querySelectorAll('input').forEach(input => { input.checked = false; });
+    }
+  };
+  showConsent();
+  consent.addEventListener('change', showConsent);
+  form.addEventListener('input', () => { status.textContent = ''; });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const {people, diet, withoutGroups, withoutIngredients, withoutAllergens} = readPlanRequest(new FormData(form));
+    button.disabled = true;
+    try {
+      await send('PUT', '/api/preferences',
+        {people, diet, withoutGroups, withoutIngredients, withoutAllergens, allergenConsent: consent.checked});
+      status.className = 'muted';
+      status.textContent = 'Zapisano.';
+    } catch (error) {
+      console.error(error);
+      status.className = 'error';
+      status.textContent = {400: 'Nie zapisano. Nie znam któregoś ze składników.', ...SESSION_PROBLEMS}[error.status]
+        ?? 'Nie udało się zapisać. Spróbuj ponownie.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+  return form;
 }
 
 function accountItem(account, own, refresh) {
@@ -387,6 +462,7 @@ async function showAccount() {
   }
   const {id, name, email, status, admin} = await response.json();
   document.querySelector('#account').replaceChildren(el('span', {}, name ?? email ?? 'Zalogowano'),
+    status === 'APPROVED' ? preferencesButton() : '',
     admin ? accountsButton(id) : '',
     el('form', {method: 'post', action: '/logout'},
       el('input', {type: 'hidden', name: '_csrf', value: csrfToken()}),

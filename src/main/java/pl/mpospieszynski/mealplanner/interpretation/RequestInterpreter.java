@@ -5,6 +5,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
@@ -19,11 +20,12 @@ import pl.mpospieszynski.mealplanner.interpretation.Interpretation.Question;
 import pl.mpospieszynski.mealplanner.interpretation.Interpretation.Target;
 import pl.mpospieszynski.mealplanner.interpretation.Interpretation.Topic;
 import pl.mpospieszynski.mealplanner.interpretation.RequestReader.Reading;
+import pl.mpospieszynski.mealplanner.preferences.Preferences;
 import pl.mpospieszynski.mealplanner.text.PolishWords;
 
 /**
  * Model tylko przepisuje, co użytkownik wykluczył. Na alergeny, grupy i składniki zamienia to kod, a gdy nie wie jak
- * albo gdy model coś pominął, pyta użytkownika.
+ * albo gdy model coś pominął, pyta użytkownika. Zapisane preferencje dodaje kod, więc model ich nie widzi.
  */
 @Service
 class RequestInterpreter {
@@ -48,14 +50,16 @@ class RequestInterpreter {
         this.ingredientService = ingredientService;
     }
 
-    Interpretation interpret(String text) {
+    /** Preferencje tylko dodają wykluczenia. Liczba osób podana w prośbie jest ważniejsza od zapisanej. */
+    Interpretation interpret(String text, Preferences preferences) {
         Reading reading = requestReader.read(text);
         List<Question> questions = new ArrayList<>();
         Integer days = inRange(reading.days(), MAX_DAYS);
         if (days == null) {
             questions.add(new Question(Topic.DAYS, "Na ile dni ma być plan? Od 1 do " + MAX_DAYS + "."));
         }
-        Integer people = inRange(reading.people(), MAX_PEOPLE);
+        Integer requestedPeople = inRange(reading.people(), MAX_PEOPLE);
+        Integer people = requestedPeople == null ? preferences.people() : requestedPeople;
         if (people == null) {
             questions.add(new Question(Topic.PEOPLE, "Dla ilu osób ma być plan? Od 1 do " + MAX_PEOPLE + "."));
         }
@@ -76,8 +80,10 @@ class RequestInterpreter {
         for (String phrase : separate(reading.exclusions())) {
             resolve(phrase, textStems, exclusions, questions);
         }
-        askAboutDiet(text, reading.diet(), questions);
-        askAboutMissed(textStems, reading, exclusions, questions);
+        Diet diet = stricter(reading.diet(), preferences.diet());
+        boolean addedExclusions = exclusions.addAll(preferences);
+        askAboutDiet(text, diet, questions);
+        askAboutMissed(textStems, reading.query(), diet, exclusions, questions);
 
         return new Interpretation(
                 new PlanInput(
@@ -88,18 +94,34 @@ class RequestInterpreter {
                         people,
                         meals.meals(),
                         reading.maxTimeMinutes() != null && reading.maxTimeMinutes() > 0 ? reading.maxTimeMinutes() : null,
-                        reading.diet(),
+                        diet,
                         exclusions.allergens,
                         exclusions.groups,
                         exclusions.ingredients,
                         targets.perPerson().stream().map(Target::new).toList()),
-                questions);
+                questions,
+                addedExclusions || diet != reading.diet() || !Objects.equals(people, requestedPeople));
+    }
+
+    /** Dieta z większą liczbą wykluczonych grup. */
+    private static Diet stricter(Diet requested, Diet saved) {
+        if (requested == null || saved == null) {
+            return requested == null ? saved : requested;
+        }
+        return saved.excludedGroups().containsAll(requested.excludedGroups()) ? saved : requested;
     }
 
     private static final class Exclusions {
         private final Set<Allergen> allergens = EnumSet.noneOf(Allergen.class);
         private final Set<FoodGroup> groups = EnumSet.noneOf(FoodGroup.class);
         private final Set<String> ingredients = new TreeSet<>();
+
+        /** Zwraca {@code true}, gdy w prośbie czegoś z preferencji nie było. */
+        boolean addAll(Preferences preferences) {
+            return allergens.addAll(preferences.withoutAllergens())
+                    | groups.addAll(preferences.withoutGroups())
+                    | ingredients.addAll(preferences.withoutIngredients());
+        }
     }
 
     private static Integer inRange(Integer number, int max) {
@@ -176,12 +198,12 @@ class RequestInterpreter {
 
     /** Zabezpieczenie przed pominięciem alergenu przez model: pyta o każdy, który jest w prośbie, a nie w odczycie. */
     private static void askAboutMissed(
-            List<String> textStems, Reading reading, Exclusions exclusions, List<Question> questions) {
-        List<String> queryStems = PolishWords.stems(reading.query());
-        boolean queryExcludes = PolishWords.split(reading.query()).stream().anyMatch(NEGATIONS::contains);
+            List<String> textStems, String query, Diet diet, Exclusions exclusions, List<Question> questions) {
+        List<String> queryStems = PolishWords.stems(query);
+        boolean queryExcludes = PolishWords.split(query).stream().anyMatch(NEGATIONS::contains);
         List<FoodTerm> wanted = queryExcludes ? List.of() : FoodTerm.findIn(queryStems);
         FoodTerm.findIn(textStems).stream()
-                .filter(term -> !isExcluded(term, reading.diet(), exclusions))
+                .filter(term -> !isExcluded(term, diet, exclusions))
                 .filter(term -> !wanted.contains(term))
                 .map(term -> new Question(Topic.EXCLUSIONS, "Czy wykluczyć „" + term.name()
                         + "”? Jest o tym mowa w prośbie."))

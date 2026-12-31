@@ -3,6 +3,7 @@ package pl.mpospieszynski.mealplanner.interpretation;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
 
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -78,13 +79,56 @@ class InterpretationApiTests {
                     "withoutAllergens": ["SOYBEANS"], "withoutGroups": [], "withoutIngredients": ["koperek"],
                     "targets": []
                   },
-                  "questions": []
+                  "questions": [],
+                  "usedPreferences": false
                 }
                 """);
         // 422 zamiast 400: prośba jest poprawna, tylko w pustej bazie nie ma przepisów.
         String request = json(result).get("request").toString();
         assertThat(mvc.post().uri("/api/plans").contentType(MediaType.APPLICATION_JSON).content(request))
                 .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
+    /** Preferencje dodaje kod po odczycie, więc model dostaje samą prośbę. */
+    @Test
+    void addsSavedPreferences() {
+        savePreferences("""
+                {"people": 2, "diet": "VEGETARIAN", "withoutGroups": ["HONEY"], "withoutIngredients": ["koper"],
+                 "withoutAllergens": ["MILK"], "allergenConsent": true}
+                """);
+        modelReads(new Reading("zupy", 3, null, List.of(MealType.LUNCH), null, null, List.of("soi")));
+
+        assertThat(interpret("Zupy na 3 dni bez soi, po 2000 kcal")).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {
+                  "request": {
+                    "people": 2, "diet": "VEGETARIAN", "withoutAllergens": ["MILK", "SOYBEANS"], "withoutGroups": ["HONEY"],
+                    "withoutIngredients": ["koperek"], "targets": [{"energyKcal": 2000}, {"energyKcal": 2000}]
+                  },
+                  "questions": [], "usedPreferences": true
+                }
+                """);
+        then(requestReader).should().read("Zupy na 3 dni bez soi, po 2000 kcal");
+    }
+
+    /** Liczba osób z prośby wygrywa, a z dwóch diet zostaje ostrzejsza. */
+    @ParameterizedTest
+    @CsvSource({"VEGAN, VEGETARIAN, VEGAN", "VEGETARIAN, VEGAN, VEGAN", "VEGAN, , VEGAN", "VEGETARIAN, VEGETARIAN, VEGETARIAN"})
+    void requestAndPreferencesAreCombined(String saved, Diet requested, String expected) {
+        savePreferences("""
+                {"people": 2, "diet": "%s", "withoutGroups": [], "withoutIngredients": [], "withoutAllergens": [],
+                 "allergenConsent": false}
+                """.formatted(saved));
+        modelReads(new Reading("zupy", 3, 4, List.of(), null, requested, List.of()));
+
+        JsonNode request = json(interpret("Zupy na 3 dni dla 4 osób")).get("request");
+
+        assertThat(request.get("people").asInt()).isEqualTo(4);
+        assertThat(request.get("diet").asString()).isEqualTo(expected);
+    }
+
+    private void savePreferences(String preferences) {
+        assertThat(mvc.put().uri("/api/preferences").contentType(MediaType.APPLICATION_JSON).content(preferences))
+                .hasStatusOk();
     }
 
     @Test
