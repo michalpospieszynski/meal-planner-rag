@@ -87,7 +87,7 @@ jobs:
             if [ -z "${!name}" ]; then echo "::error::Brakuje $name w środowisku production"; exit 1; fi
           done
           docker save meal-planner | gzip | ssh server 'gunzip | docker load'
-          scp -q deploy/compose.yml deploy/deploy.sh server:meal-planner/
+          scp -q deploy/compose.yml deploy/Caddyfile deploy/deploy.sh server:meal-planner/
           # Apostrofy, żeby znak $ w wartości nie został potraktowany jak zmienna.
           for name in $names; do
             printf "%s='%s'\n" "$name" "${!name}"

@@ -19,6 +19,7 @@ HTTPS zapewnia Caddy. Modele działają na tym samym serwerze przez Ollamę, dop
 ## Konsekwencje
 - plus: na serwer trafia tylko kod scalony do `main`, który przeszedł testy
 - plus: hasło bazy powstaje na serwerze i nigdzie indziej go nie ma
-- minus: przy wdrożeniu aplikacja ma krótką przerwę, a sesje znikają, więc trzeba się zalogować ponownie
+- minus: przy wdrożeniu aplikacja ma krótką przerwę; od kroku 8.3 Caddy przytrzymuje żądania do minuty, a sesje są w bazie
+- minus: żądanie, które trwa w chwili zatrzymania aplikacji, może się nie udać
 - minus: użytkownik `deploy` steruje Dockerem, czyli ma w praktyce prawa roota; jego klucz jest tylko w sekretach GitHuba
 - cofnięcie wersji to cofnięcie zmiany w `main` i ponowne wdrożenie; migracji bazy to nie cofa

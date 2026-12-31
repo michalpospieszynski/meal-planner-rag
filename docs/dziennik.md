@@ -14,6 +14,8 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - CI nie zajmuje już portu 443 maszyny GitHuba; nie wiadomo, co go tam blokowało
 - na życzenie autora: 93 nowe składniki z alergenami, wartościami i szacowanymi opakowaniami; import dodaje brakujące
 - „2 opakowania (2 x 15 g)” to 30 g, a przy różnych liczbach pole zostaje puste
+- decyzja autora: sesje w bazie (Spring Session JDBC, migracja V22) i Caddy czekający do minuty na aplikację;
+  w próbie żądania wysłane przy zatrzymanej aplikacji zaczekały około 8 s i dostały odpowiedź
 - lista 8.3 sprawdzona przez Claude w oknie o rozmiarze telefonu, ale nie na prawdziwym telefonie
 
 ### Otwarte
@@ -22,7 +24,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - panel administratora do uzupełniania składników dodanych przez użytkowników, do decyzji autora
 - przyczyna błędu zapisu nie jest potwierdzona: najbardziej prawdopodobne są znaki, których baza nie przyjmuje
 - na telefonie zostały do sprawdzenia: plan, wymiana, ocena, PDF, preferencje i przepis z aparatu
-- wdrożenie wylogowuje wszystkich, bo sesje są w pamięci, a żądania w czasie restartu się nie udają; do decyzji autora
+- sesja wygasa po 30 minutach bez użycia, a zamknięcie aplikacji może ją skończyć wcześniej; dłuższe logowanie do decyzji autora
 
 ## 2026-12-31: krok 8.2, lista zakupów w PDF
 
