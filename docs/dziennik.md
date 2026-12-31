@@ -2,6 +2,27 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5.6, opis planu
+
+### Ustalone przez autora
+- opis powstaje osobnym żądaniem, kod go sprawdza, a po dwóch błędach plan zostaje bez opisu
+
+### Zrobione
+- `POST /api/plan-descriptions`; opis dostały 22 i 24 z 26 planów w dwóch przebiegach, liczby w `docs/ewaluacja.md`
+- kontrola zaostrzona po przeczytaniu opisów, bo pierwsza wersja przepuszczała nieprawdę
+- język opisów jest słaby: wyliczanki z błędami odmiany
+
+### Pytanie autora
+Czy plany będą zdrowe i zbilansowane pod kątem makro- i mikroskładników? Dziś nie. Propozycja: `docs/zalozenia.md`, decyzja 14.
+
+### Zaproponowane, jeszcze niezaakceptowane
+- etap o wartościach odżywczych po etapie 5
+- „orzechy” nie obejmują orzeszków ziemnych; bez podanej ochoty na dania szukamy „domowe jedzenie”
+
+### Następny krok
+5.7: wymiana pojedynczego posiłku.
+Nadal otwarte: ceny produktów.
+
 ## 2026-12-31: krok 5.5, odczyt prośby
 
 ### Ustalone przez autora
@@ -11,14 +32,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 ### Zrobione
 - `POST /api/plan-requests`; na 20 nowych prośbach w całości poprawnie 17, żaden alergen nie zginął
 - dodatkowe zabezpieczenie: kod sam szuka alergenów w zdaniu i pyta o te, które model pominął
-
-### Zaproponowane, jeszcze niezaakceptowane
-- „orzechy” nie obejmują orzeszków ziemnych, bo to osobny alergen
-- gdy użytkownik nie mówi, na co ma ochotę, szukamy „domowe jedzenie”
-
-### Następny krok
-5.6: model opisuje plan, a kod sprawdza opis.
-Nadal otwarte: ceny produktów.
 
 ## 2026-12-31: krok 5.5a, pomiar lokalnych modeli
 

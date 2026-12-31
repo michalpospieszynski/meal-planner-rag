@@ -10,6 +10,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 import pl.mpospieszynski.mealplanner.catalog.Allergen;
 import pl.mpospieszynski.mealplanner.catalog.FoodGroup;
+import pl.mpospieszynski.mealplanner.text.PolishWords;
 
 /** Słowo, które oznacza cały alergen albo grupę, a nie pojedynczy składnik. {@code name} pokazujemy w pytaniach. */
 record FoodTerm(String name, List<String> stems, Set<Allergen> allergens, Set<FoodGroup> groups) {

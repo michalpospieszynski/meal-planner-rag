@@ -184,6 +184,15 @@ class RecipeRepository {
         }
     }
 
+    Map<Long, String> findTitles() {
+        Map<Long, String> titles = new HashMap<>();
+        jdbcClient.sql("select id, title from recipe")
+                .query(row -> {
+                    titles.put(row.getLong("id"), row.getString("title"));
+                });
+        return titles;
+    }
+
     Optional<Recipe> findById(long id) {
         return jdbcClient.sql("""
                         select id, title, instructions, total_time_minutes, servings, meal_types

@@ -54,3 +54,4 @@ Poza zakresem: publikacja w sklepach z aplikacjami, zakupy online, porady dietet
 | 11 | Widoczność przepisów | wspólne dla wszystkich, a dodane przez użytkownika tylko dla niego | prywatność i prawa autorskie do dodanych przepisów |
 | 12 | Dane o alergiach | zgoda, usuwanie konta z danymi, informacja o przekazaniu treści dostawcy modelu | mogą być danymi o zdrowiu w rozumieniu RODO |
 | 13 | Ochrona przed kosztami API | limit zapytań na użytkownika | publiczny dostęp może nabić rachunek |
+| 14 | Wartości odżywcze planu | osobny etap po 5: kalorie, białko, tłuszcze, węglowodany i błonnik na osobę, z celem dziennym; mikroskładniki najpierw tylko informacyjnie | dziś algorytm ich nie zna, a w danych ich nie ma; źródło i licencję danych trzeba sprawdzić; to szacunek, a nie porada dietetyczna |
