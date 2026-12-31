@@ -2,6 +2,22 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 9.1, dzienne limity
+
+### Ustalone z autorem
+- etap 9 przed kopiami bazy z etapu 10; kroki 9.1-9.4 w `plan.md`
+- 50 zapytań do AI i 20 zapisanych przepisów dziennie na osobę, także dla administratora
+
+### Zrobione
+- licznik w bazie (V24), odpowiedź 429 i komunikaty na stronie; przepis ma najwyżej 50 składników
+
+### Otwarte
+- po wykorzystaniu limitu nie da się zacząć nowej prośby, bo formularz pojawia się dopiero po jej odczytaniu; odczytaną
+  wcześniej można nadal zmieniać. Dotyczy to też awarii modelu, więc do rozważenia w 9.2
+
+### Następny krok
+9.2, po scaleniu 9.1.
+
 ## 2026-12-31: krok 8.3 zamknięty, etap 8 ukończony
 
 ### Ustalone z autorem

@@ -208,7 +208,8 @@ Przekąska jako czwarty posiłek (krok 5e, 2026-12-31), cele 1700 i 2500 kcal, 7
 - opisy planów z przekąską: 3 próby udane, a czwarta (plan na 7 dni) odrzucona dwa razy, czyli bez opisu; to za mało,
   żeby porównać z planami bez przekąski
 
-Skrypty łączące się z aplikacją wymagają jej uruchomienia z profilem `local-login` (`logowanie.md`).
+Skrypty łączące się z aplikacją wymagają jej uruchomienia z profilem `local-login` (`logowanie.md`)
+i z limitem wyższym niż dzienne 50 zapytań: `--mealplanner.daily-limits.ai-requests=1000`.
 
 Uruchomienie z przekąską: `python evaluation/planning/run.py http://127.0.0.1:8080 --snack 1700 2500`.
 

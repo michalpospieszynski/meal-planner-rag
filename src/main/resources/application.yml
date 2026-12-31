@@ -49,6 +49,12 @@ mealplanner:
     from: Meal Planner <meal-planner@mpospieszynski.pl>
     # Adres strony podany w wiadomości.
     page-url: http://localhost:8080
+  # Ile razy dziennie jedna osoba może użyć tego, co kosztuje. Wyższy limit ustaw na czas pomiarów, np. 1000.
+  daily-limits:
+    # Odczyt przepisu, odczyt prośby o plan i opis planu.
+    ai-requests: 50
+    # Nowe składniki z przepisów sprawdzają w tle płatne modele.
+    saved-recipes: 20
   search:
     # vector: podobne znaczenie, full-text: te same słowa, także odmienione, hybrid: oba naraz.
     mode: vector
