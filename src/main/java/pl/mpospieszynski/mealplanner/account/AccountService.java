@@ -46,6 +46,11 @@ public class AccountService {
         return find(user).orElseThrow().id();
     }
 
+    /** Usuwa dane tylko z naszej bazy. Konto u dostawcy zostaje, więc kolejne logowanie utworzy u nas nowe. */
+    void delete(OidcUser user) {
+        accountRepository.delete(user.getIssuer().toString(), user.getSubject());
+    }
+
     Optional<Account> find(OidcUser user) {
         return accountRepository.find(user.getIssuer().toString(), user.getSubject());
     }

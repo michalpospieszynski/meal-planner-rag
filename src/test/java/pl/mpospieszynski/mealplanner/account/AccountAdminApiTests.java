@@ -67,6 +67,13 @@ class AccountAdminApiTests {
     }
 
     @Test
+    void deletingAccountRequiresLoginAndCsrfToken() {
+        assertThat(mvc.delete().uri("/api/account").with(csrf())).hasStatus(HttpStatus.UNAUTHORIZED);
+        assertThat(mvc.delete().uri("/api/account").with(oidcLogin().oidcUser(ola))).hasStatus(HttpStatus.FORBIDDEN);
+        assertThat(accountService.find(ola)).isPresent();
+    }
+
+    @Test
     void approvesAndRevokesAccess() {
         assertThat(accessStatus()).isEqualTo(403);
 

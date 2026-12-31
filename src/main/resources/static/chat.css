@@ -55,6 +55,7 @@ textarea { resize: vertical; }
 button, .button { padding: .5rem 1rem; border: 1px solid var(--accent); border-radius: .4rem; background: var(--accent); color: var(--on-accent); cursor: pointer; }
 button { flex: none; overflow-wrap: normal; }
 button.secondary { padding: .2rem .7rem; background: transparent; color: var(--accent); font-size: .9rem; }
+button.danger { border-color: var(--error); background: transparent; color: var(--error); }
 button:disabled { opacity: .55; cursor: progress; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
