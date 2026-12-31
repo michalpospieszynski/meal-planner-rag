@@ -61,6 +61,8 @@ class AccountDeletionTests {
                             {"withoutGroups": [], "withoutIngredients": [], "withoutAllergens": ["MILK"],
                              "allergenConsent": true}
                             """)).hasStatusOk();
+            jdbcClient.sql("insert into recipe_rating select :userId, id, true from recipe where title = :title")
+                    .param("userId", accountService.getId(user)).param("title", "Przepis " + user.getSubject()).update();
         }
     }
 
@@ -75,6 +77,7 @@ class AccountDeletionTests {
         assertThat(count("recipe_ingredient")).isEqualTo(1);
         assertThat(count("recipe_embedding")).isEqualTo(1);
         assertThat(jdbcClient.sql("select user_id from user_preference").query(Long.class).list()).containsExactly(janId);
+        assertThat(jdbcClient.sql("select user_id from recipe_rating").query(Long.class).list()).containsExactly(janId);
     }
 
     /** Sesja na innym urządzeniu jeszcze trwa, ale bez konta niczego nie zobaczy. */

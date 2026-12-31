@@ -2,6 +2,16 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 6.5a, oceny dań
+
+### Zrobione
+- przyciski „Lubię” i „Nie lubię” przy każdym daniu w planie; ponowne kliknięcie usuwa ocenę
+- lista ocenionych dań w „Preferencjach”, bo danie z minusem może się już nie pojawić w planie
+- oceny widzi tylko ich właściciel, a znikają razem z kontem
+
+### Otwarte
+- oceny jeszcze nie wpływają na plan; to krok 6.5b, z pomiarem i decyzją autora
+
 ## 2026-12-31: krok 8.1, instalacja na telefonie
 
 ### Zrobione

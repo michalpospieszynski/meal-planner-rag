@@ -293,6 +293,7 @@ function mealView(card, request, plan, rejected, meal, nutrition) {
   const view = el('div', {className: 'meal'},
     el('div', {className: 'meal-head'}, el('span', {}, `${MEALS[meal.type]}: `, el('strong', {}, recipe.title)), swapButton),
     el('p', {className: 'muted'}, `${recipe.totalTimeMinutes} min`),
+    ratingButtons(recipe.id, recipe.title),
     peopleNutrition(nutrition.people, meal.portions),
     meal.warnings.map(warning => el('p', {className: 'warning'},
       `Sprawdź etykietę, ${warning.ingredient} może zawierać: ${warning.allergens.map(name => ALLERGENS[name]).join(', ')}`)),
@@ -301,6 +302,65 @@ function mealView(card, request, plan, rejected, meal, nutrition) {
       el('p', {}, recipe.instructions)));
   view.dataset.place = `${meal.day}-${meal.type}`;
   return view;
+}
+
+/** Ocena zalogowanej osoby według id przepisu: true to plus, false to minus, a brak wpisu to brak oceny. */
+const ratings = new Map();
+
+async function loadRatings() {
+  const response = await fetch('/api/ratings');
+  if (!response.ok) {
+    throw new ApiError(response.status);
+  }
+  const saved = await response.json();
+  ratings.clear();
+  saved.forEach(({recipeId, liked}) => ratings.set(recipeId, liked));
+  return saved;
+}
+
+/** Ponowne kliknięcie wciśniętego przycisku usuwa ocenę. */
+function ratingButtons(recipeId, title) {
+  const status = el('p', {className: 'error', role: 'alert'});
+  const buttons = [[true, 'Lubię'], [false, 'Nie lubię']].map(([liked, text]) => {
+    const button = el('button', {type: 'button', className: 'secondary', ariaLabel: `${text}: ${title}`}, text);
+    button.addEventListener('click', () => rate(liked));
+    return button;
+  });
+  const showRating = () => {
+    buttons[0].ariaPressed = String(ratings.get(recipeId) === true);
+    buttons[1].ariaPressed = String(ratings.get(recipeId) === false);
+  };
+  const rate = async liked => {
+    const remove = ratings.get(recipeId) === liked;
+    status.textContent = '';
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+      if (remove) {
+        await send('DELETE', `/api/ratings/${recipeId}`);
+        ratings.delete(recipeId);
+      } else {
+        await send('PUT', `/api/ratings/${recipeId}`, {liked});
+        ratings.set(recipeId, liked);
+      }
+    } catch (error) {
+      console.error(error);
+      status.textContent = {404: 'Tego przepisu już nie ma.', ...SESSION_PROBLEMS}[error.status]
+        ?? 'Nie udało się zapisać oceny. Spróbuj ponownie.';
+    } finally {
+      buttons.forEach(button => { button.disabled = false; });
+      showRating();
+      buttons[liked ? 0 : 1].focus();
+    }
+  };
+  showRating();
+  return el('div', {className: 'rating'}, buttons, status);
+}
+
+/** Lista ocen, bo danie z minusem może się już nie pojawić w planie, a ocenę trzeba móc cofnąć. */
+function ratingsView(saved) {
+  return el('details', {}, el('summary', {}, `Ocenione dania (${saved.length})`),
+    saved.length === 0 ? el('p', {className: 'muted'}, 'Dania ocenisz w gotowym planie.')
+      : el('ul', {}, saved.map(({recipeId, title}) => el('li', {}, el('span', {}, title), ratingButtons(recipeId, title)))));
 }
 
 const ACCOUNT_STATUSES = {PENDING: 'czeka na decyzję', APPROVED: 'ma dostęp', REJECTED: 'bez dostępu'};
@@ -369,7 +429,7 @@ function accountDeletion(admin) {
     }
   });
   return el('details', {}, el('summary', {}, 'Usuń konto'),
-    el('p', {}, 'Usunę z aplikacji Twoje konto, preferencje z alergenami i własne przepisy. Nie da się tego cofnąć.'),
+    el('p', {}, 'Usunę z aplikacji Twoje konto, preferencje z alergenami, oceny dań i własne przepisy. Nie da się tego cofnąć.'),
     el('p', {}, 'Nazwy składników z Twoich przepisów zostaną we wspólnym słowniku, bez informacji, kto je dodał. '
       + 'Konto w Auth0, którym się logujesz, też zostanie. '
       + (admin ? 'Po ponownym zalogowaniu powstanie nowe, puste konto administratora.'
@@ -386,7 +446,8 @@ function preferencesButton(admin) {
       if (!response.ok) {
         throw new ApiError(response.status);
       }
-      panel.replaceChildren(preferencesForm(await response.json()), accountDeletion(admin));
+      const saved = await loadRatings();
+      panel.replaceChildren(preferencesForm(await response.json()), ratingsView(saved), accountDeletion(admin));
     } catch (error) {
       console.error(error);
       panel.replaceChildren(el('h2', {}, 'Preferencje'),
@@ -507,6 +568,8 @@ async function showAccount() {
   if (status === 'APPROVED') {
     document.querySelector('#intro').hidden = false;
     askForm.hidden = false;
+    // Bez ocen plan też działa, więc błąd nie zatrzymuje strony.
+    loadRatings().catch(console.error);
   } else {
     say('app', el('p', {}, status === 'PENDING'
       ? 'Konto czeka na zatwierdzenie przez administratora. Odśwież stronę później.'

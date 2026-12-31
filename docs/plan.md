@@ -95,7 +95,8 @@ Przed 5b.4 i kontami, żeby autor mógł sam wypróbować to, co już działa.
 - [x] 6.4a: zapisane preferencje, widoczne tylko dla właściciela; alergeny za osobną zgodą
 - [x] 6.3: zmiana alergenów, grup i odmian składnika oraz rozpoznawanie składników tylko dla administratora
 - [x] 6.4b: usuwanie konta z danymi
-- [ ] ocena dania na plus lub minus i częstsze proponowanie lubianych (życzenie autora; sposób działania: `zalozenia.md`, decyzja 15)
+- [x] 6.5a: ocena dania na plus lub minus zapisana przy koncie (życzenie autora)
+- [ ] 6.5b: częstsze proponowanie lubianych dań, z pomiarem (sposób działania: `zalozenia.md`, decyzja 15)
 
 Gotowe, gdy: testy potwierdzają, że użytkownik nie zobaczy cudzych przepisów ani preferencji.
 
