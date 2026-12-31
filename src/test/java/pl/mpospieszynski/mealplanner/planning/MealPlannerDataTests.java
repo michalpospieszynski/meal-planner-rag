@@ -1,0 +1,152 @@
+package pl.mpospieszynski.mealplanner.planning;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
+
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
+import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.Product;
+import pl.mpospieszynski.mealplanner.catalog.Recipe;
+import pl.mpospieszynski.mealplanner.catalog.RecipeIngredient;
+import pl.mpospieszynski.mealplanner.catalog.Store;
+import pl.mpospieszynski.mealplanner.catalog.Unit;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Układa plany z prawdziwych plików i sprawdza je obliczeniami niezależnymi od algorytmu. */
+class MealPlannerDataTests {
+
+    private static final int PEOPLE = 2;
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+
+    @ParameterizedTest
+    @EnumSource(Store.class)
+    void findsBestPlanForOneDay(Store store) {
+        PlanRequest request = request(1, store);
+        double optimum = Double.MAX_VALUE;
+        for (Recipe breakfast : request.candidates().get(MealType.BREAKFAST)) {
+            for (Recipe lunch : request.candidates().get(MealType.LUNCH)) {
+                for (Recipe dinner : request.candidates().get(MealType.DINNER)) {
+                    List<Recipe> day = List.of(breakfast, lunch, dinner);
+                    if (followsRules(day, 1, request.products())) {
+                        optimum = Math.min(optimum, waste(day, request.products()));
+                    }
+                }
+            }
+        }
+
+        MealPlan plan = new MealPlanner().plan(request).orElseThrow();
+
+        assertThat(plan.wastedPackages()).isEqualTo(optimum, within(1e-6));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"3, LIDL", "3, BIEDRONKA", "7, LIDL", "7, BIEDRONKA"})
+    void longerPlansFollowRules(int days, Store store) {
+        PlanRequest request = request(days, store);
+
+        long start = System.nanoTime();
+        MealPlan plan = new MealPlanner().plan(request).orElseThrow();
+        System.out.printf("PLAN %d dni, %s: resztki %.2f, %d ms, %s%n", days, store, plan.wastedPackages(),
+                (System.nanoTime() - start) / 1_000_000,
+                plan.meals().stream().map(meal -> meal.recipe().title()).toList());
+
+        List<Recipe> recipes = plan.meals().stream().map(MealPlan.Meal::recipe).toList();
+        assertThat(plan.meals()).hasSize(days * 3)
+                .allMatch(meal -> meal.recipe().mealTypes().contains(meal.type()));
+        assertThat(followsRules(recipes, days, request.products())).isTrue();
+        assertThat(plan.wastedPackages()).isEqualTo(waste(recipes, request.products()), within(1e-6));
+    }
+
+    @Test
+    void sameDataGivesSamePlan() {
+        assertThat(new MealPlanner().plan(request(3, Store.LIDL))).isEqualTo(new MealPlanner().plan(request(3, Store.LIDL)));
+    }
+
+    /** Zakłada po 3 posiłki dziennie, dzień po dniu. */
+    private static boolean followsRules(List<Recipe> recipes, int days, List<Product> products) {
+        Set<String> limited = new HashSet<>();
+        products.stream().filter(p -> !p.durable() && !p.staple()).forEach(p -> limited.add(p.ingredient()));
+        Map<String, Integer> inPlan = new HashMap<>();
+        for (int day = 0; day < days; day++) {
+            Map<String, Integer> onDay = new HashMap<>();
+            for (Recipe recipe : recipes.subList(day * 3, day * 3 + 3)) {
+                recipe.ingredients().stream().map(RecipeIngredient::name).filter(limited::contains).distinct()
+                        .forEach(name -> {
+                            onDay.merge(name, 1, Integer::sum);
+                            inPlan.merge(name, 1, Integer::sum);
+                        });
+            }
+            if (onDay.values().stream().anyMatch(meals -> meals > 1)) {
+                return false;
+            }
+        }
+        int maxPerPlan = 2 * ((days + 2) / 3);
+        return new HashSet<>(recipes).size() == recipes.size()
+                && inPlan.values().stream().allMatch(meals -> meals <= maxPerPlan);
+    }
+
+    private static double waste(List<Recipe> recipes, List<Product> products) {
+        double waste = 0;
+        for (Product product : products) {
+            if (!product.durable()) {
+                double used = recipes.stream().flatMap(recipe -> recipe.ingredients().stream()
+                                .filter(ingredient -> ingredient.name().equals(product.ingredient()))
+                                .map(ingredient -> product.toPackageUnit(ingredient.amount(), ingredient.unit()).doubleValue()
+                                        * PEOPLE / recipe.servings()))
+                        .mapToDouble(Double::doubleValue).sum() / product.packageAmount().doubleValue();
+                waste += Math.ceil(used - 1e-9) - used;
+            }
+        }
+        return waste;
+    }
+
+    private static PlanRequest request(int days, Store store) {
+        Map<String, JsonNode> ingredients = new HashMap<>();
+        read("ingredients").forEach(node -> ingredients.put(node.get("name").asString(), node));
+        List<Product> products = new ArrayList<>();
+        for (JsonNode node : read("products")) {
+            if (node.get("store").asString().equals(store.name())) {
+                JsonNode ingredient = ingredients.get(node.get("ingredient").asString());
+                products.add(new Product(node.get("ingredient").asString(), node.get("name").asString(),
+                        decimal(node.get("packageAmount")), Unit.valueOf(node.get("packageUnit").asString()),
+                        ingredient.has("gramsPerPiece") ? decimal(ingredient.get("gramsPerPiece")) : null,
+                        node.get("durable").asBoolean(), ingredient.has("staple")));
+            }
+        }
+        Map<MealType, List<Recipe>> candidates = new EnumMap<>(MealType.class);
+        long id = 0;
+        for (JsonNode node : read("recipes")) {
+            Set<MealType> types = EnumSet.noneOf(MealType.class);
+            node.get("mealTypes").forEach(type -> types.add(MealType.valueOf(type.asString())));
+            List<RecipeIngredient> used = new ArrayList<>();
+            node.get("ingredients").forEach(item -> used.add(new RecipeIngredient(item.get("name").asString(),
+                    decimal(item.get("amount")), Unit.valueOf(item.get("unit").asString()), null, null)));
+            Recipe recipe = new Recipe(++id, node.get("title").asString(), "", node.get("totalTimeMinutes").asInt(),
+                    node.get("servings").asInt(), types, used);
+            types.forEach(type -> candidates.computeIfAbsent(type, key -> new ArrayList<>()).add(recipe));
+        }
+        return new PlanRequest(days, PEOPLE, candidates, products);
+    }
+
+    private static JsonNode read(String name) {
+        return JSON.readTree(Path.of("data", name + ".json").toFile());
+    }
+
+    private static BigDecimal decimal(JsonNode node) {
+        return new BigDecimal(node.asString());
+    }
+}

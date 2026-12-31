@@ -34,7 +34,8 @@ public class IngredientService {
     }
 
     /**
-     * Uzupełnia istniejące składniki: alergeny i grupy tylko nieznane, a wagę sztuki zawsze, jeśli jest podana.
+     * Uzupełnia istniejące składniki: alergeny i grupy tylko nieznane, a wagę sztuki
+     * i oznaczenie składnika podstawowego zawsze, jeśli są podane.
      * Zwraca liczbę składników z uzupełnionymi alergenami.
      */
     @Transactional
@@ -44,6 +45,9 @@ public class IngredientService {
             String name = IngredientRepository.normalizeName(ingredient.name());
             if (ingredient.gramsPerPiece() != null) {
                 ingredientRepository.updateGramsPerPiece(name, ingredient.gramsPerPiece());
+            }
+            if (ingredient.staple() != null) {
+                ingredientRepository.updateStaple(name, ingredient.staple());
             }
             ingredientRepository.fillUnknownPossibleAllergens(name, ingredient.possibleAllergens());
             if (ingredient.foodGroups() != null) {

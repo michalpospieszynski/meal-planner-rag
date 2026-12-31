@@ -1,0 +1,51 @@
+package pl.mpospieszynski.mealplanner.planning;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import pl.mpospieszynski.mealplanner.catalog.Product;
+import pl.mpospieszynski.mealplanner.catalog.Recipe;
+import pl.mpospieszynski.mealplanner.catalog.RecipeIngredient;
+
+/** Przepis z ilościami przeliczonymi na liczbę osób i części opakowań, np. 0,4 kostki fety. */
+record PlannedRecipe(int index, Recipe recipe, List<Usage> usages, List<Usage> perishables) {
+
+    /** Wody z kranu się nie kupuje. */
+    private static final String TAP_WATER = "woda";
+
+    /** {@code product} to numer produktu, a {@code limited} oznacza, że obejmuje go reguła różnorodności. */
+    record Usage(int product, double packages, boolean limited) {
+    }
+
+    /** Zwraca pusty wynik, gdy sklep nie ma któregoś składnika albo ilości nie da się przeliczyć na opakowania. */
+    static Optional<PlannedRecipe> of(
+            int index, Recipe recipe, int people, List<Product> products, Map<String, Integer> productNumbers) {
+        Map<Integer, Double> packages = new LinkedHashMap<>();
+        for (RecipeIngredient ingredient : recipe.ingredients()) {
+            if (ingredient.name().equals(TAP_WATER)) {
+                continue;
+            }
+            Integer number = productNumbers.get(ingredient.name());
+            if (number == null) {
+                return Optional.empty();
+            }
+            Product product = products.get(number);
+            BigDecimal amount = product.toPackageUnit(ingredient.amount(), ingredient.unit());
+            if (amount == null) {
+                return Optional.empty();
+            }
+            double share = amount.doubleValue() * people / recipe.servings() / product.packageAmount().doubleValue();
+            packages.merge(number, share, Double::sum);
+        }
+        List<Usage> usages = new ArrayList<>();
+        packages.forEach((number, share) -> {
+            Product product = products.get(number);
+            usages.add(new Usage(number, share, !product.durable() && !product.staple()));
+        });
+        List<Usage> perishables = usages.stream().filter(usage -> !products.get(usage.product()).durable()).toList();
+        return Optional.of(new PlannedRecipe(index, recipe, usages, perishables));
+    }
+}

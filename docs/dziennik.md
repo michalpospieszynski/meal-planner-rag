@@ -2,6 +2,23 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5.2a, układanie planu
+
+### Ustalone przez autora
+- ADR 0008: przeszukiwanie lokalne, resztki w opakowaniach do czasu poznania cen
+- reguła różnorodności: składnik najwyżej w jednym posiłku dziennie i w dwóch na każde rozpoczęte 3 dni, także jajka;
+  bez limitu są produkty trwałe i podstawowe
+
+### Zrobione
+- moduł `planning` (`MealPlanner`), jeszcze bez endpointu, i oznaczenie `staple` dla 8 składników
+- dla jednego dnia wynik algorytmu jest równy optimum w obu sklepach (test sprawdza wszystkie kombinacje)
+- wszystkie 60 przepisów, 2 osoby, 3 posiłki: resztki w Lidlu 4,78 na 3 dni i 5,68 na 7 dni, w Biedronce 4,49 i 5,36
+- 10 000 startów zamiast 1000: na 3 dni bez różnicy, na 7 dni w Biedronce 5,36 zamiast 6,14; trwa 0,2-0,5 s
+
+### Następny krok
+5.2b: endpoint `POST /api/plans`.
+Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
+
 ## 2026-12-31: krok 5.1, algorytm planu
 
 ### Ustalone przez autora
@@ -11,14 +28,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - próba czterech sposobów układania planu na naszych danych: `evaluation/planning-sample/run.py`
 - ADR 0008: przeszukiwanie lokalne z wieloma startami; obowiązuje po scaleniu PR przez autora
 - plan z najmniejszymi resztkami jest monotonny (5 puszek pomidorów w 3 dni)
-
-### Zaproponowane, jeszcze niezaakceptowane
-- resztki liczone w opakowaniach, dopóki nie ma cen, dzięki czemu 5.2 nie musi na nie czekać
-- reguła różnorodności: jej treść trzeba ustalić przed 5.2
-
-### Następny krok
-5.2: plan z jednego sklepu.
-Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
 
 ## 2026-12-31: krok 4.4, drugi reranker i wybór
 

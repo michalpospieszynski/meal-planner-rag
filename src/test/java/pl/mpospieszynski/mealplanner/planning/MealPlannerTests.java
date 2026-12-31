@@ -1,0 +1,177 @@
+package pl.mpospieszynski.mealplanner.planning;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.within;
+
+import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.Product;
+import pl.mpospieszynski.mealplanner.catalog.Recipe;
+import pl.mpospieszynski.mealplanner.catalog.RecipeIngredient;
+import pl.mpospieszynski.mealplanner.catalog.Unit;
+
+class MealPlannerTests {
+
+    private final MealPlanner planner = new MealPlanner();
+
+    @Test
+    void prefersRecipesThatUseUpWholePackages() {
+        Recipe half = recipe(1, 2, grams("feta", 100));
+        Recipe otherHalf = recipe(2, 2, grams("feta", 100));
+        Recipe wasteful = recipe(3, 2, grams("feta", 150));
+
+        MealPlan plan = plan(2, 2, List.of(wasteful, half, otherHalf), perishable("feta", 200));
+
+        assertThat(ids(plan)).containsExactlyInAnyOrder(1L, 2L);
+        assertThat(plan.wastedPackages()).isZero();
+        assertThat(plan.meals()).extracting(MealPlan.Meal::day).containsExactly(1, 2);
+    }
+
+    @Test
+    void scalesAmountsToPeopleAndBuysWholePackages() {
+        MealPlan plan = plan(1, 6, List.of(recipe(1, 4, grams("feta", 200))), perishable("feta", 200));
+
+        MealPlan.Purchase feta = plan.purchases().getFirst();
+        assertThat(feta.packages()).isEqualTo(2);
+        assertThat(feta.used()).isEqualByComparingTo("300");
+        assertThat(feta.leftover()).isEqualByComparingTo("100");
+        assertThat(plan.wastedPackages()).isEqualTo(0.5, within(1e-9));
+    }
+
+    @Test
+    void doesNotBuyExtraPackageBecauseOfRounding() {
+        List<Recipe> recipes = List.of(
+                recipe(1, 3, grams("mleko", 1000)), recipe(2, 3, grams("mleko", 1000)), recipe(3, 3, grams("mleko", 1000)));
+
+        MealPlan plan = plan(3, 1, recipes, staple("mleko", 1000));
+
+        assertThat(plan.purchases().getFirst().packages()).isEqualTo(1);
+        assertThat(plan.purchases().getFirst().leftover()).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void convertsPiecesToGramsAndBack() {
+        Product onion = new Product("cebula", "Cebula", new BigDecimal(1000), Unit.GRAM, new BigDecimal(100), false, true);
+        Product avocado = new Product("awokado", "Awokado", BigDecimal.ONE, Unit.PIECE, new BigDecimal(200), false, false);
+        Recipe recipe = recipe(1, 1,
+                new RecipeIngredient("cebula", new BigDecimal(2), Unit.PIECE, null, null), grams("awokado", 100));
+
+        MealPlan plan = plan(1, 1, List.of(recipe), onion, avocado);
+
+        assertThat(plan.purchases()).extracting(purchase -> purchase.used().intValue()).containsExactly(200, 0);
+        assertThat(plan.purchases().get(1).used()).isEqualByComparingTo("0.5");
+    }
+
+    @Test
+    void durableProductsAreBoughtButNotWasted() {
+        MealPlan plan = plan(1, 2, List.of(recipe(1, 2, grams("ryż", 100))), durable("ryż", 1000));
+
+        assertThat(plan.purchases().getFirst().leftover()).isEqualByComparingTo("900");
+        assertThat(plan.wastedPackages()).isZero();
+    }
+
+    @Test
+    void sameRecipeIsNotRepeated() {
+        assertThat(planner.plan(request(2, 2, List.of(recipe(1, 2, grams("ryż", 100))), durable("ryż", 1000)))).isEmpty();
+    }
+
+    @Test
+    void sameProductIsUsedOncePerDay() {
+        Recipe lunch = recipe(1, 2, grams("feta", 100));
+        Recipe dinnerWithFeta = recipe(2, 2, grams("feta", 100));
+        Recipe dinner = recipe(3, 2, grams("tofu", 50));
+        List<Product> products = List.of(perishable("feta", 200), perishable("tofu", 200));
+
+        assertThat(ids(planner.plan(new PlanRequest(1, 2,
+                Map.of(MealType.LUNCH, List.of(lunch), MealType.DINNER, List.of(dinnerWithFeta, dinner)),
+                products)).orElseThrow())).containsExactly(1L, 3L);
+        assertThat(planner.plan(new PlanRequest(1, 2,
+                Map.of(MealType.LUNCH, List.of(lunch), MealType.DINNER, List.of(dinnerWithFeta)), products))).isEmpty();
+    }
+
+    @Test
+    void sameProductIsUsedTwiceForEveryStartedThreeDays() {
+        List<Recipe> four = List.of(recipe(1, 2, grams("feta", 200)), recipe(2, 2, grams("feta", 200)),
+                recipe(3, 2, grams("feta", 200)), recipe(4, 2, grams("feta", 200)));
+
+        assertThat(planner.plan(request(2, 2, four, perishable("feta", 200)))).isPresent();
+        assertThat(planner.plan(request(3, 2, four, perishable("feta", 200)))).isEmpty();
+        assertThat(planner.plan(request(4, 2, four, perishable("feta", 200)))).isPresent();
+    }
+
+    @Test
+    void staplesAndDurablesMayRepeat() {
+        List<Recipe> three = List.of(recipe(1, 2, grams("mleko", 200), grams("ryż", 100)),
+                recipe(2, 2, grams("mleko", 200), grams("ryż", 100)), recipe(3, 2, grams("mleko", 200), grams("ryż", 100)));
+
+        assertThat(planner.plan(request(3, 2, three, staple("mleko", 1000), durable("ryż", 1000)))).isPresent();
+    }
+
+    @Test
+    void skipsRecipesTheStoreCannotSupply() {
+        Recipe missing = recipe(1, 2, grams("tofu", 100));
+        Recipe notConvertible = recipe(2, 2,
+                new RecipeIngredient("feta", BigDecimal.ONE, Unit.PIECE, null, null));
+        Recipe withWater = recipe(3, 2, grams("feta", 50), grams("woda", 500));
+
+        MealPlan plan = plan(1, 2, List.of(missing, notConvertible, withWater), perishable("feta", 200));
+
+        assertThat(ids(plan)).containsExactly(3L);
+        assertThat(plan.purchases()).hasSize(1);
+    }
+
+    @Test
+    void equallyGoodPlansKeepSearchOrder() {
+        MealPlan plan = plan(1, 2, List.of(recipe(7, 2, grams("feta", 100)), recipe(5, 2, grams("feta", 100))),
+                perishable("feta", 200));
+
+        assertThat(ids(plan)).containsExactly(7L);
+    }
+
+    @Test
+    void rejectsInvalidRequests() {
+        assertThatIllegalArgumentException().isThrownBy(() -> request(0, 2, List.of(), durable("ryż", 1000)));
+        assertThatIllegalArgumentException().isThrownBy(() -> planner.plan(
+                request(1, 2, List.of(), durable("ryż", 1000), durable("ryż", 500))));
+    }
+
+    private MealPlan plan(int days, int people, List<Recipe> dinners, Product... products) {
+        return planner.plan(request(days, people, dinners, products)).orElseThrow();
+    }
+
+    private static PlanRequest request(int days, int people, List<Recipe> dinners, Product... products) {
+        return new PlanRequest(days, people, Map.of(MealType.DINNER, dinners), Arrays.asList(products));
+    }
+
+    private static List<Long> ids(MealPlan plan) {
+        return plan.meals().stream().map(meal -> meal.recipe().id()).toList();
+    }
+
+    private static Recipe recipe(long id, int servings, RecipeIngredient... ingredients) {
+        Set<MealType> anyMeal = EnumSet.allOf(MealType.class);
+        return new Recipe(id, "Przepis " + id, "Ugotuj.", 30, servings, anyMeal, List.of(ingredients));
+    }
+
+    private static RecipeIngredient grams(String name, int amount) {
+        return new RecipeIngredient(name, new BigDecimal(amount), Unit.GRAM, null, null);
+    }
+
+    private static Product perishable(String ingredient, int grams) {
+        return new Product(ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, false, false);
+    }
+
+    private static Product staple(String ingredient, int grams) {
+        return new Product(ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, false, true);
+    }
+
+    private static Product durable(String ingredient, int grams) {
+        return new Product(ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, true, false);
+    }
+}

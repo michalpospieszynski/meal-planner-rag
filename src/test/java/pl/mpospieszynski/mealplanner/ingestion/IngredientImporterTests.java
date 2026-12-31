@@ -133,6 +133,21 @@ class IngredientImporterTests {
     }
 
     @Test
+    void stapleChangesOnlyWhenGiven() throws IOException {
+        jdbcClient.sql("""
+                insert into ingredient (name, staple) values ('cebula', false), ('mleko', true), ('feta', true)
+                """).update();
+
+        importAllergens("""
+                [{"name": "cebula", "allergens": [], "staple": true}, {"name": "mleko", "allergens": ["MILK"]},
+                 {"name": "feta", "allergens": ["MILK"], "staple": false}]
+                """);
+
+        assertThat(jdbcClient.sql("select name from ingredient where staple").query(String.class).list())
+                .containsExactlyInAnyOrder("cebula", "mleko");
+    }
+
+    @Test
     void gramsPerPieceFromFileReplacesPreviousValue() throws IOException {
         jdbcClient.sql("insert into ingredient (name, allergens) values ('cebula', '{}'), ('woda', '{}')").update();
 
