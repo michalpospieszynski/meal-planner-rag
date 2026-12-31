@@ -4,6 +4,7 @@ import java.text.Normalizer;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Sprowadza odmienione słowa do wspólnego rdzenia, np. "koperek" i "koperku" do "koperk". Rdzeń służy tylko
@@ -16,6 +17,9 @@ public final class PolishWords {
             "ami", "ych", "ich", "ymi", "ego", "ach", "ow", "om", "em", "ej", "a", "e", "i", "o", "u", "y");
 
     private static final int SHORTEST_STEM = 3;
+
+    /** Formy słowa "mąka" bez polskich znaków. Po obcięciu końcówki byłyby rdzeniem "mak", czyli innym składnikiem. */
+    private static final Set<String> FLOUR = Set.of("maka", "maki", "mace", "make");
 
     private PolishWords() {
     }
@@ -37,6 +41,9 @@ public final class PolishWords {
     }
 
     private static String stem(String word) {
+        if (FLOUR.contains(word)) {
+            return "maka";
+        }
         String stem = word;
         for (String ending : ENDINGS) {
             if (word.endsWith(ending) && word.length() - ending.length() >= SHORTEST_STEM) {

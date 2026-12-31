@@ -2,6 +2,7 @@
 
 - `recipes.json`: przepisy napisane przez Claude, nikt ich jeszcze nie ugotował
 - `ingredients.json`: alergeny składników, sprawdzone przez autora projektu, bez porównania z etykietami;
+  jest tu też 93 składników, których nie ma w `recipes.json`, dla przepisów dodawanych przez użytkowników;
   `possibleAllergens` to alergeny, które zawierają tylko produkty niektórych producentów;
   `foodGroups` to grupy wykluczane w dietach (mięso, ryby, owoce morza, nabiał, sery, jajka, miód);
   `gramsPerPiece` to szacunkowa waga jednej sztuki; dla jajka, cytryny, papryki, banana i awokado to waga
@@ -11,8 +12,9 @@
 - `nutrition.json`: wartości odżywcze 100 g składnika, tworzone przez `build_nutrition.py`
 
 ## Wartości odżywcze
-- źródło 83 składników: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019.
+- źródło 176 składników: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019.
   [fdc.nal.usda.gov](https://fdc.nal.usda.gov), domena publiczna (CC0 1.0); `sourceId` to numer FDC
+- owoce liofilizowane są przeliczone ze świeżych przy założeniu 4% wody, bez witamin i składników mineralnych
 - twaróg i makrela wędzona: etykiety z Open Food Facts (ODbL, jak niżej), bo USDA nie ma ich odpowiedników;
   dlatego cały `nutrition.json` jest udostępniany na licencji ODbL; `sourceId` to kod kreskowy
 - pozycje USDA wybrał Claude, a sprawdza je autor; to typowe produkty amerykańskie, więc wartości są przybliżone
@@ -22,6 +24,8 @@
   brak pola oznacza, że źródło nie podaje wartości, a nie zero. Etykiety twarogu i makreli wędzonej nie podają żadnej,
   a w USDA brakuje części wartości krewetek, tuńczyka z puszki, napoju owsianego i jagód mrożonych
 - `gramsPerMillilitre` pochodzi z wagi kubka w USDA; dla napoju owsianego przyjęto 1,0
+- gdy USDA nie ma polskiego odpowiednika, wybrany jest podobny produkt: skrobia kukurydziana dla mąki ziemniaczanej
+  i pasternak dla korzenia pietruszki
 - wartości dotyczą produktu przed gotowaniem; mięso, warzywa i owoce to część jadalna
 
 ## Źródło i licencja produktów

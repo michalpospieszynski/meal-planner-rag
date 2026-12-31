@@ -127,7 +127,7 @@ którego nikt pod tym kątem nie sprawdził.
 Dieta to zestaw wykluczonych grup: wegetariańska bez mięsa, ryb i owoców morza, wegańska bez wszystkich grup.
 Składnik o nieznanych grupach odrzuca przepis, gdy wykluczono jakąkolwiek grupę. Podpuszczki w serach nie sprawdzamy.
 Nieznana nazwa wykluczonego składnika to błąd 400, a nie ciche pominięcie.
-Alergeny składników są w `data/ingredients.json`. Import uzupełnia tylko nieznane i nie zmienia ustawionych ręcznie.
+Alergeny składników są w `data/ingredients.json`. Import dodaje brakujące składniki, uzupełnia tylko nieznane alergeny i nie zmienia ustawionych ręcznie.
 Plik opisuje typowy skład, bez śladowych ilości ("może zawierać") i różnic między producentami.
 Wykrywanie alergenów nie daje gwarancji i interfejs ma o tym informować.
 

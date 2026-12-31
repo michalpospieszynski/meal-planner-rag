@@ -10,8 +10,15 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 ### Zrobione
 - tekst ze znakiem zerowym albo uciętym emoji dawał błąd 500; takie znaki są teraz usuwane przed zapisem
 - komunikaty podają kod błędu, żeby było wiadomo, co zawiodło
+- CI nie zajmuje już portu 443 maszyny GitHuba; nie wiadomo, co go tam blokowało
+- na życzenie autora: 93 nowe składniki z alergenami, wartościami i szacowanymi opakowaniami; import dodaje brakujące
+- „2 opakowania (2 x 15 g)” to 30 g, a przy różnych liczbach pole zostaje puste
+- lista 8.3 sprawdzona przez Claude w oknie o rozmiarze telefonu, ale nie na prawdziwym telefonie
 
 ### Otwarte
+- alergeny nowych składników przypisał Claude; obowiązują po sprawdzeniu przez autora w PR
+- „bez śliwek” wyklucza tylko świeże, a nie suszone; tak samo inne owoce, które mają osobną suszoną wersję
+- panel administratora do uzupełniania składników dodanych przez użytkowników, do decyzji autora
 - nie wiadomo, czy to przyczyna zgłoszonego błędu; inna możliwa to model wyszukiwania na serwerze (kod 503)
 - wdrożenie wylogowuje wszystkich, bo sesje są w pamięci, a żądania w czasie restartu się nie udają; do decyzji autora
 

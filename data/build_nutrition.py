@@ -11,7 +11,7 @@ import zipfile
 
 DATA = pathlib.Path(__file__).resolve().parent
 ARCHIVES = ["FoodData_Central_foundation_food_json_2026-10-29.zip", "FoodData_Central_sr_legacy_food_json_2018-04.zip"]
-PROTEIN, FAT, CARBOHYDRATE, FIBRE = "203", "204", "205", "291"
+PROTEIN, FAT, CARBOHYDRATE, FIBRE, WATER = "203", "204", "205", "291", "255"
 # Nowsze pozycje Foundation Foods mają energię pod numerem 957.
 ENERGY = ("208", "957")
 # USDA nie podaje energii i tłuszczu soli i wody.
@@ -44,7 +44,37 @@ USDA = {
     "szpinak": 168462, "kurkuma": 172231, "imbir": 169231, "wołowina gulaszowa": 171206, "pieczarki": 169251,
     "natka pietruszki": 170416, "awokado": 171706, "buraki": 169145, "jagody mrożone": 173949,
     "kapusta kiszona": 169279, "schab": 168230,
+    "cukier": 169655, "cukier puder": 169656, "cukier brązowy": 168833, "cukier waniliowy": 169655,
+    "proszek do pieczenia": 172804, "soda oczyszczona": 175040, "drożdże suche": 175043,
+    "drożdże świeże": 175042, "mąka ziemniaczana": 169698, "skrobia kukurydziana": 169698,
+    "mąka kukurydziana": 168929, "mąka żytnia": 168886, "mąka pszenna pełnoziarnista": 168893,
+    "żelatyna": 169599, "ekstrakt waniliowy": 173471, "mak": 171330, "wiórki kokosowe": 170170,
+    "migdały": 170567, "orzechy laskowe": 170581, "orzechy nerkowca": 170162, "orzeszki ziemne": 172430,
+    "pestki słonecznika": 170562, "sezam": 170150, "siemię lniane": 169414, "czekolada gorzka": 170273,
+    "dżem": 169641, "śmietanka": 170858, "ser żółty": 171241, "parmezan": 170848, "serek śmietankowy": 173418,
+    "jogurt grecki": 171304, "maślanka": 170874, "kefir": 170904, "udo z kurczaka": 173627,
+    "mięso mielone wieprzowe": 167902, "pierś z indyka": 174515, "boczek wędzony": 168277, "szynka": 173864,
+    "kiełbasa": 173879, "łosoś wędzony": 173687, "pstrąg": 173717, "por": 169246, "bakłażan": 169228,
+    "kalafior": 169986, "fasolka szparagowa": 169961, "groszek mrożony": 170016, "kapusta pekińska": 169979,
+    "sałata": 168429, "rukola": 169387, "bataty": 168482, "korzeń pietruszki": 170417, "seler naciowy": 169988,
+    "cebula dymka": 170005, "papryczka chili": 170106, "koncentrat pomidorowy": 170459,
+    "passata pomidorowa": 170460, "truskawki": 167762, "maliny": 167755, "borówki": 171711, "gruszka": 169118,
+    "pomarańcza": 169097, "limonka": 168155, "śliwki": 169949, "mango": 169910, "winogrona": 174683,
+    "żurawina suszona": 171723, "morele suszone": 173941, "śliwki suszone": 168162, "daktyle suszone": 171726,
+    "bazylia suszona": 171317, "tymianek": 170938, "rozmaryn": 171333, "liść laurowy": 170917,
+    "ziele angielskie": 171315, "majeranek": 170928, "curry": 170924, "ocet jabłkowy": 173469,
+    "ocet balsamiczny": 172241, "majonez": 171009, "ketchup": 168556, "chrzan": 173472, "kapary": 172238,
+    "fasola biała z puszki": 175204, "kasza bulgur": 170688, "kasza manna": 168933, "komosa ryżowa": 168874,
+    "makaron ryżowy": 169742, "makaron pełnoziarnisty": 169738, "chleb pszenny": 174924,
 }
+
+# USDA nie ma tych owoców liofilizowanych. Liczymy je ze świeżych, bo liofilizacja usuwa prawie samą wodę.
+FREEZE_DRIED = {
+    "jagody liofilizowane": 171711, "mango liofilizowane": 169910, "truskawki liofilizowane": 167762,
+    "maliny liofilizowane": 167755,
+}
+# Typowa ilość wody w owocach liofilizowanych, w procentach.
+FREEZE_DRIED_WATER = 4
 
 # USDA nie ma tych produktów, więc wartości są z etykiet w Open Food Facts, odczytanych 2026-12-31.
 LABELS = {
@@ -52,14 +82,14 @@ LABELS = {
     "makrela wędzona": ("2852676001953", "Nautica Makrela filety wędzone na gorąco", 332, 20.7, 27.7, 0, 0),
 }
 
-# Objętość kubka USDA w mililitrach.
-CUP = 236.588
+# Objętość miar USDA w mililitrach.
+MEASURES = {"cup": 236.588, "tbsp": 14.787, "tsp": 4.929}
 # USDA nie podaje wagi kubka napoju owsianego.
 DENSITY_ESTIMATES = {"napój owsiany": 1.0, "woda": 1.0}
 
 
 def load_foods(directory):
-    wanted = set(USDA.values())
+    wanted = {*USDA.values(), *FREEZE_DRIED.values()}
     foods = {}
     for name in ARCHIVES:
         with zipfile.ZipFile(pathlib.Path(directory) / name) as archive:
@@ -108,19 +138,33 @@ def check(entry):
         print(f"Do sprawdzenia: {entry['ingredient']}, {entry['energyKcal']} kcal, z makroskładników {expected:.0f}")
 
 
+def freeze_dried(values, food):
+    water = next(item["amount"] for item in food["foodNutrients"] if item["nutrient"]["number"] == WATER)
+    return [value * (100 - FREEZE_DRIED_WATER) / (100 - water) for value in values]
+
+
 def density(name, food):
+    """Zwraca None, gdy USDA nie podaje wagi żadnej z miar."""
     if name in DENSITY_ESTIMATES:
         return DENSITY_ESTIMATES[name]
-    cup = next(portion["gramWeight"] for portion in food["foodPortions"] if portion.get("modifier") == "cup")
-    return round(cup / CUP, 3)
+    portions = [(portion.get("modifier") or "", portion) for portion in food["foodPortions"]
+                if "pureed" not in (portion.get("modifier") or "")]
+    exact = [(measure, portion) for measure in MEASURES for modifier, portion in portions if modifier == measure]
+    # Np. "cup, whole", gdy nie ma samego "cup".
+    similar = [(measure, portion) for modifier, portion in portions for measure in MEASURES if modifier.startswith(measure)]
+    for measure, portion in exact + similar:
+        return round(portion["gramWeight"] / portion.get("amount", 1) / MEASURES[measure], 3)
+    return None
 
 
 def main():
     ingredients = [item["name"] for item in json.loads((DATA / "ingredients.json").read_text(encoding="utf8"))]
     recipes = json.loads((DATA / "recipes.json").read_text(encoding="utf8"))
+    used = {item["name"] for recipe in recipes for item in recipe["ingredients"]}
     liquids = {item["name"] for recipe in recipes for item in recipe["ingredients"] if item["unit"] == "MILLILITRE"}
-    if set(ingredients) != USDA.keys() | LABELS.keys():
-        sys.exit(f"Różnica w składnikach: {set(ingredients) ^ (USDA.keys() | LABELS.keys())}")
+    sources = USDA.keys() | LABELS.keys() | FREEZE_DRIED.keys()
+    if set(ingredients) != sources:
+        sys.exit(f"Różnica w składnikach: {set(ingredients) ^ sources}")
 
     foods = load_foods(sys.argv[1])
     result = []
@@ -130,6 +174,13 @@ def main():
             source = "OPEN_FOOD_FACTS"
             # Etykiety ich nie podają.
             micros = {}
+        elif name in FREEZE_DRIED:
+            food = foods[FREEZE_DRIED[name]]
+            source, source_id = "USDA", str(food["fdcId"])
+            source_name = food["description"] + " (przeliczone na liofilizowane)"
+            values = freeze_dried(from_usda(food), food)
+            # Nie wiemy, ile witamin przetrwa suszenie.
+            micros = {}
         else:
             food = foods[USDA[name]]
             source, source_id, source_name = "USDA", str(food["fdcId"]), food["description"]
@@ -138,8 +189,10 @@ def main():
         entry = {"ingredient": name}
         keys = ("energyKcal", "protein", "fat", "carbohydrates", "fibre")
         entry.update({key: round(value, 2) for key, value in zip(keys, values)})
-        if name in liquids:
-            entry["gramsPerMillilitre"] = density(name, foods[USDA[name]])
+        # Przepisy użytkowników mierzą łyżkami także to, czego nie ma w naszych przepisach.
+        grams = density(name, foods[USDA[name]]) if name in USDA and (name in liquids or name not in used) else None
+        if grams is not None:
+            entry["gramsPerMillilitre"] = grams
         entry["micronutrients"] = micros
         entry.update({"source": source, "sourceId": source_id, "sourceName": source_name})
         check(entry)

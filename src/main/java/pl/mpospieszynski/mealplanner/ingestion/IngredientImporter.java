@@ -14,7 +14,7 @@ import pl.mpospieszynski.mealplanner.catalog.IngredientService;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Uzupełnia nieznane alergeny i wagi sztuk składników na podstawie pliku JSON sprawdzonego przez człowieka.
+ * Dodaje brakujące składniki oraz uzupełnia nieznane alergeny i wagi sztuk na podstawie pliku JSON sprawdzonego przez człowieka.
  * Pole {@code note} w pliku jest tylko dla sprawdzającego.
  */
 @Component
