@@ -133,7 +133,12 @@ public class RecipeService {
         return recipeRepository.findImportKeys();
     }
 
-    Optional<Recipe> findById(long id) {
+    /** Tytuły wszystkich przepisów według id. */
+    public Map<Long, String> findTitles() {
+        return recipeRepository.findTitles();
+    }
+
+    public Optional<Recipe> findById(long id) {
         return recipeRepository.findById(id);
     }
 }

@@ -1,4 +1,4 @@
-package pl.mpospieszynski.mealplanner.interpretation;
+package pl.mpospieszynski.mealplanner.text;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

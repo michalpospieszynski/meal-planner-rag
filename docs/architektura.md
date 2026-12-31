@@ -163,8 +163,18 @@ jak został zrozumiany, a potem te same pola trafiają do `POST /api/plans`.
 
 Pominięcie pojedynczego składnika, który nie jest alergenem, nie budzi pytania. Widać je tylko w odczytanej prośbie.
 
+## Opis planu
+`POST /api/plan-descriptions` dostaje dni, posiłki i id przepisów, a resztę bierze z bazy. Działa osobno od planu,
+żeby plan nie czekał na model i powstawał także bez niego.
+1. Kod wylicza, które nietrwałe produkty łączą kilka dań. Model tylko układa z tego od 2 do 4 zdań i podaje id dań.
+2. Kod odrzuca opis, gdy zdanie: wskazuje danie spoza planu, nazywa danie bez podania jego id, wymienia składnik,
+   którego nie ma w każdym wskazanym daniu, zawiera cyfry albo mówi o zdrowiu lub alergiach.
+3. Po błędzie model próbuje jeszcze raz, z listą błędów. Po drugim błędzie odpowiedź nie ma zdań.
+
+Kontrola porównuje rdzenie słów, więc nie rozpozna mocno zmienionej nazwy dania i nie ocenia stylu.
+
 ## Moduły
-`ingestion`, `catalog`, `retrieval`, `interpretation`, `planning`, `evaluation`, `api`
+`ingestion`, `catalog`, `retrieval`, `interpretation`, `planning`, `description`, `text`, `evaluation`, `api`
 
 ## Obserwowalność
 Micrometer i OpenTelemetry: czas każdego etapu, tokeny, koszt, liczba ponowień.

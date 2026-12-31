@@ -48,6 +48,8 @@ Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/searc
 
 `POST /api/plan-requests` reads a request written as a plain sentence, e.g. `{"text": "Obiady na 3 dni dla dwóch osób, bez soi"}`. It returns `request`, ready to be sent to `POST /api/plans`, and `questions` about anything missing or unclear. A local model (`gemma4:e4b`) only copies the user's words; code maps them to allergens, food groups and ingredients, and asks when it cannot or when the model skipped an allergen mentioned in the text.
 
+`POST /api/plan-descriptions` describes a finished plan in a few sentences. Code rejects a description that mentions a recipe outside the plan, an ingredient missing from a dish it names, digits, or health and allergy claims. After one retry the plan is returned without a description.
+
 Example plan request (`days` up to 7, `people` up to 20; `meals` defaults to all three and accepts the same filters as search):
 
 ```

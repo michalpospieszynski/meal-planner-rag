@@ -118,6 +118,25 @@ gemma4:e4b tylko przepisuje wykluczenia, a zamienia je kod. Nowe prośby (`cases
 
 Uruchomienie przy działającej aplikacji: `python evaluation/requests/run.py http://localhost:8080 evaluation/requests/cases-new.json`.
 
+## Opis planu (krok 5.6, 2026-12-31)
+26 planów na 3 dni dla zapytań z części `dev`, model gemma4:e4b.
+
+| Kontrola | Za pierwszym razem | Za drugim | Bez opisu | Mediana czasu |
+|---|---|---|---|---|
+| składnik w którymkolwiek wskazanym daniu | 25 | 1 | 0 | 2,2 s |
+| składnik w każdym wskazanym daniu, przebieg 1 | 20 | 2 | 4 | 2,1 s |
+| ta sama kontrola, przebieg 2 | 22 | 2 | 2 | 1,9 s |
+
+- pierwsza wersja kontroli przepuszczała nieprawdę, np. pomidory w kremie z dyni; wykryło to dopiero czytanie opisów.
+  Razem z kontrolą zmieniło się polecenie: jedno zdanie o jednym produkcie
+- w opisach z przebiegu 2 osobny skrypt nie znalazł nieprawdziwego połączenia składnika z daniem; jedno było nieścisłe
+  („cebula” zamiast „cebula czerwona”)
+- odrzucone opisy to najczęściej przekręcona nazwa „Twarożek”, którą kontrola uznaje za składnik „twaróg”
+- jakość języka jest słaba: opisy to wyliczanki z błędami odmiany („w Dorsz w sosie”) i przekręconymi nazwami dań
+- przebiegi różnią się mimo temperatury 0
+
+Uruchomienie przy działającej aplikacji: `python evaluation/descriptions/run.py http://localhost:8080`.
+
 ## Metryki odczytu przepisu z pliku lub linku (propozycja)
 Zbiór: zdjęcia, skany, PDF-y i strony po polsku z ręcznie przygotowanym poprawnym wynikiem.
 

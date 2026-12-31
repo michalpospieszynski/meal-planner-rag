@@ -18,6 +18,7 @@ import pl.mpospieszynski.mealplanner.interpretation.Interpretation.PlanInput;
 import pl.mpospieszynski.mealplanner.interpretation.Interpretation.Question;
 import pl.mpospieszynski.mealplanner.interpretation.Interpretation.Topic;
 import pl.mpospieszynski.mealplanner.interpretation.RequestReader.Reading;
+import pl.mpospieszynski.mealplanner.text.PolishWords;
 
 /**
  * Model tylko przepisuje, co użytkownik wykluczył. Na alergeny, grupy i składniki zamienia to kod, a gdy nie wie jak
