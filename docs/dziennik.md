@@ -2,6 +2,19 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 8.3, próba na telefonie (w toku)
+
+### Zgłoszone przez autora
+- Android: zapis odczytanego przepisu kończy się komunikatem „Coś poszło nie tak”, także po ponownej próbie
+
+### Zrobione
+- tekst ze znakiem zerowym albo uciętym emoji dawał błąd 500; takie znaki są teraz usuwane przed zapisem
+- komunikaty podają kod błędu, żeby było wiadomo, co zawiodło
+
+### Otwarte
+- nie wiadomo, czy to przyczyna zgłoszonego błędu; inna możliwa to model wyszukiwania na serwerze (kod 503)
+- wdrożenie wylogowuje wszystkich, bo sesje są w pamięci, a żądania w czasie restartu się nie udają; do decyzji autora
+
 ## 2026-12-31: krok 8.2, lista zakupów w PDF
 
 ### Ustalone przez autora

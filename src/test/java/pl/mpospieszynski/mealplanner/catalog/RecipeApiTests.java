@@ -67,6 +67,19 @@ class RecipeApiTests {
                 .isLenientlyEqualTo(OMELETTE);
     }
 
+    /** Tekst z PDF-a miewa znak zerowy, którego PostgreSQL nie przyjmuje, albo połowę emoji. */
+    @Test
+    void charactersThatCannotBeStoredAreRemoved() {
+        MvcTestResult created = post("""
+                {"title": "Chał\\u0000ka", "instructions": "Zagnieć.\\nUpiecz \\ud83e\\uddc1 i podaj\\ud83e.", "totalTimeMinutes": 60,
+                 "servings": 12, "mealTypes": ["SNACK"], "ingredients": [{"name": "ma\\u0000ngo", "amount": 30, "unit": "GRAM"}]}
+                """);
+
+        assertThat(created).hasStatus(HttpStatus.CREATED).bodyJson().isLenientlyEqualTo("""
+                {"title": "Chałka", "instructions": "Zagnieć.\\nUpiecz 🧁 i podaj.", "ingredients": [{"name": "mango"}]}
+                """);
+    }
+
     @Test
     void savedRecipeCanBeFound() {
         post(OMELETTE);

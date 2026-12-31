@@ -10,4 +10,8 @@ public record NewRecipeIngredient(
         @NotBlank String name,
         @NotNull @Positive @Digits(integer = 6, fraction = 3) BigDecimal amount,
         @NotNull Unit unit) {
+
+    public NewRecipeIngredient {
+        name = StorableText.clean(name);
+    }
 }
