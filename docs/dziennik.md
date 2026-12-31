@@ -2,6 +2,22 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 4.4, drugi reranker i wybór
+
+### Ustalone przez autora
+- drugi reranker to `polish-reranker-roberta-v3`
+
+### Zrobione
+- drugi reranker działa w kontenerze TEI, tylko na życzenie: `docker compose --profile rerank up -d`
+- nDCG@10 na `dev`: bez rerankera 0,785, `d1:3b` 0,833, polski 0,828; żadna poprawa nie jest wykazana
+- na procesorze 20 ocen trwa około 34 s (`d1:3b`) i 2,4 s (polski)
+- ADR 0007: reranker domyślnie wyłączony; obowiązuje po scaleniu PR przez autora
+- kryteria etapu 4 są spełnione: tabela wypełniona, wybór wynika z danych
+
+### Następny krok
+Etap 5, krok 5.1: wybór algorytmu planu opisany w ADR.
+Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów (potrzebne przed 5.2).
+
 ## 2026-12-31: krok 4.3, pierwszy reranker
 
 ### Ustalone przez autora
@@ -12,10 +28,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - poprawa na `dev` nie jest wykazana (przedział od -0,010 do 0,110), a p95 rośnie z 28 do 1362 ms,
   więc reranker jest domyślnie wyłączony do decyzji w 4.4
 - licencja `d1` (LFM 1.0) nie pozwala na użycie komercyjne firmom z przychodem od 10 mln USD rocznie
-
-### Następny krok
-4.4: drugi reranker i ADR z wyborem. Propozycja: `polish-reranker-roberta-v3`, najpierw ustalić, jak go uruchomić.
-Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
 
 ## 2026-12-31: krok 4.2, RRF
 
