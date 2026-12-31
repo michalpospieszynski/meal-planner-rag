@@ -163,6 +163,9 @@ małe resztki z dopasowaniem do zapytania. Liczy się miejsce, a nie punkty, bo 
 Danie ocenione na plus ma premię wartą 1 opakowanie resztek (`liked-bonus`). Danie z minusem trafia do planu tylko
 z konieczności, ale drugi sklep, ostrzeżenie o alergenie i złamana różnorodność są gorsze. Ocena działa po twardych filtrach,
 a danie spoza wyników wyszukiwania nie trafi do planu nawet z plusem.
+Danie dodane przez użytkownika ma taką samą premię (`own-bonus`), która sumuje się z plusem. Pole `onlyOwnRecipes` w prośbie
+zostawia tylko jego przepisy. To warunek w SQL, więc obowiązuje też przy wymianie. Gdy przepisów jest za mało, odpowiedź to 422,
+a wspólne dania nie uzupełniają planu.
 
 ### Wymiana posiłku
 `POST /api/plans/swaps` dostaje prośbę, główny sklep, wszystkie posiłki i miejsce do zmiany, bo planów nie zapisujemy.

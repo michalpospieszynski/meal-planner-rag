@@ -177,6 +177,22 @@ class PlanApiTests {
         assertThat(plan(dinner + ", \"withoutAllergens\": [\"MILK\"]")).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
+    /** Wspólne danie nie uzupełnia planu po cichu, gdy własnych jest za mało. */
+    @Test
+    void planOnlyFromOwnRecipesNeverUsesSharedOnes() {
+        save("Wspólne", Set.of(MealType.DINNER), "feta");
+        assertThat(mvc.post().uri("/api/recipes").contentType(MediaType.APPLICATION_JSON).content("""
+                {"title": "Moje", "instructions": "Ugotuj.", "totalTimeMinutes": 20, "servings": 2, "mealTypes": ["DINNER"],
+                 "ingredients": [{"name": "tofu", "amount": 100, "unit": "GRAM"}]}
+                """)).hasStatus(HttpStatus.CREATED);
+        String dinners = "\"people\": 2, \"meals\": [\"DINNER\"], \"onlyOwnRecipes\": ";
+
+        assertThat(plan("\"days\": 1, " + dinners + true)).hasStatusOk().bodyJson()
+                .extractingPath("$.meals[*].recipe.title").asArray().containsExactly("Moje");
+        assertThat(plan("\"days\": 2, " + dinners + true)).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+        assertThat(plan("\"days\": 2, " + dinners + false)).hasStatusOk();
+    }
+
     @Test
     void singleStoreIsPreferredEvenWithMoreLeftovers() {
         // Feta z Lidla i tofu z Biedronki nie zostawiłyby resztek.

@@ -2,6 +2,23 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 7.6, własne dania w planach
+
+### Ustalone przez autora
+- dania dodane przez użytkownika mają premię podobną do polubionych, a użytkownik może wybrać plan tylko z nich
+
+### Zrobione
+- premia `own-bonus: 1` z pomiaru (`ewaluacja.md`) i pole „Tylko z moich przepisów” przy sprawdzaniu prośby
+- naprawiony błąd z kroku 6.5b: premia obniżała koszt planu poniżej progu odrzucenia, więc polubione danie mogło się powtórzyć,
+  gdy przepisów było za mało
+
+### Otwarte
+- „tylko z moich przepisów” wpisane w zdaniu nie zaznacza pola; robi to użytkownik
+- listy własnych przepisów z poprawianiem i usuwaniem nie ma; do decyzji autora
+
+### Następny krok
+Przegląd kryteriów etapu 7, potem etap 8. Najpierw propozycja i zgoda autora.
+
 ## 2026-12-31: krok 7.5, składniki spoza katalogu produktów
 
 ### Ustalone przez autora

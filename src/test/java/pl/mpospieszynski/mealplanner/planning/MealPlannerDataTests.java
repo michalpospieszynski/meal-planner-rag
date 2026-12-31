@@ -51,7 +51,7 @@ class MealPlannerDataTests {
             }
         }
 
-        MealPlan plan = new MealPlanner(0, 2, 1, 1).plan(request).orElseThrow();
+        MealPlan plan = new MealPlanner(0, 2, 1, 1, 1).plan(request).orElseThrow();
 
         assertThat(plan.wastedPackages()).isEqualTo(optimum, within(1e-6));
     }
@@ -62,7 +62,7 @@ class MealPlannerDataTests {
         PlanRequest request = request(days, store, mealsPerDay == 4 ? EnumSet.allOf(MealType.class) : MealType.MAIN_MEALS);
 
         long start = System.nanoTime();
-        MealPlan plan = new MealPlanner(0, 2, 1, 1).plan(request).orElseThrow();
+        MealPlan plan = new MealPlanner(0, 2, 1, 1, 1).plan(request).orElseThrow();
         System.out.printf("PLAN %d dni, %s: resztki %.2f, %d ms, %s%n", days, store, plan.wastedPackages(),
                 (System.nanoTime() - start) / 1_000_000,
                 plan.meals().stream().map(meal -> meal.recipe().title()).toList());
@@ -94,11 +94,11 @@ class MealPlannerDataTests {
                 candidates.put(type, shuffled.subList(0, 6));
             });
             PlanRequest request = new PlanRequest(
-                    1, PEOPLE, candidates, Store.LIDL, products, full.products(), List.of(), List.of(), null, Map.of());
+                    1, PEOPLE, candidates, Store.LIDL, products, full.products(), List.of(), List.of(), null, Map.of(), Set.of());
 
             boolean exists = anyDayFollowsRules(request, available);
 
-            assertThat(new MealPlanner(0.2, 2, 1, 1).plan(request).isPresent()).isEqualTo(exists);
+            assertThat(new MealPlanner(0.2, 2, 1, 1, 1).plan(request).isPresent()).isEqualTo(exists);
             possible += exists ? 1 : 0;
         }
         // Zbiór ma sens tylko, gdy zawiera oba przypadki.
@@ -123,7 +123,7 @@ class MealPlannerDataTests {
 
     @Test
     void sameDataGivesSamePlan() {
-        assertThat(new MealPlanner(0, 2, 1, 1).plan(request(3, Store.LIDL))).isEqualTo(new MealPlanner(0, 2, 1, 1).plan(request(3, Store.LIDL)));
+        assertThat(new MealPlanner(0, 2, 1, 1, 1).plan(request(3, Store.LIDL))).isEqualTo(new MealPlanner(0, 2, 1, 1, 1).plan(request(3, Store.LIDL)));
     }
 
     /** Zakłada tyle samo posiłków każdego dnia, dzień po dniu. */
