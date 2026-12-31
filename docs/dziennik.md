@@ -2,6 +2,21 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5c, strona czatu
+
+### Ustalone przez autora
+- strona czatu do testów lokalnych przed 5b.4 i kontami
+
+### Zrobione
+- strona pod `/`, sprawdzona w przeglądarce na komputerze i w rozmiarze telefonu
+- autor przygotowuje VPS: osobne konta `vpsadmin` i `deploy`, logowanie kluczem
+
+### Zaproponowane, jeszcze niezaakceptowane
+- wdrożenie: GitHub Actions uruchamiane ręcznie, obraz w rejestrze GitHuba; publicznie dopiero po etapie 6
+
+### Następny krok
+Uwagi autora po próbach, potem 5b.4 albo etap 6.
+
 ## 2026-12-31: krok 5b.3, cel dzienny
 
 ### Ustalone przez autora
