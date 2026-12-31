@@ -14,7 +14,7 @@ import org.springframework.stereotype.Repository;
 class IngredientRepository {
 
     private static final String COLUMNS = """
-            id, name, allergens, possible_allergens,
+            id, name, allergens, possible_allergens, food_groups,
             array(select a.name from ingredient_alias a where a.ingredient_id = ingredient.id order by a.name) as aliases
             """;
 
@@ -83,6 +83,23 @@ class IngredientRepository {
                 .update();
     }
 
+    /** Zastępuje całą listę grup. Zwraca pusty wynik, gdy nie ma takiego składnika. */
+    Optional<Ingredient> updateFoodGroups(long id, Set<FoodGroup> foodGroups) {
+        return jdbcClient.sql("update ingredient set food_groups = :foodGroups where id = :id returning " + COLUMNS)
+                .param("foodGroups", EnumArrays.toNames(foodGroups))
+                .param("id", id)
+                .query(IngredientRepository::toIngredient)
+                .optional();
+    }
+
+    /** Zapisuje grupy, tylko gdy są nieznane. */
+    void fillUnknownFoodGroups(String name, Set<FoodGroup> foodGroups) {
+        jdbcClient.sql("update ingredient set food_groups = :foodGroups where name = :name and food_groups is null")
+                .param("foodGroups", EnumArrays.toNames(foodGroups))
+                .param("name", name)
+                .update();
+    }
+
     /**
      * Zapisuje alergeny, tylko gdy są nieznane. Szuka po nazwie składnika, nie po odmianach, żeby alergeny
      * odmiany nie trafiły do innego składnika. Zwraca 1, gdy zapisał, a w przeciwnym razie 0.
@@ -111,7 +128,7 @@ class IngredientRepository {
 
     /**
      * Przenosi przepisy, odmiany i produkty na składnik docelowy, uzupełnia mu wagę sztuki
-     * i alergeny zależne od producenta, a zbędny składnik usuwa.
+     * oraz alergeny zależne od producenta i grupy, a zbędny składnik usuwa.
      * Przepisy da się potem znaleźć po nowej nazwie składnika.
      */
     void merge(long duplicateId, long targetId) {
@@ -121,11 +138,12 @@ class IngredientRepository {
                     .param("duplicateId", duplicateId)
                     .update();
         }
-        // Złączenie list pomija NULL, więc sprawdzone alergeny jednego składnika nie giną.
+        // Złączenie list pomija NULL, więc sprawdzone dane jednego składnika nie giną.
         jdbcClient.sql("""
                         update ingredient target
                         set grams_per_piece = coalesce(target.grams_per_piece, duplicate.grams_per_piece),
-                            possible_allergens = target.possible_allergens || duplicate.possible_allergens
+                            possible_allergens = target.possible_allergens || duplicate.possible_allergens,
+                            food_groups = target.food_groups || duplicate.food_groups
                         from ingredient duplicate
                         where target.id = :targetId and duplicate.id = :duplicateId
                         """)
@@ -159,6 +177,7 @@ class IngredientRepository {
                 row.getString("name"),
                 EnumArrays.toSet(Allergen.class, row.getArray("allergens")),
                 EnumArrays.toSet(Allergen.class, row.getArray("possible_allergens")),
+                EnumArrays.toSet(FoodGroup.class, row.getArray("food_groups")),
                 List.of((String[]) row.getArray("aliases").getArray()));
     }
 }

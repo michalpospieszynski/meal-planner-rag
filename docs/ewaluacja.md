@@ -114,13 +114,25 @@ odczytał człowiek, więc wyniki zakładają bezbłędny odczyt. Filtr zmniejsz
 
 | Wariant | Recall@20 | nDCG@10 | MRR@10 | p95 | Koszt / zapytanie |
 |---|---|---|---|---|---|
-| A. tylko pełnotekstowe | 0,728 | 0,692 | 0,694 | 4 ms | 0 |
-| B. tylko wektorowe (`bge-m3`) | 0,855 | 0,772 | 0,809 | 29 ms | 0 |
+| A. tylko pełnotekstowe | 0,728 | 0,708 | 0,722 | 4 ms | 0 |
+| B. tylko wektorowe (`bge-m3`) | 0,855 | 0,798 | 0,846 | 31 ms | 0 |
 | C. hybrydowe + RRF | | | | | |
 | D. C + reranker 1 | | | | | |
 | E. C + reranker 2 | | | | | |
 
 Puste wiersze czekają na pomiar. Jeśli reranking nie pomoże, też to raportujemy.
+
+### Diety i grupy składników (krok 4.1b, 2026-12-31)
+| nDCG@10 | A przed | A po | B przed | B po |
+|---|---|---|---|---|
+| `test` | 0,692 | 0,708 | 0,772 | 0,798 |
+| `dev` | 0,650 | 0,667 | 0,739 | 0,785 |
+
+- na `dev` B zyskało 0,046 (95-procentowy przedział od 0,002 do 0,112), a A 0,018 (od 0,000 do 0,043)
+- zmieniły się warunki tylko 6 zapytań, a żadne zapytanie z `dev` się nie pogorszyło
+- "obiad bez mięsa i ryb" ma teraz w B nDCG@10 1,00 (było 0,29)
+- B jest lepsze od A o 0,118 (od 0,047 do 0,209)
+- z wariantów embeddingów najlepszy na `dev` jest nadal obecny (0,785, pozostałe od 0,736 do 0,779)
 
 ### Filtr SQL (krok 4.1, 2026-12-31)
 | nDCG@10 | A bez filtra | A z filtrem | B bez filtra | B z filtrem |

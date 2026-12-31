@@ -99,7 +99,8 @@ flowchart LR
 - `recipe` - id, tytuł, opis, kroki, czas, porcje, posiłki, do których pasuje (co najmniej jeden), klucz importu (NULL = dodany przez API),
   rdzenie słów do wyszukiwania pełnotekstowego, kuchnia, źródło, licencja
 - `ingredient` - id, nazwa znormalizowana, alergeny (14 grup z rozporządzenia UE 1169/2011; NULL = nieznane),
-  alergeny zależne od producenta (NULL = niesprawdzone), waga jednej sztuki w gramach (NULL = nieznana lub niepotrzebna)
+  alergeny zależne od producenta (NULL = niesprawdzone),
+  grupy: mięso, ryby, owoce morza, nabiał, sery, jajka, miód (NULL = nieznane), waga jednej sztuki w gramach (NULL = nieznana lub niepotrzebna)
 - `ingredient_alias` - odmiana lub synonim nazwy, składnik, model, który ją dodał (NULL = człowiek)
 - `ingredient_recognition` - składnik, wynik agenta (ten sam, nowy, niepewny), wskazany składnik, model
 - `recipe_ingredient` - przepis, pozycja, składnik, ilość, jednostka (gram, mililitr, sztuka)
@@ -117,6 +118,8 @@ Alergen nieznany traktujemy jak obecny: taki przepis odpada, gdy użytkownik wyk
 Alergen zależny od producenta (np. mleko w chlebie żytnim) nie odrzuca przepisu. Taki przepis jest za przepisami pewnymi,
 więc trafia do wyniku tylko, gdy pewnych jest za mało, i ma ostrzeżenie z nazwą składnika. To samo dotyczy składnika,
 którego nikt pod tym kątem nie sprawdził.
+Dieta to zestaw wykluczonych grup: wegetariańska bez mięsa, ryb i owoców morza, wegańska bez wszystkich grup.
+Składnik o nieznanych grupach odrzuca przepis, gdy wykluczono jakąkolwiek grupę. Podpuszczki w serach nie sprawdzamy.
 Nieznana nazwa wykluczonego składnika to błąd 400, a nie ciche pominięcie.
 Alergeny składników są w `data/ingredients.json`. Import uzupełnia tylko nieznane i nie zmienia ustawionych ręcznie.
 Plik opisuje typowy skład, bez śladowych ilości ("może zawierać") i różnic między producentami.

@@ -61,6 +61,8 @@ class IngredientImporterTests {
 
         assertThat(importer.importFile(Path.of("data/ingredients.json"))).isEqualTo(85);
         assertThat(ingredientService.findNamesWithUnknownAllergens()).isEmpty();
+        assertThat(jdbcClient.sql("select name from ingredient where food_groups is null").query(String.class).list())
+                .isEmpty();
         assertThat(importer.importFile(Path.of("data/ingredients.json"))).isZero();
     }
 
@@ -112,6 +114,22 @@ class IngredientImporterTests {
         assertThat(jdbcClient.sql("select name || ' ' || possible_allergens::text from ingredient")
                         .query(String.class).list())
                 .containsExactlyInAnyOrder("chleb {MILK}", "woda {}", "masło {NUTS}");
+    }
+
+    @Test
+    void fillsOnlyUnknownFoodGroups() throws IOException {
+        jdbcClient.sql("""
+                insert into ingredient (name, food_groups) values ('schab', null), ('woda', null), ('feta', '{CHEESE}')
+                """).update();
+
+        importAllergens("""
+                [{"name": "schab", "allergens": [], "foodGroups": ["MEAT"]}, {"name": "woda", "allergens": []},
+                 {"name": "feta", "allergens": ["MILK"], "foodGroups": []}]
+                """);
+
+        assertThat(jdbcClient.sql("select name || ' ' || coalesce(food_groups::text, '?') from ingredient")
+                        .query(String.class).list())
+                .containsExactlyInAnyOrder("schab {MEAT}", "woda ?", "feta {CHEESE}");
     }
 
     @Test
