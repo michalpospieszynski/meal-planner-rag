@@ -121,13 +121,33 @@ class PlanApiTests {
     }
 
     @Test
-    void doesNotSplitShoppingBetweenStores() {
+    void splitsShoppingBetweenStoresWhenNoSingleStoreIsEnough() {
         jdbcClient.sql("delete from product where store = 'LIDL' and name = 'feta'").update();
         save("Feta", Set.of(MealType.LUNCH), "feta");
         save("Tofu", Set.of(MealType.DINNER), "tofu");
 
         assertThat(plan("\"days\": 1, \"people\": 2, \"meals\": [\"LUNCH\", \"DINNER\"]"))
-                .hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+                .hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                        {
+                          "store": "BIEDRONKA",
+                          "secondStore": "LIDL",
+                          "purchases": [
+                            {"product": {"ingredient": "feta", "store": "BIEDRONKA"}},
+                            {"product": {"ingredient": "tofu", "store": "LIDL"}}
+                          ]
+                        }
+                        """);
+    }
+
+    @Test
+    void singleStoreIsPreferredEvenWithMoreLeftovers() {
+        // Feta z Lidla i tofu z Biedronki nie zostawiłyby resztek.
+        product("tofu", "BIEDRONKA", 100, false);
+        save("Feta", Set.of(MealType.LUNCH), "feta");
+        save("Tofu", Set.of(MealType.DINNER), "tofu");
+
+        assertThat(plan("\"days\": 1, \"people\": 2, \"meals\": [\"LUNCH\", \"DINNER\"]"))
+                .hasStatusOk().bodyJson().extractingPath("$.secondStore").isNull();
     }
 
     @ParameterizedTest

@@ -6,12 +6,14 @@ import static org.assertj.core.api.Assertions.within;
 import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -72,6 +74,52 @@ class MealPlannerDataTests {
         assertThat(plan.wastedPackages()).isEqualTo(waste(recipes, request.products()), within(1e-6));
     }
 
+    /**
+     * Zakupy wolno podzielić dopiero, gdy żaden sklep nie wystarcza, więc algorytm nie może przeoczyć planu z jednego.
+     * Test usuwa losowe produkty i porównuje wynik ze sprawdzeniem wszystkich kombinacji.
+     */
+    @Test
+    void neverMissesPlanFromSingleStore() {
+        Random random = new Random(1);
+        int possible = 0;
+        for (int i = 0; i < 60; i++) {
+            PlanRequest full = request(1, Store.LIDL);
+            List<Product> products = full.products().stream().filter(product -> random.nextInt(100) < 80).toList();
+            Set<String> available = new HashSet<>(Set.of("woda"));
+            products.forEach(product -> available.add(product.ingredient()));
+            Map<MealType, List<RecipeMatch>> candidates = new EnumMap<>(MealType.class);
+            full.candidates().forEach((type, recipes) -> {
+                List<RecipeMatch> shuffled = new ArrayList<>(recipes);
+                Collections.shuffle(shuffled, random);
+                candidates.put(type, shuffled.subList(0, 6));
+            });
+            PlanRequest request = new PlanRequest(1, PEOPLE, candidates, Store.LIDL, products);
+
+            boolean exists = anyDayFollowsRules(request, available);
+
+            assertThat(new MealPlanner(0.2).plan(request).isPresent()).isEqualTo(exists);
+            possible += exists ? 1 : 0;
+        }
+        // Zbiór ma sens tylko, gdy zawiera oba przypadki.
+        assertThat(possible).isBetween(10, 50);
+    }
+
+    private static boolean anyDayFollowsRules(PlanRequest request, Set<String> available) {
+        for (Recipe breakfast : recipes(request, MealType.BREAKFAST)) {
+            for (Recipe lunch : recipes(request, MealType.LUNCH)) {
+                for (Recipe dinner : recipes(request, MealType.DINNER)) {
+                    List<Recipe> day = List.of(breakfast, lunch, dinner);
+                    if (day.stream().flatMap(recipe -> recipe.ingredients().stream())
+                                    .allMatch(ingredient -> available.contains(ingredient.name()))
+                            && followsRules(day, 1, request.products())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     @Test
     void sameDataGivesSamePlan() {
         assertThat(new MealPlanner(0).plan(request(3, Store.LIDL))).isEqualTo(new MealPlanner(0).plan(request(3, Store.LIDL)));
@@ -122,7 +170,7 @@ class MealPlannerDataTests {
         for (JsonNode node : read("products")) {
             if (node.get("store").asString().equals(store.name())) {
                 JsonNode ingredient = ingredients.get(node.get("ingredient").asString());
-                products.add(new Product(node.get("ingredient").asString(), node.get("name").asString(),
+                products.add(new Product(store, node.get("ingredient").asString(), node.get("name").asString(),
                         decimal(node.get("packageAmount")), Unit.valueOf(node.get("packageUnit").asString()),
                         ingredient.has("gramsPerPiece") ? decimal(ingredient.get("gramsPerPiece")) : null,
                         node.get("durable").asBoolean(), ingredient.has("staple")));
@@ -140,7 +188,7 @@ class MealPlannerDataTests {
                     node.get("servings").asInt(), types, used);
             types.forEach(type -> candidates.computeIfAbsent(type, key -> new ArrayList<>()).add(new RecipeMatch(recipe, 0, List.of())));
         }
-        return new PlanRequest(days, PEOPLE, candidates, products);
+        return new PlanRequest(days, PEOPLE, candidates, store, products);
     }
 
     private static List<Recipe> recipes(PlanRequest request, MealType type) {

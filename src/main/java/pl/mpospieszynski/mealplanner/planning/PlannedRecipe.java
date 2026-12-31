@@ -13,24 +13,24 @@ import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 
 /**
  * Przepis z ilościami przeliczonymi na liczbę osób i części opakowań, np. 0,4 kostki fety.
+ * {@code priced} to zużycie, które zmienia koszt planu: produkty nietrwałe i te z drugiego sklepu.
  * {@code index} jest wspólny dla wszystkich posiłków, a {@code mismatchCost} zależy od miejsca w wynikach dla posiłku.
  */
-record PlannedRecipe(int index, double mismatchCost, RecipeMatch match, List<Usage> usages, List<Usage> perishables) {
+record PlannedRecipe(int index, double mismatchCost, RecipeMatch match, List<Usage> usages, List<Usage> priced) {
 
     /** Wody z kranu się nie kupuje. */
     private static final String TAP_WATER = "woda";
 
     /** {@code product} to numer produktu, a {@code limited} oznacza, że obejmuje go reguła różnorodności. */
-    record Usage(int product, double packages, boolean limited) {
+    record Usage(int product, double packages, boolean durable, boolean limited, boolean fromSecondStore) {
     }
 
-    /** Zwraca pusty wynik, gdy sklep nie ma któregoś składnika albo ilości nie da się przeliczyć na opakowania. */
+    /** Zwraca pusty wynik, gdy brakuje produktu dla któregoś składnika albo ilości nie da się przeliczyć na opakowania. */
     static Optional<PlannedRecipe> of(
             int index,
             double mismatchCost,
             RecipeMatch match,
-            int people,
-            List<Product> products,
+            PlanRequest request,
             Map<String, Integer> productNumbers) {
         Recipe recipe = match.recipe();
         Map<Integer, Double> packages = new LinkedHashMap<>();
@@ -42,20 +42,21 @@ record PlannedRecipe(int index, double mismatchCost, RecipeMatch match, List<Usa
             if (number == null) {
                 return Optional.empty();
             }
-            Product product = products.get(number);
+            Product product = request.products().get(number);
             BigDecimal amount = product.toPackageUnit(ingredient.amount(), ingredient.unit());
             if (amount == null) {
                 return Optional.empty();
             }
-            double share = amount.doubleValue() * people / recipe.servings() / product.packageAmount().doubleValue();
+            double share = amount.doubleValue() * request.people() / recipe.servings() / product.packageAmount().doubleValue();
             packages.merge(number, share, Double::sum);
         }
         List<Usage> usages = new ArrayList<>();
         packages.forEach((number, share) -> {
-            Product product = products.get(number);
-            usages.add(new Usage(number, share, !product.durable() && !product.staple()));
+            Product product = request.products().get(number);
+            usages.add(new Usage(number, share, product.durable(), !product.durable() && !product.staple(),
+                    product.store() != request.mainStore()));
         });
-        List<Usage> perishables = usages.stream().filter(usage -> !products.get(usage.product()).durable()).toList();
-        return Optional.of(new PlannedRecipe(index, mismatchCost, match, usages, perishables));
+        List<Usage> priced = usages.stream().filter(usage -> !usage.durable() || usage.fromSecondStore()).toList();
+        return Optional.of(new PlannedRecipe(index, mismatchCost, match, usages, priced));
     }
 }

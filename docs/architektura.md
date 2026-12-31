@@ -126,19 +126,22 @@ Plik opisuje typowy skład, bez śladowych ilości ("może zawierać") i różni
 Wykrywanie alergenów nie daje gwarancji i interfejs ma o tym informować.
 
 ## Układanie planu
-Moduł `planning` dostaje przepisy po twardych filtrach i produkty jednego sklepu, a zwraca przepisy, zakupy i resztki
+Moduł `planning` dostaje przepisy po twardych filtrach i produkty (po jednym na składnik), a zwraca przepisy, zakupy i resztki
 (ADR 0008). Reguły:
 - przepis występuje w planie najwyżej raz
 - ten sam składnik jest najwyżej w jednym posiłku dziennie i w dwóch na każde rozpoczęte 3 dni;
   nie dotyczy to produktów trwałych i składników podstawowych (`staple`: cebula, czosnek, masło, mleko, pieczywo, bułka tarta)
-- przepis odpada, gdy sklep nie ma któregoś składnika albo ilości nie da się przeliczyć na opakowania; wody się nie kupuje
+- przepis odpada, gdy brakuje produktu dla któregoś składnika albo ilości nie da się przeliczyć na opakowania; wody się nie kupuje
 - produkty trwałe trafiają na listę zakupów, ale nie do resztek
 - przepis z ostrzeżeniem o alergenie wchodzi do planu tylko, gdy bez niego planu nie da się ułożyć
 - gdy nie udało się ułożyć planu zgodnego z regułami, wynik jest pusty, a reguły nie są po cichu łamane
 
 `POST /api/plans` pobiera z wyszukiwania po 20 przepisów na każdy posiłek, układa plan osobno dla każdego sklepu
 i wybiera ten z mniejszą liczbą ostrzeżeń, a potem z mniejszą sumą resztek i niedopasowania. Plan nie jest zapisywany.
-Gdy planu nie ma, odpowiedź to 422 z liczbą znalezionych przepisów. Nieznane pole w żądaniu to błąd 400,
+Dopiero gdy żaden sklep nie wystarcza, próbuje dwóch: jeden jest główny, a z drugiego są tylko produkty, których w głównym
+nie ma, i każdy z nich ma karę, więc jest ich jak najmniej. Oba sklepy są próbowane jako główny. Odpowiedź podaje wtedy
+`secondStore`, a każdy produkt ma swój sklep. Plan z jednego sklepu wygrywa także, gdy ma ostrzeżenie o alergenie,
+którego nie miałby plan z dwóch. Gdy planu nie ma, odpowiedź to 422 z liczbą znalezionych przepisów. Nieznane pole w żądaniu to błąd 400,
 żeby literówka w nazwie filtra nie wyłączyła wykluczenia.
 Każde miejsce niżej w wynikach wyszukiwania kosztuje tyle, co 0,2 opakowania resztek (`position-cost`), więc plan godzi
 małe resztki z dopasowaniem do zapytania. Liczy się miejsce, a nie punkty, bo ich skala zależy od rodzaju wyszukiwania.

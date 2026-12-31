@@ -18,6 +18,7 @@ import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.Recipe;
 import pl.mpospieszynski.mealplanner.catalog.RecipeIngredient;
 import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
+import pl.mpospieszynski.mealplanner.catalog.Store;
 import pl.mpospieszynski.mealplanner.catalog.Unit;
 
 class MealPlannerTests {
@@ -61,8 +62,8 @@ class MealPlannerTests {
 
     @Test
     void convertsPiecesToGramsAndBack() {
-        Product onion = new Product("cebula", "Cebula", new BigDecimal(1000), Unit.GRAM, new BigDecimal(100), false, true);
-        Product avocado = new Product("awokado", "Awokado", BigDecimal.ONE, Unit.PIECE, new BigDecimal(200), false, false);
+        Product onion = new Product(Store.LIDL, "cebula", "Cebula", new BigDecimal(1000), Unit.GRAM, new BigDecimal(100), false, true);
+        Product avocado = new Product(Store.LIDL, "awokado", "Awokado", BigDecimal.ONE, Unit.PIECE, new BigDecimal(200), false, false);
         Recipe recipe = recipe(1, 1,
                 new RecipeIngredient("cebula", new BigDecimal(2), Unit.PIECE, null, null), grams("awokado", 100));
 
@@ -94,9 +95,9 @@ class MealPlannerTests {
 
         assertThat(ids(planner.plan(new PlanRequest(1, 2,
                 Map.of(MealType.LUNCH, certain(List.of(lunch)), MealType.DINNER, certain(List.of(dinnerWithFeta, dinner))),
-                products)).orElseThrow())).containsExactly(1L, 3L);
+                Store.LIDL, products)).orElseThrow())).containsExactly(1L, 3L);
         assertThat(planner.plan(new PlanRequest(1, 2,
-                Map.of(MealType.LUNCH, certain(List.of(lunch)), MealType.DINNER, certain(List.of(dinnerWithFeta))), products))).isEmpty();
+                Map.of(MealType.LUNCH, certain(List.of(lunch)), MealType.DINNER, certain(List.of(dinnerWithFeta))), Store.LIDL, products))).isEmpty();
     }
 
     @Test
@@ -146,8 +147,8 @@ class MealPlannerTests {
         List<Product> products = List.of(staple("chleb", 500), perishable("feta", 200));
         Map<MealType, List<RecipeMatch>> dinners = Map.of(MealType.DINNER, List.of(uncertain, wasteful));
 
-        MealPlan oneDay = planner.plan(new PlanRequest(1, 2, dinners, products)).orElseThrow();
-        MealPlan twoDays = planner.plan(new PlanRequest(2, 2, dinners, products)).orElseThrow();
+        MealPlan oneDay = planner.plan(new PlanRequest(1, 2, dinners, Store.LIDL, products)).orElseThrow();
+        MealPlan twoDays = planner.plan(new PlanRequest(2, 2, dinners, Store.LIDL, products)).orElseThrow();
 
         assertThat(ids(oneDay)).containsExactly(2L);
         assertThat(ids(twoDays)).containsExactlyInAnyOrder(1L, 2L);
@@ -178,9 +179,38 @@ class MealPlannerTests {
 
         MealPlan plan = new MealPlanner(0.1).plan(new PlanRequest(1, 2,
                 Map.of(MealType.LUNCH, certain(List.of(second, first)), MealType.DINNER, certain(List.of(first, second))),
-                List.of(durable("ryż", 1000)))).orElseThrow();
+                Store.LIDL, List.of(durable("ryż", 1000)))).orElseThrow();
 
         assertThat(ids(plan)).containsExactly(2L, 1L);
+    }
+
+    @Test
+    void productsFromSecondStoreAreBoughtOnlyWhenNecessary() {
+        Product tofu = new Product(Store.BIEDRONKA, "tofu", "Tofu", new BigDecimal(100), Unit.GRAM, null, false, false);
+        Product rice = new Product(Store.BIEDRONKA, "ryż", "Ryż", new BigDecimal(1000), Unit.GRAM, null, true, false);
+        Recipe perfectTofu = recipe(1, 2, grams("tofu", 100));
+        Recipe perfectRice = recipe(2, 2, grams("ryż", 100));
+        Recipe wasteful = recipe(3, 2, grams("feta", 20));
+        List<Recipe> dinners = List.of(perfectTofu, perfectRice, wasteful);
+
+        MealPlan oneDay = plan(1, 2, dinners, perishable("feta", 200), tofu, rice);
+        MealPlan threeDays = plan(3, 2, dinners, perishable("feta", 200), tofu, rice);
+
+        assertThat(ids(oneDay)).containsExactly(3L);
+        assertThat(ids(threeDays)).containsExactlyInAnyOrder(1L, 2L, 3L);
+        assertThat(threeDays.cost()).isEqualTo(2 * PlanDraft.SECOND_STORE + threeDays.wastedPackages(), within(1e-6));
+    }
+
+    /** Drugi zakup w drugim sklepie kosztuje więcej niż ponowne użycie tego samego produktu. */
+    @Test
+    void reusesProductsAlreadyBoughtInSecondStore() {
+        Product rice = new Product(Store.BIEDRONKA, "ryż", "Ryż", new BigDecimal(1000), Unit.GRAM, null, true, false);
+        Product groats = new Product(Store.BIEDRONKA, "kasza", "Kasza", new BigDecimal(1000), Unit.GRAM, null, true, false);
+
+        MealPlan plan = plan(2, 2, List.of(recipe(1, 2, grams("ryż", 100)), recipe(2, 2, grams("kasza", 100)),
+                recipe(3, 2, grams("ryż", 100))), rice, groats);
+
+        assertThat(plan.purchases()).extracting(purchase -> purchase.product().ingredient()).containsExactly("ryż");
     }
 
     @Test
@@ -195,7 +225,7 @@ class MealPlannerTests {
     }
 
     private static PlanRequest request(int days, int people, List<Recipe> dinners, Product... products) {
-        return new PlanRequest(days, people, Map.of(MealType.DINNER, certain(dinners)), Arrays.asList(products));
+        return new PlanRequest(days, people, Map.of(MealType.DINNER, certain(dinners)), Store.LIDL, Arrays.asList(products));
     }
 
     private static List<RecipeMatch> certain(List<Recipe> recipes) {
@@ -216,14 +246,14 @@ class MealPlannerTests {
     }
 
     private static Product perishable(String ingredient, int grams) {
-        return new Product(ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, false, false);
+        return new Product(Store.LIDL, ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, false, false);
     }
 
     private static Product staple(String ingredient, int grams) {
-        return new Product(ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, false, true);
+        return new Product(Store.LIDL, ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, false, true);
     }
 
     private static Product durable(String ingredient, int grams) {
-        return new Product(ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, true, false);
+        return new Product(Store.LIDL, ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, true, false);
     }
 }

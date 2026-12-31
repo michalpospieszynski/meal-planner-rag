@@ -53,6 +53,7 @@ class ProductRepository {
                         """)
                 .param("store", store.name())
                 .query((row, rowNumber) -> new Product(
+                        store,
                         row.getString("ingredient"),
                         row.getString("name"),
                         row.getBigDecimal("package_amount"),

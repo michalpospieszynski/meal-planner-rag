@@ -1,15 +1,18 @@
 package pl.mpospieszynski.mealplanner.planning;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.ProductService;
 import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 import pl.mpospieszynski.mealplanner.catalog.RecipeService;
@@ -31,18 +34,45 @@ class PlanService {
         this.mealPlanner = mealPlanner;
     }
 
-    /** Układa plan osobno dla każdego sklepu i wybiera tańszy, czyli ten z mniejszą liczbą ostrzeżeń, a potem z mniejszymi resztkami i lepszym dopasowaniem. */
+    /**
+     * Najpierw układa plan osobno dla każdego sklepu i wybiera tańszy, czyli ten z mniejszą liczbą ostrzeżeń, a potem
+     * z mniejszymi resztkami i lepszym dopasowaniem. Dopiero gdy żaden sklep nie wystarcza, dzieli zakupy na dwa.
+     */
     StorePlan plan(NewPlan request) {
         Map<MealType, List<RecipeMatch>> candidates = new EnumMap<>(MealType.class);
         for (MealType meal : request.meals()) {
             candidates.put(meal, recipeService.search(request.query(), request.filterFor(meal), CANDIDATES_PER_MEAL));
         }
-        return Arrays.stream(Store.values())
-                .flatMap(store -> mealPlanner.plan(new PlanRequest(
-                                request.days(), request.people(), candidates, productService.findByStore(store)))
-                        .map(plan -> new StorePlan(store, plan)).stream())
+        Map<Store, List<Product>> products = new EnumMap<>(Store.class);
+        for (Store store : Store.values()) {
+            products.put(store, productService.findByStore(store));
+        }
+
+        List<StorePlan> plans = new ArrayList<>();
+        products.forEach((store, available) ->
+                mealPlanner.plan(new PlanRequest(request.days(), request.people(), candidates, store, available))
+                        .ifPresent(plan -> plans.add(new StorePlan(store, null, plan))));
+        if (plans.isEmpty()) {
+            products.forEach((main, mainProducts) -> products.forEach((second, secondProducts) -> {
+                if (main != second) {
+                    List<Product> available = withMissing(mainProducts, secondProducts);
+                    mealPlanner.plan(new PlanRequest(request.days(), request.people(), candidates, main, available))
+                            .ifPresent(plan -> plans.add(new StorePlan(main, second, plan)));
+                }
+            }));
+        }
+        return plans.stream()
                 .min(Comparator.comparingDouble(result -> result.plan().cost()))
                 .orElseThrow(() -> noPlan(candidates));
+    }
+
+    /** Produkty głównego sklepu i te z drugiego, których w głównym nie ma. */
+    private static List<Product> withMissing(List<Product> mainProducts, List<Product> secondProducts) {
+        Set<String> inMain = mainProducts.stream().map(Product::ingredient).collect(Collectors.toSet());
+        return Stream.concat(
+                        mainProducts.stream(),
+                        secondProducts.stream().filter(product -> !inMain.contains(product.ingredient())))
+                .toList();
     }
 
     private static ResponseStatusException noPlan(Map<MealType, List<RecipeMatch>> candidates) {
@@ -50,6 +80,6 @@ class PlanService {
                 .map(meal -> meal.getKey() + " " + meal.getValue().size())
                 .collect(Collectors.joining(", "));
         return new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,
-                "No plan from a single store follows the rules. Recipes found: " + found);
+                "No plan follows the rules, even with two stores. Recipes found: " + found);
     }
 }

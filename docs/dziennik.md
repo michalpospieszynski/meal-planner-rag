@@ -2,6 +2,23 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5.3, dwa sklepy tylko z konieczności
+
+### Ustalone przez autora
+- najpierw plan z jednego sklepu; dwa dopiero, gdy żaden nie wystarcza, a w drugim tylko to, czego nie ma w głównym
+
+### Zrobione
+- `POST /api/plans` dzieli zakupy z konieczności i podaje `secondStore`; każdy produkt ma swój sklep
+- test 60 losowo przerzedzonych katalogów: algorytm nie przeoczył żadnego planu z jednego sklepu (1 dzień, 3 posiłki)
+- na obecnych danych podział się nie zdarza, bo oba sklepy mają wszystkie składniki poza wodą
+
+### Zaproponowane, jeszcze niezaakceptowane
+- plan z jednego sklepu ma pierwszeństwo także wtedy, gdy ma ostrzeżenie o alergenie, a plan z dwóch by go nie miał
+
+### Następny krok
+5.4: lista zakupów, resztki i spiżarnia.
+Nadal otwarte: ceny produktów.
+
 ## 2026-12-31: krok 2.4b, pomiar agenta składników przez API
 
 ### Ustalone przez autora
@@ -15,10 +32,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 ### Zaproponowane, jeszcze niezaakceptowane
 - agent zostaje domyślnie wyłączony, bo bez klucza aplikacja by nie wystartowała;
   autor włącza go u siebie zmienną `MEALPLANNER_INGREDIENTRECOGNIZER_ENABLED=true`
-
-### Następny krok
-5.3: podział na dwa sklepy tylko z konieczności.
-Nadal otwarte: ceny produktów.
 
 ## 2026-12-31: krok 5.2c, dopasowanie do zapytania
 
