@@ -8,6 +8,7 @@ import java.time.OffsetDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,7 +32,7 @@ import pl.mpospieszynski.mealplanner.account.AccountService;
 class PreferencesApiTests {
 
     private static final String EMPTY = """
-            {"people": null, "diet": null, "withoutGroups": [], "withoutIngredients": [], "withoutAllergens": [],
+            {"people": null, "energyKcal": [], "diet": null, "withoutGroups": [], "withoutIngredients": [], "withoutAllergens": [],
              "allergenConsent": false}
             """;
     private static final String FULL = """
@@ -105,6 +106,32 @@ class PreferencesApiTests {
         String[] parts = change.split(":");
 
         assertThat(put(ola, FULL.replace(parts[0], parts[1]))).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {"[1700, null]|[1700, null]", "[null, null]|[]", "null|[]"})
+    void savesEnergyOfEachPerson(String sent, String saved) {
+        assertThat(put(ola, withEnergy(sent))).hasStatusOk();
+
+        assertThat(get(ola)).bodyJson().extractingPath("$").convertTo(Preferences.class)
+                .extracting(Preferences::energyKcal).hasToString(saved);
+    }
+
+    /** Liczba celów musi zgadzać się z liczbą osób, a cel mieścić się w zakresie, który przyjmuje plan. */
+    @ParameterizedTest
+    @ValueSource(strings = {"[1700]", "[1700, 2500, 2000]", "[999, 2500]", "[1700, 5001]"})
+    void rejectsInvalidEnergy(String energy) {
+        assertThat(put(ola, withEnergy(energy))).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void energyRequiresPeople() {
+        assertThat(put(ola, EMPTY.replace("\"energyKcal\": []", "\"energyKcal\": [1700]")))
+                .hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    private static String withEnergy(String energy) {
+        return FULL.replace("\"people\": 2,", "\"people\": 2, \"energyKcal\": " + energy + ",");
     }
 
     @Test

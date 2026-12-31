@@ -50,7 +50,10 @@ class RequestInterpreter {
         this.ingredientService = ingredientService;
     }
 
-    /** Preferencje tylko dodają wykluczenia. Liczba osób podana w prośbie jest ważniejsza od zapisanej. */
+    /**
+     * Preferencje tylko dodają wykluczenia. Liczba osób i kalorie podane w prośbie są ważniejsze od zapisanych.
+     * Przy innej liczbie osób niż zapisana nie wiadomo, kogo dotyczą zapisane kalorie, więc ich nie używamy.
+     */
     Interpretation interpret(String text, Preferences preferences) {
         Reading reading = requestReader.read(text);
         List<Question> questions = new ArrayList<>();
@@ -75,6 +78,10 @@ class RequestInterpreter {
                     + EnergyTargets.MIN + " do " + EnergyTargets.MAX + " albo zostaw puste."));
         }
 
+        boolean savedTargets = targets.perPerson().isEmpty() && !targets.unclear()
+                && !preferences.energyKcal().isEmpty() && Objects.equals(people, preferences.people());
+        List<Integer> energyKcal = savedTargets ? preferences.energyKcal() : targets.perPerson();
+
         List<String> textStems = PolishWords.stems(text);
         Exclusions exclusions = new Exclusions();
         for (String phrase : separate(reading.exclusions())) {
@@ -98,9 +105,9 @@ class RequestInterpreter {
                         exclusions.allergens,
                         exclusions.groups,
                         exclusions.ingredients,
-                        targets.perPerson().stream().map(Target::new).toList()),
+                        energyKcal.stream().map(energy -> energy == null ? null : new Target(energy)).toList()),
                 questions,
-                addedExclusions || diet != reading.diet() || !Objects.equals(people, requestedPeople));
+                addedExclusions || savedTargets || diet != reading.diet() || !Objects.equals(people, requestedPeople));
     }
 
     /** Dieta z większą liczbą wykluczonych grup. */

@@ -258,6 +258,19 @@ function exclusionFields(saved) {
   ];
 }
 
+/** Po jednym polu kcal na osobę. Zmiana liczby osób zachowuje wpisane wartości. */
+function connectTargets(form, targets, saved) {
+  const show = values => {
+    const people = Math.min(form.people.valueAsNumber || 0, form.people.max);
+    targets.hidden = people < 1;
+    targets.replaceChildren(el('legend', {}, 'Cel kcal na dzień, puste oznacza zwykłą porcję'),
+      el('div', {className: 'fields'}, Array.from({length: people}, (_, person) => field(`Osoba ${person + 1}`,
+        el('input', {name: 'energyKcal', type: 'number', inputMode: 'numeric', min: 1000, max: 5000, value: values[person] ?? ''})))));
+  };
+  show(saved);
+  form.people.addEventListener('input', () => show(new FormData(form).getAll('energyKcal')));
+}
+
 /** Zwinięta część formularza nadal mówi, co jest w niej ustawione, żeby nie przeoczyć alergenu. */
 function foldedFields(name, open, describe, ...fields) {
   const summary = el('span', {className: 'muted'});
@@ -311,21 +324,13 @@ function showUnderstanding({request, questions, usedPreferences}) {
     mustConfirm ? el('label', {className: 'confirm'},
       el('input', {type: 'checkbox', required: true}), 'Odpowiedzi na pytania są już w formularzu') : null,
     el('div', {className: 'submit stack'}, status, button));
-  const showTargets = values => {
-    const people = Math.min(form.people.valueAsNumber || 0, form.people.max);
-    targets.hidden = people < 1;
-    targets.replaceChildren(el('legend', {}, 'Cel kcal na dzień, puste oznacza zwykłą porcję'),
-      el('div', {className: 'fields'}, Array.from({length: people}, (_, person) => field(`Osoba ${person + 1}`,
-        el('input', {name: 'energyKcal', type: 'number', inputMode: 'numeric', min: 1000, max: 5000, value: values[person] ?? ''})))));
-  };
   const refresh = () => {
     const plan = readPlanRequest(new FormData(form));
     limits.refresh(plan);
     extras.refresh(plan);
   };
-  showTargets(request.targets.map(target => target.energyKcal));
+  connectTargets(form, targets, request.targets.map(target => target?.energyKcal));
   refresh();
-  form.people.addEventListener('input', () => showTargets(new FormData(form).getAll('energyKcal')));
   form.addEventListener('input', () => {
     status.textContent = '';
     refresh();
@@ -620,6 +625,7 @@ async function showPreferences() {
 function preferencesForm(saved) {
   const allergens = choices('Bez alergenów', 'withoutAllergens', ALLERGENS, saved.withoutAllergens);
   const consent = el('input', {type: 'checkbox', name: 'allergenConsent', checked: saved.allergenConsent});
+  const targets = el('fieldset', {});
   const button = el('button', {className: 'wide'}, 'Zapisz');
   const status = alertLine();
   const done = el('p', {className: 'muted', role: 'status'});
@@ -628,6 +634,7 @@ function preferencesForm(saved) {
     el('div', {className: 'fields'},
       stepper('Osoby', {name: 'people', min: 1, max: 20, value: saved.people ?? ''}),
       field('Dieta', select('diet', DIETS, saved.diet))),
+    targets,
     exclusionFields(saved),
     el('label', {className: 'confirm'}, consent,
       'Zgadzam się na zapisanie moich alergenów, które mogą być danymi o zdrowiu. Służą tylko do układania planów. '
@@ -641,15 +648,17 @@ function preferencesForm(saved) {
     }
   };
   showConsent();
+  connectTargets(form, targets, saved.energyKcal);
   consent.addEventListener('change', showConsent);
   form.addEventListener('input', () => { done.textContent = ''; });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    const {people, diet, withoutGroups, withoutIngredients, withoutAllergens} = readPlanRequest(new FormData(form));
+    const {people, targets: goals, diet, withoutGroups, withoutIngredients, withoutAllergens} = readPlanRequest(new FormData(form));
     done.textContent = '';
     busy(button, 'Zapisuję…', status, {400: 'Nie zapisano. Nie znam któregoś ze składników.'}, async () => {
       await send('PUT', '/api/preferences',
-        {people, diet, withoutGroups, withoutIngredients, withoutAllergens, allergenConsent: consent.checked});
+        {people, energyKcal: goals.map(goal => goal?.energyKcal ?? null), diet, withoutGroups, withoutIngredients,
+          withoutAllergens, allergenConsent: consent.checked});
       done.textContent = 'Zapisano.';
     });
   });
