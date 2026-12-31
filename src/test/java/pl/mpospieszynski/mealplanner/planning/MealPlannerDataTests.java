@@ -27,7 +27,7 @@ import pl.mpospieszynski.mealplanner.catalog.Unit;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** Układa plany z prawdziwych plików i sprawdza je obliczeniami niezależnymi od algorytmu. */
+/** Układa plany z prawdziwych plików, licząc tylko resztki, i sprawdza je obliczeniami niezależnymi od algorytmu. */
 class MealPlannerDataTests {
 
     private static final int PEOPLE = 2;
@@ -49,7 +49,7 @@ class MealPlannerDataTests {
             }
         }
 
-        MealPlan plan = new MealPlanner().plan(request).orElseThrow();
+        MealPlan plan = new MealPlanner(0).plan(request).orElseThrow();
 
         assertThat(plan.wastedPackages()).isEqualTo(optimum, within(1e-6));
     }
@@ -60,7 +60,7 @@ class MealPlannerDataTests {
         PlanRequest request = request(days, store);
 
         long start = System.nanoTime();
-        MealPlan plan = new MealPlanner().plan(request).orElseThrow();
+        MealPlan plan = new MealPlanner(0).plan(request).orElseThrow();
         System.out.printf("PLAN %d dni, %s: resztki %.2f, %d ms, %s%n", days, store, plan.wastedPackages(),
                 (System.nanoTime() - start) / 1_000_000,
                 plan.meals().stream().map(meal -> meal.recipe().title()).toList());
@@ -74,7 +74,7 @@ class MealPlannerDataTests {
 
     @Test
     void sameDataGivesSamePlan() {
-        assertThat(new MealPlanner().plan(request(3, Store.LIDL))).isEqualTo(new MealPlanner().plan(request(3, Store.LIDL)));
+        assertThat(new MealPlanner(0).plan(request(3, Store.LIDL))).isEqualTo(new MealPlanner(0).plan(request(3, Store.LIDL)));
     }
 
     /** Zakłada po 3 posiłki dziennie, dzień po dniu. */

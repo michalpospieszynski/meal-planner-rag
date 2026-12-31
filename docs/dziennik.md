@@ -2,6 +2,21 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5.2c, dopasowanie do zapytania
+
+### Ustalone przez autora
+- miejsce przepisu w wynikach wyszukiwania jest składnikiem kosztu planu
+
+### Zrobione
+- właściwość `mealplanner.planning.position-cost`; pomiar siedmiu wag: `evaluation/planning/run.py`, wyniki w `docs/ewaluacja.md`
+- wybrana waga 0,2, obowiązuje po scaleniu PR przez autora: dopasowanie na `dev` 0,348 -> 0,592, resztki 4,70 -> 7,18 opakowania
+- "kurczak", 5 obiadów do 30 minut: plan ma teraz oba pasujące dania (wcześniej żadnego)
+- zapytania nieprecyzyjne się nie poprawiły
+
+### Następny krok
+5.3: podział na dwa sklepy tylko z konieczności.
+Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
+
 ## 2026-12-31: krok 5.2b, endpoint planu
 
 ### Zrobione
@@ -11,13 +26,6 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - za mało przepisów na 3 dni bez glutenu i mleka (1 śniadanie) oraz na 7 dni wegańskich (5 śniadań): odpowiedź 422
 - słabość: na zapytanie "kurczak" (5 obiadów do 30 minut) plan nie miał żadnego dania z kurczakiem,
   bo algorytm patrzy tylko na resztki, a nie na dopasowanie do zapytania
-
-### Zaproponowane, jeszcze niezaakceptowane
-- 5.2c: miejsce przepisu w wynikach wyszukiwania jako składnik kosztu planu
-
-### Następny krok
-Decyzja autora o 5.2c, potem 5.3.
-Nadal otwarte: pomiar 2.4b (czeka na klucz API), ceny produktów.
 
 ## 2026-12-31: krok 5.2a, układanie planu
 

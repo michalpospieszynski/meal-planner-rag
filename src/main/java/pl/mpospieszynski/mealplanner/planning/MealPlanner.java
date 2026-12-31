@@ -9,13 +9,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 
 /**
- * Układa plan z najmniejszymi resztkami przeszukiwaniem lokalnym z wieloma startami (ADR 0008).
+ * Układa plan z małymi resztkami i przepisami dobrze pasującymi do zapytania, przeszukiwaniem lokalnym z wieloma startami (ADR 0008).
  * Przepisy się nie powtarzają. Produkt nietrwały, który nie jest podstawowy, może być najwyżej w jednym posiłku
  * dziennie i w dwóch na każde rozpoczęte 3 dni. Przepis z ostrzeżeniem o alergenie jest w planie tylko z konieczności.
  */
@@ -30,6 +31,13 @@ public class MealPlanner {
 
     /** Mniejsza zmiana to błąd zaokrąglenia, a nie poprawa. */
     private static final double MIN_IMPROVEMENT = 1e-9;
+
+    private final double positionCost;
+
+    /** {@code positionCost}: ile opakowań resztek jest warte jedno miejsce wyżej w wynikach wyszukiwania. */
+    MealPlanner(@Value("${mealplanner.planning.position-cost}") double positionCost) {
+        this.positionCost = positionCost;
+    }
 
     /** Miejsce w planie i przepisy, które mogą je zająć. */
     private record Slot(int day, MealType type, List<PlannedRecipe> options) {
@@ -47,19 +55,16 @@ public class MealPlanner {
                         "More than one product for " + request.products().get(i).ingredient());
             }
         }
-        Map<Long, PlannedRecipe> recipes = new HashMap<>();
+        Map<Long, Integer> recipeNumbers = new HashMap<>();
         Map<MealType, List<PlannedRecipe>> options = new EnumMap<>(MealType.class);
         request.candidates().forEach((type, candidates) -> {
             List<PlannedRecipe> available = new ArrayList<>();
-            for (RecipeMatch candidate : candidates) {
-                PlannedRecipe known = recipes.get(candidate.recipe().id());
-                Optional<PlannedRecipe> planned = known != null
-                        ? Optional.of(known)
-                        : PlannedRecipe.of(recipes.size(), candidate, request.people(), request.products(), productNumbers);
-                planned.ifPresent(recipe -> {
-                    recipes.put(candidate.recipe().id(), recipe);
-                    available.add(recipe);
-                });
+            for (int position = 0; position < candidates.size(); position++) {
+                RecipeMatch candidate = candidates.get(position);
+                int number = recipeNumbers.computeIfAbsent(candidate.recipe().id(), id -> recipeNumbers.size());
+                PlannedRecipe.of(number, position * positionCost, candidate,
+                                request.people(), request.products(), productNumbers)
+                        .ifPresent(available::add);
             }
             options.put(type, available);
         });
@@ -73,7 +78,7 @@ public class MealPlanner {
                 slots.add(new Slot(day, meal.getKey(), meal.getValue()));
             }
         }
-        Solution best = search(slots, request, recipes.size());
+        Solution best = search(slots, request, recipeNumbers.size());
         return best.cost() >= PlanDraft.VIOLATION ? Optional.empty() : Optional.of(toPlan(best, slots, request.products()));
     }
 
@@ -164,6 +169,6 @@ public class MealPlanner {
                 wasted += product.durable() ? 0 : PlanDraft.waste(used[i]);
             }
         }
-        return new MealPlan(meals, purchases, wasted);
+        return new MealPlan(meals, purchases, wasted, solution.cost());
     }
 }

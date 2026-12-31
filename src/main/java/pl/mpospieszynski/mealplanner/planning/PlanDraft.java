@@ -3,10 +3,10 @@ package pl.mpospieszynski.mealplanner.planning;
 /** Układany plan: pamięta zużycie i powtórzenia, więc szybko liczy, ile kosztuje dodanie przepisu. */
 class PlanDraft {
 
-    /** Kara za przepis z ostrzeżeniem. Większa niż resztki w każdym planie, więc taki przepis wchodzi z konieczności. */
+    /** Kara za przepis z ostrzeżeniem. Większa niż resztki i niedopasowanie w całym planie, więc taki przepis wchodzi z konieczności. */
     static final double WARNING = 1000;
 
-    /** Większa niż resztki i ostrzeżenia w całym planie, więc plan bez naruszeń zawsze wygrywa. */
+    /** Większa niż pozostałe koszty całego planu, więc plan bez naruszeń zawsze wygrywa. */
     static final double VIOLATION = 100_000;
 
     /** Chroni przed kupnem opakowania z powodu błędu zaokrąglenia, np. przy 3 razy 1/3. */
@@ -34,9 +34,10 @@ class PlanDraft {
         return packagesFor(used) - used;
     }
 
-    /** O ile wzrosną resztki oraz kary za ostrzeżenia i powtórzenia. Wynik jest ujemny, gdy przepis zużywa resztki innych. */
+    /** O ile wzrosną resztki, niedopasowanie do zapytania oraz kary za ostrzeżenia i powtórzenia. Wynik jest ujemny, gdy przepis zużywa resztki innych. */
     double costOfAdding(PlannedRecipe recipe, int day) {
-        double cost = VIOLATION * timesUsed[recipe.index()] + (recipe.match().warnings().isEmpty() ? 0 : WARNING);
+        double cost = recipe.mismatchCost() + VIOLATION * timesUsed[recipe.index()];
+        cost += recipe.match().warnings().isEmpty() ? 0 : WARNING;
         for (PlannedRecipe.Usage usage : recipe.perishables()) {
             int product = usage.product();
             cost += waste(used[product] + usage.packages()) - waste(used[product]);
