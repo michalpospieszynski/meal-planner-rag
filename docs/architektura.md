@@ -133,6 +133,9 @@ Moduł `planning` dostaje przepisy po twardych filtrach i produkty (po jednym na
   nie dotyczy to produktów trwałych i składników podstawowych (`staple`: cebula, czosnek, masło, mleko, pieczywo, bułka tarta)
 - przepis odpada, gdy brakuje produktu dla któregoś składnika albo ilości nie da się przeliczyć na opakowania; wody się nie kupuje
 - produkty trwałe trafiają na listę zakupów, ale nie do resztek
+- zapasy z domu (`pantry` w prośbie) są zużywane przed zakupami; niezużyte nietrwałe liczą się jako resztki, więc plan
+  chętniej po nie sięga, ale nie zawsze, bo liczy się też dopasowanie do zapytania
+- składnik, którego nie ma w sklepie, wyklucza przepis także wtedy, gdy jest w domu
 - przepis z ostrzeżeniem o alergenie wchodzi do planu tylko, gdy bez niego planu nie da się ułożyć
 - gdy nie udało się ułożyć planu zgodnego z regułami, wynik jest pusty, a reguły nie są po cichu łamane
 
@@ -143,6 +146,8 @@ nie ma, i każdy z nich ma karę, więc jest ich jak najmniej. Oba sklepy są pr
 `secondStore`, a każdy produkt ma swój sklep. Plan z jednego sklepu wygrywa także, gdy ma ostrzeżenie o alergenie,
 którego nie miałby plan z dwóch. Gdy planu nie ma, odpowiedź to 422 z liczbą znalezionych przepisów. Nieznane pole w żądaniu to błąd 400,
 żeby literówka w nazwie filtra nie wyłączyła wykluczenia.
+Odpowiedź zawiera listę zakupów (`shoppingList`), nietrwałe resztki (`leftovers`) i produkty trwałe (`pantry`). Obie listy
+mają tę samą postać co zapasy w prośbie, więc można je podać w następnej. Zapasów jeszcze nie zapisujemy w bazie.
 Każde miejsce niżej w wynikach wyszukiwania kosztuje tyle, co 0,2 opakowania resztek (`position-cost`), więc plan godzi
 małe resztki z dopasowaniem do zapytania. Liczy się miejsce, a nie punkty, bo ich skala zależy od rodzaju wyszukiwania.
 

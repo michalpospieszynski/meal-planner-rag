@@ -17,26 +17,31 @@ class PlanDraft {
     /** Chroni przed kupnem opakowania z powodu błędu zaokrąglenia, np. przy 3 razy 1/3. */
     private static final double EPSILON = 1e-9;
 
+    /** Zapasy z domu, w opakowaniach. */
+    private final double[] stock;
     private final int maxPerPlan;
     private final double[] used;
     private final int[] mealsWithProduct;
     private final int[][] mealsWithProductOnDay;
     private final int[] timesUsed;
 
-    PlanDraft(int days, int products, int recipes, int maxPerPlan) {
+    PlanDraft(int days, double[] stock, int recipes, int maxPerPlan) {
+        this.stock = stock;
         this.maxPerPlan = maxPerPlan;
-        this.used = new double[products];
-        this.mealsWithProduct = new int[products];
-        this.mealsWithProductOnDay = new int[days][products];
+        this.used = new double[stock.length];
+        this.mealsWithProduct = new int[stock.length];
+        this.mealsWithProductOnDay = new int[days][stock.length];
         this.timesUsed = new int[recipes];
     }
 
-    static int packagesFor(double used) {
-        return (int) Math.ceil(used - EPSILON);
+    /** Ile opakowań trzeba kupić, gdy najpierw zużywamy zapasy. */
+    static int packagesFor(double used, double stock) {
+        return Math.max(0, (int) Math.ceil(used - stock - EPSILON));
     }
 
-    static double waste(double used) {
-        return packagesFor(used) - used;
+    /** Co zostaje z zapasów i zakupów, w opakowaniach. */
+    static double leftover(double used, double stock) {
+        return stock + packagesFor(used, stock) - used;
     }
 
     /** O ile wzrosną resztki, niedopasowanie do zapytania i kary. Wynik jest ujemny, gdy przepis zużywa resztki innych. */
@@ -45,10 +50,13 @@ class PlanDraft {
         cost += recipe.match().warnings().isEmpty() ? 0 : WARNING;
         for (PlannedRecipe.Usage usage : recipe.priced()) {
             int product = usage.product();
+            double before = used[product];
+            double after = before + usage.packages();
             if (!usage.durable()) {
-                cost += waste(used[product] + usage.packages()) - waste(used[product]);
+                cost += leftover(after, stock[product]) - leftover(before, stock[product]);
             }
-            if (usage.fromSecondStore() && mealsWithProduct[product] == 0) {
+            if (usage.fromSecondStore()
+                    && packagesFor(before, stock[product]) == 0 && packagesFor(after, stock[product]) > 0) {
                 cost += SECOND_STORE;
             }
             if (usage.limited()) {

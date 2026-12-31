@@ -80,10 +80,12 @@ class PlanApiTests {
                   "store": "LIDL",
                   "wastedPackages": 0.0,
                   "meals": [{"day": 1, "type": "DINNER", "recipe": {"title": "Ryż z fetą"}, "warnings": []}],
-                  "purchases": [
-                    {"product": {"ingredient": "feta"}, "packages": 1, "used": 100.00, "leftover": 0.00},
-                    {"product": {"ingredient": "ryż"}, "packages": 1, "used": 100.00, "leftover": 900.00}
-                  ]
+                  "shoppingList": [
+                    {"product": {"ingredient": "feta"}, "packages": 1},
+                    {"product": {"ingredient": "ryż"}, "packages": 1}
+                  ],
+                  "leftovers": [],
+                  "pantry": [{"ingredient": "ryż", "amount": 900, "unit": "GRAM"}]
                 }
                 """);
     }
@@ -96,6 +98,24 @@ class PlanApiTests {
 
         assertThat(plan("\"days\": 1, \"people\": 2")).hasStatusOk().bodyJson()
                 .extractingPath("$.meals[*].recipe.title").asArray().containsExactly("Owsianka", "Zupa", "Kolacja");
+    }
+
+    @Test
+    void pantryIsUsedFirstAlsoWhenGivenByAlias() {
+        jdbcClient.sql("""
+                insert into ingredient_alias (name, ingredient_id) select 'ser feta', id from ingredient where name = 'feta'
+                """).update();
+        save("Ryż z fetą", Set.of(MealType.DINNER), "ryż", "feta");
+
+        assertThat(plan("""
+                "days": 1, "people": 2, "meals": ["DINNER"],
+                "pantry": [{"ingredient": "Ser feta", "amount": 100, "unit": "GRAM"}]"""))
+                .hasStatusOk().bodyJson()
+                .extractingPath("$.shoppingList[*].product.ingredient").asArray().containsExactly("ryż");
+        assertThat(plan("""
+                "days": 1, "people": 2, "meals": ["DINNER"],
+                "pantry": [{"ingredient": "fetta", "amount": 100, "unit": "GRAM"}]"""))
+                .hasStatus(HttpStatus.BAD_REQUEST);
     }
 
     @Test
@@ -131,7 +151,7 @@ class PlanApiTests {
                         {
                           "store": "BIEDRONKA",
                           "secondStore": "LIDL",
-                          "purchases": [
+                          "shoppingList": [
                             {"product": {"ingredient": "feta", "store": "BIEDRONKA"}},
                             {"product": {"ingredient": "tofu", "store": "LIDL"}}
                           ]
@@ -160,6 +180,7 @@ class PlanApiTests {
             meals            | "days": 1, "people": 2, "meals": ["SNACK"]
             maxTimeMinutes   | "days": 1, "people": 2, "maxTimeMinutes": 0
             withoutAllergens | "days": 1, "people": 2, "withoutAllergens": ["MLEKO"]
+            pantry[0].amount | "days": 1, "people": 2, "pantry": [{"ingredient": "feta", "amount": 0, "unit": "GRAM"}]
             unknownFields    | "days": 1, "people": 2, "withoutAllergen": ["MILK"]
             """)
     void invalidFieldIsRejectedAndNamed(String field, String body) {

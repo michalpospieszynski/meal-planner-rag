@@ -21,6 +21,13 @@ public class IngredientService {
         return ingredientRepository.findAll();
     }
 
+    /** Nieznana nazwa to błąd: ciche pominięcie, np. po literówce, zmieniłoby wynik bez wiedzy użytkownika. */
+    public Ingredient getByNameOrAlias(String name) {
+        return ingredientRepository.findByNameOrAlias(IngredientRepository.normalizeName(name))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Unknown ingredient '" + name + "'"));
+    }
+
     Ingredient updateAllergens(long id, Set<Allergen> allergens) {
         return ingredientRepository.updateAllergens(id, allergens).orElseThrow(() -> notFound(id));
     }

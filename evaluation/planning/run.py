@@ -3,6 +3,7 @@
 Uruchomienie z katalogu projektu: python evaluation/planning/run.py http://127.0.0.1:8080
 Dla każdego zapytania z evaluation/search/queries.json, które ma pasujące przepisy, prosi o plan na 3 dni dla 2 osób.
 Dopasowanie to suma ocen przepisów z planu podzielona przez najwyższą możliwą (najlepiej ocenione przepisy, bez reguł).
+Odsetek resztek to niezużyta część wszystkich kupionych opakowań produktów nietrwałych.
 Ostatnia linia to wyniki poszczególnych zapytań w JSON, do porównania wariantów.
 """
 import json
@@ -46,10 +47,11 @@ def measure(url):
         if not grades:
             continue
         plan = ask(url, {"query": query["query"], "days": DAYS, "people": PEOPLE, "meals": meals, **filters})
-        result = {"id": query["id"], "split": query["split"], "type": query["type"], "waste": None, "match": None}
+        result = {"id": query["id"], "split": query["split"], "type": query["type"], "waste": None, "bought": None, "match": None}
         if plan:
             best = sum(sorted(grades.values(), reverse=True)[:DAYS * len(meals)])
             result["waste"] = plan["wastedPackages"]
+            result["bought"] = sum(item["packages"] for item in plan["shoppingList"] if not item["product"]["durable"])
             result["match"] = sum(grades.get(keys[meal["recipe"]["title"]], 0) for meal in plan["meals"]) / best
         results.append(result)
     return results
@@ -58,13 +60,14 @@ def measure(url):
 def main():
     sys.stdout.reconfigure(encoding="utf8")
     results = measure(sys.argv[1].rstrip("/"))
-    print("| Zbiór | Plany | Bez planu | Resztki | Dopasowanie |")
-    print("|---|---|---|---|---|")
+    print("| Zbiór | Plany | Bez planu | Resztki | Odsetek resztek | Dopasowanie |")
+    print("|---|---|---|---|---|---|")
     for split in ("dev", "test"):
         chosen = [result for result in results if result["split"] == split]
         planned = [result for result in chosen if result["match"] is not None]
         print(f"| {split} | {len(planned)} | {len(chosen) - len(planned)} "
               f"| {statistics.mean(result['waste'] for result in planned):.2f} "
+              f"| {sum(result['waste'] for result in planned) / sum(result['bought'] for result in planned):.1%} "
               f"| {statistics.mean(result['match'] for result in planned):.3f} |")
     print(json.dumps(results))
 
