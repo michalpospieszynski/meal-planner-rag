@@ -2,6 +2,13 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: kalorie osób w preferencjach
+
+### Zrobione
+- autor zgłosił, że w preferencjach przy liczbie osób brakuje dziennego zapotrzebowania na kalorie; teraz każda osoba ma pole
+- zapisane kalorie trafiają do prośby, w której ich nie podano; kalorie z prośby są ważniejsze
+- gdy prośba dotyczy innej liczby osób niż zapisana, zapisanych kalorii nie używamy, bo nie wiadomo, kogo dotyczą
+
 ## 2026-12-31: krok 7.2, przepis z linku
 
 ### Ustalone przez autora

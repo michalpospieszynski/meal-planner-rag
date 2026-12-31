@@ -23,6 +23,7 @@ public class PreferencesService {
     Preferences save(long userId, Preferences preferences) {
         preferencesRepository.save(userId, new Preferences(
                 preferences.people(),
+                preferences.energyKcal(),
                 preferences.diet(),
                 preferences.withoutGroups(),
                 preferences.withoutIngredients().stream()

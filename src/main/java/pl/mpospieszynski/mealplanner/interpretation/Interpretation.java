@@ -13,7 +13,10 @@ import pl.mpospieszynski.mealplanner.catalog.MealType;
  */
 record Interpretation(PlanInput request, List<Question> questions, boolean usedPreferences) {
 
-    /** Ma te same pola co {@code POST /api/plans}, więc po sprawdzeniu przez użytkownika można go tam wysłać. */
+    /**
+     * Ma te same pola co {@code POST /api/plans}, więc po sprawdzeniu przez użytkownika można go tam wysłać.
+     * {@code null} w {@code targets} to osoba bez celu.
+     */
     record PlanInput(
             String query,
             Integer days,

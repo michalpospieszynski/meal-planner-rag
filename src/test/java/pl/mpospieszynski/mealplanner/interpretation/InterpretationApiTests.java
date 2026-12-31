@@ -126,6 +126,27 @@ class InterpretationApiTests {
         assertThat(request.get("diet").asString()).isEqualTo(expected);
     }
 
+    /** Kalorie z prośby wygrywają, a zapisane działają tylko przy tej samej liczbie osób. */
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "Zupy na 3 dni                       |   | [{\"energyKcal\":1700},null] | true",
+            "Zupy na 3 dni dla 2 osób            | 2 | [{\"energyKcal\":1700},null] | true",
+            "Zupy na 3 dni dla 2 osób, 2000 kcal | 2 | [{\"energyKcal\":2000},{\"energyKcal\":2000}] | false",
+            "Zupy na 3 dni dla 2 osób, 900 kcal  | 2 | [] | false",
+            "Zupy na 3 dni dla 4 osób            | 4 | [] | false"})
+    void usesSavedEnergy(String text, Integer people, String expected, boolean used) {
+        savePreferences("""
+                {"people": 2, "energyKcal": [1700, null], "diet": null, "withoutGroups": [], "withoutIngredients": [],
+                 "withoutAllergens": [], "allergenConsent": false}
+                """);
+        modelReads(new Reading("zupy", 3, people, List.of(), null, null, List.of()));
+
+        JsonNode body = json(interpret(text));
+
+        assertThat(body.get("request").get("targets").toString()).isEqualTo(expected);
+        assertThat(body.get("usedPreferences").asBoolean()).isEqualTo(used);
+    }
+
     private void savePreferences(String preferences) {
         assertThat(mvc.put().uri("/api/preferences").contentType(MediaType.APPLICATION_JSON).content(preferences))
                 .hasStatusOk();
