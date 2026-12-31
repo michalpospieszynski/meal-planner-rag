@@ -2,6 +2,10 @@
 
 const MEALS = {BREAKFAST: 'Śniadanie', LUNCH: 'Obiad', SNACK: 'Przekąska', DINNER: 'Kolacja'};
 const DIETS = {'': 'Bez diety', VEGETARIAN: 'Wegetariańska', VEGAN: 'Wegańska'};
+const MICRONUTRIENTS = {
+  CALCIUM: 'wapń', IRON: 'żelazo', MAGNESIUM: 'magnez', POTASSIUM: 'potas', VITAMIN_C: 'witamina C', FOLATE: 'foliany',
+  VITAMIN_B12: 'witamina B12', VITAMIN_D: 'witamina D',
+};
 const STORES = {LIDL: 'Lidl', BIEDRONKA: 'Biedronka'};
 const UNITS = {GRAM: 'g', MILLILITRE: 'ml', PIECE: 'szt.'};
 const GROUPS = {
@@ -205,6 +209,21 @@ function peopleNutrition(people, portions) {
   return same ? line('Na osobę: ', 0) : lines.map((_, person) => line(`Osoba ${person + 1}: `, person));
 }
 
+/** Ilości i procent dziennej wartości referencyjnej, bez oceny. Braki w danych oznaczają "co najmniej". */
+function micronutrientsView(micronutrients) {
+  const text = ({name, unit, dailyIntake, people, missingIngredients}, person) =>
+    `${MICRONUTRIENTS[name]}: ${missingIngredients.length > 0 ? 'co najmniej ' : ''}${number(people[person], dailyIntake < 20 ? 1 : 0)} ${unit} `
+    + `(${number(people[person] / dailyIntake * 100, 0)}%)`
+    + (missingIngredients.length > 0 ? `, brak danych: ${missingIngredients.join(', ')}` : '');
+  const same = micronutrients.every(({people}) => people.every(value => value === people[0]));
+  const people = same ? ['Na osobę'] : micronutrients[0].people.map((_, person) => `Osoba ${person + 1}`);
+  return el('details', {}, el('summary', {}, 'Witaminy i składniki mineralne'),
+    people.map((label, person) => [el('p', {}, `${label}:`),
+      el('ul', {}, micronutrients.map(micronutrient => el('li', {}, text(micronutrient, person))))]).flat(),
+    el('p', {className: 'muted'}, 'Procent dziennej wartości referencyjnej dla dorosłych w UE, licząc tylko posiłki z planu. '
+      + 'Wartości dotyczą surowych produktów, a gotowanie zmniejsza zwłaszcza ilość witaminy C i folianów.'));
+}
+
 function list(title, items) {
   return items.length === 0 ? null : el('section', {}, el('h3', {}, title), el('ul', {}, items.map(item => el('li', {}, item))));
 }
@@ -224,6 +243,7 @@ function renderPlan(card, request, plan, rejected) {
     ...plan.nutrition.map(day => el('section', {},
       el('h3', {}, `Dzień ${day.day}`),
       peopleNutrition(day.people),
+      micronutrientsView(day.micronutrients),
       plan.meals.filter(meal => meal.day === day.day).map(meal =>
         mealView(card, request, plan, rejected, meal, day.meals[meal.type])))),
     el('div', {className: 'lists'},

@@ -48,6 +48,8 @@ Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/{id}/
 
 Plans have breakfast, lunch and dinner by default. A snack is planned only on request: add `"SNACK"` to `meals`, or write e.g. "z przekąską" or "4 posiłki" in the sentence.
 
+Each day also lists eight vitamins and minerals (`micronutrients`) next to the EU daily reference intake. They are informational only and never influence which recipes are chosen. When an ingredient has no known value, it is named and the amount means "at least".
+
 Every plan includes `nutrition`: estimated energy, protein, fat, carbohydrates (without fibre) and fibre per person for each day and meal. Values come from raw ingredients, so treat them as an estimate, not dietary advice. When a value of any ingredient is unknown, the sum is `null` and `missingIngredients` names it. Add `"targets": [{"energyKcal": 1700}, {"energyKcal": 2500}]`, one entry per person (`null` for a person without a target, optionally `protein` and `fibre` minimums in grams), to give everyone their own portion of the shared meals and prefer recipes that reach the daily targets; without it nutrition does not affect the plan.
 
 `POST /api/plan-requests` reads a request written as a plain sentence, e.g. `{"text": "Obiady na 3 dni dla dwóch osób, bez soi"}`. It returns `request`, ready to be sent to `POST /api/plans`, and `questions` about anything missing or unclear. A local model (`gemma4:e4b`) only copies the user's words; code maps them to allergens, food groups and ingredients, and asks when it cannot or when the model skipped an allergen mentioned in the text. Daily energy targets such as "1700 kcal i 2500 kcal" are read by code, not by the model.

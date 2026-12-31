@@ -122,8 +122,8 @@ class SwapApiTests {
     void targetScalesPortionsShoppingAndNutrition() {
         jdbcClient.sql("""
                 insert into ingredient_nutrition
-                    (ingredient_id, energy_kcal, protein, fat, carbohydrates, fibre, source, source_id)
-                select id, 560, 10, 0, 0, 0, 'USDA', '1' from ingredient where name = 'dynia'
+                    (ingredient_id, energy_kcal, protein, fat, carbohydrates, fibre, calcium, source, source_id)
+                select id, 560, 10, 0, 0, 0, 100, 'USDA', '1' from ingredient where name = 'dynia'
                 """).update();
         save("Zupa z dyni", "dynia");
 
@@ -133,7 +133,13 @@ class SwapApiTests {
                   "meals": [{"day": 1, "portions": [1.25, 1.0]}, {"day": 2, "portions": [1.25, 1.0]}],
                   "shoppingList": [{"product": {"ingredient": "dynia"}, "packages": 2}],
                   "leftovers": [{"ingredient": "dynia", "amount": 175}],
-                  "nutrition": [{"day": 1, "people": [{"energyKcal": 350.0, "protein": 6.3}, {"energyKcal": 280.0}]}, {"day": 2}]
+                  "nutrition": [{"day": 1, "people": [{"energyKcal": 350.0, "protein": 6.3}, {"energyKcal": 280.0}],
+                                 "micronutrients": [
+                                   {"name": "CALCIUM", "unit": "mg", "dailyIntake": 800.0, "people": [62.5, 50.0],
+                                    "missingIngredients": []},
+                                   {"name": "IRON", "people": [0.0, 0.0], "missingIngredients": ["dynia"]},
+                                   {}, {}, {}, {}, {}, {}]},
+                                {"day": 2}]
                 }
                 """);
     }

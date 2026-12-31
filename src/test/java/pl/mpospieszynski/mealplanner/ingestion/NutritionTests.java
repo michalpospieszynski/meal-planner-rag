@@ -2,6 +2,7 @@ package pl.mpospieszynski.mealplanner.ingestion;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 
@@ -10,6 +11,7 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +31,8 @@ import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import pl.mpospieszynski.mealplanner.TestcontainersConfiguration;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.Micronutrient;
+import pl.mpospieszynski.mealplanner.catalog.MicronutrientAmount;
 import pl.mpospieszynski.mealplanner.catalog.NewRecipe;
 import pl.mpospieszynski.mealplanner.catalog.NewRecipeIngredient;
 import pl.mpospieszynski.mealplanner.catalog.NutritionService;
@@ -45,11 +49,12 @@ class NutritionTests {
 
     private static final String RICE = """
             {"ingredient": "ryż", "energyKcal": 360, "protein": 7, "fat": 1, "carbohydrates": 79, "fibre": 1.3,
+             "micronutrients": {"CALCIUM": 10},
              "source": "USDA", "sourceId": "1", "sourceName": "Rice"}
             """;
     private static final String MILK = """
             {"ingredient": "mleko", "energyKcal": 60, "protein": 3, "fat": 3, "carbohydrates": 5, "fibre": 0,
-             "gramsPerMillilitre": 1.03, "source": "USDA", "sourceId": "2"}
+             "gramsPerMillilitre": 1.03, "micronutrients": {"CALCIUM": 120, "VITAMIN_B12": 0.45}, "source": "USDA", "sourceId": "2"}
             """;
     private static final String EGG = """
             {"ingredient": "jajko", "energyKcal": 140, "protein": 12, "fat": 10, "carbohydrates": 1, "fibre": 0,
@@ -125,6 +130,25 @@ class NutritionTests {
                 """);
     }
 
+    /** Na porcję: 100 g ryżu i 51,5 g mleka. Jajko nie ma tych wartości, a ryż nie ma witaminy B12. */
+    @Test
+    void sumsKnownMicronutrientsAndNamesIngredientsWithoutValue() throws IOException {
+        insertIngredients();
+        importNutrition(RICE, MILK, EGG);
+        Recipe recipe = recipeService.findById(saveRecipe()).orElseThrow();
+
+        Map<Micronutrient, MicronutrientAmount> amounts =
+                nutritionService.calculateMicronutrients(List.of(recipe)).get(recipe.id());
+
+        assertThat(amounts).containsOnlyKeys(Micronutrient.values());
+        assertThat(amounts.get(Micronutrient.CALCIUM).value()).isCloseTo(71.8, within(1e-9));
+        assertThat(amounts.get(Micronutrient.CALCIUM).missingIngredients()).containsExactly("jajko");
+        assertThat(amounts.get(Micronutrient.VITAMIN_B12).value()).isCloseTo(0.23175, within(1e-9));
+        assertThat(amounts.get(Micronutrient.VITAMIN_B12).missingIngredients()).containsExactly("ryż", "jajko");
+        assertThat(amounts.get(Micronutrient.IRON))
+                .isEqualTo(new MicronutrientAmount(0, List.of("ryż", "mleko", "jajko")));
+    }
+
     @Test
     void namesMissingIngredientsInsteadOfUnderstatingValues() throws IOException {
         insertIngredients();
@@ -138,7 +162,8 @@ class NutritionTests {
 
     @ParameterizedTest
     @CsvSource(delimiter = ';', quoteCharacter = '`', value = {
-            "360; 901", "360; -1", "79; 101", "\"fat\": 1,; ``", "\"USDA\"; \"\"", "\"sourceName\"; \"sourceName\""})
+            "360; 901", "360; -1", "79; 101", "\"fat\": 1,; ``", "\"USDA\"; \"\"", "\"CALCIUM\": 10; \"CALCIUM\": -1",
+            "\"CALCIUM\": 10; \"CALCIUM\": null", "\"CALCIUM\": 10; \"WAPŃ\": 10", "\"sourceName\"; \"sourceName\""})
     void invalidOrDuplicatedEntryKeepsPreviousValues(String valid, String invalid) throws IOException {
         insertIngredients();
         importNutrition(MILK, RICE);

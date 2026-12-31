@@ -74,7 +74,7 @@ To szacunki, a nie porada dietetyczna.
 - [x] 5b.1 źródło danych: USDA FoodData Central (CC0), dwa składniki z etykiet; dopasowanie w `data/nutrition.json`
 - [x] 5b.2 kalorie, białko, tłuszcze, węglowodany i błonnik na 100 g składnika, dla przepisu i dla dnia planu na osobę
 - [x] 5b.3 opcjonalny cel dzienny: porcje dopasowane do energii i kolejny koszt w algorytmie; pomiar, ile resztek kosztuje lepsze zbilansowanie
-- [ ] 5b.4 wybrane witaminy i składniki mineralne, tylko informacyjnie
+- [x] 5b.4 osiem witamin i składników mineralnych przy dniu planu, tylko informacyjnie
 
 **Gotowe, gdy:** każdy składnik ma wartości ze wskazanym źródłem, a odchylenie od celu jest zmierzone razem z resztkami.
 
@@ -93,6 +93,7 @@ Przed 5b.4 i kontami, żeby autor mógł sam wypróbować to, co już działa.
 - [ ] właściciel przepisu i preferencje, filtr użytkownika w każdym zapytaniu
 - [ ] zmiana alergenów i odmian składnika tylko dla uprawnionych osób
 - [ ] zgoda na dane o alergiach, usuwanie konta z danymi
+- [ ] ocena dania na plus lub minus i częstsze proponowanie lubianych (życzenie autora; sposób działania: `zalozenia.md`, decyzja 15)
 
 Gotowe, gdy: testy potwierdzają, że użytkownik nie zobaczy cudzych przepisów ani preferencji.
 

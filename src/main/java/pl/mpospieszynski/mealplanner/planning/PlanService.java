@@ -1,11 +1,13 @@
 package pl.mpospieszynski.mealplanner.planning;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -20,10 +22,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import pl.mpospieszynski.mealplanner.catalog.IngredientService;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
+import pl.mpospieszynski.mealplanner.catalog.Micronutrient;
+import pl.mpospieszynski.mealplanner.catalog.MicronutrientAmount;
 import pl.mpospieszynski.mealplanner.catalog.Nutrition;
 import pl.mpospieszynski.mealplanner.catalog.NutritionService;
 import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.ProductService;
+import pl.mpospieszynski.mealplanner.catalog.Recipe;
 import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 import pl.mpospieszynski.mealplanner.catalog.RecipeNutrition;
 import pl.mpospieszynski.mealplanner.catalog.RecipeService;
@@ -168,8 +173,10 @@ class PlanService {
     }
 
     private List<DayNutrition> nutrition(MealPlan plan) {
-        Map<Long, RecipeNutrition> byRecipe =
-                nutritionService.calculate(plan.meals().stream().map(MealPlan.Meal::recipe).toList());
+        List<Recipe> recipes = plan.meals().stream().map(MealPlan.Meal::recipe).toList();
+        Map<Long, RecipeNutrition> byRecipe = nutritionService.calculate(recipes);
+        Map<Long, Map<Micronutrient, MicronutrientAmount>> micronutrients =
+                nutritionService.calculateMicronutrients(recipes);
         Map<Integer, List<MealPlan.Meal>> byDay =
                 plan.meals().stream().collect(Collectors.groupingBy(MealPlan.Meal::day, TreeMap::new, Collectors.toList()));
         List<DayNutrition> days = new ArrayList<>();
@@ -184,9 +191,30 @@ class PlanService {
                 meals.put(meal.type(), new DayNutrition.Meal(rounded(eaten), recipe.missingIngredients()));
                 total = total == null || eaten == null ? null : sum(total, eaten);
             }
-            days.add(new DayNutrition(day, rounded(total), meals));
+            days.add(new DayNutrition(day, rounded(total), micronutrients(planned, micronutrients), meals));
         });
         return days;
+    }
+
+    private static List<DayNutrition.DayMicronutrient> micronutrients(
+            List<MealPlan.Meal> planned, Map<Long, Map<Micronutrient, MicronutrientAmount>> byRecipe) {
+        return Arrays.stream(Micronutrient.values()).map(micronutrient -> {
+            double[] people = new double[planned.getFirst().portions().size()];
+            Set<String> missing = new LinkedHashSet<>();
+            for (MealPlan.Meal meal : planned) {
+                MicronutrientAmount amount = byRecipe.get(meal.recipe().id()).get(micronutrient);
+                for (int person = 0; person < people.length; person++) {
+                    people[person] += amount.value() * meal.portions().get(person);
+                }
+                missing.addAll(amount.missingIngredients());
+            }
+            return new DayNutrition.DayMicronutrient(
+                    micronutrient,
+                    micronutrient.unit(),
+                    micronutrient.dailyIntake(),
+                    Arrays.stream(people).mapToObj(value -> Math.round(value * 10) / 10.0).toList(),
+                    List.copyOf(missing));
+        }).toList();
     }
 
     private static List<Nutrition> sum(List<Nutrition> first, List<Nutrition> second) {

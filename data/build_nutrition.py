@@ -17,6 +17,12 @@ ENERGY = ("208", "957")
 # USDA nie podaje energii i tłuszczu soli i wody.
 WITHOUT_ENERGY = {173468, 173647}
 
+# Numer składnika w USDA i jednostka, w której go zapisujemy.
+MICRONUTRIENTS = {
+    "CALCIUM": ("301", "mg"), "IRON": ("303", "mg"), "MAGNESIUM": ("304", "mg"), "POTASSIUM": ("306", "mg"),
+    "VITAMIN_C": ("401", "mg"), "FOLATE": ("417", "µg"), "VITAMIN_B12": ("418", "µg"), "VITAMIN_D": ("328", "µg"),
+}
+
 # Składnik -> numer FDC wybrany ręcznie, najbliższy produktowi z polskiego sklepu.
 USDA = {
     "chleb żytni": 172684, "dorsz": 171955, "feta": 173420, "jajko": 171287, "jogurt naturalny": 171284,
@@ -79,6 +85,21 @@ def from_usda(food):
     return energy, protein, fat, max(0, carbohydrate - fibre), fibre
 
 
+def micronutrients(food):
+    """Pomija wartości, których USDA nie podaje, bo brak danych to nie zero."""
+    found = {}
+    items = {item["nutrient"]["number"]: item for item in food["foodNutrients"] if "nutrient" in item}
+    for name, (number, unit) in MICRONUTRIENTS.items():
+        item = items.get(number)
+        if item is None or item.get("amount") is None:
+            print(f"Brak {name}: {food['description']}")
+            continue
+        if item["nutrient"]["unitName"] != unit:
+            sys.exit(f"Inna jednostka {name}: {food['description']}")
+        found[name] = round(item["amount"], 2)
+    return found
+
+
 def check(entry):
     """Wypisuje pozycje, w których energia nie zgadza się z makroskładnikami (4/9/4/2 kcal na gram) albo suma przekracza 100 g."""
     macros = [entry[key] for key in ("protein", "fat", "carbohydrates", "fibre")]
@@ -107,15 +128,19 @@ def main():
         if name in LABELS:
             source_id, source_name, *values = LABELS[name]
             source = "OPEN_FOOD_FACTS"
+            # Etykiety ich nie podają.
+            micros = {}
         else:
             food = foods[USDA[name]]
             source, source_id, source_name = "USDA", str(food["fdcId"]), food["description"]
             values = from_usda(food)
+            micros = micronutrients(food)
         entry = {"ingredient": name}
         keys = ("energyKcal", "protein", "fat", "carbohydrates", "fibre")
         entry.update({key: round(value, 2) for key, value in zip(keys, values)})
         if name in liquids:
             entry["gramsPerMillilitre"] = density(name, foods[USDA[name]])
+        entry["micronutrients"] = micros
         entry.update({"source": source, "sourceId": source_id, "sourceName": source_name})
         check(entry)
         result.append(entry)

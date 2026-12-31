@@ -2,6 +2,20 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2026-12-31: krok 5b.4, witaminy i składniki mineralne
+
+### Ustalone przez autora
+- osiem wartości, tylko informacyjnie; przy brakach w danych suma „co najmniej” z nazwą składnika
+- życzenie: zalogowana osoba ocenia danie na plus lub minus, a plan częściej proponuje lubiane (etap 6, szczegóły to propozycja)
+
+### Zrobione
+- wartości z tych samych pozycji USDA, migracja V16, `micronutrients` przy dniu planu i lista na stronie; ponowny import jest potrzebny
+- normy sprawdzone w załączniku XIII rozporządzenia 1169/2011 w wersji z legislation.gov.uk (tekst brytyjski; EUR-Lex nie odpowiedział)
+- plany bez zmian: te same wyniki pomiaru z celami 1700 i 2500 kcal co w kroku 5e
+
+### Następny krok
+Etap 6 (konta), zaczynając od wyboru dostawcy tożsamości (ADR). Wdrożenie: autor konfiguruje VPS i środowisko `production` na GitHubie.
+
 ## 2026-12-31: krok 5e, przekąska
 
 ### Ustalone przez autora
