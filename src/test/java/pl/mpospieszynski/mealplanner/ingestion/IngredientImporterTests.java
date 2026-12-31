@@ -98,6 +98,23 @@ class IngredientImporterTests {
     }
 
     @Test
+    void fillsOnlyUncheckedPossibleAllergens() throws IOException {
+        jdbcClient.sql("""
+                insert into ingredient (name, allergens, possible_allergens)
+                values ('chleb', '{GLUTEN}', null), ('woda', null, null), ('masło', '{MILK}', '{NUTS}')
+                """).update();
+
+        importAllergens("""
+                [{"name": "chleb", "allergens": ["GLUTEN"], "possibleAllergens": ["MILK"]},
+                 {"name": "woda", "allergens": []}, {"name": "masło", "allergens": ["MILK"]}]
+                """);
+
+        assertThat(jdbcClient.sql("select name || ' ' || possible_allergens::text from ingredient")
+                        .query(String.class).list())
+                .containsExactlyInAnyOrder("chleb {MILK}", "woda {}", "masło {NUTS}");
+    }
+
+    @Test
     void gramsPerPieceFromFileReplacesPreviousValue() throws IOException {
         jdbcClient.sql("insert into ingredient (name, allergens) values ('cebula', '{}'), ('woda', '{}')").update();
 
@@ -131,6 +148,7 @@ class IngredientImporterTests {
             "{\"name\": \"woda\", \"allergens\": [null]}",
             "{\"name\": \"woda\", \"allergens\": [\"MLEKO\"]}",
             "{\"name\": \"woda\", \"allergens\": [], \"gramsPerPiece\": 0}",
+            "{\"name\": \"woda\", \"allergens\": [], \"possibleAllergens\": [\"MLEKO\"]}",
             "{\"name\": \" \", \"allergens\": []}",
             "{\"name\": \"masło\", \"allergens\": []}"})
     void oneInvalidEntryRejectsWholeFile(String invalid) {

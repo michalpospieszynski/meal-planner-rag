@@ -19,6 +19,35 @@ Autor je zatwierdził.
 Gdy wyszukiwanie zwróci wysoko nieoceniony przepis, trzeba sprawdzić, czy to nie pominięcie w ocenach.
 Zmiana ocen wymaga ponownego zmierzenia wszystkich wariantów.
 
+## Warunki do filtra SQL
+Pole `filter` zawiera twarde warunki odczytane z zapytania przez człowieka. W aplikacji odczyta je model (krok 5.5),
+więc pomiar zakłada bezbłędny odczyt. Zaproponował je Claude 2026-12-31, po zobaczeniu wyników wariantów A i B bez filtrów.
+Diet ("wegańska", "bezmięsny", "bez mięsa") tu nie ma, bo składniki nie mają jeszcze takich danych.
+"Szybki" i liczba osób nie są twardym warunkiem. Test pilnuje, żeby filtr nie odrzucał żadnego ocenionego przepisu.
+
+| Zapytanie | Posiłek | Czas | Bez alergenów | Bez składników |
+|---|---|---|---|---|
+| szybki obiad z rybą | obiad | - | - | - |
+| śniadanie na słodko do 15 minut * | śniadanie | do 15 min | - | - |
+| wegański obiad z ryżem * | obiad | - | - | - |
+| kolacja z jajkami w 15 minut | kolacja | do 15 min | - | - |
+| obiad z kurczakiem i ryżem * | obiad | - | - | - |
+| zupa krem na kolację | kolacja | - | - | - |
+| obiad z mięsem mielonym i pomidorami * | obiad | - | - | - |
+| ciepła kolacja wegetariańska do 30 minut | kolacja | do 30 min | - | - |
+| obiad z wołowiną dla czterech osób | obiad | - | - | - |
+| śniadanie z bananem i kakao * | śniadanie | - | - | - |
+| obiad bez mięsa i ryb | obiad | - | ryby, skorupiaki, mięczaki | - |
+| śniadanie bez mleka i jego przetworów * | śniadanie | - | mleko | - |
+| makaron bez śmietany | - | - | - | śmietana |
+| zupa bez ziemniaków * | - | - | - | ziemniaki |
+| sałatka bez sera | - | - | - | feta, mozzarella, twaróg |
+| obiad z kurczakiem bez glutenu | obiad | - | gluten | - |
+| danie z jajkami bez chleba * | - | - | - | chleb żytni |
+| ryba na obiad bez glutenu | obiad | - | gluten | - |
+| coś lekkiego na kolację | kolacja | - | - | - |
+| tradycyjny polski obiad | obiad | - | - | - |
+
 ## Zapytania i oceny
 ### Proste
 

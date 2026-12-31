@@ -79,10 +79,38 @@ class RecipeApiTests {
     }
 
     @Test
+    void filterIsReadFromParameters() {
+        post(OMELETTE);
+
+        assertThat(mvc.get().uri("/api/recipes/search?query=omlet&maxTimeMinutes=10&mealType=DINNER"))
+                .hasStatusOk().bodyJson().extractingPath("$.length()").isEqualTo(1);
+        // Alergeny składników są nieznane, więc przepis odpada.
+        assertThat(mvc.get().uri("/api/recipes/search?query=omlet&withoutAllergens=MILK,EGGS"))
+                .hasStatusOk().bodyJson().extractingPath("$.length()").isEqualTo(0);
+        assertThat(mvc.get().uri("/api/recipes/search?query=omlet&withoutIngredients=masło"))
+                .hasStatusOk().bodyJson().extractingPath("$.length()").isEqualTo(0);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"withoutAllergens,MLEKO", "maxTimeMinutes,0", "maxTimeMinutes,kwadrans", "mealType,SNACK"})
+    void invalidFilterIsRejectedAndNamed(String parameter, String value) {
+        assertThat(mvc.get().uri("/api/recipes/search?query=omlet&{parameter}={value}", parameter, value))
+                .hasStatus(HttpStatus.BAD_REQUEST)
+                .bodyJson().extractingPath("$.errors").asMap().containsOnlyKeys(parameter);
+    }
+
+    @Test
+    void unknownExcludedIngredientIsRejected() {
+        assertThat(mvc.get().uri("/api/recipes/search?query=omlet&withoutIngredients=chlep"))
+                .hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
     void blankQueryIsRejected() {
         assertThat(mvc.get().uri("/api/recipes/search?query={query}", " "))
                 .hasStatus(HttpStatus.BAD_REQUEST)
-                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON);
+                .hasContentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .bodyJson().extractingPath("$.errors").asMap().containsOnlyKeys("query");
     }
 
     @ParameterizedTest

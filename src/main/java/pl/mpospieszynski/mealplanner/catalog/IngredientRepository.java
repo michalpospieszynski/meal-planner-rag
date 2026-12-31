@@ -14,7 +14,7 @@ import org.springframework.stereotype.Repository;
 class IngredientRepository {
 
     private static final String COLUMNS = """
-            id, name, allergens,
+            id, name, allergens, possible_allergens,
             array(select a.name from ingredient_alias a where a.ingredient_id = ingredient.id order by a.name) as aliases
             """;
 
@@ -62,6 +62,27 @@ class IngredientRepository {
                 .optional();
     }
 
+    /** Zastępuje całą listę alergenów zależnych od producenta. Zwraca pusty wynik, gdy nie ma takiego składnika. */
+    Optional<Ingredient> updatePossibleAllergens(long id, Set<Allergen> allergens) {
+        return jdbcClient.sql(
+                        "update ingredient set possible_allergens = :allergens where id = :id returning " + COLUMNS)
+                .param("allergens", EnumArrays.toNames(allergens))
+                .param("id", id)
+                .query(IngredientRepository::toIngredient)
+                .optional();
+    }
+
+    /** Zapisuje alergeny zależne od producenta, tylko gdy nikt ich jeszcze nie sprawdził. */
+    void fillUnknownPossibleAllergens(String name, Set<Allergen> allergens) {
+        jdbcClient.sql("""
+                        update ingredient set possible_allergens = :allergens
+                        where name = :name and possible_allergens is null
+                        """)
+                .param("allergens", EnumArrays.toNames(allergens))
+                .param("name", name)
+                .update();
+    }
+
     /**
      * Zapisuje alergeny, tylko gdy są nieznane. Szuka po nazwie składnika, nie po odmianach, żeby alergeny
      * odmiany nie trafiły do innego składnika. Zwraca 1, gdy zapisał, a w przeciwnym razie 0.
@@ -89,7 +110,8 @@ class IngredientRepository {
     }
 
     /**
-     * Przenosi przepisy, odmiany i produkty na składnik docelowy, uzupełnia mu wagę sztuki, a zbędny składnik usuwa.
+     * Przenosi przepisy, odmiany i produkty na składnik docelowy, uzupełnia mu wagę sztuki
+     * i alergeny zależne od producenta, a zbędny składnik usuwa.
      * Przepisy da się potem znaleźć po nowej nazwie składnika.
      */
     void merge(long duplicateId, long targetId) {
@@ -99,11 +121,13 @@ class IngredientRepository {
                     .param("duplicateId", duplicateId)
                     .update();
         }
+        // Złączenie list pomija NULL, więc sprawdzone alergeny jednego składnika nie giną.
         jdbcClient.sql("""
-                        update ingredient
-                        set grams_per_piece = coalesce(
-                                grams_per_piece, (select grams_per_piece from ingredient where id = :duplicateId))
-                        where id = :targetId
+                        update ingredient target
+                        set grams_per_piece = coalesce(target.grams_per_piece, duplicate.grams_per_piece),
+                            possible_allergens = target.possible_allergens || duplicate.possible_allergens
+                        from ingredient duplicate
+                        where target.id = :targetId and duplicate.id = :duplicateId
                         """)
                 .param("targetId", targetId)
                 .param("duplicateId", duplicateId)
@@ -134,6 +158,7 @@ class IngredientRepository {
                 row.getLong("id"),
                 row.getString("name"),
                 EnumArrays.toSet(Allergen.class, row.getArray("allergens")),
+                EnumArrays.toSet(Allergen.class, row.getArray("possible_allergens")),
                 List.of((String[]) row.getArray("aliases").getArray()));
     }
 }

@@ -31,6 +31,11 @@ class IngredientController {
         return ingredientService.updateAllergens(id, allergens);
     }
 
+    @PutMapping("/{id}/possible-allergens")
+    Ingredient updatePossibleAllergens(@PathVariable long id, @RequestBody Set<@NotNull Allergen> allergens) {
+        return ingredientService.updatePossibleAllergens(id, allergens);
+    }
+
     @PutMapping("/{id}/aliases/{alias}")
     Ingredient addAlias(@PathVariable long id, @PathVariable @NotBlank String alias) {
         return ingredientService.addAlias(id, alias, null);

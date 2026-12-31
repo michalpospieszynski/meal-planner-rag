@@ -44,9 +44,12 @@ ze wszystkich przepisów dają się przeliczyć na opakowania produktów.
 
 Gotowe, gdy: jedna komenda generuje raport. Celowo przed rozbudową, żeby widzieć efekt zmian.
 
-## Etap 4. Wyszukiwanie hybrydowe i reranking
-- [ ] filtry SQL, RRF, co najmniej dwa rerankery
-- [ ] warianty C, D, E zmierzone, wybór opisany w ADR
+## Etap 4. Wyszukiwanie hybrydowe i reranking (bieżący)
+- [x] 4.1 filtry SQL: alergeny, składniki, czas, posiłek; ostrzeżenie przy alergenach zależnych od producenta
+- [ ] 4.1b diety: mięso i produkty odzwierzęce w danych składników (propozycja)
+- [ ] 4.2 RRF i pomiar wariantu C
+- [ ] 4.3 pierwszy reranker i pomiar wariantu D
+- [ ] 4.4 drugi reranker, pomiar wariantu E, wybór opisany w ADR
 
 Gotowe, gdy: tabela porównawcza jest wypełniona, a wybór wynika z danych.
 

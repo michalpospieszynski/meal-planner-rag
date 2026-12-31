@@ -109,19 +109,35 @@ Etap 3 potrzebuje trudniejszych zapytań i metryk, które sprawdzają wszystkie 
 Uruchomienie, gdy w bazie są tylko przepisy z `data/recipes.json`: `python evaluation/search-sample/run.py`
 
 ## Porównanie wariantów
-Część `test`: 18 zapytań z pasującym przepisem.
+Część `test`: 18 zapytań z pasującym przepisem. Od kroku 4.1 każdy wariant działa z filtrem SQL, a warunki z zapytań
+odczytał człowiek, więc wyniki zakładają bezbłędny odczyt. Filtr zmniejsza liczbę kandydatów, co zawyża Recall@20.
 
 | Wariant | Recall@20 | nDCG@10 | MRR@10 | p95 | Koszt / zapytanie |
 |---|---|---|---|---|---|
-| A. tylko pełnotekstowe | 0,672 | 0,595 | 0,601 | 3 ms | 0 |
-| B. tylko wektorowe (`bge-m3`) | 0,831 | 0,622 | 0,612 | 32 ms | 0 |
+| A. tylko pełnotekstowe | 0,728 | 0,692 | 0,694 | 4 ms | 0 |
+| B. tylko wektorowe (`bge-m3`) | 0,855 | 0,772 | 0,809 | 29 ms | 0 |
 | C. hybrydowe + RRF | | | | | |
 | D. C + reranker 1 | | | | | |
 | E. C + reranker 2 | | | | | |
 
 Puste wiersze czekają na pomiar. Jeśli reranking nie pomoże, też to raportujemy.
 
-### Wnioski z wariantu A (2026-12-31, `evaluation/reports/full-text.md`)
+### Filtr SQL (krok 4.1, 2026-12-31)
+| nDCG@10 | A bez filtra | A z filtrem | B bez filtra | B z filtrem |
+|---|---|---|---|---|
+| `test` | 0,595 | 0,692 | 0,622 | 0,772 |
+| `dev` | 0,555 | 0,650 | 0,608 | 0,739 |
+| `dev`, z kilkoma warunkami | 0,541 | 0,716 | 0,586 | 0,780 |
+| `dev`, z negacją | 0,482 | 0,694 | 0,490 | 0,814 |
+
+- na `dev` filtr poprawia B o 0,131 (95-procentowy przedział od 0,065 do 0,208), a A o 0,095 (od 0,029 do 0,176)
+- żadne zapytanie z `dev` się nie pogorszyło
+- B jest nadal lepsze od A: o 0,089 (od 0,044 do 0,138); A wygrywa wyraźnie tylko w jednym zapytaniu z `dev`
+- "obiad bez mięsa i ryb" nadal zaczyna się od chili z wołowiną (nDCG@10 0,29), bo nie mamy danych o mięsie (krok 4.1b)
+- zapytania nieprecyzyjne prawie się nie poprawiły (B 0,194), bo rzadko zawierają twardy warunek
+- modele i teksty embeddingów z filtrem mają na `dev` od 0,700 do 0,739; najlepszy jest obecny wariant
+
+### Wnioski z wariantu A (2026-12-31, bez filtra SQL)
 Porównanie z wariantem B na części `dev`, nDCG@10:
 
 | Zapytania | Liczba | A. pełnotekstowe | B. wektorowe |
@@ -141,14 +157,14 @@ Porównanie z wariantem B na części `dev`, nDCG@10:
 - jest dużo szybsze (p95 3 ms), bo nie liczy embeddingu zapytania
 - przejście na PostgreSQL 19 nie zmieniło żadnej miary jakości czterech wariantów wektorowych
 
-### Wnioski z wariantu B (2026-12-30, `evaluation/reports/vector-bge-m3.md`)
+### Wnioski z wariantu B (2026-12-30, bez filtra SQL)
 - proste zapytania działają bardzo dobrze (nDCG@10 0,973), z negacją słabo (0,414), a nieprecyzyjne bardzo słabo (0,137)
 - na "obiad bez mięsa i ryb" pierwsza jest sałatka z makrelą: embedding widzi "ryby", a nie "bez";
   dlatego wykluczenia egzekwuje SQL (zasada 1 w CLAUDE.md)
 - samo podobieństwo nie wystarczy, żeby odmówić: najlepszy wynik bez pasującego przepisu ma do 0,464,
   a z pasującym już od 0,450
 
-### Model i tekst embeddingu (krok 3.3, 2026-12-30)
+### Model i tekst embeddingu (krok 3.3, 2026-12-30, bez filtra SQL)
 O wyborze decyduje część `dev`, część `test` jest tylko do raportu.
 
 | Model | Wektor przepisu obejmuje | nDCG@10 `dev` | Recall@20 `dev` | nDCG@10 `test` | Różnica nDCG@10 `dev` do pierwszego wiersza |

@@ -77,7 +77,7 @@ class RecipeFullTextSearchTests {
     void returnsIngredientsAndPositiveScore() {
         save(null, "Omlet", "Usmaż.", "mleko");
 
-        RecipeMatch match = recipeService.search("omlet").getFirst();
+        RecipeMatch match = recipeService.search("omlet", RecipeFilter.NONE).getFirst();
 
         assertThat(match.recipe().ingredients()).extracting(RecipeIngredient::name).containsExactly("mleko");
         assertThat(match.score()).isPositive();
@@ -113,8 +113,17 @@ class RecipeFullTextSearchTests {
         assertThat(titles("ciecierzyca")).containsExactlyInAnyOrder("Pasta", "Gulasz");
     }
 
+    @Test
+    void appliesFilter() {
+        save(null, "Zupa mleczna", "Gotuj.", "mleko");
+        save(null, "Zupa jarzynowa", "Gotuj.", "marchew");
+
+        assertThat(recipeService.search("zupa", new RecipeFilter(null, Set.of("mleko"), null, null)))
+                .extracting(match -> match.recipe().title()).containsExactly("Zupa jarzynowa");
+    }
+
     private List<String> titles(String query) {
-        return recipeService.search(query).stream().map(match -> match.recipe().title()).toList();
+        return recipeService.search(query, RecipeFilter.NONE).stream().map(match -> match.recipe().title()).toList();
     }
 
     private void save(String importKey, String title, String instructions, String... ingredients) {

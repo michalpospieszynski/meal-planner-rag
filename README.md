@@ -6,7 +6,7 @@ that respects dietary constraints, using only recipes that exist in the database
 > **Status:** early development. Recipes can be saved, read and found by meaning or by words over REST; no meal planning or benchmark results yet.
 
 ## Planned design
-- **Hard constraints in SQL and code**, not in the prompt
+- **Hard constraints in SQL and code**, not in the prompt (search filters are done)
 - **Hybrid retrieval**: pgvector and PostgreSQL full-text search, merged with Reciprocal Rank Fusion
 - **Reranking**: several rerankers compared on the same test set
 - **Validated output**: every plan is checked in code before it is returned
@@ -43,7 +43,7 @@ After changing the embedding model or the text used for embeddings, update the o
 After starting the application, open http://localhost:8080/actuator/health, which should report `UP`.
 The database listens on `localhost:5433`, so it does not clash with a local PostgreSQL on 5432.
 
-Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/search?query=...`, `GET /api/ingredients`, `PUT /api/ingredients/{id}/allergens`, `PUT /api/ingredients/{id}/aliases/{alias}`, `GET /api/ingredients/recognitions`, `POST /api/ingredients/{id}/recognition` and `PUT /api/ingredients/{id}/recognition/separate`. Ingredient recognition uses a paid Anthropic model and is off by default. There is no authentication yet, so run it locally only.
+Endpoints: `POST /api/recipes`, `GET /api/recipes/{id}`, `GET /api/recipes/search?query=...` (optional filters: `withoutAllergens`, `withoutIngredients`, `maxTimeMinutes`, `mealType`), `GET /api/ingredients`, `PUT /api/ingredients/{id}/allergens`, `PUT /api/ingredients/{id}/possible-allergens`, `PUT /api/ingredients/{id}/aliases/{alias}`, `GET /api/ingredients/recognitions`, `POST /api/ingredients/{id}/recognition` and `PUT /api/ingredients/{id}/recognition/separate`. Ingredient recognition uses a paid Anthropic model and is off by default. There is no authentication yet, so run it locally only.
 
 Tests (`./mvnw verify`) start their own temporary database, so they need Docker, but not Ollama.
 
@@ -52,14 +52,18 @@ Baselines: full-text search with Polish stemming and vector search (`bge-m3`), m
 
 | Variant | Recall@20 | nDCG@10 | MRR@10 | p95 latency |
 |---|---|---|---|---|
-| Full-text only | 0.672 | 0.595 | 0.601 | 3 ms |
-| Vector only | 0.831 | 0.622 | 0.612 | 32 ms |
+| Full-text only, no filters | 0.672 | 0.595 | 0.601 | 3 ms |
+| Vector only, no filters | 0.831 | 0.622 | 0.612 | 32 ms |
+| Full-text + SQL filters | 0.728 | 0.692 | 0.694 | 4 ms |
+| Vector + SQL filters | 0.855 | 0.772 | 0.809 | 29 ms |
 
-Vector search is the default. On the development queries full-text search scores lower (nDCG@10 -0.053, 95% bootstrap interval -0.096 to -0.013) and finds nothing for vague requests, but it is faster because it needs no query embedding.
+SQL filters reject recipes that break an allergen, ingredient, time or meal constraint. On the development queries they raise nDCG@10 of vector search by 0.131 (95% bootstrap interval 0.065 to 0.208). The constraints were read from the queries by hand, so these figures assume perfect extraction, which a model will have to do later.
 
-With vector search, simple queries work well (nDCG@10 0.973), but negations (0.414) and vague requests (0.137) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full reports: [full-text](evaluation/reports/full-text.md), [vector](evaluation/reports/vector-bge-m3.md).
+Vector search is the default. With filters, full-text search scores lower on the development queries (nDCG@10 -0.089, 95% interval -0.138 to -0.044) and finds nothing for vague requests, but it is faster because it needs no query embedding.
 
-Replacing `bge-m3` with `qwen3-embedding:0.6b`, or adding ingredient names to the embedded text, made no difference beyond noise (at most 0.010 nDCG@10 on the development queries), so the simplest variant stays.
+With filtered vector search, simple queries (nDCG@10 0.973) and negations (0.859, up from 0.414 without filters) work well, but vague requests (0.167) do not. Those figures cover all queries of a given type, not only the held-out ones. The recipe set is small, so Recall@20 is optimistic. Queries and grades were drafted by Claude and approved by the author. Full reports: [full-text](evaluation/reports/full-text.md), [vector](evaluation/reports/vector-bge-m3.md).
+
+Replacing `bge-m3` with `qwen3-embedding:0.6b`, or adding ingredient names to the embedded text, made no difference beyond noise without filters (at most 0.010 nDCG@10 on the development queries), so the simplest variant stays.
 
 Run the evaluation (it uses a separate database schema, so your data stays untouched):
 

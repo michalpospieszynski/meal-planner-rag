@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 class SearchMetricsTests {
 
     private static final EvaluationQuery QUERY =
-            new EvaluationQuery(1, "simple", "dev", "zupa", Map.of("a", 3, "b", 2, "c", 1));
+            new EvaluationQuery(1, "simple", "dev", "zupa", null, Map.of("a", 3, "b", 2, "c", 1));
 
     @Test
     void recallCountsOnlyGradesFromTwo() {
