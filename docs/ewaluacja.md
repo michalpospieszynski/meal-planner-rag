@@ -101,8 +101,8 @@ Osobne cele 1700 i 2500 kcal (krok 5d, 2026-12-31), zapytania `dev`, waga 5, dni
 
 | Największa porcja | Resztki | Odsetek resztek | Dopasowanie | Odchylenie energii, 1700 | Dni w granicach 10% | Odchylenie energii, 2500 | Dni w granicach 10% |
 |---|---|---|---|---|---|---|---|
-| **1,5** (obecna) | 8,48 | 35,1% | 0,560 | 5,4% | 77% | 16,2% | 31% |
-| 2,0 | 7,89 | 31,9% | 0,613 | 4,5% | 75% | 9,5% | 69% |
+| 1,5 | 8,48 | 35,1% | 0,560 | 5,4% | 77% | 16,2% | 31% |
+| **2,0** (wybrana) | 7,89 | 31,9% | 0,613 | 4,5% | 75% | 9,5% | 69% |
 
 - na `test` dla 2500 kcal: odchylenie 14,0% przy 1,5 i 10,8% przy 2,0; dopasowanie 0,578 i 0,522
 - plan na 7 dni jest trudniejszy, bo przepisy się nie powtarzają: dla „domowe jedzenie” osoba z celem 2500 ma średnio

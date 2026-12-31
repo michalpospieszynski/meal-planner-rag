@@ -83,7 +83,8 @@ Przed 5b.4 i kontami, żeby autor mógł sam wypróbować to, co już działa.
 - [x] strona pod `/`: prośba zdaniem, sprawdzenie odczytu, plan z zakupami, wymiana posiłku
 
 - [x] 5d osobny cel kalorii każdej osoby i odczyt celów ze zdania (uwaga autora z prób)
-- [ ] większe porcje albo przekąska, żeby sięgnąć celów około 2500 kcal; do decyzji autora
+- [x] porcja do 2,0 zamiast 1,5, żeby częściej sięgać celów około 2500 kcal
+- [ ] 5e przekąska jako czwarty posiłek, tylko na życzenie
 
 **Gotowe, gdy:** cały scenariusz da się przejść w przeglądarce na przykładowych przepisach.
 

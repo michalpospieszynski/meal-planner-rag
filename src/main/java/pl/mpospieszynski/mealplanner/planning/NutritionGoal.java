@@ -22,7 +22,7 @@ record NutritionGoal(List<NutritionTarget> targets, Map<Long, RecipeNutrition> r
             Map.of(MealType.BREAKFAST, 0.25, MealType.LUNCH, 0.4, MealType.DINNER, 0.35);
 
     static final double MIN_PORTION = 0.75;
-    static final double MAX_PORTION = 1.5;
+    static final double MAX_PORTION = 2;
 
     /** Porcje co 0,05, żeby ilości dało się odmierzyć. */
     private static final double PORTION_STEPS = 20;

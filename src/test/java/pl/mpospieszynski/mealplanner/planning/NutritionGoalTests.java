@@ -34,7 +34,7 @@ class NutritionGoalTests {
 
     /** Obiad ma 800 z 2000 kcal, śniadanie 500, a kolacja 700. */
     @ParameterizedTest
-    @CsvSource({"800, LUNCH, 1", "640, LUNCH, 1.25", "630, LUNCH, 1.25", "200, LUNCH, 1.5", "2000, LUNCH, 0.75",
+    @CsvSource({"800, LUNCH, 1", "640, LUNCH, 1.25", "630, LUNCH, 1.25", "200, LUNCH, 2", "2000, LUNCH, 0.75",
             "500, BREAKFAST, 1", "500, DINNER, 1.4", "0, DINNER, 1"})
     void portionFollowsEnergyOfMealWithinLimits(double energy, MealType meal, double portion) {
         assertThat(goal(Map.of(1L, nutrition(energy, 0, 0))).portions(1, meal)).containsExactly(portion);

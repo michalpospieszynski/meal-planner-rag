@@ -173,7 +173,7 @@ Prośba może zawierać `targets`, czyli cel dzienny każdej osoby: energię ora
 zmienia. Wszyscy jedzą te same dania, ale każdy swoją porcję, a osoba bez celu (`null`) zwykłą.
 - pominięte białko to 50 g na 2000 kcal (rozporządzenie UE 1169/2011), a błonnik 25 g (EFSA, 2010)
 - posiłki mają stały udział w celu: śniadanie 25%, obiad 40%, kolacja 35%; to założenie projektu
-- porcja każdego przepisu dopasowuje się do energii swojego posiłku, od 0,75 do 1,5 zwykłej, co 0,05;
+- porcja każdego przepisu dopasowuje się do energii swojego posiłku, od 0,75 do 2 zwykłych, co 0,05;
   zakupy, resztki i wartości odżywcze już to uwzględniają, a plan podaje porcje osób jako `portions`
 - odchylenie dnia (energia w obie strony, brak białka i błonnika), średnio na osobę, to koszt obok resztek i dopasowania
   (`mealplanner.planning.nutrition-cost`); twarde ograniczenia nadal są ważniejsze
