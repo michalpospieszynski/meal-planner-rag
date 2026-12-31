@@ -147,11 +147,12 @@ class PlanService {
         List<Product> catalogue = products.values().stream().flatMap(List::stream).toList();
         NutritionGoal goal = goal(request, candidates);
         Map<Long, Boolean> ratings = ratingService.findByRecipe(userId);
+        Set<Long> ownRecipes = recipeService.findOwnIds(userId);
         List<StorePlan> plans = new ArrayList<>();
         for (Store main : mainStores) {
             mealPlanner.plan(new PlanRequest(
                             request.days(), request.people(), candidates, main, products.get(main), catalogue, pantry, kept, goal,
-                            ratings))
+                            ratings, ownRecipes))
                     .ifPresent(plan -> plans.add(new StorePlan(main, null, plan, null)));
         }
         if (plans.isEmpty()) {
@@ -161,7 +162,7 @@ class PlanService {
                         List<Product> available = withMissing(products.get(main), secondProducts);
                         mealPlanner.plan(new PlanRequest(
                                         request.days(), request.people(), candidates, main, available, catalogue, pantry, kept, goal,
-                                        ratings))
+                                        ratings, ownRecipes))
                                 .ifPresent(plan -> plans.add(new StorePlan(main, second, plan, null)));
                     }
                 });

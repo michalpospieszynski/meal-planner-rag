@@ -3,6 +3,7 @@ package pl.mpospieszynski.mealplanner.catalog;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -142,6 +143,11 @@ public class RecipeService {
     /** Tytuły przepisów widocznych dla użytkownika, według id. */
     public Map<Long, String> findTitles(Long userId) {
         return recipeRepository.findTitles(userId);
+    }
+
+    /** Przepisy, które dodał użytkownik. */
+    public Set<Long> findOwnIds(long userId) {
+        return recipeRepository.findOwnIds(userId);
     }
 
     /** Cudzy przepis zachowuje się tak, jakby nie istniał. */

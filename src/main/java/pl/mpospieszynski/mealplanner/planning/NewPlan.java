@@ -23,6 +23,7 @@ import pl.mpospieszynski.mealplanner.catalog.RecipeFilter;
  * {@code pantry} to zapasy z domu, które plan zużywa przed zakupami.
  * {@code targets} to cele dzienne kolejnych osób, po jednym na osobę, a {@code null} to osoba bez celu, która je zwykłe
  * porcje. Bez żadnego celu wartości odżywcze nie wpływają na wybór.
+ * {@code onlyOwnRecipes} układa plan tylko z przepisów użytkownika. Gdy jest ich za mało, planu nie ma.
  * {@code unknownFields} zbiera nieznane pola, żeby literówka w nazwie filtra była błędem, a nie cichym pominięciem.
  */
 record NewPlan(
@@ -37,12 +38,14 @@ record NewPlan(
         Diet diet,
         @Size(max = 200) List<@NotNull @Valid StockItem> pantry,
         List<@Valid NutritionTarget> targets,
+        Boolean onlyOwnRecipes,
         @JsonAnySetter @Size(max = 0, message = "must be a supported field") Map<String, Object> unknownFields) {
 
     NewPlan {
         meals = meals == null ? MealType.MAIN_MEALS : meals;
         pantry = pantry == null ? List.of() : pantry;
         targets = targets == null ? List.of() : targets;
+        onlyOwnRecipes = Boolean.TRUE.equals(onlyOwnRecipes);
     }
 
     @AssertTrue(message = "targets must have one entry per person")
@@ -51,6 +54,6 @@ record NewPlan(
     }
 
     RecipeFilter filterFor(MealType meal) {
-        return new RecipeFilter(withoutAllergens, withoutIngredients, maxTimeMinutes, meal, withoutGroups, diet);
+        return new RecipeFilter(withoutAllergens, withoutIngredients, maxTimeMinutes, meal, withoutGroups, diet, onlyOwnRecipes);
     }
 }

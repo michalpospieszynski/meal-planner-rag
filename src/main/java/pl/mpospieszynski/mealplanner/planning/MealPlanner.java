@@ -47,21 +47,26 @@ public class MealPlanner {
 
     private final double elsewhereCost;
 
+    private final double ownBonus;
+
     /**
      * {@code positionCost}: ile opakowań resztek jest warte jedno miejsce wyżej w wynikach wyszukiwania.
      * {@code nutritionCost}: ile opakowań resztek jest wart dzień, w którym jedna z wartości mija się z celem o 100%.
      * {@code likedBonus}: ile opakowań resztek jest warte danie ocenione na plus.
      * {@code elsewhereCost}: ile opakowań resztek kosztuje składnik, którego nie ma żaden sklep.
+     * {@code ownBonus}: ile opakowań resztek jest warte danie, które dodał użytkownik.
      */
     MealPlanner(
             @Value("${mealplanner.planning.position-cost}") double positionCost,
             @Value("${mealplanner.planning.nutrition-cost}") double nutritionCost,
             @Value("${mealplanner.planning.liked-bonus}") double likedBonus,
-            @Value("${mealplanner.planning.elsewhere-cost}") double elsewhereCost) {
+            @Value("${mealplanner.planning.elsewhere-cost}") double elsewhereCost,
+            @Value("${mealplanner.planning.own-bonus}") double ownBonus) {
         this.positionCost = positionCost;
         this.nutritionCost = nutritionCost;
         this.likedBonus = likedBonus;
         this.elsewhereCost = elsewhereCost;
+        this.ownBonus = ownBonus;
     }
 
     /** Miejsce w planie i przepisy, które mogą je zająć. */
@@ -87,7 +92,8 @@ public class MealPlanner {
             for (int position = 0; position < candidates.size(); position++) {
                 RecipeMatch candidate = candidates.get(position);
                 int number = recipeNumbers.computeIfAbsent(candidate.recipe().id(), id -> recipeNumbers.size());
-                double ownCost = position * positionCost + ratingCost(request.ratings().get(candidate.recipe().id()));
+                double ownCost = position * positionCost + ratingCost(request.ratings().get(candidate.recipe().id()))
+                        - (request.ownRecipes().contains(candidate.recipe().id()) ? ownBonus : 0);
                 PlannedRecipe.of(number, ownCost, elsewhereCost, candidate, type, request, productNumbers)
                         .ifPresent(available::add);
             }
@@ -121,7 +127,8 @@ public class MealPlanner {
             }
         }
         Solution best = search(slots, request, stock, recipeNumbers.size());
-        return best.cost() >= PlanDraft.VIOLATION
+        // Premie obniżają koszt, więc plan z jedną karą może kosztować trochę mniej niż ona.
+        return best.cost() >= PlanDraft.VIOLATION / 2
                 ? Optional.empty()
                 : Optional.of(toPlan(best, slots, request.products(), stock, unusable));
     }

@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import pl.mpospieszynski.mealplanner.catalog.Allergen;
@@ -23,7 +24,7 @@ import pl.mpospieszynski.mealplanner.catalog.Unit;
 
 class MealPlannerTests {
 
-    private final MealPlanner planner = new MealPlanner(0, 2, 1, 1);
+    private final MealPlanner planner = new MealPlanner(0, 2, 1, 1, 1);
 
     @Test
     void prefersRecipesThatUseUpWholePackages() {
@@ -160,7 +161,7 @@ class MealPlannerTests {
         List<Product> catalogue = List.of(perishable("feta", 200));
 
         assertThat(ids(planWithCatalogue(1, catalogue, List.of(), elsewhere, supplied))).containsExactly(2L);
-        assertThat(ids(new MealPlanner(0, 2, 1, 0.5).plan(new PlanRequest(1, 2,
+        assertThat(ids(new MealPlanner(0, 2, 1, 0.5, 1).plan(new PlanRequest(1, 2,
                 Map.of(MealType.DINNER, certain(List.of(wasteful, elsewhere))), Store.LIDL, catalogue, List.of(), List.of()))
                 .orElseThrow())).containsExactly(1L);
     }
@@ -169,7 +170,7 @@ class MealPlannerTests {
     private MealPlan planWithCatalogue(int days, List<Product> catalogue, List<StockItem> pantry, Recipe... dinners) {
         List<Product> products = catalogue.stream().filter(product -> product.store() == Store.LIDL).toList();
         return planner.plan(new PlanRequest(days, 2, Map.of(MealType.DINNER, certain(List.of(dinners))), Store.LIDL,
-                products, catalogue, pantry, List.of(), null, Map.of())).orElseThrow();
+                products, catalogue, pantry, List.of(), null, Map.of(), Set.of())).orElseThrow();
     }
 
     @Test
@@ -203,8 +204,8 @@ class MealPlannerTests {
         Recipe second = recipe(2, 2, grams("feta", 200));
         PlanRequest request = request(1, 2, List.of(best, second), perishable("feta", 200));
 
-        MealPlan cheap = new MealPlanner(0.2, 2, 1, 1).plan(request).orElseThrow();
-        MealPlan matching = new MealPlanner(0.3, 2, 1, 1).plan(request).orElseThrow();
+        MealPlan cheap = new MealPlanner(0.2, 2, 1, 1, 1).plan(request).orElseThrow();
+        MealPlan matching = new MealPlanner(0.3, 2, 1, 1, 1).plan(request).orElseThrow();
 
         assertThat(ids(cheap)).containsExactly(2L);
         assertThat(cheap.cost()).isEqualTo(0.2, within(1e-9));
@@ -218,7 +219,7 @@ class MealPlannerTests {
         Recipe first = recipe(1, 2, grams("ryż", 100));
         Recipe second = recipe(2, 2, grams("ryż", 100));
 
-        MealPlan plan = new MealPlanner(0.1, 2, 1, 1).plan(new PlanRequest(1, 2,
+        MealPlan plan = new MealPlanner(0.1, 2, 1, 1, 1).plan(new PlanRequest(1, 2,
                 Map.of(MealType.LUNCH, certain(List.of(second, first)), MealType.DINNER, certain(List.of(first, second))),
                 Store.LIDL, List.of(durable("ryż", 1000)), List.of(), List.of())).orElseThrow();
 
@@ -334,10 +335,39 @@ class MealPlannerTests {
         assertThat(ids(ratedPlan(2, dinners, Map.of(1L, false)))).containsExactlyInAnyOrder(1L, 2L);
     }
 
+    /** Premia obniża koszt planu, ale nie może przepuścić powtórzonego dania. */
+    @Test
+    void bonusDoesNotAllowRepeatedDish() {
+        List<Recipe> dinners = List.of(recipe(1, 2, grams("feta", 100)));
+
+        assertThat(findRatedPlan(2, dinners, Map.of(1L, true), Set.of())).isEmpty();
+        assertThat(findRatedPlan(2, dinners, Map.of(), Set.of(1L))).isEmpty();
+    }
+
+    /** Własne danie wygrywa z równie dobrym wspólnym, ale nie z ocenionym na plus i minus nie przestaje działać. */
+    @Test
+    void ownDishIsPreferredLikeLikedOne() {
+        List<Recipe> dinners = List.of(recipe(1, 2, grams("feta", 100)), recipe(2, 2, grams("feta", 100)));
+
+        assertThat(ids(ratedPlan(1, dinners, Map.of(), Set.of(2L)))).containsExactly(2L);
+        assertThat(ids(ratedPlan(1, dinners, Map.of(1L, true), Set.of(2L)))).containsExactly(1L);
+        assertThat(ids(ratedPlan(1, dinners, Map.of(2L, false), Set.of(2L)))).containsExactly(1L);
+    }
+
     private static MealPlan ratedPlan(int days, List<Recipe> dinners, Map<Long, Boolean> ratings) {
-        return new MealPlanner(0.2, 2, 1, 1).plan(new PlanRequest(days, 2, Map.of(MealType.DINNER, certain(dinners)),
+        return ratedPlan(days, dinners, ratings, Set.of());
+    }
+
+    private static MealPlan ratedPlan(
+            int days, List<Recipe> dinners, Map<Long, Boolean> ratings, Set<Long> ownRecipes) {
+        return findRatedPlan(days, dinners, ratings, ownRecipes).orElseThrow();
+    }
+
+    private static Optional<MealPlan> findRatedPlan(
+            int days, List<Recipe> dinners, Map<Long, Boolean> ratings, Set<Long> ownRecipes) {
+        return new MealPlanner(0.2, 2, 1, 1, 1).plan(new PlanRequest(days, 2, Map.of(MealType.DINNER, certain(dinners)),
                 Store.LIDL, List.of(perishable("feta", 200), perishable("jajko", 200)), List.of(), List.of(), List.of(), null,
-                ratings)).orElseThrow();
+                ratings, ownRecipes));
     }
 
     @Test

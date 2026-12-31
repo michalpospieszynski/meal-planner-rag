@@ -75,6 +75,26 @@ cebula czerwona, czosnek, marchew, ziemniaki, buraki, pomidor i jabłko. Pomiar:
 - opakowaniem jest teraz także jedna sztuka, więc liczby opakowań przed i po nie są w pełni porównywalne; gramy są
 - dopasowanie trochę spadło: resztka połowy marchewki kosztuje algorytm tyle, co połowa opakowania mięsa
 
+### Własne dania (krok 7.6, 2026-12-31)
+`evaluation/planning/own.sql` na kopii bazy oddaje użytkownikowi 15% losowych przepisów (11 z 70). Wyniki to średnia z trzech
+losowań, po 44 plany. Premia to liczba opakowań resztek, którą algorytm odda za własne danie.
+
+| Premia | Własne `dev` | Resztki `dev` | Dopasowanie `dev` | Różne dania `dev` | Własne `test` | Resztki `test` | Dopasowanie `test` | Różne dania `test` |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 20,3% | 5,18 | 0,544 | 47 | 17,5% | 4,99 | 0,558 | 46 |
+| 0,5 | 26,6% | 5,33 | 0,551 | 46 | 24,3% | 4,97 | 0,551 | 46 |
+| **1** | 34,9% | 5,46 | 0,569 | 46 | 32,5% | 4,95 | 0,541 | 45 |
+| 2 | 50,6% | 5,66 | 0,529 | 42 | 46,0% | 5,16 | 0,491 | 41 |
+| 4 | 63,4% | 5,97 | 0,480 | 37 | 66,4% | 6,03 | 0,408 | 32 |
+
+- wybrane na `dev`: 1 wyraźnie zwiększa udział własnych dań bez utraty dopasowania i różnorodności; 2 i 4 obniżają obie
+- naruszeń ograniczeń, powtórzeń i podziałów na dwa sklepy: 0 w każdym wariancie
+- własność jest losowa; prawdziwy użytkownik może mieć dużo mniej albo dużo więcej własnych przepisów
+- resztek nie można porównać z wcześniejszymi tabelami, bo ten pomiar używa katalogu z warzywami na sztuki
+
+Uruchomienie: `own.sql` z różnymi ziarnami na kopiach bazy, a potem `python evaluation/planning/own.py ADRES ADRES ADRES`.
+Inną premię ustawia argument aplikacji `--mealplanner.planning.own-bonus=2`.
+
 ### Składniki spoza katalogu (krok 7.5, 2026-12-31)
 `evaluation/planning/missing.sql` na kopii bazy zamienia 8 losowych składników w nieznane: bez produktu, wartości odżywczych
 i alergenów. Ma je 24 z 70 przepisów (34%). Plany są takie jak wyżej, bez celu kcal. Koszt to liczba opakowań resztek,

@@ -118,7 +118,7 @@ class RecipeFullTextSearchTests {
         save(null, "Zupa mleczna", "Gotuj.", "mleko");
         save(null, "Zupa jarzynowa", "Gotuj.", "marchew");
 
-        assertThat(recipeService.search(null, "zupa", new RecipeFilter(null, Set.of("mleko"), null, null, null, null)))
+        assertThat(recipeService.search(null, "zupa", new RecipeFilter(null, Set.of("mleko"), null, null, null, null, false)))
                 .extracting(match -> match.recipe().title()).containsExactly("Zupa jarzynowa");
     }
 

@@ -2,6 +2,7 @@ package pl.mpospieszynski.mealplanner.planning;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import pl.mpospieszynski.mealplanner.catalog.MealType;
 import pl.mpospieszynski.mealplanner.catalog.Product;
 import pl.mpospieszynski.mealplanner.catalog.RecipeIngredient;
@@ -16,6 +17,7 @@ import pl.mpospieszynski.mealplanner.catalog.Store;
  * {@code kept} to miejsca z ustalonym już przepisem. Przepisy na pozostałe wybiera algorytm.
  * {@code goal} to {@code null}, gdy wartości odżywcze nie mają wpływać na plan.
  * {@code ratings} to oceny użytkownika według id przepisu: {@code true} to plus, {@code false} to minus.
+ * {@code ownRecipes} to id przepisów, które dodał użytkownik.
  */
 record PlanRequest(
         int days,
@@ -27,7 +29,8 @@ record PlanRequest(
         List<StockItem> pantry,
         List<KeptMeal> kept,
         NutritionGoal goal,
-        Map<Long, Boolean> ratings) {
+        Map<Long, Boolean> ratings,
+        Set<Long> ownRecipes) {
 
     /** Dni są liczone od 1. */
     record KeptMeal(int day, MealType type, long recipeId) {
@@ -41,7 +44,7 @@ record PlanRequest(
             List<Product> products,
             List<StockItem> pantry,
             List<KeptMeal> kept) {
-        this(days, people, candidates, mainStore, products, products, pantry, kept, null, Map.of());
+        this(days, people, candidates, mainStore, products, products, pantry, kept, null, Map.of(), Set.of());
     }
 
     /** Czy ilość da się kupić w którymkolwiek sklepie, także innym niż wybrany. */

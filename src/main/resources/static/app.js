@@ -322,7 +322,9 @@ function showUnderstanding({request, questions, usedPreferences}) {
       el('div', {className: 'fields'},
         stepper('Dni', {name: 'days', min: 1, max: 7, required: true, value: request.days ?? ''}),
         stepper('Osoby', {name: 'people', min: 1, max: 20, required: true, value: request.people ?? ''})),
-      choices('Posiłki', 'meals', MEALS, request.meals)),
+      choices('Posiłki', 'meals', MEALS, request.meals),
+      el('label', {className: 'confirm'}, el('input', {type: 'checkbox', name: 'onlyOwnRecipes'}),
+        'Tylko z moich przepisów')),
     limits.details,
     extras.details,
     mustConfirm ? el('label', {className: 'confirm'},
@@ -348,7 +350,9 @@ function showUnderstanding({request, questions, usedPreferences}) {
     }
     busy(button, 'Układam plan…', status, {
       400: 'Nie znam któregoś z wykluczonych składników albo pole ma złą wartość. Popraw formularz.',
-      422: 'Nie da się ułożyć takiego planu z obecnych przepisów. Zmniejsz liczbę dni albo wykluczeń.',
+      422: plan.onlyOwnRecipes ? 'Masz za mało własnych przepisów na taki plan. Zmniejsz liczbę dni lub posiłków, dodaj przepisy '
+          + 'albo odznacz „Tylko z moich przepisów”.'
+        : 'Nie da się ułożyć takiego planu z obecnych przepisów. Zmniejsz liczbę dni albo wykluczeń.',
     }, async () => {
       renderPlan(plan, await post('/api/plans', plan), []);
       moveOn('sprawdz', 'plan');
@@ -374,6 +378,7 @@ function readPlanRequest(data) {
     withoutAllergens: data.getAll('withoutAllergens'),
     withoutGroups: data.getAll('withoutGroups'),
     withoutIngredients: data.get('withoutIngredients').split(',').map(name => name.trim()).filter(Boolean),
+    onlyOwnRecipes: data.has('onlyOwnRecipes'),
     targets: data.getAll('energyKcal').map(energyKcal => energyKcal ? {energyKcal: Number(energyKcal)} : null),
   };
 }
@@ -503,7 +508,8 @@ function mealView(request, plan, rejected, meal, nutrition) {
     }
     busy(swapButton, 'Szukam…', status, {
       409: 'Jeden z przepisów nie pasuje już do prośby. Ułóż plan od nowa.',
-      422: 'Nie ma innego przepisu, który pasuje w to miejsce.',
+      422: request.onlyOwnRecipes ? 'Nie masz innego własnego przepisu, który pasuje w to miejsce.'
+        : 'Nie ma innego przepisu, który pasuje w to miejsce.',
     }, async () => {
       const changed = await post('/api/plans/swaps', {
         request,

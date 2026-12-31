@@ -24,7 +24,8 @@ class RecipeRepository {
      * więc składnik z NULL odrzuca przepis, gdy wykluczono jakikolwiek alergen lub jakąkolwiek grupę.
      */
     private static final String FILTER = VISIBLE + """
-             and r.total_time_minutes <= :maxTimeMinutes
+             and (not :onlyOwnRecipes or r.owner_id = cast(:userId as bigint))
+            and r.total_time_minutes <= :maxTimeMinutes
             and r.meal_types @> cast(:mealTypes as text[])
             and not exists (
                 select from recipe_ingredient ri
@@ -200,6 +201,13 @@ class RecipeRepository {
         return titles;
     }
 
+    Set<Long> findOwnIds(long userId) {
+        return jdbcClient.sql("select id from recipe where owner_id = :userId")
+                .param("userId", userId)
+                .query(Long.class)
+                .set();
+    }
+
     Optional<Recipe> findById(Long userId, long id) {
         return jdbcClient.sql("""
                         select r.id, r.title, r.instructions, r.total_time_minutes, r.servings, r.meal_types
@@ -264,6 +272,7 @@ class RecipeRepository {
         List<Row> rows = jdbcClient.sql(select + FILTER + ORDER)
                 .params(params)
                 .param("userId", userId)
+                .param("onlyOwnRecipes", filter.onlyOwnRecipes())
                 .param("maxTimeMinutes", filter.maxTimeMinutes() == null ? Integer.MAX_VALUE : filter.maxTimeMinutes())
                 .param("mealTypes", EnumArrays.toNames(filter.mealType() == null ? Set.of() : Set.of(filter.mealType())))
                 .param("withoutIngredients", withoutIngredients)
