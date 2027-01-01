@@ -34,7 +34,7 @@ const EXAMPLES = [
 ];
 
 const STEPS = ['start', 'sprawdz', 'plan'];
-const VIEWS = [...STEPS, 'przepis', 'szkic', 'preferencje', 'konta', 'zuzycie'];
+const VIEWS = [...STEPS, 'przepis', 'szkic', 'ulubione', 'ulubiony', 'preferencje', 'konta', 'zuzycie'];
 
 const askForm = document.querySelector('#ask');
 const askText = document.querySelector('#text');
@@ -139,7 +139,7 @@ async function busy(button, waiting, status, problems, work) {
 
 /** Widoki mają adresy, więc działa przycisk „Wstecz” w telefonie. Pusty widok zamienia się na początek. */
 function currentView() {
-  const id = location.hash.slice(1);
+  const [id] = location.hash.slice(1).split('/');
   const ready = {sprawdz: section('sprawdz').hasChildNodes(), plan: section('plan').hasChildNodes(),
     szkic: section('szkic').hasChildNodes(), konta: user.admin, zuzycie: user.admin};
   return VIEWS.includes(id) && (ready[id] ?? true) ? id : 'start';
@@ -152,6 +152,10 @@ function showView(moveFocus) {
   const id = currentView();
   if (id === 'przepis') {
     showImport();
+  } else if (id === 'ulubione') {
+    showFavourites();
+  } else if (id === 'ulubiony') {
+    showFavourite(location.hash.split('/')[1]);
   } else if (id === 'preferencje') {
     showPreferences();
   } else if (id === 'konta') {
@@ -161,7 +165,7 @@ function showView(moveFocus) {
   }
   VIEWS.forEach(view => { section(view).hidden = view !== id; });
   showSteps(id);
-  document.querySelectorAll('#nav a').forEach(link => setCurrent(link, link.hash === `#${{szkic: 'przepis', zuzycie: 'konta'}[id] ?? id}`, 'page'));
+  document.querySelectorAll('#nav a').forEach(link => setCurrent(link, link.hash === `#${{szkic: 'przepis', ulubiony: 'ulubione', zuzycie: 'konta'}[id] ?? id}`, 'page'));
   const heading = section(id).querySelector('h1');
   document.title = `${heading.textContent} - Meal Planner`;
   if (moveFocus) {
@@ -361,7 +365,7 @@ function showUnderstanding({request, questions, usedPreferences}) {
           + 'albo odznacz „Tylko z moich przepisów”.'
         : 'Nie da się ułożyć takiego planu z obecnych przepisów. Zmniejsz liczbę dni albo wykluczeń.',
     }, async () => {
-      renderPlan(plan, await post('/api/plans', plan), []);
+      renderPlan(plan, await post('/api/plans', plan), [], crypto.randomUUID());
       moveOn('sprawdz', 'plan');
     });
   });
@@ -488,7 +492,7 @@ function pdfButton(title, sections) {
   return [button, status];
 }
 
-function shoppingView(request, plan, stores) {
+function shoppingView(plan, stores) {
   const sections = shoppingSections(plan, stores);
   return el('aside', {className: 'card shopping', ariaLabel: 'Zakupy'},
     el('h2', {tabIndex: -1}, 'Lista zakupów'),
@@ -497,52 +501,83 @@ function shoppingView(request, plan, stores) {
       : [...sections.map(({name, hint, items: products}) => [el('h3', {}, name),
         hint ? el('p', {className: 'muted'}, hint) : null,
         items(products.map(product => [product.name, product.amount]))]).flat(),
-      ...pdfButton(`Zakupy na ${days(request.days)}, osoby: ${request.people}`, sections)],
+      ...pdfButton(`Zakupy na ${days(plan.nutrition.length)}, osoby: ${plan.meals[0].portions.length}`, sections)],
     stock('Resztki do zużycia', plan.leftovers, 'Otwarte produkty, które szybko się psują.'),
     stock('Zostaje w spiżarni', plan.pantry, 'Produkty trwałe na kolejne plany.'),
     plan.sharedProducts.length === 0 ? null : el('details', {}, el('summary', {}, 'Produkty użyte w kilku daniach'),
       el('ul', {}, plan.sharedProducts.map(item => el('li', {}, `${item.ingredient}: ${item.recipes.join(', ')}`)))));
 }
 
-/** `rejected` to przepisy już wymienione, żeby kolejna wymiana ich nie proponowała. */
-function renderPlan(request, plan, rejected) {
+/** Nowy plan. `rejected` to przepisy już wymienione, żeby kolejna wymiana ich nie proponowała. */
+function renderPlan(request, plan, rejected, id) {
+  section('plan').replaceChildren(title(`Plan na ${days(request.days)}`), ...planView(plan, id, {swapping: {request, rejected}}));
+  showRatings();
+}
+
+/** Ten sam widok dla nowego i ulubionego planu. Bez `swapping` nie ma wymiany dań, bo wymaga całej prośby. */
+function planView(plan, id, {swapping, savedAt}) {
+  const people = plan.meals[0].portions.length;
   const stores = [plan.store, plan.secondStore].filter(Boolean);
-  const shopping = shoppingView(request, plan, stores);
+  const shopping = shoppingView(plan, stores);
+  favourite(id).plan = plan;
+  const [heart, status] = favouriteButton(id);
   const toShopping = el('button', {type: 'button', className: 'secondary to-shopping'}, 'Lista zakupów');
   toShopping.addEventListener('click', () => {
     shopping.scrollIntoView();
     shopping.querySelector('h2').focus({preventScroll: true});
   });
-  section('plan').replaceChildren(
+  return [
     el('div', {className: 'row between'},
-      el('div', {}, title(`Plan na ${days(request.days)}`),
-        el('p', {className: 'muted'}, `Osoby: ${request.people}, zakupy: ${stores.map(store => STORES[store]).join(' i ')}`)),
-      toShopping),
+      el('p', {className: 'muted'}, `${days(plan.nutrition.length)}, osoby: ${people}, zakupy: ${storeNames(plan)}`
+        + (savedAt ? `, zapisany ${savedDate(savedAt)}` : '')),
+      el('div', {className: 'row'}, heart, toShopping)),
+    status,
+    plan.meals.some(meal => meal.warnings === null) ? el('p', {className: 'warning'},
+      'Ten plan nie ma ostrzeżeń o Twoich alergenach, bo zapisuję je tylko za zgodą z „Preferencji”. Przy alergii sprawdź etykiety.') : null,
     el('div', {className: 'plan'},
       el('div', {className: 'days'}, plan.nutrition.map(day => el('article', {className: 'card'},
         el('div', {className: 'stack'}, el('h2', {}, `Dzień ${day.day}`), dayNutrition(day.people)),
         plan.meals.filter(meal => meal.day === day.day).map(meal =>
-          mealView(request, plan, rejected, meal, day.meals[meal.type])),
+          mealView(plan, id, swapping, meal, day.meals[meal.type])),
         micronutrientsView(day.micronutrients)))),
       shopping),
     el('p', {className: 'muted'}, 'Wartości odżywcze to szacunek, a nie porada dietetyczna. '
-      + 'Alergeny pochodzą z typowego składu produktów, więc przy alergii zawsze sprawdź etykietę.'));
-  showRatings();
+      + 'Alergeny pochodzą z typowego składu produktów, więc przy alergii zawsze sprawdź etykietę.'),
+  ].filter(Boolean);
 }
 
-function mealView(request, plan, rejected, meal, nutrition) {
+function mealView(plan, id, swapping, meal, nutrition) {
   const {recipe} = meal;
   const factor = meal.portions.reduce((sum, portion) => sum + portion, 0) / recipe.servings;
-  const place = `${meal.day}-${meal.type}`;
   const status = alertLine();
-  const swapButton = el('button', {className: 'secondary swap', type: 'button', ariaLabel: `Wymień: ${recipe.title}`}, 'Wymień');
-  swapButton.dataset.place = place;
-  swapButton.addEventListener('click', () => {
+  return el('div', {className: 'meal'},
+    el('p', {className: 'type'}, `${MEALS[meal.type]}, ${recipe.totalTimeMinutes} min`),
+    el('h3', {}, recipe.title),
+    mealPortions(nutrition.people, meal.portions),
+    (meal.warnings ?? []).map(warning => el('p', {className: 'notice'},
+      `Sprawdź etykietę, ${warning.ingredient} może zawierać: ${warning.allergens.map(name => ALLERGENS[name]).join(', ')}`)),
+    el('details', {}, el('summary', {}, 'Składniki i przygotowanie'),
+      el('p', {className: 'muted'}, `Ilości na wszystkie porcje, osoby: ${meal.portions.length}`),
+      items(recipe.ingredients.map(item => [item.name, amount(item.amount * factor, item.unit)])),
+      el('p', {className: 'instructions'}, recipe.instructions),
+      nutrition.people === null ? null : perPerson(nutrition.people, person => nutritionText(nutrition.people[person]))),
+    el('div', {className: 'row between'}, ratingButtons(recipe.id, recipe.title),
+      swapping ? swapButton(plan, id, swapping, meal, status) : null),
+    status);
+}
+
+/** Wymiana zmienia też plan zapisany już w ulubionych. */
+function swapButton(plan, id, {request, rejected}, meal, status) {
+  const {recipe} = meal;
+  const place = `${meal.day}-${meal.type}`;
+  const button = el('button', {className: 'secondary swap', type: 'button', ariaLabel: `Wymień: ${recipe.title}`}, 'Wymień');
+  button.dataset.place = place;
+  button.addEventListener('click', () => {
     // Każda wymiana wychodzi z całego planu, więc dwie naraz nadpisałyby się nawzajem.
     if (section('plan').querySelector('.swap[aria-busy=true]')) {
       return;
     }
-    busy(swapButton, 'Szukam…', status, {
+    busy(button, 'Szukam…', status, {
       409: 'Jeden z przepisów nie pasuje już do prośby. Ułóż plan od nowa.',
       422: request.onlyOwnRecipes ? 'Nie masz innego własnego przepisu, który pasuje w to miejsce.'
         : 'Nie ma innego przepisu, który pasuje w to miejsce.',
@@ -554,29 +589,190 @@ function mealView(request, plan, rejected, meal, nutrition) {
         swap: {day: meal.day, type: meal.type},
         rejectedRecipeIds: rejected,
       });
-      if (!swapButton.isConnected) {
+      if (!button.isConnected) {
         return; // W międzyczasie powstał nowy plan.
       }
-      const hadFocus = document.activeElement === swapButton;
-      renderPlan(request, changed, [...rejected, recipe.id]);
+      const hadFocus = document.activeElement === button;
+      renderPlan(request, changed, [...rejected, recipe.id], id);
       if (hadFocus) {
         section('plan').querySelector(`.swap[data-place="${place}"]`).focus();
       }
+      await favouriteChange;
+      if (favourite(id).saved) {
+        await saveFavourite(id, true);
+      }
     });
   });
-  return el('div', {className: 'meal'},
-    el('p', {className: 'type'}, `${MEALS[meal.type]}, ${recipe.totalTimeMinutes} min`),
-    el('h3', {}, recipe.title),
-    mealPortions(nutrition.people, meal.portions),
-    meal.warnings.map(warning => el('p', {className: 'notice'},
-      `Sprawdź etykietę, ${warning.ingredient} może zawierać: ${warning.allergens.map(name => ALLERGENS[name]).join(', ')}`)),
-    el('details', {}, el('summary', {}, 'Składniki i przygotowanie'),
-      el('p', {className: 'muted'}, `Ilości na wszystkie porcje, osoby: ${request.people}`),
-      items(recipe.ingredients.map(item => [item.name, amount(item.amount * factor, item.unit)])),
-      el('p', {className: 'instructions'}, recipe.instructions),
-      nutrition.people === null ? null : perPerson(nutrition.people, person => nutritionText(nutrition.people[person]))),
-    el('div', {className: 'row between'}, ratingButtons(recipe.id, recipe.title), swapButton),
-    status);
+  return button;
+}
+
+/** Ulubione plany według id: `saved` mówi, czy plan jest w bazie. Ten sam plan bywa naraz w kilku widokach. */
+const favourites = new Map();
+/** Ostatni zapis lub usunięcie. Lista czeka na jego koniec, żeby nie pokazać stanu sprzed chwili. */
+let favouriteChange = Promise.resolve();
+
+function favourite(id) {
+  if (!favourites.has(id)) {
+    favourites.set(id, {saved: false, plan: null, changing: false});
+  }
+  return favourites.get(id);
+}
+
+/** Zmienia serduszko od razu, a gdy serwer odmówi, cofa zmianę i mówi dlaczego. */
+async function saveFavourite(id, saved) {
+  const state = favourite(id);
+  const before = state.saved;
+  const statuses = text => document.querySelectorAll(`[data-favourite-status="${id}"]`).forEach(line => { line.textContent = text; });
+  state.saved = saved;
+  state.changing = true;
+  statuses('');
+  showFavouriteButtons();
+  const change = async () => {
+    if (saved) {
+      await send('PUT', `/api/saved-plans/${id}`, state.plan);
+    } else {
+      // Kopia pozwala przywrócić plan drugim dotknięciem.
+      state.plan ??= (await get(`/api/saved-plans/${id}`)).plan;
+      await send('DELETE', `/api/saved-plans/${id}`);
+    }
+  };
+  const result = change();
+  favouriteChange = result.catch(() => {});
+  try {
+    await result;
+    live.textContent = saved ? 'Plan jest w ulubionych.' : 'Plan usunięty z ulubionych.';
+  } catch (error) {
+    // Nieudana zmiana zapisanego planu: puste serduszko, a dotknięcie ponowi zapis pod tym samym id.
+    state.saved = !saved;
+    statuses((saved && before ? 'Danie jest wymienione, ale w ulubionych został poprzedni plan. Dotknij serduszka, żeby go zaktualizować. ' : '')
+      + problem(error, {409: 'Masz już 50 ulubionych planów. Usuń któryś w „Ulubionych” i spróbuj ponownie.'},
+        saved ? 'Nie udało się zapisać planu. Spróbuj ponownie.' : 'Nie udało się usunąć planu. Spróbuj ponownie.'));
+  } finally {
+    state.changing = false;
+    showFavouriteButtons();
+  }
+}
+
+/** Przycisk i miejsce na błąd. Na liście jest samo serduszko, więc `name` mówi czytnikowi ekranu, którego planu dotyczy. */
+function favouriteButton(id, name) {
+  const status = alertLine();
+  status.dataset.favouriteStatus = id;
+  const button = el('button', {type: 'button', className: `secondary favourite${name ? ' icon' : ''}`},
+    icon('M12 20.5S3.5 15.3 3.5 9.2A4.7 4.7 0 0 1 12 6.5a4.7 4.7 0 0 1 8.5 2.7c0 6.1-8.5 11.3-8.5 11.3z'),
+    name ? null : el('span', {}));
+  button.dataset.favourite = id;
+  button.dataset.name = name ?? '';
+  button.addEventListener('click', () => {
+    if (!favourite(id).changing) {
+      saveFavourite(id, !favourite(id).saved);
+    }
+  });
+  showFavouriteButton(button);
+  return [button, status];
+}
+
+function showFavouriteButton(button) {
+  const {saved} = favourite(button.dataset.favourite);
+  const {name} = button.dataset;
+  button.classList.toggle('saved', saved);
+  if (name) {
+    button.title = saved ? 'Usuń z ulubionych' : 'Przywróć';
+    button.ariaLabel = `${button.title}: ${name}`;
+  } else {
+    button.querySelector('span').textContent = saved ? 'Zapisany' : 'Zapisz plan';
+    button.title = saved ? 'Usuń z ulubionych' : 'Dodaj do ulubionych';
+    button.ariaLabel = saved ? 'Zapisany, usuń z ulubionych' : 'Zapisz plan w ulubionych';
+  }
+}
+
+function showFavouriteButtons() {
+  document.querySelectorAll('[data-favourite]').forEach(showFavouriteButton);
+  document.querySelectorAll('[data-favourite-item]').forEach(item => {
+    const {saved} = favourite(item.dataset.favouriteItem);
+    item.classList.toggle('removed', !saved);
+    const link = item.querySelector('a');
+    if (saved) {
+      link.href = `#ulubiony/${item.dataset.favouriteItem}`;
+    } else {
+      link.removeAttribute('href');
+    }
+  });
+}
+
+/** Usunięty plan zostaje na liście do wyjścia z widoku, więc pomyłkę cofa drugie dotknięcie. */
+function favouriteItem({id, savedAt, days: count, people, store, secondStore, dishes}) {
+  const name = `Plan na ${days(count)}`;
+  const date = savedDate(savedAt);
+  const shown = dishes.slice(0, 4);
+  const [button, status] = favouriteButton(id, `${name}, ${date}`);
+  const item = el('li', {className: 'card'},
+    el('div', {className: 'stack'}, el('h2', {}, el('a', {}, name)),
+      el('p', {className: 'muted'}, `${date}, osoby: ${people}, zakupy: ${storeNames({store, secondStore})}`),
+      el('p', {}, shown.join(', ') + (dishes.length > shown.length ? ` i jeszcze ${dishes.length - shown.length}` : '')),
+      el('p', {className: 'restore'}, 'Usunięty. Dotknij serduszka, żeby go przywrócić.')),
+    button, status);
+  item.dataset.favouriteItem = id;
+  return item;
+}
+
+async function showFavourites() {
+  const panel = section('ulubione');
+  if (!panel.hasChildNodes()) {
+    panel.append(title('Ulubione plany'));
+  }
+  setContent(panel, el('p', {className: 'muted'}, 'Wczytuję…'));
+  try {
+    await favouriteChange;
+    const saved = await get('/api/saved-plans');
+    // Plan mógł zniknąć albo zmienić się na innym urządzeniu.
+    favourites.forEach(state => { state.saved = false; });
+    saved.forEach(({id}) => { favourite(id).saved = true; });
+    setContent(panel, ...saved.length === 0
+      ? [el('p', {}, 'Nie masz jeszcze ulubionych planów. W gotowym planie dotknij „Zapisz plan”, a wrócisz do niego przy gotowaniu albo za miesiąc.'),
+        el('a', {className: 'button', href: '#start'}, 'Ułóż plan')]
+      : [el('ul', {className: 'favourites'}, saved.map(favouriteItem))]);
+    showFavouriteButtons();
+  } catch (error) {
+    const status = alertLine();
+    status.textContent = problem(error, {}, 'Nie udało się wczytać ulubionych planów.');
+    setContent(panel, status);
+  }
+}
+
+/** Adres zawiera id, więc plan wraca też po odświeżeniu strony, np. gdy telefon ją wyłączył w sklepie. */
+async function showFavourite(id) {
+  const panel = section('ulubiony');
+  if (!panel.hasChildNodes()) {
+    panel.append(title('Ulubiony plan'));
+  }
+  const back = el('p', {}, el('a', {href: '#ulubione'}, 'Wszystkie ulubione'));
+  setContent(panel, el('p', {className: 'muted'}, 'Wczytuję…'));
+  const isCurrent = () => location.hash === `#ulubiony/${id}`;
+  try {
+    await favouriteChange;
+    const {savedAt, plan} = await get(`/api/saved-plans/${id}`);
+    if (isCurrent()) {
+      favourite(id).saved = true;
+      setContent(panel, ...planView(plan, id, {savedAt}), back);
+      showRatings();
+      showFavouriteButtons();
+    }
+  } catch (error) {
+    if (isCurrent()) {
+      const status = alertLine();
+      status.textContent = problem(error, {400: 'Nie ma takiego planu.', 404: 'Tego planu nie ma już w ulubionych.'},
+        'Nie udało się wczytać planu.');
+      setContent(panel, status, back);
+    }
+  }
+}
+
+function savedDate(savedAt) {
+  return new Date(savedAt).toLocaleDateString('pl-PL', {day: 'numeric', month: 'long', year: 'numeric'});
+}
+
+function storeNames({store, secondStore}) {
+  return [store, secondStore].filter(Boolean).map(name => STORES[name]).join(' i ');
 }
 
 /** Ocena zalogowanej osoby według id przepisu: true to plus, false to minus, a brak wpisu to brak oceny. */
@@ -597,15 +793,17 @@ function showRatings() {
   });
 }
 
-function thumb() {
+function icon(shape) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('aria-hidden', 'true');
-  path.setAttribute('d', 'M7 11v10H4V11zM7 11l4-8c1.7 0 2.8 1.2 2.5 3L13 9h6a2 2 0 0 1 2 2.4l-1.5 8A2 2 0 0 1 17.5 21H7');
+  path.setAttribute('d', shape);
   svg.append(path);
   return svg;
 }
+
+const THUMB = 'M7 11v10H4V11zM7 11l4-8c1.7 0 2.8 1.2 2.5 3L13 9h6a2 2 0 0 1 2 2.4l-1.5 8A2 2 0 0 1 17.5 21H7';
 
 /** Ponowne kliknięcie wciśniętego przycisku usuwa ocenę. */
 function ratingButtons(recipeId, name) {
@@ -634,7 +832,7 @@ function ratingButtons(recipeId, name) {
   };
   return el('div', {className: 'row'}, [[true, 'Lubię'], [false, 'Nie lubię']].map(([liked, text]) => {
     const button = el('button', {type: 'button', className: `secondary icon${liked ? '' : ' flipped'}`,
-      title: text, ariaLabel: `${text}: ${name}`}, thumb());
+      title: text, ariaLabel: `${text}: ${name}`}, icon(THUMB));
     button.dataset.rated = recipeId;
     button.dataset.liked = liked;
     button.addEventListener('click', () => rate(liked));
@@ -686,7 +884,7 @@ function preferencesForm(saved) {
     targets,
     exclusionFields(saved),
     el('label', {className: 'confirm'}, consent,
-      'Zgadzam się na zapisanie moich alergenów, które mogą być danymi o zdrowiu. Służą tylko do układania planów. '
+      'Zgadzam się na zapisanie moich alergenów, które mogą być danymi o zdrowiu. Służą tylko do układania planów i do ostrzeżeń w ulubionych. '
       + 'Zgodę mogę wycofać w tym miejscu, a wtedy zostaną usunięte.'),
     allergens,
     status, done, button);
@@ -983,7 +1181,7 @@ function accountDeletion(admin) {
     logout.submit();
   }));
   return el('details', {}, el('summary', {}, 'Usuń konto'),
-    el('p', {}, 'Usunę z aplikacji Twoje konto, preferencje z alergenami, oceny dań i własne przepisy. Nie da się tego cofnąć.'),
+    el('p', {}, 'Usunę z aplikacji Twoje konto, preferencje z alergenami, ulubione plany, oceny dań i własne przepisy. Nie da się tego cofnąć.'),
     el('p', {}, 'Nazwy składników z Twoich przepisów zostaną we wspólnym słowniku, bez informacji, kto je dodał. '
       + 'Konto w Auth0, którym się logujesz, też zostanie. '
       + (admin ? 'Po ponownym zalogowaniu powstanie nowe, puste konto administratora.'
