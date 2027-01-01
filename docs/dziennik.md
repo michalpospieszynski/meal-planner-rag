@@ -2,6 +2,21 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 11.1, README
+
+### Ustalone z autorem
+- etap 11 zaczyna się, choć etap 10 jest otwarty: brakuje kopii bazy, alertów i przeglądu serwera
+- README po angielsku, dokumentacja i ADR po polsku
+
+### Zrobione
+- README od nowa: działanie, diagram, decyzje, wyniki i ograniczenia; opis API przeniesiony do `docs/api.md`
+
+### Przed upublicznieniem (krok 11.3)
+- adres administratora jest w logach wdrożeń w GitHub Actions, a kod nie ma licencji
+
+### Następny krok
+11.2: krótkie nagranie.
+
 ## 2027-01-01: krok 10.3a, nagłówek ochronny
 
 ### Ustalone z autorem

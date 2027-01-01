@@ -149,6 +149,8 @@ Gotowe, gdy: awaria rerankera obniża jakość, ale nie blokuje odpowiedzi.
 Gotowe, gdy: aplikacja działa zdalnie po HTTPS, a baza została odtworzona z kopii na próbę.
 
 ## Etap 11. Portfolio
-- [ ] README z wynikami, diagramem i ograniczeniami, krótkie demo
+- [x] 11.1: README z wynikami, diagramem i ograniczeniami; opis API w `api.md`
+- [ ] 11.2: krótkie nagranie na danych testowych
+- [ ] 11.3: uruchomienie od zera według README, licencja i porządki przed upublicznieniem
 
 Gotowe, gdy: obca osoba uruchomi projekt i zrozumie decyzje bez pytania autora.
