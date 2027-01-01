@@ -2,6 +2,23 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 10.4a, kopie bazy
+
+### Ustalone z autorem
+- codzienna zaszyfrowana kopia w Cloudflare R2, przechowywana 30 dni (ADR 0015)
+
+### Zrobione
+- workflow Backup i skrypty `deploy/backup.sh` i `deploy/restore.sh`; połączenie SSH wspólne z wdrożeniem
+- próba na lokalnym zastępstwie serwera: odtworzona baza ma te same liczby wierszy, a aplikacja układa na niej plany;
+  zmieniona kopia i pusta baza kończą się błędem
+- krok 13.2 wdrożony; na serwerze ilości 5 składników nie przeliczają się na opakowania, lokalnie tego nie było
+
+### Otwarte
+- wysyłka do R2 i działanie na serwerze sprawdzi dopiero pierwsze uruchomienie
+
+### Następny krok
+Autor przygotowuje klucze, bucket i wartości w GitHubie (`wdrozenie.md`), potem pierwsze uruchomienie i krok 10.4b.
+
 ## 2027-01-01: krok 13.2, opakowania nowych składników
 
 ### Ustalone z autorem

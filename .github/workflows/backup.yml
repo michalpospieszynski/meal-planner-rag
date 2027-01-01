@@ -1,0 +1,66 @@
+name: Backup
+
+# Codziennie, a ręcznie przed ryzykowną zmianą: Actions > Backup > Run workflow.
+on:
+  schedule:
+    # Nie o pełnej godzinie, bo wtedy GitHub bywa przeciążony i opóźnia lub pomija uruchomienia.
+    - cron: '23 4 * * *'
+      timezone: Europe/Warsaw
+  workflow_dispatch:
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      # Kopia to nie wdrożenie, więc nie dopisuje się do ich historii.
+      deployment: false
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/connect
+        with:
+          host: ${{ vars.DEPLOY_HOST }}
+          port: ${{ vars.DEPLOY_PORT }}
+          user: ${{ vars.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+
+      - name: Dump and encrypt on the server
+        env:
+          BACKUP_CERTIFICATE: ${{ vars.BACKUP_CERTIFICATE }}
+        run: |
+          if [ -z "$BACKUP_CERTIFICATE" ]; then echo "::error::Brakuje BACKUP_CERTIFICATE w środowisku production"; exit 1; fi
+          scp -q deploy/backup.sh server:meal-planner/
+          printf '%s\n' "$BACKUP_CERTIFICATE" | tr -d '\r' | ssh server 'cat > meal-planner/backup.crt'
+          ssh server 'bash meal-planner/backup.sh' > backup.cms
+
+      # Serwer nie zna tych kluczy, więc nawet po włamaniu nie da się z niego ruszyć wcześniejszych kopii.
+      - name: Upload to Cloudflare R2
+        env:
+          BACKUP_ENDPOINT: ${{ secrets.BACKUP_ENDPOINT }}
+          BACKUP_BUCKET: ${{ vars.BACKUP_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # Nowe wersje AWS CLI domyślnie dodają sumy kontrolne, których magazyny inne niż S3 nie zawsze przyjmują.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+        run: |
+          for name in BACKUP_ENDPOINT BACKUP_BUCKET AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::Brakuje $name, patrz docs/wdrozenie.md"; exit 1; fi
+          done
+          key="meal-planner-$(date -u +%Y-%m-%d-%H%M).cms"
+          aws s3api put-object --endpoint-url "$BACKUP_ENDPOINT" --bucket "$BACKUP_BUCKET" --key "$key" --body backup.cms > /dev/null
+          # Pyta magazyn, czy zapisał całość.
+          stored=$(aws s3api head-object --endpoint-url "$BACKUP_ENDPOINT" --bucket "$BACKUP_BUCKET" --key "$key" \
+            --query ContentLength --output text)
+          [ "$stored" = "$(stat -c %s backup.cms)" ]
+          echo "Zapisano $key, $((stored / 1024)) KB"

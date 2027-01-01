@@ -36,32 +36,18 @@ jobs:
             exit 1
           fi
 
-      - name: Connect to the server
-        env:
-          HOST: ${{ vars.DEPLOY_HOST }}
-          PORT: ${{ vars.DEPLOY_PORT }}
-          SSH_USER: ${{ vars.DEPLOY_USER }}
-          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/connect
+        with:
+          host: ${{ vars.DEPLOY_HOST }}
+          port: ${{ vars.DEPLOY_PORT }}
+          user: ${{ vars.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          known-hosts: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      - name: Check the server
         run: |
-          umask 077
-          mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/key
-          printf '%s\n' "$KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
-          cat > ~/.ssh/config <<CONFIG
-          Host server
-            HostName $HOST
-            Port $PORT
-            User $SSH_USER
-            IdentityFile ~/.ssh/key
-            IdentitiesOnly yes
-            StrictHostKeyChecking yes
-            BatchMode yes
-            ServerAliveInterval 30
-          CONFIG
           ssh server 'set -e; echo "procesory: $(nproc)"; free -h; df -h /; docker version --format "Docker {{.Server.Version}}"; docker compose version; mkdir -p meal-planner'
 
-      - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
           distribution: corretto
