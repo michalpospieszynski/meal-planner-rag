@@ -171,9 +171,9 @@ class MealPlannerDataTests {
 
     private static PlanRequest request(int days, Store store, Set<MealType> meals) {
         Map<String, JsonNode> ingredients = new HashMap<>();
-        read("ingredients").forEach(node -> ingredients.put(node.get("name").asString(), node));
+        read("data/ingredients.json").forEach(node -> ingredients.put(node.get("name").asString(), node));
         List<Product> products = new ArrayList<>();
-        for (JsonNode node : read("products")) {
+        for (JsonNode node : read("data/products.json")) {
             if (node.get("store").asString().equals(store.name())) {
                 JsonNode ingredient = ingredients.get(node.get("ingredient").asString());
                 products.add(new Product(store, node.get("ingredient").asString(), node.get("name").asString(),
@@ -184,7 +184,7 @@ class MealPlannerDataTests {
         }
         Map<MealType, List<RecipeMatch>> candidates = new EnumMap<>(MealType.class);
         long id = 0;
-        for (JsonNode node : read("recipes")) {
+        for (JsonNode node : read("evaluation/search/recipes.json")) {
             Set<MealType> types = EnumSet.noneOf(MealType.class);
             node.get("mealTypes").forEach(type -> types.add(MealType.valueOf(type.asString())));
             List<RecipeIngredient> used = new ArrayList<>();
@@ -201,8 +201,8 @@ class MealPlannerDataTests {
         return request.candidates().get(type).stream().map(RecipeMatch::recipe).toList();
     }
 
-    private static JsonNode read(String name) {
-        return JSON.readTree(Path.of("data", name + ".json").toFile());
+    private static JsonNode read(String file) {
+        return JSON.readTree(Path.of(file).toFile());
     }
 
     private static BigDecimal decimal(JsonNode node) {

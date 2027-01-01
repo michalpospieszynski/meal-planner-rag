@@ -101,7 +101,7 @@ class NutritionTests {
 
     @Test
     void repositoryFilesGivePlausibleValuesForEveryRecipe() {
-        recipeImporter.importFile(Path.of("data/recipes.json"));
+        recipeImporter.importFile(Path.of("evaluation/search/recipes.json"));
         ingredientImporter.importFile(Path.of("data/ingredients.json"));
 
         assertThat(importer.importFile(Path.of("data/nutrition.json")).skipped()).isEmpty();

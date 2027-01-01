@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 @ActiveProfiles("evaluate")
 class SearchEvaluationTests {
 
-    private static final Path RECIPES = Path.of("data/recipes.json");
+    private static final Path RECIPES = Path.of("evaluation/search/recipes.json");
     private static final Path INGREDIENTS = Path.of("data/ingredients.json");
     private static final Path QUERIES = Path.of("evaluation/search/queries.json");
 
@@ -158,7 +158,11 @@ class SearchEvaluationTests {
     @Test
     void rejectsDatabaseWithOtherRecipes() {
         evaluator.evaluate(RECIPES, INGREDIENTS, QUERIES);
-        jdbcClient.sql("update recipe set import_key = 'inny' where import_key = 'szakszuka'").update();
+        // Przepis bez klucza, czyli dodany w aplikacji. Inne przepisy z importu import usuwa sam.
+        jdbcClient.sql("""
+                insert into recipe (title, instructions, total_time_minutes, servings, meal_types)
+                values ('Inny', 'Ugotuj.', 10, 1, '{DINNER}')
+                """).update();
 
         assertThatIllegalStateException().isThrownBy(() -> evaluator.evaluate(RECIPES, INGREDIENTS, QUERIES));
     }

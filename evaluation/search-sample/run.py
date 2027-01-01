@@ -1,4 +1,4 @@
-"""Mała próba wyszukiwania na przepisach z data/recipes.json. Nie zastępuje ewaluacji z etapu 3.
+"""Mała próba wyszukiwania na przepisach z evaluation/search/recipes.json. Nie zastępuje ewaluacji z etapu 3.
 
 Wymaga uruchomionej aplikacji z bazą, w której są tylko te przepisy.
 Użycie: python evaluation/search-sample/run.py [adres aplikacji]
@@ -17,7 +17,7 @@ HERE = Path(__file__).parent
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    recipes = json.loads((HERE / "../../data/recipes.json").read_text(encoding="utf-8"))
+    recipes = json.loads((HERE / "../search/recipes.json").read_text(encoding="utf-8"))
     keys = {recipe["title"]: recipe["key"] for recipe in recipes}
     with open(HERE / "queries.csv", encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))

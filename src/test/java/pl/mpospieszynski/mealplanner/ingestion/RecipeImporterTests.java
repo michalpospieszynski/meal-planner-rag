@@ -9,10 +9,13 @@ import static org.mockito.BDDMockito.given;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -56,16 +59,15 @@ class RecipeImporterTests {
         jdbcClient.sql("delete from ingredient").update();
     }
 
-    @Test
-    void repositoryFileIsValidAndCanBeImportedTwice() {
-        Path file = Path.of("data/recipes.json");
-
+    @ParameterizedTest
+    @CsvSource({"data/recipes.json, 0", "evaluation/search/recipes.json, 70"})
+    void repositoryFileIsValidAndCanBeImportedTwice(Path file, int expectedRecipes) {
         assertThat(importer.importFile(file).errors()).isEmpty();
         long recipes = count("recipe");
         long ingredients = count("recipe_ingredient");
         assertThat(importer.importFile(file).saved()).isEqualTo((int) recipes);
 
-        assertThat(recipes).isEqualTo(70);
+        assertThat(recipes).isEqualTo(expectedRecipes);
         assertThat(count("recipe")).isEqualTo(recipes);
         assertThat(count("recipe_ingredient")).isEqualTo(ingredients);
         assertThat(count("recipe_embedding")).isEqualTo(recipes);
@@ -90,6 +92,30 @@ class RecipeImporterTests {
         assertThat(jdbcClient.sql("select i.name from recipe_ingredient join ingredient i on i.id = ingredient_id")
                         .query(String.class).list())
                 .containsExactly("ser");
+    }
+
+    @Test
+    void recipesMissingFromFileAreDeletedButUserRecipesStay() throws IOException {
+        jdbcClient.sql("""
+                insert into recipe (title, instructions, total_time_minutes, servings, meal_types)
+                values ('Dodany w aplikacji', 'Ugotuj.', 10, 1, '{DINNER}')
+                """).update();
+        importRecipes(OMELETTE, OMELETTE.replace("omlet", "zupa").replace("Omlet", "Zupa"));
+
+        assertThat(importRecipes(OMELETTE).deleted()).isEqualTo(1);
+        assertThat(titles()).containsExactlyInAnyOrder("Dodany w aplikacji", "Omlet");
+
+        assertThat(importRecipes().deleted()).isEqualTo(1);
+        assertThat(titles()).containsExactly("Dodany w aplikacji");
+    }
+
+    @Test
+    void invalidFileDeletesNothing() throws IOException {
+        importRecipes(OMELETTE);
+
+        assertThat(importRecipes("{\"key\": \"pusty\"}").deleted()).isZero();
+
+        assertThat(titles()).containsExactly("Omlet");
     }
 
     @Test
@@ -132,6 +158,10 @@ class RecipeImporterTests {
     private RecipeImporter.Report importRecipes(String... recipes) throws IOException {
         return importer.importFile(
                 Files.writeString(directory.resolve("recipes.json"), "[" + String.join(",", recipes) + "]"));
+    }
+
+    private List<String> titles() {
+        return jdbcClient.sql("select title from recipe").query(String.class).list();
     }
 
     private long count(String table) {

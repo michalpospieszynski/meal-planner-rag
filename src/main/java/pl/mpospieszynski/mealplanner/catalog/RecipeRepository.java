@@ -3,6 +3,7 @@ package pl.mpospieszynski.mealplanner.catalog;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -132,6 +133,13 @@ class RecipeRepository {
                 .list()
                 .stream()
                 .collect(Collectors.toMap(Row::id, row -> row.text(includeIngredients)));
+    }
+
+    /** Usuwa przepisy z importu, których klucza nie ma na liście. Przepisów dodanych w aplikacji nie rusza. */
+    int deleteImportedExcept(Collection<String> importKeys) {
+        return jdbcClient.sql("delete from recipe where import_key is not null and import_key <> all (:importKeys)")
+                .param("importKeys", importKeys.toArray(String[]::new))
+                .update();
     }
 
     private Recipe upsertRecipe(String importKey, Long ownerId, NewRecipe recipe) {

@@ -1,6 +1,7 @@
 # Wspólna baza: alergeny, składniki i przepisy
 
-Status: **propozycja z 2027-01-01, czeka na decyzję autora.** Nic z niej nie jest wdrożone. To nie jest porada prawna.
+Status: wariant C przyjęty 2027-01-01 ([ADR 0014](adr/0014-wspolne-przepisy-ze-sprawdzonych-zrodel.md)). To nie jest porada prawna.
+Autor dodał drugie źródło, blog `pysznieczyprzepysznie.pl`, i usunął 70 przepisów od Claude. Tabela „Co mamy” opisuje stan sprzed tej zmiany.
 
 ## Co mamy
 | Dane | Stan | Czego brakuje |
@@ -28,6 +29,13 @@ Odrzucone:
 Sama lista składników zwykle nie jest utworem, ale opis przygotowania może nim być
 ([prawo.pl](https://www.prawo.pl/biznes/przepisy-kulinarne-a-prawo-wlasnosci-intelektualnej,524471.html)), a hurtowe kopiowanie
 może naruszać prawo do bazy danych ([C-762/19](https://www.twobirds.com/en/insights/2021/global/cv-online-latvia-complicating-database-right-enforcement)).
+
+### Blog pysznieczyprzepysznie.pl (2027-01-01)
+- 871 wpisów; `robots.txt` nie zabrania automatycznego odczytu, ale stopka zabrania kopiowania tekstu i zdjęć
+- 403 to posiłki bez wypieków i deserów, a 380 z nich ma listę składników i co najmniej 3 ilości
+- z tych 403 czas podaje 334, a porcje 110; brakujące wartości aplikacja umie oszacować i oznaczyć
+- ocen nie ma
+- odczyt 380 przepisów przez Haiku to szacunkowo 0,40 USD (około 0,001 USD za przepis, `ewaluacja.md`)
 
 ## Oceny
 Nie znaleziono polskiego zbioru przepisów z ocenami, który wolno wykorzystać. Propozycja: źródło, któremu można ufać, na start,

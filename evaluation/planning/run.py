@@ -62,7 +62,7 @@ def violations(plan, meals, filters, recipes, ingredients):
 
 
 def measure(url, targets):
-    recipes = load("data/recipes.json")
+    recipes = load("evaluation/search/recipes.json")
     keys = {recipe["title"]: recipe["key"] for recipe in recipes}
     types = {recipe["key"]: set(recipe["mealTypes"]) for recipe in recipes}
     by_title = {recipe["title"]: recipe for recipe in recipes}

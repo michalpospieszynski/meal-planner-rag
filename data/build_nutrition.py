@@ -159,7 +159,7 @@ def density(name, food):
 
 def main():
     ingredients = [item["name"] for item in json.loads((DATA / "ingredients.json").read_text(encoding="utf8"))]
-    recipes = json.loads((DATA / "recipes.json").read_text(encoding="utf8"))
+    recipes = json.loads((DATA.parent / "evaluation/search/recipes.json").read_text(encoding="utf8"))
     used = {item["name"] for recipe in recipes for item in recipe["ingredients"]}
     liquids = {item["name"] for recipe in recipes for item in recipe["ingredients"] if item["unit"] == "MILLILITRE"}
     sources = USDA.keys() | LABELS.keys() | FREEZE_DRIED.keys()

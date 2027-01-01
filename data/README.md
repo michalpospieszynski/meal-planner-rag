@@ -1,8 +1,9 @@
 # Dane
 
-- `recipes.json`: przepisy napisane przez Claude, nikt ich jeszcze nie ugotował
+- `recipes.json`: wspólne przepisy; na razie pusty, czeka na przepisy ze sprawdzonych źródeł (ADR 0014).
+  Przepisy testowe napisane przez Claude są w `evaluation/search/recipes.json`
 - `ingredients.json`: alergeny składników, sprawdzone przez autora projektu, bez porównania z etykietami;
-  jest tu też 93 składników, których nie ma w `recipes.json`, dla przepisów dodawanych przez użytkowników;
+  jest tu też 93 składników, których nie ma w przepisach testowych, dla przepisów dodawanych przez użytkowników;
   `possibleAllergens` to alergeny, które zawierają tylko produkty niektórych producentów;
   `foodGroups` to grupy wykluczane w dietach (mięso, ryby, owoce morza, nabiał, sery, jajka, miód);
   `gramsPerPiece` to szacunkowa waga jednej sztuki; dla jajka, cytryny, papryki, banana i awokado to waga

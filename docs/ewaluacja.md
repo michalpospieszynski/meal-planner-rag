@@ -371,7 +371,7 @@ Uruchomienie: `python evaluation/recipe-texts/run.py [ADRES] [dev|test]`.
 - po kroku 7.4, w którym szkic używa nazw składników ze słownika, Haiku ma ten sam wynik: 65/65 i 52/54
 
 ### Szacowanie czasu i porcji (krok 8.5, Haiku 5.5)
-70 przepisów z `data/recipes.json` bez czasu i porcji w tekście, zmierzone dwa razy:
+70 przepisów z `evaluation/search/recipes.json` bez czasu i porcji w tekście, zmierzone dwa razy:
 
 | Miara | Pomiar 1 | Pomiar 2 |
 |---|---|---|
@@ -565,7 +565,7 @@ Po kroku 2.9 (60 przepisów): 16/19 na 1. miejscu, 18/19 w pierwszej trójce, MR
 z wcześniejszymi. Zapytania są zbyt łatwe: do większości pasuje kilka przepisów i wystarczy znaleźć jeden.
 Etap 3 potrzebuje trudniejszych zapytań i metryk, które sprawdzają wszystkie pasujące przepisy (Recall, nDCG).
 
-Uruchomienie, gdy w bazie są tylko przepisy z `data/recipes.json`: `python evaluation/search-sample/run.py`
+Uruchomienie, gdy w bazie są tylko przepisy z `evaluation/search/recipes.json`: `python evaluation/search-sample/run.py`
 
 ## Porównanie wariantów
 Część `test`: 18 zapytań z pasującym przepisem. Od kroku 4.1 każdy wariant działa z filtrem SQL, a warunki z zapytań

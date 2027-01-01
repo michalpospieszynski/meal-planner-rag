@@ -17,6 +17,7 @@ compose() {
 compose up -d --wait db ollama
 compose exec -T ollama ollama pull bge-m3 < /dev/null
 # Bezpieczne do powtarzania: aktualizuje wspólne przepisy i produkty, a przepisów użytkowników nie rusza.
+# Wspólne przepisy, których nie ma już w pliku, usuwa.
 compose run --rm -T app --spring.profiles.active=import < /dev/null
 compose up -d --wait --remove-orphans
 # Zmiana samego pliku nie uruchamia proxy ponownie, więc wczytuje go tu bez przerwy w działaniu.

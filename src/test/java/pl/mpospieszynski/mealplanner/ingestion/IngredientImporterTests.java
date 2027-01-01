@@ -57,7 +57,7 @@ class IngredientImporterTests {
     @Test
     void repositoryFileCoversAllIngredientsOfRepositoryRecipes() {
         given(embeddingModel.embed(anyString())).willReturn(new float[1024]);
-        recipeImporter.importFile(Path.of("data/recipes.json"));
+        recipeImporter.importFile(Path.of("evaluation/search/recipes.json"));
 
         assertThat(importer.importFile(Path.of("data/ingredients.json"))).isEqualTo(178);
         assertThat(ingredientService.findNamesWithUnknownAllergens()).isEmpty();
@@ -70,7 +70,7 @@ class IngredientImporterTests {
     @Test
     void allAmountsInRepositoryRecipesCanBeConvertedToPackages() {
         given(embeddingModel.embed(anyString())).willReturn(new float[1024]);
-        recipeImporter.importFile(Path.of("data/recipes.json"));
+        recipeImporter.importFile(Path.of("evaluation/search/recipes.json"));
         importer.importFile(Path.of("data/ingredients.json"));
         assertThat(productImporter.importFile(Path.of("data/products.json")).skipped()).isEmpty();
 

@@ -62,7 +62,8 @@ class RecipeImportRunner implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         RecipeImporter.Report report = importer.importFile(file);
         report.errors().forEach(error -> log.error("Skipped {}", error));
-        log.info("Import of {} finished: {} saved, {} skipped", file, report.saved(), report.errors().size());
+        log.info("Import of {} finished: {} saved, {} deleted, {} skipped",
+                file, report.saved(), report.deleted(), report.errors().size());
 
         int filled = ingredientImporter.importFile(ingredientsFile);
         log.info("Import of {} finished: allergens of {} ingredients filled in", ingredientsFile, filled);

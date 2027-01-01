@@ -1,6 +1,6 @@
 """Mierzy, jak trafnie model szacuje czas, porcje i ilości, gdy przepis ich nie podaje.
 
-Z data/recipes.json robi teksty bez czasu i porcji oraz bez ilości co trzeciego składnika, a szacunki porównuje z prawdziwymi wartościami.
+Z evaluation/search/recipes.json robi teksty bez czasu i porcji oraz bez ilości co trzeciego składnika, a szacunki porównuje z prawdziwymi wartościami.
 Wymaga działającej aplikacji z profilem local-login. Niczego nie zapisuje w bazie.
 Uruchomienie z katalogu projektu: python evaluation/recipe-texts/estimates.py [ADRES] [LICZBA PRZEPISÓW]
 """
@@ -17,7 +17,7 @@ UNITS = {"GRAM": "g", "MILLILITRE": "ml", "PIECE": "szt."}
 def main():
     sys.stdout.reconfigure(encoding="utf8")
     address = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
-    with open("data/recipes.json", encoding="utf8") as file:
+    with open("evaluation/search/recipes.json", encoding="utf8") as file:
         recipes = json.load(file)[:int(sys.argv[2]) if len(sys.argv) > 2 else None]
 
     def draft(recipe):

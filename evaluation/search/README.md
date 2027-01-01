@@ -1,6 +1,6 @@
 # Zbiór testowy wyszukiwania
 
-50 zapytań do 70 przepisów z `data/recipes.json`. Plik dla programu to `queries.json`, tabele niżej są do czytania.
+50 zapytań do 70 przepisów z `evaluation/search/recipes.json`. Plik dla programu to `queries.json`, tabele niżej są do czytania.
 Zapytania i oceny ułożył Claude 2026-12-30, przed uruchomieniem na nich jakiegokolwiek wyszukiwania.
 Autor je zatwierdził. Oceny 10 przekąsek z kroku 5e (2026-12-31) dopisał Claude według tych samych zasad, przed pomiarem;
 zatwierdza je autor w pull requeście.

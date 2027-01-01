@@ -23,7 +23,7 @@ def load(path):
         return json.load(file)
 
 
-recipes = load("data/recipes.json")
+recipes = load("evaluation/search/recipes.json")
 ingredients = {item["name"]: item for item in load("data/ingredients.json")}
 products = {p["ingredient"]: p for p in load("data/products.json") if p["store"] == STORE and not p["durable"]}
 columns = {name: index for index, name in enumerate(sorted(products))}

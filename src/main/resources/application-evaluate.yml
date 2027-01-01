@@ -15,7 +15,7 @@ mealplanner:
     # Awaria modelu ma przerwać pomiar, a nie po cichu zmienić to, co mierzymy.
     fallback: false
   evaluation:
-    recipes-file: data/recipes.json
+    recipes-file: evaluation/search/recipes.json
     ingredients-file: data/ingredients.json
     queries-file: evaluation/search/queries.json
     reports-directory: evaluation/reports

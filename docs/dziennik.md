@@ -2,6 +2,24 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 13.1, koniec przepisów od Claude
+
+### Ustalone z autorem
+- źródła wspólnych przepisów: e-booki NFZ i blog `pysznieczyprzepysznie.pl` (ADR 0014)
+- niesprawdzone przepisy od Claude znikają z aplikacji
+
+### Zrobione
+- 70 przepisów przeniesionych do danych testowych, `data/recipes.json` jest pusty
+- import usuwa wspólne przepisy, których nie ma w pliku; błędny plik niczego nie usuwa
+- wpisy z bloga pobrane tylko na komputer autora, do `target/`; nie ma ich w repozytorium ani na serwerze
+
+### Otwarte
+- zgoda właściciela bloga: autor kazał ją założyć, a w repozytorium i na serwerze potrzebna jest prawdziwa
+- nie wdrażać przed dodaniem nowych przepisów, bo wspólna baza byłaby pusta
+
+### Następny krok
+13.2 i 13.3.
+
 ## 2027-01-01: propozycja wspólnej bazy, krok 10.3b odłożony
 
 ### Ustalone z autorem
