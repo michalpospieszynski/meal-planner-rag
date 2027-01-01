@@ -2,6 +2,19 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 12.1, ulubione plany w bazie i API
+
+### Ustalone z autorem
+- użytkownik zapisuje plan jako ulubiony jednym dotknięciem i wraca do niego w osobnej zakładce
+- zapisujemy pełną kopię planu, najwyżej 50 na osobę; ostrzeżenia o alergenach tylko za zgodą z preferencji
+- repozytorium zostanie upublicznione dopiero po tej funkcji
+
+### Zrobione
+- tabela `saved_plan` i `/api/saved-plans` (ADR 0013); wyszukiwanie, algorytm i prompty bez zmian, więc bez ewaluacji
+
+### Następny krok
+12.2: strona i polityka prywatności. Do tego czasu 12.1 nie wdrażać osobno, bo polityka mówi, że planów nie zapisujemy.
+
 ## 2027-01-01: krok 11.3b, licencja
 
 ### Ustalone z autorem

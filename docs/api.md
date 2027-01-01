@@ -13,6 +13,7 @@ the server answers 429.
 | `POST /api/plans/swaps` | replaces one meal and recalculates the shopping |
 | `POST /api/plans/shopping-list/pdf` | turns a shopping list into a printable A4 PDF |
 | `POST /api/plan-descriptions` | describes a finished plan in a few sentences |
+| `GET /api/saved-plans`, `GET`, `PUT`, `DELETE /api/saved-plans/{id}` | the user's favourite plans |
 
 ```
 POST /api/plans
@@ -31,8 +32,11 @@ POST /api/plans
   value of any ingredient is unknown, the sum is `null` and `missingIngredients` names it.
 - `micronutrients` lists eight vitamins and minerals next to the EU daily reference intake. They never influence the choice of
   recipes.
-- Plans are not stored. A swap therefore carries the original request, the meals and the place to change, and
+- Building a plan stores nothing. A swap therefore carries the original request, the meals and the place to change, and
   `rejectedRecipeIds` lists recipes not to propose again.
+- `PUT /api/saved-plans/{id}` takes a plan exactly as `POST /api/plans` returned it. The client picks the UUID, so a repeated
+  request does not create a second plan. Without consent to store allergens every meal comes back with `"warnings": null`.
+  One account keeps up to 50 plans ([ADR 0013](adr/0013-ulubiony-plan-jako-pelna-kopia.md)).
 - A description is rejected when it mentions a recipe outside the plan, an ingredient missing from a dish it names, digits, or
   health and allergy claims. After one retry the plan stays without a description.
 
