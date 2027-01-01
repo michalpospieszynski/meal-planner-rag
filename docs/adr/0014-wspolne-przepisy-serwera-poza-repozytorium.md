@@ -22,5 +22,6 @@ Wdrożenie wczytuje `private/recipes.json` z katalogu aplikacji na serwerze. For
 
 ## Konsekwencje
 - plus: przepisy serwera można zmienić bez zmian w kodzie, a wyniki ewaluacji zostają powtarzalne
+- minus: log wdrożenia jest publiczny, więc import podaje w nim same liczby, a nazwy tylko na poziomie `debug`
 - minus: wyniki ewaluacji dotyczą przepisów testowych, a nie tych z serwera
 - minus: razem z usuniętym przepisem znikają jego oceny; ulubione plany zostają, bo są kopiami (ADR 0013)

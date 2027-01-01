@@ -33,6 +33,10 @@ Logi aplikacji, na serwerze jako `deploy`:
 docker logs --tail 100 meal-planner-app-1
 ```
 
+Log wdrożenia na GitHubie jest publiczny, więc import podaje w nim tylko liczby, np. ile składników nie ma alergenów.
+Nazwy i opisy błędów pokaże import tego samego pliku na własnym komputerze z opcją
+`--logging.level.pl.mpospieszynski.mealplanner.ingestion=debug`.
+
 ## Przegląd ustawień serwera (krok 10.3b, odłożony)
 Polecenie tylko czyta ustawienia i nie pokazuje haseł ani kluczy. Uruchom je na serwerze jako root (`sudo -i`):
 

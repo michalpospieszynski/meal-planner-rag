@@ -61,38 +61,35 @@ class RecipeImportRunner implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         RecipeImporter.Report report = importer.importFile(file);
-        report.errors().forEach(error -> log.error("Skipped {}", error));
+        warnAbout("Skipped recipes", report.errors());
         log.info("Import of {} finished: {} saved, {} deleted, {} skipped",
                 file, report.saved(), report.deleted(), report.errors().size());
 
         int filled = ingredientImporter.importFile(ingredientsFile);
         log.info("Import of {} finished: allergens of {} ingredients filled in", ingredientsFile, filled);
-        List<String> unknown = ingredientService.findNamesWithUnknownAllergens();
-        if (!unknown.isEmpty()) {
-            log.warn("Ingredients with unknown allergens: {}", String.join(", ", unknown));
-        }
+        warnAbout("Ingredients with unknown allergens", ingredientService.findNamesWithUnknownAllergens());
 
         NutritionImporter.Report nutrition = nutritionImporter.importFile(nutritionFile);
         nutrition.skipped().forEach(item -> log.warn("Skipped nutrition: unknown ingredient {}", item.ingredient()));
         log.info("Import of {} finished: nutrition of {} ingredients saved", nutritionFile, nutrition.saved());
-        List<String> withoutNutrition = nutritionService.findIngredientsWithoutNutrition();
-        if (!withoutNutrition.isEmpty()) {
-            log.warn("Ingredients without nutrition: {}", String.join(", ", withoutNutrition));
-        }
+        warnAbout("Ingredients without nutrition", nutritionService.findIngredientsWithoutNutrition());
 
         ProductImporter.Report products = productImporter.importFile(productsFile);
         products.skipped().forEach(product ->
                 log.warn("Skipped product {}: unknown ingredient {}", product.name(), product.ingredient()));
         log.info("Import of {} finished: {} products saved", productsFile, products.saved());
         for (Store store : Store.values()) {
-            List<String> missing = productService.findIngredientsMissingIn(store);
-            if (!missing.isEmpty()) {
-                log.warn("Ingredients without a product in {}: {}", store, String.join(", ", missing));
-            }
-            List<String> notConvertible = productService.findIngredientsNotConvertibleIn(store);
-            if (!notConvertible.isEmpty()) {
-                log.warn("Ingredients with incompatible units in {}: {}", store, String.join(", ", notConvertible));
-            }
+            warnAbout("Ingredients without a product in " + store, productService.findIngredientsMissingIn(store));
+            warnAbout("Ingredients with incompatible units in " + store,
+                    productService.findIngredientsNotConvertibleIn(store));
+        }
+    }
+
+    /** Nazwy tylko w debug: log wdrożenia jest publiczny, a wspólne przepisy serwera nie (ADR 0014). */
+    private static void warnAbout(String problem, List<String> names) {
+        if (!names.isEmpty()) {
+            log.warn("{}: {}", problem, names.size());
+            log.debug("{}: {}", problem, String.join(", ", names));
         }
     }
 }

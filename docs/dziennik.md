@@ -2,6 +2,21 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: wdrożenie wspólnych przepisów, log bez nazw
+
+### Ustalone z autorem
+- publiczny log wdrożenia nie pokazuje nazw z pliku ze wspólnymi przepisami; log pierwszego wdrożenia usunięty
+
+### Zrobione
+- kroki 13.1 i 13.1b wdrożone, import na serwerze bez pominiętych przepisów
+- import podaje w logu liczby, a nazwy tylko na poziomie `debug`
+
+### Otwarte
+- sprawdzenie planów na serwerze po zalogowaniu i tego, czy nowe składniki mają już alergeny
+
+### Następny krok
+Wybiera autor: 13.2 (produkty) albo 13.3 (druga opinia o alergenach).
+
 ## 2027-01-01: krok 13.1b, plan zamiast odmowy
 
 ### Ustalone z autorem
@@ -12,7 +27,7 @@ Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis
 - powtórzony składnik to najwyższa kara w algorytmie, a plan i strona wymieniają takie składniki
 - pomiar w `ewaluacja.md`: plany, które się udawały, zostają takie same
 
-### Do potwierdzenia przez autora
+### Do potwierdzenia przez autora (krok 13.1b)
 - jajka powtarzają się tylko z konieczności. Całkowite zwolnienie ich z reguły dawało nawet 7 dań z jajkiem na 9
 
 ### Następny krok
