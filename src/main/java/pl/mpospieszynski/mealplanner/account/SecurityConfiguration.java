@@ -30,6 +30,13 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 @ConditionalOnWebApplication
 class SecurityConfiguration {
 
+    /**
+     * Przeglądarka uruchamia tylko skrypty z naszego adresu, więc przemycony w treści skrypt nie zadziała. {@code blob:} to podgląd
+     * wybranego zdjęcia. Bez {@code form-action}, bo wylogowanie przekierowuje formularz do dostawcy logowania.
+     */
+    private static final String CONTENT_SECURITY_POLICY =
+            "default-src 'self'; img-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+
     @Bean
     SecurityFilterChain securityFilterChain(
             HttpSecurity http,
@@ -46,6 +53,7 @@ class SecurityConfiguration {
                 .requestMatchers(HttpMethod.GET, "/api/ingredients").access(onlyWhen(accountService::isApproved))
                 .requestMatchers("/api/admin/**", "/api/ingredients/**").access(onlyWhen(accountService::isAdmin))
                 .anyRequest().access(onlyWhen(accountService::isApproved)));
+        http.headers(headers -> headers.contentSecurityPolicy(policy -> policy.policyDirectives(CONTENT_SECURITY_POLICY)));
         // Strona sama pokazuje przycisk logowania, więc API odpowiada kodem 401, a nie przekierowaniem.
         http.exceptionHandling(errors ->
                 errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)));
