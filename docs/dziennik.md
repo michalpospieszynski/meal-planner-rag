@@ -2,6 +2,19 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 12.2, ulubione plany na stronie
+
+### Zrobione
+- serduszko „Zapisz plan”, zakładka „Ulubione” i plan pod własnym adresem; polityka prywatności opisuje zapis planów
+- próba w Chrome na komputerze w szerokości telefonu i komputera: zapis, wymiana po zapisie, odświeżenie, PDF,
+  usunięcie z przywróceniem, odmowa serwera. Prawdziwego telefonu w niej nie było
+
+### Ograniczenia
+- w planie otwartym z ulubionych nie da się wymienić dania, a strona wymaga internetu także przy gotowaniu
+- przywrócony plan ma nową datę zapisu
+
+### Następny krok
+Wdrożenie razem z 12.1 i próba na telefonie autora, potem 11.3c.
 ## 2027-01-01: krok 12.1, ulubione plany w bazie i API
 
 ### Ustalone z autorem

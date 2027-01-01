@@ -15,7 +15,7 @@ The interface is in Polish. The application runs on a VPS; accounts are approved
 - **Shopping from one store** whenever one is enough, as a list or a printable PDF.
 - **Separate portions** for people with different calorie targets, one-click swaps of a meal, likes and dislikes.
 - **Your own recipes** from text, a link, a photo or a PDF. The page asks about what is missing and marks what AI estimated.
-- **Accounts** with private recipes and preferences, usable from a phone as an installable web app.
+- **Accounts** with private recipes, preferences and favourite plans, usable from a phone as an installable web app.
 
 ## How it works
 ```mermaid

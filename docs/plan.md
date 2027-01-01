@@ -159,6 +159,6 @@ Gotowe, gdy: obca osoba uruchomi projekt i zrozumie decyzje bez pytania autora.
 
 ## Etap 12. Ulubione plany (życzenie autora)
 - [x] 12.1: zapis, lista, odczyt i usuwanie planu w bazie i API (ADR 0013)
-- [ ] 12.2: serduszko przy planie, zakładka „Ulubione”, polityka prywatności
+- [x] 12.2: serduszko przy planie, zakładka „Ulubione”, polityka prywatności
 
 Gotowe, gdy: plan zapisany jednym dotknięciem da się otworzyć i usunąć na telefonie, a cudzego nikt nie zobaczy.

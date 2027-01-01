@@ -289,17 +289,20 @@ z obrazu zawsze ma na początku prośbę o porównanie ze zdjęciem (`SOURCE`).
 ## Strona
 Pliki `index.html`, `app.css` i `app.js` w `src/main/resources/static`, które podaje sama aplikacja. Bez bibliotek
 i osobnego budowania.
-- prowadzi przez trzy kroki: prośba, sprawdzenie, plan; osobne widoki to preferencje i konta
+- prowadzi przez trzy kroki: prośba, sprawdzenie, plan; osobne widoki to ulubione plany, preferencje i konta
 - każdy widok ma własny adres (`#plan`), więc działa przycisk „Wstecz”, a krok bez danych nie jest odnośnikiem
 - zwinięta część formularza nadal pokazuje dietę i wykluczenia, żeby nie przeoczyć alergenu
 - „Dodaj przepis” przyjmuje zdjęcie, PDF, link albo tekst i pokazuje szkic do poprawienia obok zdjęcia. Puste pola są
   wyróżnione, szacunki mają podpis „Szacunek AI”, a zgodność z oryginałem trzeba potwierdzić. Dopiero przycisk „Zapisz przepis” wysyła go do bazy
 - zdjęcie w innym formacie niż JPEG i PNG albo za duże przeglądarka zamienia na JPEG, jeśli potrafi je otworzyć. HEIC
   z iPhone'a otwiera Safari, a serwer go nie czyta, bo wymagałoby to osobnej biblioteki
-- korzysta tylko z API: `recipe-drafts`, `recipes`, `ingredients`, `plan-requests`, `plans`, `plans/swaps`, `ratings`, `preferences`, `account`, a u administratora także `admin/accounts`
+- korzysta tylko z API: `recipe-drafts`, `recipes`, `ingredients`, `plan-requests`, `plans`, `plans/swaps`, `saved-plans`, `ratings`, `preferences`, `account`, a u administratora także `admin/accounts`
 - plan powstaje dopiero po potwierdzeniu odczytanej prośby; pytania o wykluczenia i dietę trzeba osobno potwierdzić
 - teksty wstawia przez `textContent`, więc treść przepisu nie uruchomi kodu na stronie
-- planu nie zapisuje: odświeżenie go usuwa, a każda prośba jest czytana osobno
+- nowy plan znika po odświeżeniu, chyba że trafi do ulubionych; każda prośba jest czytana osobno
+- serduszko zapisuje i usuwa plan od razu, bez pytania. Usunięty zostaje na liście do wyjścia z widoku, więc pomyłkę cofa
+  drugie dotknięcie. Wymiana dania zmienia też zapisany plan
+- ulubiony plan ma własny adres (`#ulubiony/<id>`), więc wraca po odświeżeniu, np. gdy telefon wyłączył stronę w sklepie
 - wymaga zalogowania i konta zatwierdzonego przez administratora; pilnuje tego serwer (ADR 0009, `logowanie.md`)
 
 ## Opis planu
