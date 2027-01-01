@@ -111,6 +111,8 @@ flowchart LR
 - `recipe_embedding` - przepis, wektor, model, skrót tekstu, z którego powstał (NULL = do przeliczenia)
 - `product` - składnik, sklep, nazwa, wielkość opakowania, jednostka, trwały czy nie, szacunek czy prawdziwy produkt,
   cena i data ceny (NULL = nieznana); źródłem jest `data/products.json`, import zastępuje całą tabelę
+- `package_estimate` - składnik bez produktu w pliku, model, typowe opakowanie, jednostka, trwały czy nie (NULL = zwykły
+  supermarket tego nie sprzedaje); widok `available_product` łączy go z `product` i pokazuje w obu sklepach
 - `ingredient_nutrition` - składnik, energia, białko, tłuszcz, węglowodany bez błonnika i błonnik w 100 g, waga mililitra
   (NULL = niepotrzebna), osiem witamin i składników mineralnych (NULL = źródło nie podaje), źródło; pochodzi z `data/nutrition.json` albo, dla nowych składników, od modelu; import zastępuje wszystko oprócz szacunków składników spoza pliku
 - osobna tabela przeliczników (szklanka, łyżka) dopiero, gdy będzie potrzebna, np. przy odczycie zdjęć (etap 7)

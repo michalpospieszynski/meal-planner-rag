@@ -1255,6 +1255,7 @@ const MODEL_TASKS = {
   RECIPE: 'Odczyt przepisu',
   IMAGE: 'Przepisanie zdjęcia',
   INGREDIENT_ESTIMATE: 'Dane nowego składnika',
+  INGREDIENT_PACKAGE: 'Opakowanie nowego składnika',
   INGREDIENT_MERGE: 'Łączenie nazw składników',
 };
 

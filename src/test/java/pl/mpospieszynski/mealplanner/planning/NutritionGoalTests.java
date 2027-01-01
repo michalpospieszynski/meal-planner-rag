@@ -134,7 +134,7 @@ class NutritionGoalTests {
     }
 
     private static Product product(String ingredient, boolean durable) {
-        return new Product(Store.LIDL, ingredient, ingredient, new BigDecimal(200), Unit.GRAM, null, durable, false);
+        return new Product(Store.LIDL, ingredient, ingredient, new BigDecimal(200), Unit.GRAM, null, null, durable, false);
     }
 
     private static NutritionGoal goal(Map<Long, RecipeNutrition> recipes) {

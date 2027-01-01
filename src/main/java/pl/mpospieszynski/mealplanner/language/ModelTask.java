@@ -14,6 +14,7 @@ public enum ModelTask {
     RECIPE,
     IMAGE,
     INGREDIENT_ESTIMATE,
+    INGREDIENT_PACKAGE,
     INGREDIENT_MERGE;
 
     private static final String KEY = "modelTask";

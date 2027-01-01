@@ -25,6 +25,15 @@ public class ProductService {
         return productRepository.findByStore(store);
     }
 
+    public List<String> findNamesToEstimate() {
+        return productRepository.findNamesToEstimate(IngredientService.ESTIMATED_AT_ONCE);
+    }
+
+    /** Nic nie zmienia, gdy w czasie pytania modelu składnik zniknął, np. po połączeniu z innym. */
+    public void saveEstimate(String name, PackageEstimate estimate) {
+        productRepository.saveEstimate(name, estimate);
+    }
+
     public List<String> findIngredientsNotConvertibleIn(Store store) {
         return productRepository.findIngredientsNotConvertibleIn(store);
     }

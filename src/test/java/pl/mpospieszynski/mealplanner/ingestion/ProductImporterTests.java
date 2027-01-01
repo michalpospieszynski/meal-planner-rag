@@ -122,13 +122,21 @@ class ProductImporterTests {
 
     @ParameterizedTest
     @CsvSource({
-            "GRAM, GRAM, , true", "PIECE, PIECE, , true", "PIECE, GRAM, , false", "PIECE, GRAM, 200, true",
-            "GRAM, PIECE, 200, true", "GRAM, PIECE, , false", "MILLILITRE, GRAM, 200, false", "GRAM, MILLILITRE, 200, false"})
-    void findsAmountsThatCannotBeConverted(String recipeUnit, String packageUnit, BigDecimal grams, boolean convertible)
+            "GRAM, GRAM, , , true", "PIECE, PIECE, , , true", "PIECE, GRAM, , 1, false", "PIECE, GRAM, 200, , true",
+            "GRAM, PIECE, 200, , true", "GRAM, PIECE, , 1, false", "MILLILITRE, GRAM, 200, , false",
+            "GRAM, MILLILITRE, 200, , false", "MILLILITRE, GRAM, , 1, true", "GRAM, MILLILITRE, , 1, true",
+            "PIECE, MILLILITRE, 200, 1, true"})
+    void findsAmountsThatCannotBeConverted(
+            String recipeUnit, String packageUnit, BigDecimal grams, BigDecimal gramsPerMillilitre, boolean convertible)
             throws IOException {
         importProducts(BUTTER.replace("GRAM", packageUnit));
         jdbcClient.sql("update ingredient set grams_per_piece = cast(:grams as numeric) where name = 'masło'")
                 .param("grams", grams).update();
+        jdbcClient.sql("""
+                        insert into ingredient_nutrition (ingredient_id, energy_kcal, protein, fat, carbohydrates, fibre,
+                                                          grams_per_millilitre, source, source_id)
+                        select id, 1, 1, 1, 1, 1, cast(:grams as numeric), 'USDA', '1' from ingredient where name = 'masło'
+                        """).param("grams", gramsPerMillilitre).update();
         jdbcClient.sql("""
                         with r as (insert into recipe (title, instructions, total_time_minutes, servings, meal_types)
                                    values ('Tost', 'Opiecz.', 5, 1, '{BREAKFAST}') returning id)
