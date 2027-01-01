@@ -2,6 +2,21 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 11.3c, publiczne repozytorium
+
+### Zrobione
+- ulubione plany (12.1 i 12.2) wdrożone; to pierwsze wdrożenie z adresem administratora w sekrecie, w logu go nie widać
+- repozytorium jest publiczne. Przed zmianą historia, logi CI, log wdrożenia i opisy PR przeszukane prostymi wzorcami:
+  bez kluczy i haseł. Log wdrożenia pokazuje adres serwera, port SSH i nazwę użytkownika; sam adres jest też w DNS
+- projekt opisany po polsku i angielsku na mpospieszynski.pl, wyróżniony między projektami komercyjnymi a grami
+
+### Otwarte
+- próba ulubionych planów na telefonie autora
+- kopie bazy (10.1), alerty (10.2) i przegląd ustawień serwera (10.3b)
+
+### Następny krok
+Wybiera autor.
+
 ## 2027-01-01: krok 12.2, ulubione plany na stronie
 
 ### Zrobione
