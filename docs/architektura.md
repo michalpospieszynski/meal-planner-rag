@@ -40,7 +40,7 @@ flowchart TD
 ```
 
 ## Wdrożenie
-Uruchomienie opisuje [wdrozenie.md](wdrozenie.md). Stronę można zainstalować na telefonie. Kopii bazy jeszcze nie ma.
+Uruchomienie opisuje [wdrozenie.md](wdrozenie.md). Stronę można zainstalować na telefonie. Kopia bazy powstaje codziennie (ADR 0015).
 ```mermaid
 flowchart LR
   U[Telefon lub przeglądarka: PWA] -->|HTTPS| R[Reverse proxy]
@@ -50,7 +50,7 @@ flowchart LR
     S --> D[(PostgreSQL + pgvector)]
   end
   S --> M[Model językowy: lokalnie Ollama, na serwerze Haiku]
-  D --> B[(Kopia bazy poza serwerem)]
+  D -->|codziennie, zaszyfrowana, przez GitHub Actions| B[(Kopia bazy w Cloudflare R2)]
 ```
 
 ## Dlaczego tak

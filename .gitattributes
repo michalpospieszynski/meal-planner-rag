@@ -1,0 +1,2 @@
+# restore.sh działa w kontenerze prosto z katalogu na Windows, a bash nie przyjmuje tam końców linii CRLF.
+*.sh text eol=lf

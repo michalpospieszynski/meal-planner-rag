@@ -107,7 +107,8 @@ Reading a request costs about 0.0002 USD and a recipe from a photo 0.001-0.002 U
 - Nutrition values are estimates from raw ingredients, not dietary advice.
 - Blurry photos can be misread, e.g. "salmon" as "chicken", so the page always asks to compare the draft with the photo.
 - There are no product prices yet: leftovers are counted in packages, not in money.
-- The server has no database backups or outage alerts yet.
+- The server has no outage alerts yet. Its daily encrypted backup has been restored only in a local rehearsal, not from the
+  server.
 
 ## Running locally
 Requires Docker, [Ollama](https://ollama.com) and JDK 25, with `JAVA_HOME` pointing to it. No API key is needed.
