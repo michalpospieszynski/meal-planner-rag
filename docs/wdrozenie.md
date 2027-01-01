@@ -11,6 +11,9 @@ stronę przez HTTPS i klucz do modelu językowego (ADR 0011).
 ## Czego potrzebuje
 - DNS: rekord `A` `meal-planner` z adresem serwera, w Cloudflare w trybie **DNS only**
 - serwer: Docker z Compose, użytkownik `deploy` w grupie `docker`, z zewnątrz otwarte porty 80, 443 i SSH
+- wspólne przepisy: plik `private/recipes.json` w katalogu aplikacji na serwerze, w formacie `data/recipes.json`.
+  Musi być czytelny dla wszystkich (`644`), bo aplikacja działa na własnym koncie. Bez niego wdrożenie się zatrzyma
+  (ADR 0014)
 - środowisko `production` w GitHubie:
 
 | Zmienne | Sekrety |

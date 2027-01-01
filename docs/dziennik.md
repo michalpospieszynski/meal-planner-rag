@@ -2,6 +2,19 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 13.1, wspólne przepisy serwera poza repozytorium
+
+### Ustalone z autorem
+- niesprawdzone przepisy od Claude znikają z serwera, a w repozytorium zostają jako zbiór testowy
+- wspólne przepisy serwera są w osobnym pliku na serwerze, poza repozytorium (ADR 0014)
+
+### Zrobione
+- wdrożenie wczytuje `private/recipes.json` i bez niego się zatrzymuje
+- import usuwa wspólne przepisy, których nie ma w pliku; błędny plik niczego nie usuwa
+
+### Następny krok
+Plik z przepisami na serwerze, potem wdrożenie.
+
 ## 2027-01-01: propozycja wspólnej bazy, krok 10.3b odłożony
 
 ### Ustalone z autorem
@@ -360,7 +373,7 @@ Przegląd kryteriów etapu 7, potem etap 8. Najpierw propozycja i zgoda autora.
 ## 2026-12-31: krok 7.2, przepis z linku
 
 ### Ustalone przez autora
-- przykładowa strona to `pysznieczyprzepysznie.pl`; docelowo autor chce zasilać bazę wieloma przepisami z niej
+- przykładową stronę z przepisem wskazał autor
 - dania dodane przez użytkownika mają premię jak polubione, a użytkownik może wybrać plan tylko z własnych (krok 7.6)
 
 ### Zrobione
@@ -369,8 +382,7 @@ Przegląd kryteriów etapu 7, potem etap 8. Najpierw propozycja i zgoda autora.
 - pomiar na 12 prawdziwych stronach: Haiku 78 z 80 składników części testowej, `gemma4:e4b` 62 z 80 (`ewaluacja.md`)
 
 ### Otwarte
-- strona `pysznieczyprzepysznie.pl` ma w stopce zakaz kopiowania tekstu i zdjęć. Masowe zasilanie wspólnej bazy wymaga zgody
-  jej właściciela; do decyzji autora. Przepis z linku ma być widoczny tylko dla osoby, która go dodała
+- strony z przepisami zwykle zabraniają kopiowania. Przepis z linku ma być widoczny tylko dla osoby, która go dodała
 - strony, które pokazują przepis dopiero przez JavaScript, i mikrodane schema.org nie są obsługiwane
 
 ### Następny krok

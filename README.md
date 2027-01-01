@@ -100,7 +100,8 @@ numbers as a comparison of variants, not as a promise. Methods, intervals and fa
 Reading a request costs about 0.0002 USD and a recipe from a photo 0.001-0.002 USD.
 
 ## Limitations
-- The shared catalogue has only 70 recipes, so Recall@20 is optimistic and plans for a week may miss calorie targets.
+- The repository contains only 70 test recipes, written by Claude and never cooked. All results above use them, so Recall@20 is
+  optimistic and plans for a week may miss calorie targets.
 - Allergens of new ingredients are estimated by a model. In the test none of 54 was missed, but that is agreement with a list also
   prepared by Claude. **Do not rely on the application when you have an allergy.**
 - Nutrition values are estimates from raw ingredients, not dietary advice.
@@ -120,7 +121,7 @@ docker compose up -d --wait
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local-login
 ```
 
-The `import` run loads sample recipes, ingredients, nutrition values and products, and can be repeated safely. Then open
+The `import` run loads test recipes, ingredients, nutrition values and products, and can be repeated safely. Then open
 http://localhost:8080 and describe a plan in Polish.
 
 - `local-login` signs in a fixed test user and listens on 127.0.0.1 only. Real sign-in uses the `auth0` profile

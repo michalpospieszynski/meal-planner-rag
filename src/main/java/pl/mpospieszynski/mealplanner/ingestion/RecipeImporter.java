@@ -19,7 +19,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class RecipeImporter {
 
-    public record Report(int saved, List<String> errors) {
+    public record Report(int saved, int deleted, List<String> errors) {
     }
 
     private final RecipeService recipeService;
@@ -35,6 +35,7 @@ public class RecipeImporter {
     /**
      * Pomija błędne przepisy i opisuje je w raporcie. Awaria bazy lub modelu przerywa import.
      * Zapisane już przepisy zostają, a ponowny import ich nie powieli.
+     * Przepisy z importu, których nie ma już w pliku, usuwa, ale tylko gdy cały plik jest poprawny.
      */
     public Report importFile(Path file) {
         JsonNode recipes = jsonMapper.readTree(file.toFile());
@@ -58,7 +59,8 @@ public class RecipeImporter {
                 errors.add("recipe " + (index + 1) + " (" + key + "): " + exception.getMessage());
             }
         }
-        return new Report(saved, errors);
+        int deleted = errors.isEmpty() ? recipeService.deleteImportedExcept(usedKeys) : 0;
+        return new Report(saved, deleted, errors);
     }
 
     private NewRecipe parse(JsonNode node, String key) {

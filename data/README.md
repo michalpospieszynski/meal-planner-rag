@@ -1,6 +1,7 @@
 # Dane
 
-- `recipes.json`: przepisy napisane przez Claude, nikt ich jeszcze nie ugotował
+- `recipes.json`: przepisy testowe napisane przez Claude, nikt ich jeszcze nie ugotował; służą do uruchomienia
+  lokalnego, testów i ewaluacji, a na serwer nie trafiają (ADR 0014)
 - `ingredients.json`: alergeny składników, sprawdzone przez autora projektu, bez porównania z etykietami;
   jest tu też 93 składników, których nie ma w `recipes.json`, dla przepisów dodawanych przez użytkowników;
   `possibleAllergens` to alergeny, które zawierają tylko produkty niektórych producentów;

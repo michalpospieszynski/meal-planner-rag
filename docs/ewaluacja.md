@@ -404,7 +404,7 @@ Te same 70 przepisów, w których co trzeci składnik nie ma ilości (143 skład
 - mediana czasu odpowiedzi wzrosła z około 6 do około 8 s, bo model podaje szacunek przy każdym składniku
 
 ## Odczyt przepisu z linku (krok 7.2)
-Zbiór: 12 prawdziwych stron z 6 blogów, w tym 7 z `pysznieczyprzepysznie.pl`, 152 składniki. W repozytorium są tylko adresy
+Zbiór: 12 prawdziwych stron z 6 blogów, 152 składniki. W repozytorium są tylko adresy
 i oczekiwane wartości (`links.json`), bez treści stron. Na 6 stronach poprawialiśmy reguły, 6 zmierzyliśmy raz, na końcu.
 Uruchomienie: `python evaluation/recipe-texts/run.py [ADRES] test evaluation/recipe-texts/links.json`.
 

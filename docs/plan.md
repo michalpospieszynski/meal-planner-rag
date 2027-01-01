@@ -163,5 +163,12 @@ Gotowe, gdy: obca osoba uruchomi projekt i zrozumie decyzje bez pytania autora.
 
 Gotowe, gdy: plan zapisany jednym dotknięciem da się otworzyć i usunąć na telefonie, a cudzego nikt nie zobaczy.
 
-## Propozycja: wspólna baza alergenów, składników i przepisów
-Czeka na decyzję autora: [baza-wspolna.md](baza-wspolna.md).
+## Etap 13. Wspólna baza (ADR 0014)
+Przegląd źródeł: [baza-wspolna.md](baza-wspolna.md).
+- [x] 13.1: wspólne przepisy serwera poza repozytorium; import usuwa te, których nie ma w pliku
+- [ ] 13.2: brakujące składniki z alergenami, wartościami i produktami
+- [ ] 13.3: druga opinia o alergenach, różnice rozstrzyga autor
+- [ ] 13.4: przepisy z e-booków NFZ, po potwierdzeniu warunków
+- [ ] 13.5: wspólna ocena z kciuków
+
+Gotowe, gdy: serwer proponuje tylko dania ze sprawdzonych źródeł, a każdy ich składnik ma alergeny.
