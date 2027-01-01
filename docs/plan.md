@@ -153,7 +153,7 @@ Gotowe, gdy: aplikacja działa zdalnie po HTTPS, a baza została odtworzona z ko
 - [x] 11.2: krótkie nagranie na danych testowych
 - [x] 11.3a: uruchomienie od zera według README, przegląd historii, adres administratora poza logami
 - [x] 11.3b: licencja MIT i usunięcie starych logów wdrożeń
-- [ ] 11.3c: upublicznienie repozytorium (po etapie 12, termin wybiera autor)
+- [x] 11.3c: upublicznienie repozytorium i opis projektu na stronie autora
 
 Gotowe, gdy: obca osoba uruchomi projekt i zrozumie decyzje bez pytania autora.
 
