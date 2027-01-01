@@ -644,9 +644,9 @@ async function saveFavourite(id, saved) {
   } catch (error) {
     // Nieudana zmiana zapisanego planu: puste serduszko, a dotknięcie ponowi zapis pod tym samym id.
     state.saved = !saved;
-    statuses(problem(error, {409: 'Masz już 50 ulubionych planów. Usuń któryś w „Ulubionych” i spróbuj ponownie.'},
-      saved && before ? 'Wymieniłem danie, ale w ulubionych został poprzedni plan. Dotknij serduszka, żeby go zaktualizować.'
-        : saved ? 'Nie udało się zapisać planu. Spróbuj ponownie.' : 'Nie udało się usunąć planu. Spróbuj ponownie.'));
+    statuses((saved && before ? 'Danie jest wymienione, ale w ulubionych został poprzedni plan. Dotknij serduszka, żeby go zaktualizować. ' : '')
+      + problem(error, {409: 'Masz już 50 ulubionych planów. Usuń któryś w „Ulubionych” i spróbuj ponownie.'},
+        saved ? 'Nie udało się zapisać planu. Spróbuj ponownie.' : 'Nie udało się usunąć planu. Spróbuj ponownie.'));
   } finally {
     state.changing = false;
     showFavouriteButtons();
