@@ -151,6 +151,7 @@ Gotowe, gdy: aplikacja działa zdalnie po HTTPS, a baza została odtworzona z ko
 ## Etap 11. Portfolio
 - [x] 11.1: README z wynikami, diagramem i ograniczeniami; opis API w `api.md`
 - [x] 11.2: krótkie nagranie na danych testowych
-- [ ] 11.3: uruchomienie od zera według README, licencja i porządki przed upublicznieniem
+- [x] 11.3a: uruchomienie od zera według README, przegląd historii, adres administratora poza logami
+- [ ] 11.3b: licencja kodu, usunięcie starych logów wdrożeń i upublicznienie (decyzje autora)
 
 Gotowe, gdy: obca osoba uruchomi projekt i zrozumie decyzje bez pytania autora.

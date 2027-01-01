@@ -2,6 +2,24 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 11.3a, przygotowanie do upublicznienia
+
+### Zrobione
+- świeża kopia z pustą bazą uruchomiona według README, bez klucza API: import, plan i odczyt przepisu na lokalnym modelu, ewaluacja
+- przegląd całej historii gita i opisów PR prostymi wzorcami: bez kluczy, haseł i adresu serwera
+- adres administratora jest sekretem GitHuba, więc nowe logi wdrożeń go nie pokażą
+
+### Przed następnym wdrożeniem
+- dodać sekret `MEALPLANNER_ADMIN_EMAIL` w środowisku `production`; bez niego wdrożenie zatrzyma się przed zmianą na serwerze
+
+### Otwarte pytania
+- licencja kodu
+- usunięcie starych logów wdrożeń, w których widać adres administratora
+- kiedy upublicznić repozytorium
+
+### Następny krok
+11.3b, po decyzjach autora.
+
 ## 2027-01-01: krok 11.2, nagranie
 
 ### Zrobione
