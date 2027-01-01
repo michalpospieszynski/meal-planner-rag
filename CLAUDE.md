@@ -4,7 +4,7 @@ RAG, który przechowuje przepisy i proponuje z nich plan posiłków na najbliżs
 Projekt do portfolio: liczy się jakość architektury i zmierzone wyniki, nie liczba funkcji.
 
 ## Stan
-Etap 9: jakość produkcyjna. Aktualny krok i zadania: `docs/plan.md`.
+Etap 12: ulubione plany. Aktualny krok i zadania: `docs/plan.md`.
 
 Na początku sesji przeczytaj `docs/dziennik.md`: ustalenia, otwarte pytania i następny krok.
 Na końcu sesji dopisz tam wpis. Propozycji nie traktuj jak decyzji, dopóki autor ich nie przyjmie.

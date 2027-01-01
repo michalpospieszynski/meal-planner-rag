@@ -155,7 +155,7 @@ Moduł `planning` dostaje przepisy po twardych filtrach i produkty (po jednym na
 - gdy nie udało się ułożyć planu zgodnego z regułami, wynik jest pusty, a reguły nie są po cichu łamane
 
 `POST /api/plans` pobiera z wyszukiwania po 20 przepisów na każdy posiłek, układa plan osobno dla każdego sklepu
-i wybiera ten z mniejszą liczbą ostrzeżeń, a potem z mniejszą sumą resztek i niedopasowania. Plan nie jest zapisywany.
+i wybiera ten z mniejszą liczbą ostrzeżeń, a potem z mniejszą sumą resztek i niedopasowania. Samo ułożenie planu niczego nie zapisuje.
 Dopiero gdy żaden sklep nie wystarcza, próbuje dwóch: jeden jest główny, a z drugiego są tylko produkty, których w głównym
 nie ma, i każdy z nich ma karę, więc jest ich jak najmniej. Oba sklepy są próbowane jako główny. Odpowiedź podaje wtedy
 `secondStore`, a każdy produkt ma swój sklep. Plan z jednego sklepu wygrywa także, gdy ma ostrzeżenie o alergenie,
@@ -173,13 +173,13 @@ zostawia tylko jego przepisy. To warunek w SQL, więc obowiązuje też przy wymi
 a wspólne dania nie uzupełniają planu.
 
 ### Lista zakupów w PDF
-`POST /api/plans/shopping-list/pdf` dostaje tytuł i sekcje z gotowymi tekstami, takimi jak na stronie, bo planów nie zapisujemy.
+`POST /api/plans/shopping-list/pdf` dostaje tytuł i sekcje z gotowymi tekstami, takimi jak na stronie, więc działa też dla planu, którego nikt nie zapisał.
 Zwraca dokument A4 z kratką przy każdej pozycji. Rysuje go `ShoppingPdf` biblioteką PDFBox, tą samą, która czyta PDF-y z przepisami,
 i jej czcionką Liberation Sans, bo standardowe czcionki PDF nie mają polskich liter. Znak spoza czcionki, np. emoji, zamienia się
 na znak zapytania. Rozmiar listy jest ograniczony, a pliku nie zapisujemy.
 
 ### Wymiana posiłku
-`POST /api/plans/swaps` dostaje prośbę, główny sklep, wszystkie posiłki i miejsce do zmiany, bo planów nie zapisujemy.
+`POST /api/plans/swaps` dostaje prośbę, główny sklep, wszystkie posiłki i miejsce do zmiany, bo plan nie musi być zapisany.
 - przepisy są wyszukiwane od nowa z tymi samymi filtrami, więc nowy spełnia ograniczenia, a zostawione są sprawdzane;
   gdy któryś nie pasuje do prośby, odpowiedź to 409
 - pozostałe miejsca mają po jednym przepisie, więc algorytm sprawdza wszystkie możliwości dla zmienianego
@@ -187,6 +187,12 @@ na znak zapytania. Rozmiar listy jest ograniczony, a pliku nie zapisujemy.
 - wymieniany przepis i te z `rejectedRecipeIds` nie są proponowane
 
 Plan podaje też `sharedProducts`: nietrwałe produkty użyte w kilku daniach. Wylicza je kod, a nie model.
+
+### Ulubione plany
+`PUT /api/saved-plans/{id}` zapisuje pełną kopię planu, a strona nadaje `id` (ADR 0013). Ten sam `id` zastępuje plan.
+- cudzy plan daje taką samą odpowiedź jak nieistniejący, a wszystkie znikają razem z kontem
+- bez zgody na zapis alergenów `warnings` każdego dania to `null`; wycofanie zgody czyści też plany zapisane wcześniej
+- limit to 50 planów na osobę (409) i milion znaków na plan (413)
 
 ### Wartości odżywcze
 Danie o nieznanych wartościach zostaje przy zwykłej porcji, a planer przyjmuje, że dokładnie wypełnia cel swojego posiłku.

@@ -153,6 +153,12 @@ Gotowe, gdy: aplikacja działa zdalnie po HTTPS, a baza została odtworzona z ko
 - [x] 11.2: krótkie nagranie na danych testowych
 - [x] 11.3a: uruchomienie od zera według README, przegląd historii, adres administratora poza logami
 - [x] 11.3b: licencja MIT i usunięcie starych logów wdrożeń
-- [ ] 11.3c: upublicznienie repozytorium (termin wybiera autor)
+- [ ] 11.3c: upublicznienie repozytorium (po etapie 12, termin wybiera autor)
 
 Gotowe, gdy: obca osoba uruchomi projekt i zrozumie decyzje bez pytania autora.
+
+## Etap 12. Ulubione plany (życzenie autora)
+- [x] 12.1: zapis, lista, odczyt i usuwanie planu w bazie i API (ADR 0013)
+- [ ] 12.2: serduszko przy planie, zakładka „Ulubione”, polityka prywatności
+
+Gotowe, gdy: plan zapisany jednym dotknięciem da się otworzyć i usunąć na telefonie, a cudzego nikt nie zobaczy.
