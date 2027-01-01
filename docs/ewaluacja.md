@@ -60,6 +60,25 @@ Koszt miejsca to liczba opakowań resztek, którą algorytm odda za przepis o je
 - zapytania nieprecyzyjne się nie poprawiły (0,307 -> 0,192, 5 zapytań), bo samo wyszukiwanie słabo je porządkuje;
   tam mógłby pomóc reranker, ale z planem go nie mierzyliśmy
 
+### Powtórzony składnik zamiast odmowy (krok 13.1b, 2027-01-01)
+Reguła różnorodności była zakazem, więc przy małym wyborze przepisów odpowiedzią była odmowa. Teraz to najwyższa kara.
+Pomiar na 70 przepisach testowych: 44 zapytania, 2 osoby po 2000 kcal. Trzeci wariant dodatkowo zwalnia jajka z reguły.
+
+| | Przed | Po | Po, jajka zwolnione |
+|---|---|---|---|
+| Inne plany niż przed, 3 dni / 7 dni | | 0 / 1 | 28 / 27 |
+| Zapytania bez planu, 3 dni / 7 dni | 0 / 1 | 0 / 1 | 0 / 1 |
+| Resztki na 3 dni, `dev` / `test` | 6,34 / 5,84 | 6,34 / 5,84 | 6,04 / 5,56 |
+| Dopasowanie na 3 dni, `dev` / `test` | 0,576 / 0,517 | 0,576 / 0,517 | 0,597 / 0,477 |
+| Dania z jajkiem w planie na 3 dni (9 dań), średnio / najwięcej | 1,9 / 2 | 1,9 / 2 | 3,3 / 7 |
+
+- wybrany wariant drugi: plany, które już się udawały, zostają takie same; jedyny zmieniony ma te same dania w innej
+  kolejności i o 1,1 opakowania resztek mniej
+- jajka nie są zwolnione, bo jeden plan miał je w 7 z 9 dań; powtarzają się tylko wtedy, gdy inaczej planu nie ma
+- żadne z 44 zapytań nie wymagało złamania reguły. Przykład spoza zbioru to wegańskie posiłki na 5 dni: wcześniej
+  odmowa, teraz 15 różnych dań z częstszą marchwią i pomidorami z puszki
+- wegańska zupa na 7 dni nadal kończy się odmową, bo brakuje różnych przepisów. Naruszeń ograniczeń nie ma w żadnym wariancie
+
 ### Warzywa i owoce na sztuki (2026-12-31)
 Wcześniej plan kupował np. worek 1 kg cebuli, choć potrzebował jednej. Osiem produktów jest teraz na sztuki: cebula,
 cebula czerwona, czosnek, marchew, ziemniaki, buraki, pomidor i jabłko. Pomiar: 44 plany, cele 1700 i 2500 kcal.

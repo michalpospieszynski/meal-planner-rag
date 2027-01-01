@@ -159,6 +159,25 @@ class PlanApiTests {
                         """);
     }
 
+    /** Drugi sklep jest lepszy niż powtórzony składnik, a powtórzony składnik lepszy niż odmowa. */
+    @Test
+    void repeatsIngredientOnlyWhenSecondStoreDoesNotHelp() {
+        jdbcClient.sql("delete from product where store = 'LIDL' and name = 'feta'").update();
+        save("Feta", Set.of(MealType.LUNCH), "feta");
+        save("Feta z ryżem", Set.of(MealType.DINNER), "feta", "ryż");
+        String day = "\"days\": 1, \"people\": 2, \"meals\": [\"LUNCH\", \"DINNER\"]";
+
+        assertThat(plan(day)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {"store": "BIEDRONKA", "secondStore": null, "repeatedIngredients": ["feta"]}
+                """);
+
+        save("Tofu", Set.of(MealType.DINNER), "tofu");
+        assertThat(plan(day)).hasStatusOk().bodyJson().isLenientlyEqualTo("""
+                {"secondStore": "LIDL", "repeatedIngredients": []}
+                """);
+        assertThat(plan(day.replace("\"days\": 1", "\"days\": 2"))).hasStatus(HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+
     @Test
     void ingredientOutsideCatalogueDoesNotHideRecipe() {
         jdbcClient.sql("insert into ingredient (name) values ('jarmuż')").update();

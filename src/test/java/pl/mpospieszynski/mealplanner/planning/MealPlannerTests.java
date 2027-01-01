@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import static org.assertj.core.api.Assertions.within;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
@@ -88,27 +89,69 @@ class MealPlannerTests {
     }
 
     @Test
-    void sameProductIsUsedOncePerDay() {
+    void sameProductIsUsedOncePerDayUnlessNecessary() {
         Recipe lunch = recipe(1, 2, grams("feta", 100));
         Recipe dinnerWithFeta = recipe(2, 2, grams("feta", 100));
         Recipe dinner = recipe(3, 2, grams("tofu", 50));
         List<Product> products = List.of(perishable("feta", 200), perishable("tofu", 200));
 
-        assertThat(ids(planner.plan(new PlanRequest(1, 2,
+        MealPlan varied = planner.plan(new PlanRequest(1, 2,
                 Map.of(MealType.LUNCH, certain(List.of(lunch)), MealType.DINNER, certain(List.of(dinnerWithFeta, dinner))),
-                Store.LIDL, products, List.of(), List.of())).orElseThrow())).containsExactly(1L, 3L);
-        assertThat(planner.plan(new PlanRequest(1, 2,
-                Map.of(MealType.LUNCH, certain(List.of(lunch)), MealType.DINNER, certain(List.of(dinnerWithFeta))), Store.LIDL, products, List.of(), List.of()))).isEmpty();
+                Store.LIDL, products, List.of(), List.of())).orElseThrow();
+        assertThat(ids(varied)).containsExactly(1L, 3L);
+        assertThat(varied.repeatedIngredients()).isEmpty();
+
+        MealPlan repeated = planner.plan(new PlanRequest(1, 2,
+                Map.of(MealType.LUNCH, certain(List.of(lunch)), MealType.DINNER, certain(List.of(dinnerWithFeta))),
+                Store.LIDL, products, List.of(), List.of())).orElseThrow();
+        assertThat(ids(repeated)).containsExactly(1L, 2L);
+        assertThat(repeated.repeatedIngredients()).containsExactly("feta");
     }
 
     @Test
-    void sameProductIsUsedTwiceForEveryStartedThreeDays() {
+    void sameProductIsUsedTwiceForEveryStartedThreeDaysUnlessNecessary() {
         List<Recipe> four = List.of(recipe(1, 2, grams("feta", 200)), recipe(2, 2, grams("feta", 200)),
                 recipe(3, 2, grams("feta", 200)), recipe(4, 2, grams("feta", 200)));
 
-        assertThat(planner.plan(request(2, 2, four, perishable("feta", 200)))).isPresent();
-        assertThat(planner.plan(request(3, 2, four, perishable("feta", 200)))).isEmpty();
-        assertThat(planner.plan(request(4, 2, four, perishable("feta", 200)))).isPresent();
+        assertThat(plan(2, 2, four, perishable("feta", 200)).repeatedIngredients()).isEmpty();
+        assertThat(plan(3, 2, four, perishable("feta", 200)).repeatedIngredients()).containsExactly("feta");
+        assertThat(plan(4, 2, four, perishable("feta", 200)).repeatedIngredients()).isEmpty();
+    }
+
+    /** Powtórzony składnik to ostateczność: lepsze jest nawet danie z ostrzeżeniem ocenione na minus. */
+    @Test
+    void repeatsProductOnlyWhenNothingElseIsLeft() {
+        List<RecipeMatch> dinners = List.of(
+                new RecipeMatch(recipe(1, 2, grams("feta", 200)), 0, List.of()),
+                new RecipeMatch(recipe(2, 2, grams("feta", 200)), 0, List.of()),
+                new RecipeMatch(recipe(3, 2, grams("feta", 200)), 0, List.of()),
+                new RecipeMatch(recipe(4, 2, grams("tofu", 1)), 0, List.of(new AllergenWarning("tofu", Set.of(Allergen.MILK)))));
+        List<Product> products = List.of(perishable("feta", 200), perishable("tofu", 200));
+        PlanRequest request = new PlanRequest(3, 2, Map.of(MealType.DINNER, dinners), Store.LIDL,
+                products, products, List.of(), List.of(), null,
+                Map.of(4L, false), Set.of());
+
+        MealPlan plan = planner.plan(request).orElseThrow();
+
+        assertThat(ids(plan)).contains(4L);
+        assertThat(plan.repeatedIngredients()).isEmpty();
+    }
+
+    /** Zakaz powtarzania dania jest ważniejszy nawet od wielu powtórzonych składników. */
+    @Test
+    void repeatsManyProductsRatherThanRecipe() {
+        List<Recipe> recipes = new ArrayList<>(List.of(recipe(1, 2, grams("ryż", 100))));
+        for (int id = 2; id <= 6; id++) {
+            recipes.add(recipe(id, 2, grams("feta", 200), grams("tofu", 200), grams("por", 200)));
+        }
+
+        MealPlan plan = planner.plan(new PlanRequest(3, 2,
+                Map.of(MealType.LUNCH, certain(recipes), MealType.DINNER, certain(recipes)), Store.LIDL,
+                List.of(durable("ryż", 1000), perishable("feta", 200), perishable("tofu", 200), perishable("por", 200)),
+                List.of(), List.of())).orElseThrow();
+
+        assertThat(ids(plan)).containsExactlyInAnyOrder(1L, 2L, 3L, 4L, 5L, 6L);
+        assertThat(plan.repeatedIngredients()).containsExactlyInAnyOrder("feta", "tofu", "por");
     }
 
     @Test

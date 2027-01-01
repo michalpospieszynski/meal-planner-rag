@@ -534,6 +534,9 @@ function planView(plan, id, {swapping, savedAt}) {
     status,
     plan.meals.some(meal => meal.warnings === null) ? el('p', {className: 'warning'},
       'Ten plan nie ma ostrzeżeń o Twoich alergenach, bo zapisuję je tylko za zgodą z „Preferencji”. Przy alergii sprawdź etykiety.') : null,
+    // Ulubiony plan sprzed tej zmiany nie ma tego pola.
+    plan.repeatedIngredients?.length > 0 ? el('p', {className: 'notice'},
+      `Nie udało się ułożyć bardziej różnorodnego planu, więc częściej powtarzają się: ${plan.repeatedIngredients.join(', ')}.`) : null,
     el('div', {className: 'plan'},
       el('div', {className: 'days'}, plan.nutrition.map(day => el('article', {className: 'card'},
         el('div', {className: 'stack'}, el('h2', {}, `Dzień ${day.day}`), dayNutrition(day.people)),

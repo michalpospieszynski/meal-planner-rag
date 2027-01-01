@@ -152,11 +152,13 @@ Moduł `planning` dostaje przepisy po twardych filtrach i produkty (po jednym na
   chętniej po nie sięga, ale nie zawsze, bo liczy się też dopasowanie do zapytania
 - składnik, który ma tylko drugi sklep, wyklucza przepis także wtedy, gdy jest w domu
 - przepis z ostrzeżeniem o alergenie wchodzi do planu tylko, gdy bez niego planu nie da się ułożyć
-- gdy nie udało się ułożyć planu zgodnego z regułami, wynik jest pusty, a reguły nie są po cichu łamane
+- częstsze użycie składnika to ostateczność, gdy nie pomogły dwa sklepy, dania z ostrzeżeniem ani ocenione na minus.
+  Plan powtarza wtedy jak najmniej składników i wymienia je w `repeatedIngredients`, a strona je pokazuje
+- gdy nie da się ułożyć planu bez powtórzonego przepisu, wynik jest pusty
 
 `POST /api/plans` pobiera z wyszukiwania po 20 przepisów na każdy posiłek, układa plan osobno dla każdego sklepu
 i wybiera ten z mniejszą liczbą ostrzeżeń, a potem z mniejszą sumą resztek i niedopasowania. Samo ułożenie planu niczego nie zapisuje.
-Dopiero gdy żaden sklep nie wystarcza, próbuje dwóch: jeden jest główny, a z drugiego są tylko produkty, których w głównym
+Gdy żaden sklep nie wystarcza na plan bez powtórzonych składników, próbuje dwóch: jeden jest główny, a z drugiego są tylko produkty, których w głównym
 nie ma, i każdy z nich ma karę, więc jest ich jak najmniej. Oba sklepy są próbowane jako główny. Odpowiedź podaje wtedy
 `secondStore`, a każdy produkt ma swój sklep. Plan z jednego sklepu wygrywa także, gdy ma ostrzeżenie o alergenie,
 którego nie miałby plan z dwóch. Gdy planu nie ma, odpowiedź to 422 z liczbą znalezionych przepisów. Nieznane pole w żądaniu to błąd 400,

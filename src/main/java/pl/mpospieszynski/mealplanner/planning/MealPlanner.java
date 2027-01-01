@@ -3,6 +3,8 @@ package pl.mpospieszynski.mealplanner.planning;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -24,8 +26,8 @@ import pl.mpospieszynski.mealplanner.catalog.Unit;
 /**
  * Układa plan z małymi resztkami i przepisami dobrze pasującymi do zapytania, przeszukiwaniem lokalnym z wieloma startami (ADR 0008).
  * Przepisy się nie powtarzają. Produkt nietrwały, który nie jest podstawowy, może być najwyżej w jednym posiłku
- * dziennie i w dwóch na każde rozpoczęte 3 dni. Przepis z ostrzeżeniem o alergenie i danie ocenione na minus są w planie
- * tylko z konieczności.
+ * dziennie i w dwóch na każde rozpoczęte 3 dni. Częstsze użycie, przepis z ostrzeżeniem o alergenie i danie ocenione
+ * na minus są w planie tylko z konieczności.
  */
 @Component
 public class MealPlanner {
@@ -37,7 +39,7 @@ public class MealPlanner {
     private static final long SEED = 1;
 
     /** Mniejsza zmiana może być błędem zaokrąglenia przy dużych karach, a nie poprawą. */
-    private static final double MIN_IMPROVEMENT = 1e-6;
+    private static final double MIN_IMPROVEMENT = 1e-4;
 
     private final double positionCost;
 
@@ -76,7 +78,10 @@ public class MealPlanner {
     private record Solution(PlannedRecipe[] recipes, double cost) {
     }
 
-    /** Zwraca pusty wynik, gdy z podanych przepisów i produktów nie udało się ułożyć planu zgodnego z regułami. */
+    /**
+     * Zwraca pusty wynik, gdy z podanych przepisów i produktów nie udało się ułożyć planu bez powtarzania przepisów.
+     * Plan z {@link MealPlan#repeatedIngredients()} też jest wynikiem, ale tylko wtedy, gdy nie znalazł się lepszy.
+     */
     Optional<MealPlan> plan(PlanRequest request) {
         Map<String, Integer> productNumbers = new HashMap<>();
         for (int i = 0; i < request.products().size(); i++) {
@@ -127,10 +132,9 @@ public class MealPlanner {
             }
         }
         Solution best = search(slots, request, stock, recipeNumbers.size());
-        // Premie obniżają koszt, więc plan z jedną karą może kosztować trochę mniej niż ona.
-        return best.cost() >= PlanDraft.VIOLATION / 2
+        return Arrays.stream(best.recipes()).distinct().count() < best.recipes().length
                 ? Optional.empty()
-                : Optional.of(toPlan(best, slots, request.products(), stock, unusable));
+                : Optional.of(toPlan(best, slots, request, stock, unusable));
     }
 
     private double ratingCost(Boolean liked) {
@@ -152,8 +156,12 @@ public class MealPlanner {
                 .orElse(options);
     }
 
+    private static int maxPerPlan(int days) {
+        return 2 * Math.ceilDiv(days, 3);
+    }
+
     private Solution search(List<Slot> slots, PlanRequest request, double[] stock, int recipeCount) {
-        int maxPerPlan = 2 * Math.ceilDiv(request.days(), 3);
+        int maxPerPlan = maxPerPlan(request.days());
         Random random = new Random(SEED);
         Solution best = null;
         // Gdy wybieramy jeden przepis, już pierwsza próba sprawdza wszystkie możliwości.
@@ -226,7 +234,8 @@ public class MealPlanner {
 
     /** {@code unusable} to zapasy, których nie da się przeliczyć na opakowania. Zostają w spiżarni bez zmian. */
     private static MealPlan toPlan(
-            Solution solution, List<Slot> slots, List<Product> products, double[] stock, List<StockItem> unusable) {
+            Solution solution, List<Slot> slots, PlanRequest request, double[] stock, List<StockItem> unusable) {
+        List<Product> products = request.products();
         List<MealPlan.Meal> meals = new ArrayList<>();
         double[] used = new double[products.size()];
         for (int i = 0; i < slots.size(); i++) {
@@ -254,8 +263,8 @@ public class MealPlanner {
             unusedStock += product.durable() ? 0 : stock[i];
         }
         // Koszt z wyszukiwania liczy zmianę względem pustego planu, w którym zostają całe zapasy.
-        return new MealPlan(meals, shoppingList, buyElsewhere, sharedProducts(meals, products), leftovers, pantry, wasted,
-                solution.cost() + unusedStock);
+        return new MealPlan(meals, shoppingList, buyElsewhere, sharedProducts(meals, products),
+                repeatedIngredients(solution, slots, request), leftovers, pantry, wasted, solution.cost() + unusedStock);
     }
 
     /** Sumuje składniki spoza katalogu i odejmuje te, które są w domu. Niezużyte zapasy dopisuje do {@code pantry}. */
@@ -286,6 +295,23 @@ public class MealPlanner {
             // Bez zapisu 1E+3 w odpowiedzi.
             items.add(new StockItem(ingredient, amount.scale() < 0 ? amount.setScale(0) : amount, unit));
         }
+    }
+
+    /** Składniki użyte częściej, niż pozwala reguła różnorodności, w kolejności gotowania. */
+    private static List<String> repeatedIngredients(Solution solution, List<Slot> slots, PlanRequest request) {
+        Map<Integer, List<Integer>> daysByProduct = new LinkedHashMap<>();
+        for (int i = 0; i < slots.size(); i++) {
+            int day = slots.get(i).day();
+            solution.recipes()[i].usages().stream()
+                    .filter(PlannedRecipe.Usage::limited)
+                    .forEach(usage -> daysByProduct.computeIfAbsent(usage.product(), key -> new ArrayList<>()).add(day));
+        }
+        return daysByProduct.entrySet().stream()
+                .filter(used -> used.getValue().size() > maxPerPlan(request.days())
+                        || used.getValue().stream().anyMatch(
+                                day -> Collections.frequency(used.getValue(), day) > PlanDraft.MAX_PER_DAY))
+                .map(used -> request.products().get(used.getKey()).ingredient())
+                .toList();
     }
 
     private static List<MealPlan.SharedProduct> sharedProducts(List<MealPlan.Meal> meals, List<Product> products) {

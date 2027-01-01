@@ -71,6 +71,7 @@ class MealPlannerDataTests {
         assertThat(plan.meals()).hasSize(days * mealsPerDay)
                 .allMatch(meal -> meal.recipe().mealTypes().contains(meal.type()));
         assertThat(followsRules(recipes, days, request.products())).isTrue();
+        assertThat(plan.repeatedIngredients()).isEmpty();
         assertThat(plan.wastedPackages()).isEqualTo(waste(recipes, request.products()), within(1e-6));
     }
 
@@ -98,7 +99,8 @@ class MealPlannerDataTests {
 
             boolean exists = anyDayFollowsRules(request, available);
 
-            assertThat(new MealPlanner(0.2, 2, 1, 1, 1).plan(request).isPresent()).isEqualTo(exists);
+            assertThat(new MealPlanner(0.2, 2, 1, 1, 1).plan(request)
+                    .filter(plan -> plan.repeatedIngredients().isEmpty()).isPresent()).isEqualTo(exists);
             possible += exists ? 1 : 0;
         }
         // Zbiór ma sens tylko, gdy zawiera oba przypadki.

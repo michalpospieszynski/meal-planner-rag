@@ -2,6 +2,7 @@
 
 Uruchomienie z katalogu projektu: python evaluation/planning/run.py http://127.0.0.1:8080
 Dla każdego zapytania z evaluation/search/queries.json, które ma pasujące przepisy, prosi o plan na 3 dni dla 2 osób.
+Inną liczbę dni ustawia opcja --days=7.
 Dopasowanie to suma ocen przepisów z planu podzielona przez najwyższą możliwą (najlepiej ocenione przepisy, bez reguł).
 Odsetek resztek to niezużyta część wszystkich kupionych opakowań produktów nietrwałych.
 Kolejne argumenty, np. 1700 2500, to cele w kcal obu osób; jeden dotyczy każdej. Skrypt wypisuje, jak blisko nich są
@@ -82,6 +83,7 @@ def measure(url, targets):
             result["violations"] = violations(plan, meals, filters, by_title, ingredients)
             result["split_shopping"] = plan["secondStore"] is not None
             result["repeated"] = len(plan["meals"]) - len({meal["recipe"]["id"] for meal in plan["meals"]})
+            result["repeated_ingredients"] = plan.get("repeatedIngredients", [])
             if len(meals) == len(MEALS):
                 # Dzień z daniem o nieznanych wartościach odżywczych ma tu None.
                 result["days"] = [day["people"] for day in plan["nutrition"]]
@@ -113,6 +115,10 @@ def print_days(results, person, energy):
 
 
 def main():
+    global DAYS
+    for option in [argument for argument in sys.argv if argument.startswith("--days=")]:
+        sys.argv.remove(option)
+        DAYS = int(option.removeprefix("--days="))
     if "--snack" in sys.argv:
         sys.argv.remove("--snack")
         MEALS.insert(2, "SNACK")
@@ -134,7 +140,8 @@ def main():
     planned = [result for result in results if result["match"] is not None]
     print(f"\nNaruszenia ograniczeń: {sum(result['violations'] for result in planned)}, "
           f"plany z dwóch sklepów: {sum(result['split_shopping'] for result in planned)}, "
-          f"powtórzone przepisy: {sum(result['repeated'] for result in planned)}")
+          f"powtórzone przepisy: {sum(result['repeated'] for result in planned)}, "
+          f"plany ze składnikiem ponad regułę: {sum(bool(result['repeated_ingredients']) for result in planned)}")
     for person, energy in enumerate(targets or [2000]):
         print_days(results, person, energy)
     print(json.dumps(results))
