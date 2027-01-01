@@ -9,6 +9,7 @@ import static org.mockito.BDDMockito.given;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -93,6 +94,30 @@ class RecipeImporterTests {
     }
 
     @Test
+    void recipesMissingFromFileAreDeletedButUserRecipesStay() throws IOException {
+        jdbcClient.sql("""
+                insert into recipe (title, instructions, total_time_minutes, servings, meal_types)
+                values ('Dodany w aplikacji', 'Ugotuj.', 10, 1, '{DINNER}')
+                """).update();
+        importRecipes(OMELETTE, OMELETTE.replace("omlet", "zupa").replace("Omlet", "Zupa"));
+
+        assertThat(importRecipes(OMELETTE).deleted()).isEqualTo(1);
+        assertThat(titles()).containsExactlyInAnyOrder("Dodany w aplikacji", "Omlet");
+
+        assertThat(importRecipes().deleted()).isEqualTo(1);
+        assertThat(titles()).containsExactly("Dodany w aplikacji");
+    }
+
+    @Test
+    void invalidFileDeletesNothing() throws IOException {
+        importRecipes(OMELETTE);
+
+        assertThat(importRecipes("{\"key\": \"pusty\"}").deleted()).isZero();
+
+        assertThat(titles()).containsExactly("Omlet");
+    }
+
+    @Test
     void invalidRecipesAreSkippedAndReported() throws IOException {
         RecipeImporter.Report report = importRecipes(
                 "{\"title\": \"Bez klucza\"}",
@@ -132,6 +157,10 @@ class RecipeImporterTests {
     private RecipeImporter.Report importRecipes(String... recipes) throws IOException {
         return importer.importFile(
                 Files.writeString(directory.resolve("recipes.json"), "[" + String.join(",", recipes) + "]"));
+    }
+
+    private List<String> titles() {
+        return jdbcClient.sql("select title from recipe").query(String.class).list();
     }
 
     private long count(String table) {

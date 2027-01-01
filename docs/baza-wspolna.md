@@ -1,6 +1,7 @@
 # Wspólna baza: alergeny, składniki i przepisy
 
-Status: **propozycja z 2027-01-01, czeka na decyzję autora.** Nic z niej nie jest wdrożone. To nie jest porada prawna.
+Status: przegląd źródeł z 2027-01-01. Autor przyjął wariant C. To nie jest porada prawna.
+Wspólne przepisy serwera są poza repozytorium ([ADR 0014](adr/0014-wspolne-przepisy-serwera-poza-repozytorium.md)).
 
 ## Co mamy
 | Dane | Stan | Czego brakuje |
@@ -14,7 +15,7 @@ Status: **propozycja z 2027-01-01, czeka na decyzję autora.** Nic z niej nie je
 |---|---|---|---|
 | [e-booki NFZ](https://diety.nfz.gov.pl/e-booki) | 26 pozycji na liście; w wiosennym 30 przepisów | [regulamin](https://diety.nfz.gov.pl/regulamin), IV.8: wolno przetwarzać bez zgody, z podaniem źródła i bez sprzedaży jako osobny produkt, o ile nie zaznaczono inaczej | najlepsza: po polsku, gramy i ml, czas, porcje, kalorie i makro; bez alergenów i ocen |
 | [NCEZ](https://ncez.pzh.gov.pl/przepisy/) | 9 zup, innych kategorii nie policzono | [kopiowanie wymaga zgody](https://ncez.pzh.gov.pl/polityka-prywatnosci/) | dobra, po uzyskaniu zgody |
-| blogi, np. `pysznieczyprzepysznie.pl` | dużo | zakaz kopiowania w stopce, potrzebna zgoda | dobra, po uzyskaniu zgody |
+| blogi | dużo | zwykle zakaz kopiowania, potrzebna zgoda | dobra, po uzyskaniu zgody |
 | [Wikibooks po angielsku](https://huggingface.co/datasets/gossminn/wikibooks-cookbook) | 3895 | CC BY-SA 4.0 | słaba: tłumaczenie; miary metryczne w 60 ze 150 sprawdzonych |
 | [Wikibooks po polsku](https://pl.wikibooks.org/wiki/Książka_kucharska) | same zupy: 131 | CC BY-SA 4.0 | słaba: w 2 sprawdzonych brak czasu i porcji, w jednym także ilości |
 | [Public Domain Recipes](https://github.com/ronaldl29/public-domain-recipes) | 448 | domena publiczna (Unlicense) | średnia: tłumaczenie; miary metryczne w 16 z 40 sprawdzonych |

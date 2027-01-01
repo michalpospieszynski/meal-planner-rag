@@ -2,6 +2,7 @@ package pl.mpospieszynski.mealplanner.catalog;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -73,6 +74,11 @@ public class RecipeService {
      */
     public Recipe saveShared(String importKey, NewRecipe newRecipe) {
         return recipeRepository.save(importKey, null, newRecipe, embed(textOf(newRecipe)));
+    }
+
+    /** Usuwa przepisy z importu spoza listy kluczy razem z ich ocenami. Zwraca liczbę usuniętych. */
+    public int deleteImportedExcept(Collection<String> importKeys) {
+        return recipeRepository.deleteImportedExcept(importKeys);
     }
 
     /** Składniki mają tu nazwy z przepisu, a przy {@link #reindex} ze słownika, bo słownik poznajemy dopiero w bazie. */
