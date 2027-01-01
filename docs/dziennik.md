@@ -2,6 +2,21 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 11.3b, licencja
+
+### Ustalone z autorem
+- kod na licencji MIT; `products.json` i `nutrition.json` zostają na ODbL
+
+### Zrobione
+- sekret `MEALPLANNER_ADMIN_EMAIL` zastąpił zmienną w środowisku `production`; wdrożenia z nim jeszcze nie było
+- usunięte 26 przebiegów wdrożeń, w których logach był adres administratora
+
+### Otwarte pytania
+- kiedy upublicznić repozytorium
+
+### Następny krok
+11.3c, gdy autor wybierze termin.
+
 ## 2027-01-01: krok 11.3a, przygotowanie do upublicznienia
 
 ### Zrobione

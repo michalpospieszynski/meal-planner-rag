@@ -153,6 +153,10 @@ HTML, CSS and JavaScript.
 - In Polish: [architecture](docs/architektura.md), [evaluation](docs/ewaluacja.md), [decision records](docs/adr/),
   [deployment](docs/wdrozenie.md), [work log](docs/dziennik.md)
 
+## License
+The code is available under the [MIT License](LICENSE). It does not cover `data/products.json` and `data/nutrition.json`, which
+are under the Open Database License described below.
+
 ## Data
 Product data in `data/products.json` contains information from [Open Food Facts](https://world.openfoodfacts.org), available under
 the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Nutrition values come from USDA FoodData Central
