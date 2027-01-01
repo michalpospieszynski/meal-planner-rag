@@ -2,6 +2,14 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 11.2, nagranie
+
+### Zrobione
+- `docs/images/demo.gif`: 25 sekund, dane testowe, podpisy po angielsku; zastępuje zrzut ekranu w README
+
+### Następny krok
+11.3: uruchomienie od zera według README, licencja i porządki przed upublicznieniem.
+
 ## 2027-01-01: krok 11.1, README
 
 ### Ustalone z autorem
