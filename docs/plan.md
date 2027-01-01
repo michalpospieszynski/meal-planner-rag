@@ -141,7 +141,10 @@ Gotowe, gdy: awaria rerankera obniża jakość, ale nie blokuje odpowiedzi.
 - [x] 10.1b: pierwsze wdrożenie i polityka prywatności
 - [x] 10.1c: Haiku 5.5 na serwerze zamiast gemmy, która nie mieści się w pamięci (ADR 0011)
 - [x] 10.1d: e-mail do administratora, gdy nowe konto czeka na zatwierdzenie (życzenie autora)
-- [ ] kopie bazy poza serwerem, monitoring i alerty
+- [ ] kopie bazy poza serwerem i próbne odtworzenie (odłożone 2027-01-01)
+- [ ] 10.2: alerty: niedostępna strona, błędy modeli, miejsce na dysku (odłożone 2027-01-01)
+- [x] 10.3a: nagłówek `Content-Security-Policy`
+- [ ] 10.3b: przegląd ustawień serwera: SSH, zapora, aktualizacje
 
 Gotowe, gdy: aplikacja działa zdalnie po HTTPS, a baza została odtworzona z kopii na próbę.
 

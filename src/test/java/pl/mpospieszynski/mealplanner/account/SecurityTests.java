@@ -73,6 +73,14 @@ class SecurityTests {
         assertThat(mvc.get().uri(path)).hasStatusOk();
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"/", "/privacy.html", ACCOUNT})
+    void browserRunsOnlyOurScripts(String path) {
+        assertThat(mvc.get().uri(path)).headers().hasHeaderSatisfying("Content-Security-Policy", values ->
+                assertThat(values).singleElement().asString()
+                        .contains("default-src 'self'").doesNotContain("unsafe-inline", "unsafe-eval", "*"));
+    }
+
     /** Nieznany adres też jest zamknięty, więc nowy endpoint nie będzie publiczny przez przeoczenie. */
     @ParameterizedTest
     @ValueSource(strings = {ACCOUNT, "/api/ingredients", "/api/recipes/search?query=zupa", "/api/recipes/1", "/actuator", "/nowy"})

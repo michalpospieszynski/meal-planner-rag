@@ -2,6 +2,18 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 10.3a, nagłówek ochronny
+
+### Ustalone z autorem
+- kopie bazy i alerty odłożone; do czasu kopii awaria serwera oznacza utratę danych użytkowników
+
+### Zrobione
+- `Content-Security-Policy`: przeglądarka uruchamia tylko skrypty z naszego adresu
+- przegląd z zewnątrz: z 14 sprawdzonych portów odpowiadają 22, 80 i 443, działa tylko TLS 1.2 i 1.3
+
+### Następny krok
+Przegląd ustawień serwera na podstawie wyniku polecenia, które uruchamia autor.
+
 ## 2027-01-01: krok 9.4, zużycie AI
 
 ### Ustalone z autorem
