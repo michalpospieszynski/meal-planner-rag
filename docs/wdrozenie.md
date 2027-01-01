@@ -30,5 +30,27 @@ Logi aplikacji, na serwerze jako `deploy`:
 docker logs --tail 100 meal-planner-app-1
 ```
 
+## Przegląd ustawień serwera (krok 10.3b, odłożony)
+Polecenie tylko czyta ustawienia i nie pokazuje haseł ani kluczy. Uruchom je na serwerze jako root (`sudo -i`):
+
+```bash
+echo "== System"; . /etc/os-release; echo "$PRETTY_NAME"; uptime -p; df -h / | tail -1
+echo "== SSH"; sshd -T | grep -E '^(port|permitrootlogin|passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication|maxauthtries) '
+echo "== Klucze SSH (liczba, z restrict)"; for f in /root/.ssh/authorized_keys /home/*/.ssh/authorized_keys; do [ -f "$f" ] && echo "$f: $(grep -cE '^[^#]*(ssh-|ecdsa-)' "$f"), $(grep -c '^restrict' "$f")"; done
+echo "== Zapora"; ufw status verbose 2>/dev/null || echo "brak ufw"
+echo "== Otwarte porty"; ss -tlnH | awk '{print $4}' | sort -u
+echo "== Aktualizacje"; systemctl is-enabled unattended-upgrades; cat /etc/apt/apt.conf.d/20auto-upgrades 2>/dev/null
+ls -l --time-style=long-iso /var/log/unattended-upgrades/unattended-upgrades.log 2>/dev/null | awk '{print "Ostatni przebieg:", $6, $7}'
+echo "Do pobrania: $(apt list --upgradable 2>/dev/null | grep -c upgradable)"; ls /var/run/reboot-required 2>/dev/null
+echo "== fail2ban"; systemctl is-active fail2ban
+echo "== Grupy"; getent group sudo docker
+echo "== Pliki z hasłami"; stat -c '%a %U %n' /home/deploy/meal-planner/*.env
+```
+
+Oczekiwany wynik:
+- logowanie hasłem i na konto root wyłączone, klucz użytkownika `deploy` z opcją `restrict`
+- zapora włączona, otwarte tylko SSH, 80 i 443
+- automatyczne aktualizacje włączone, pliki `.env` z prawami `600`
+
 ## Czego jeszcze nie ma
 Kopii zapasowych i powiadomień o awarii. Do tego czasu dane na serwerze traktuj jako próbne.

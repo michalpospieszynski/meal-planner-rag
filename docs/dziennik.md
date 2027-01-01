@@ -2,6 +2,19 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: propozycja wspólnej bazy, krok 10.3b odłożony
+
+### Ustalone z autorem
+- przegląd ustawień serwera (10.3b) później; gotowe polecenie jest w `wdrozenie.md`, jeszcze go nie uruchomiono
+- następny temat: wspólna baza alergenów, składników i dobrze ocenianych przepisów
+
+### Propozycja, jeszcze nieprzyjęta
+- `baza-wspolna.md`: źródła, licencje, warianty i kroki; polecany wariant to e-booki NFZ, a potem uzupełnianie luk
+- polskiego zbioru przepisów z ocenami, który wolno wykorzystać, nie znaleziono; oceny musiałyby być własne
+
+### Następny krok
+Decyzja autora o wariancie.
+
 ## 2027-01-01: krok 11.3c, publiczne repozytorium
 
 ### Zrobione

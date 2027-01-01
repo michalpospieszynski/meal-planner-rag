@@ -144,7 +144,7 @@ Gotowe, gdy: awaria rerankera obniża jakość, ale nie blokuje odpowiedzi.
 - [ ] kopie bazy poza serwerem i próbne odtworzenie (odłożone 2027-01-01)
 - [ ] 10.2: alerty: niedostępna strona, błędy modeli, miejsce na dysku (odłożone 2027-01-01)
 - [x] 10.3a: nagłówek `Content-Security-Policy`
-- [ ] 10.3b: przegląd ustawień serwera: SSH, zapora, aktualizacje
+- [ ] 10.3b: przegląd ustawień serwera: SSH, zapora, aktualizacje (odłożone 2027-01-01; polecenie jest w `wdrozenie.md`)
 
 Gotowe, gdy: aplikacja działa zdalnie po HTTPS, a baza została odtworzona z kopii na próbę.
 
@@ -162,3 +162,6 @@ Gotowe, gdy: obca osoba uruchomi projekt i zrozumie decyzje bez pytania autora.
 - [x] 12.2: serduszko przy planie, zakładka „Ulubione”, polityka prywatności
 
 Gotowe, gdy: plan zapisany jednym dotknięciem da się otworzyć i usunąć na telefonie, a cudzego nikt nie zobaczy.
+
+## Propozycja: wspólna baza alergenów, składników i przepisów
+Czeka na decyzję autora: [baza-wspolna.md](baza-wspolna.md).
