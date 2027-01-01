@@ -42,5 +42,7 @@ Do czasu, gdy będą ceny, resztki liczymy w opakowaniach. Potem zmieni się tyl
 - minus: nie ma dowodu, że plan jest najlepszy; przy 7 dniach wynik zależy od ziarna (5,21-5,59)
 - minus: samo zmniejszanie resztek daje monotonny plan: najlepszy na 3 dni zużywa 5 puszek pomidorów i zawiera zupę
   pomidorową, dwa razy spaghetti i klopsiki w sosie pomidorowym; reguła różnorodności jest potrzebna już w 5.2
+- od 2027-01-01 reguła różnorodności jest karą, a nie zakazem: plan z powtórzonym składnikiem jest lepszy niż odmowa,
+  ale strona wymienia takie składniki; powtórzony przepis nadal odrzuca plan
 - resztki w opakowaniach traktują tak samo pół kapusty i pół opakowania łososia, dlatego ceny nadal są potrzebne
 - do Timefold wrócimy, jeśli reguł będzie dużo albo plany będą dłuższe

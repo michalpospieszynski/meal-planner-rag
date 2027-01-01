@@ -5,7 +5,7 @@ import pl.mpospieszynski.mealplanner.catalog.Nutrition;
 /** Układany plan: pamięta zużycie i powtórzenia, więc szybko liczy, ile kosztuje dodanie przepisu. */
 class PlanDraft {
 
-    // Każda kara jest większa niż suma mniejszych w całym planie, więc rozstrzyga ważniejsza zasada.
+    // Każda kara jest większa niż suma mniejszych w zwykłym planie, więc rozstrzyga ważniejsza zasada.
 
     /** Za danie ocenione na minus. */
     static final double DISLIKED = 100;
@@ -16,8 +16,14 @@ class PlanDraft {
     /** Za przepis z ostrzeżeniem o alergenie. */
     static final double WARNING = 1_000_000;
 
-    /** Za złamanie reguły różnorodności. Plan z taką karą jest odrzucany. */
-    static final double VIOLATION = 100_000_000;
+    /** Za każde użycie składnika ponad regułę różnorodności. */
+    static final double REPEATED_INGREDIENT = 100_000_000;
+
+    /** Za powtórzony przepis. Plan z taką karą jest odrzucany. */
+    static final double REPEATED_RECIPE = 10_000_000_000.0;
+
+    /** W ilu posiłkach dziennie może być nietrwały składnik, który nie jest podstawowy. */
+    static final int MAX_PER_DAY = 1;
 
     /** Chroni przed kupnem opakowania z powodu błędu zaokrąglenia, np. przy 3 razy 1/3. */
     private static final double EPSILON = 1e-9;
@@ -66,7 +72,9 @@ class PlanDraft {
 
     /** O ile wzrosną resztki, niedopasowanie do zapytania i ocen, odchylenie od celu dziennego i kary. Wynik jest ujemny, gdy przepis zużywa resztki innych. */
     double costOfAdding(PlannedRecipe recipe, int day) {
-        double cost = recipe.ownCost() + VIOLATION * timesUsed[recipe.index()];
+        double cost = recipe.ownCost();
+        // Największe kary dochodzą na końcu, żeby zaokrąglenia przy nich nie zgubiły małych różnic w resztkach.
+        int repeatedIngredients = 0;
         cost += recipe.match().warnings().isEmpty() ? 0 : WARNING;
         for (int person = 0; person < goals.length; person++) {
             NutritionGoal.DayGoal goal = goals[person];
@@ -91,11 +99,11 @@ class PlanDraft {
                 cost += SECOND_STORE;
             }
             if (usage.limited()) {
-                cost += mealsWithProductOnDay[day][product] >= 1 ? VIOLATION : 0;
-                cost += mealsWithProduct[product] >= maxPerPlan ? VIOLATION : 0;
+                repeatedIngredients += mealsWithProductOnDay[day][product] >= MAX_PER_DAY ? 1 : 0;
+                repeatedIngredients += mealsWithProduct[product] >= maxPerPlan ? 1 : 0;
             }
         }
-        return cost;
+        return cost + REPEATED_INGREDIENT * repeatedIngredients + REPEATED_RECIPE * timesUsed[recipe.index()];
     }
 
     void add(PlannedRecipe recipe, int day) {

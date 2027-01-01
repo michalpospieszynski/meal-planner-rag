@@ -166,6 +166,7 @@ Gotowe, gdy: plan zapisany jednym dotknięciem da się otworzyć i usunąć na t
 ## Etap 13. Wspólna baza (ADR 0014)
 Przegląd źródeł: [baza-wspolna.md](baza-wspolna.md).
 - [x] 13.1: wspólne przepisy serwera poza repozytorium; import usuwa te, których nie ma w pliku
+- [x] 13.1b: powtórzony składnik zamiast odmowy, gdy inaczej planu nie da się ułożyć
 - [ ] 13.2: brakujące składniki z alergenami, wartościami i produktami
 - [ ] 13.3: druga opinia o alergenach, różnice rozstrzyga autor
 - [ ] 13.4: przepisy z e-booków NFZ, po potwierdzeniu warunków

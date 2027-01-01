@@ -81,7 +81,7 @@ public class SavedPlanService {
                 plan.meals().stream()
                         .map(meal -> new MealPlan.Meal(meal.day(), meal.type(), meal.recipe(), meal.portions(), null))
                         .toList(),
-                plan.shoppingList(), plan.buyElsewhere(), plan.sharedProducts(), plan.leftovers(), plan.pantry(),
-                plan.wastedPackages(), plan.cost()), saved.nutrition());
+                plan.shoppingList(), plan.buyElsewhere(), plan.sharedProducts(), plan.repeatedIngredients(), plan.leftovers(),
+                plan.pantry(), plan.wastedPackages(), plan.cost()), saved.nutrition());
     }
 }

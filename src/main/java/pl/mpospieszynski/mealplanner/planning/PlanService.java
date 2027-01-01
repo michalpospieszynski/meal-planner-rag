@@ -66,12 +66,13 @@ class PlanService {
     /**
      * Najpierw układa plan osobno dla każdego sklepu i wybiera tańszy, czyli ten z mniejszą liczbą ostrzeżeń, a potem
      * z mniejszymi resztkami i lepszym dopasowaniem. Dopiero gdy żaden sklep nie wystarcza, dzieli zakupy na dwa.
+     * Gdy i to nie pomaga, zwraca plan, który najmniej łamie regułę różnorodności.
      */
     StorePlan plan(long userId, NewPlan request) {
         Map<MealType, List<RecipeMatch>> candidates = findCandidates(userId, request);
         return findBest(userId, request, candidates, List.of(Store.values()), List.of())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT,
-                        "No plan follows the rules, even with two stores. Recipes found: " + count(candidates)));
+                        "Too few different recipes, even with two stores. Recipes found: " + count(candidates)));
     }
 
     /**
@@ -157,7 +158,7 @@ class PlanService {
                             ratings, ownRecipes))
                     .ifPresent(plan -> plans.add(new StorePlan(main, null, plan, null)));
         }
-        if (plans.isEmpty()) {
+        if (plans.stream().noneMatch(found -> found.plan().repeatedIngredients().isEmpty())) {
             for (Store main : mainStores) {
                 products.forEach((second, secondProducts) -> {
                     if (main != second) {

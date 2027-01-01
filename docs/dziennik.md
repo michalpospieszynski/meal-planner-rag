@@ -2,6 +2,22 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 13.1b, plan zamiast odmowy
+
+### Ustalone z autorem
+- gdy planu nie da się ułożyć inaczej, aplikacja łamie regułę różnorodności zamiast odmawiać; jajka mogą się powtarzać.
+  To zmienia ustalenie z kroku 5.2. Alergeny, czas i zakaz powtarzania przepisu zostają
+
+### Zrobione
+- powtórzony składnik to najwyższa kara w algorytmie, a plan i strona wymieniają takie składniki
+- pomiar w `ewaluacja.md`: plany, które się udawały, zostają takie same
+
+### Do potwierdzenia przez autora
+- jajka powtarzają się tylko z konieczności. Całkowite zwolnienie ich z reguły dawało nawet 7 dań z jajkiem na 9
+
+### Następny krok
+Plik z przepisami na serwerze, potem wdrożenie.
+
 ## 2027-01-01: krok 13.1, wspólne przepisy serwera poza repozytorium
 
 ### Ustalone z autorem
