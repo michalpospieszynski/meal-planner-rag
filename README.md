@@ -110,11 +110,12 @@ Reading a request costs about 0.0002 USD and a recipe from a photo 0.001-0.002 U
 
 ## Running locally
 Requires Docker, [Ollama](https://ollama.com) and JDK 25, with `JAVA_HOME` pointing to it. No API key is needed.
+The two models take about 8 GB of disk space.
 
 ```
 ollama pull bge-m3
 ollama pull gemma4:e4b
-docker compose up -d
+docker compose up -d --wait
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=import
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local-login
 ```

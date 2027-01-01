@@ -75,7 +75,8 @@ jobs:
       # Prosto przez SSH, bez rejestru obrazów i bez hasła do niego na serwerze.
       - name: Copy to the server
         env:
-          MEALPLANNER_ADMIN_EMAIL: ${{ vars.MEALPLANNER_ADMIN_EMAIL }}
+          # Sekret, bo wartości zmiennych GitHub wypisuje w logach.
+          MEALPLANNER_ADMIN_EMAIL: ${{ secrets.MEALPLANNER_ADMIN_EMAIL }}
           MEALPLANNER_AUTH0_ISSUER: ${{ vars.MEALPLANNER_AUTH0_ISSUER }}
           MEALPLANNER_AUTH0_CLIENT_ID: ${{ vars.MEALPLANNER_AUTH0_CLIENT_ID }}
           MEALPLANNER_AUTH0_CLIENT_SECRET: ${{ secrets.MEALPLANNER_AUTH0_CLIENT_SECRET }}
