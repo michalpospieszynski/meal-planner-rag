@@ -34,7 +34,7 @@ const EXAMPLES = [
 ];
 
 const STEPS = ['start', 'sprawdz', 'plan'];
-const VIEWS = [...STEPS, 'przepis', 'szkic', 'preferencje', 'konta'];
+const VIEWS = [...STEPS, 'przepis', 'szkic', 'preferencje', 'konta', 'zuzycie'];
 
 const askForm = document.querySelector('#ask');
 const askText = document.querySelector('#text');
@@ -141,7 +141,7 @@ async function busy(button, waiting, status, problems, work) {
 function currentView() {
   const id = location.hash.slice(1);
   const ready = {sprawdz: section('sprawdz').hasChildNodes(), plan: section('plan').hasChildNodes(),
-    szkic: section('szkic').hasChildNodes(), konta: user.admin};
+    szkic: section('szkic').hasChildNodes(), konta: user.admin, zuzycie: user.admin};
   return VIEWS.includes(id) && (ready[id] ?? true) ? id : 'start';
 }
 
@@ -156,10 +156,12 @@ function showView(moveFocus) {
     showPreferences();
   } else if (id === 'konta') {
     showAccounts();
+  } else if (id === 'zuzycie') {
+    showUsage();
   }
   VIEWS.forEach(view => { section(view).hidden = view !== id; });
   showSteps(id);
-  document.querySelectorAll('#nav a').forEach(link => setCurrent(link, link.hash === `#${id === 'szkic' ? 'przepis' : id}`, 'page'));
+  document.querySelectorAll('#nav a').forEach(link => setCurrent(link, link.hash === `#${{szkic: 'przepis', zuzycie: 'konta'}[id] ?? id}`, 'page'));
   const heading = section(id).querySelector('h1');
   document.title = `${heading.textContent} - Meal Planner`;
   if (moveFocus) {
@@ -1010,7 +1012,7 @@ async function showAccounts(failure) {
   }
   const status = alertLine();
   status.textContent = failure ?? '';
-  const parts = [status];
+  const parts = [el('a', {className: 'button secondary', href: '#zuzycie'}, 'Zużycie AI'), status];
   try {
     const accounts = await get('/api/admin/accounts');
     showWaiting(accounts);
@@ -1044,6 +1046,92 @@ function accountItem(account) {
       el('p', {className: 'muted'}, `${account.email ?? 'bez adresu'}, od ${new Date(account.createdAt).toLocaleDateString('pl-PL')}, ${ACCOUNT_STATUSES[account.status]}`),
       account.emailVerified ? '' : el('p', {className: 'warning'}, 'Adres niepotwierdzony: to może być ktoś inny.')),
     buttons.length === 0 ? null : el('div', {className: 'row'}, buttons));
+}
+
+const MODEL_TASKS = {
+  PLAN_REQUEST: 'Odczyt prośby o plan',
+  PLAN_DESCRIPTION: 'Opis planu',
+  RECIPE: 'Odczyt przepisu',
+  IMAGE: 'Przepisanie zdjęcia',
+  INGREDIENT_ESTIMATE: 'Dane nowego składnika',
+  INGREDIENT_MERGE: 'Łączenie nazw składników',
+};
+
+const MODEL_FAILURES = {
+  TIMEOUT: 'brak odpowiedzi na czas',
+  RATE_LIMIT: 'za dużo pytań naraz',
+  REJECTED: 'odrzucone przez dostawcę, sprawdź klucz i środki',
+  UNAVAILABLE: 'awaria lub brak połączenia',
+  TRUNCATED: 'odpowiedź ucięta',
+  REFUSED: 'model odmówił',
+};
+
+const PERIODS = [[1, 'Dziś'], [7, '7 dni'], [30, '30 dni']];
+let usageDays = 7;
+
+function dollars(amount) {
+  // Jedno wywołanie kosztuje ułamek centa, więc małe kwoty mają więcej cyfr.
+  const digits = amount > 0 && amount < 1 ? 4 : 2;
+  return `${amount.toLocaleString('pl-PL', {minimumFractionDigits: digits, maximumFractionDigits: digits})} USD`;
+}
+
+function seconds(millis) {
+  return `${(millis / 1000).toLocaleString('pl-PL', {maximumFractionDigits: 1})} s`;
+}
+
+async function showUsage() {
+  const panel = section('zuzycie');
+  if (!panel.hasChildNodes()) {
+    panel.append(title('Zużycie AI'), el('div', {className: 'row', role: 'group', ariaLabel: 'Okres'},
+      PERIODS.map(([days, text]) => {
+        const button = el('button', {type: 'button', className: 'secondary', value: days}, text);
+        button.addEventListener('click', () => {
+          usageDays = days;
+          showUsage();
+        });
+        return button;
+      })), el('div', {className: 'stack'}));
+  }
+  panel.querySelectorAll('button').forEach(button => { button.ariaPressed = String(Number(button.value) === usageDays); });
+  const days = usageDays;
+  const status = alertLine();
+  let parts = [status];
+  try {
+    parts = usageParts(await get(`/api/admin/model-usage?days=${days}`));
+  } catch (error) {
+    status.textContent = problem(error, {}, 'Nie udało się wczytać zużycia. Odśwież stronę.');
+  }
+  // Wolniejsza odpowiedź dla poprzedniego okresu nie może zastąpić nowszej.
+  if (days === usageDays) {
+    panel.lastElementChild.replaceChildren(...parts);
+  }
+}
+
+function usageParts({tasks, failures}) {
+  if (tasks.length === 0) {
+    return [el('p', {}, 'W tym okresie nie było pytań do modeli.')];
+  }
+  const sum = key => tasks.reduce((total, task) => total + task[key], 0);
+  const unpriced = tasks.filter(task => task.unpriced > 0).map(task => task.model);
+  return [
+    el('div', {className: 'card'},
+      el('p', {}, el('strong', {}, dollars(sum('costUsd'))), `, wywołania: ${sum('calls')}, nieudane: ${sum('failures')}`),
+      unpriced.length === 0 ? null : el('p', {className: 'warning'},
+        `Koszt jest niepełny, bo brakuje ceny modelu: ${[...new Set(unpriced)].join(', ')}.`),
+      el('ul', {className: 'items'}, tasks.map(task => el('li', {},
+        el('div', {}, el('strong', {}, MODEL_TASKS[task.task] ?? task.task),
+          el('p', {className: 'muted'}, `${task.model}, wywołania: ${task.calls}, nieudane: ${task.failures}`),
+          el('p', {className: 'muted'}, (task.typicalMillis === null ? '' : `zwykle ${seconds(task.typicalMillis)}, `)
+            + `najdłużej ${seconds(task.longestMillis)}`)),
+        el('span', {}, task.unpriced === task.calls ? 'brak ceny' : dollars(task.costUsd)))))),
+    failures.length === 0 ? '' : el('div', {className: 'card'}, el('h2', {}, 'Nieudane wywołania'),
+      el('ul', {className: 'items'}, failures.map(failure => el('li', {},
+        el('div', {}, el('strong', {}, MODEL_TASKS[failure.task] ?? failure.task),
+          el('p', {className: 'muted'}, `${MODEL_FAILURES[failure.failure] ?? failure.failure}, ostatnio `
+            + new Date(failure.lastAt).toLocaleString('pl-PL', {dateStyle: 'short', timeStyle: 'short'}))),
+        el('span', {}, String(failure.calls)))))),
+    el('p', {className: 'muted'}, 'Koszt to szacunek z tokenów i cen w konfiguracji. Dokładną kwotę pokazuje rachunek dostawcy.'),
+  ];
 }
 
 /** Ekran dla osoby bez dostępu do planów. */

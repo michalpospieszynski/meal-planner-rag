@@ -14,6 +14,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
+import org.springframework.ai.chat.observation.ChatModelObservationContext;
 import org.springframework.ai.retry.NonTransientAiException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -42,9 +43,17 @@ class AnthropicLanguageModelTests {
     private int status = 200;
     private String responseBody;
     private volatile String requestBody;
+    private ChatModelObservationContext call;
 
     @BeforeEach
     void startServer() throws IOException {
+        ObservationRegistry observations = ObservationRegistry.create();
+        observations.observationConfig().observationHandler(context -> {
+            if (context instanceof ChatModelObservationContext modelCall) {
+                call = modelCall;
+            }
+            return false;
+        });
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.createContext("/v1/messages", exchange -> {
             requestBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
@@ -60,7 +69,7 @@ class AnthropicLanguageModelTests {
                 .apiKey("klucz-testowy")
                 .baseUrl("http://127.0.0.1:" + server.getAddress().getPort())
                 .maxRetries(0)
-                .build(), JSON, ObservationRegistry.NOOP);
+                .build(), JSON, observations);
     }
 
     @AfterEach
@@ -72,7 +81,7 @@ class AnthropicLanguageModelTests {
     void sendsSchemaInFormAcceptedByApi() {
         modelAnswers("end_turn", "{\"diet\": null, \"sentences\": []}");
 
-        assertThat(model.answer("Odczytaj", "Zupy {na} 3 dni", SCHEMA)).isEqualTo("{\"diet\": null, \"sentences\": []}");
+        assertThat(model.answer(ModelTask.RECIPE, "Odczytaj", "Zupy {na} 3 dni", SCHEMA)).isEqualTo("{\"diet\": null, \"sentences\": []}");
 
         JsonNode request = JSON.readTree(requestBody);
         assertThat(request.path("model").asString()).isEqualTo("claude-haiku-5-5");
@@ -103,11 +112,28 @@ class AnthropicLanguageModelTests {
                         image -> assertThat(image).contains("BA=="));
     }
 
+    /** Na tym polega zapis kosztów: cel, tokeny i błąd muszą być w obserwacji, a celu nie może być w żądaniu. */
+    @Test
+    void observationTellsTaskAndTokens() {
+        modelAnswers("end_turn", "{}");
+
+        model.answer(ModelTask.RECIPE, "Odczytaj", "Zupa", SCHEMA);
+
+        assertThat(ModelTask.of(call.getRequest())).isEqualTo(ModelTask.RECIPE);
+        assertThat(call.getRequest().getOptions().getModel()).isEqualTo("claude-haiku-5-5");
+        assertThat(call.getResponse().getMetadata().getUsage().getPromptTokens()).isEqualTo(1);
+        assertThat(requestBody).doesNotContain("modelTask", "RECIPE");
+
+        model.readImages("Przepisz", List.of(new byte[] {1}));
+
+        assertThat(ModelTask.of(call.getRequest())).isEqualTo(ModelTask.IMAGE);
+    }
+
     @Test
     void refusalIsEmptyAnswer() {
         modelAnswers("refusal", "");
 
-        assertThat(model.answer("Odczytaj", "Zupa", SCHEMA)).isEmpty();
+        assertThat(model.answer(ModelTask.RECIPE, "Odczytaj", "Zupa", SCHEMA)).isEmpty();
     }
 
     @Test
@@ -116,7 +142,7 @@ class AnthropicLanguageModelTests {
         responseBody = "{\"type\": \"error\", \"error\": {\"type\": \"overloaded_error\", \"message\": \"x\"}}";
 
         assertThatExceptionOfType(NonTransientAiException.class)
-                .isThrownBy(() -> model.answer("Odczytaj", "Zupa", SCHEMA));
+                .isThrownBy(() -> model.answer(ModelTask.RECIPE, "Odczytaj", "Zupa", SCHEMA));
     }
 
     private void modelAnswers(String stopReason, String text) {

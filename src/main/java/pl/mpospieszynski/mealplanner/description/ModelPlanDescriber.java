@@ -3,6 +3,7 @@ package pl.mpospieszynski.mealplanner.description;
 import java.util.List;
 import org.springframework.stereotype.Component;
 import pl.mpospieszynski.mealplanner.language.LanguageModel;
+import pl.mpospieszynski.mealplanner.language.ModelTask;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -62,7 +63,7 @@ class ModelPlanDescriber implements PlanDescriber {
                 ? facts
                 : facts + "\nPoprzedni opis był błędny. Napisz nowy i nie powtórz tych błędów:\n- "
                         + String.join("\n- ", problems);
-        String answer = languageModel.answer(INSTRUCTIONS, question, SCHEMA);
+        String answer = languageModel.answer(ModelTask.PLAN_DESCRIPTION, INSTRUCTIONS, question, SCHEMA);
         try {
             Answer description = answer == null ? null : jsonMapper.readValue(answer, Answer.class);
             return description == null || description.sentences() == null ? List.of() : description.sentences();

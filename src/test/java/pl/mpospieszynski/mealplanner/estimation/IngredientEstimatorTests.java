@@ -2,6 +2,7 @@ package pl.mpospieszynski.mealplanner.estimation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
@@ -99,7 +100,7 @@ class IngredientEstimatorTests {
 
     private static IngredientEstimate estimate(String answer) {
         LanguageModel model = mock();
-        given(model.answer(anyString(), anyString(), anyString())).willReturn(answer);
+        given(model.answer(any(), anyString(), anyString(), anyString())).willReturn(answer);
         given(model.model()).willReturn("model-testowy");
         try (var factory = Validation.buildDefaultValidatorFactory()) {
             return new IngredientEstimator(model, new JsonMapper(), factory.getValidator()).estimate("pasta tahini");

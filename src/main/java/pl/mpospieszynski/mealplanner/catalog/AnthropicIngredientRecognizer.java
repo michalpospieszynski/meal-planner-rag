@@ -7,8 +7,8 @@ import org.springframework.ai.anthropic.AnthropicChatModel;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ContentFilteredException;
-import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.retry.NonTransientAiException;
+import pl.mpospieszynski.mealplanner.language.ModelTask;
 import tools.jackson.core.JacksonException;
 
 /** Pyta duży model Anthropic. Do dostawcy trafiają tylko nazwy składników. */
@@ -49,7 +49,7 @@ class AnthropicIngredientRecognizer implements IngredientRecognizer {
         try {
             answer = chatClient.prompt()
                     .system(INSTRUCTIONS)
-                    .messages(new UserMessage(question))
+                    .messages(ModelTask.INGREDIENT_MERGE.message(question))
                     .call()
                     .entity(Answer.class, spec -> spec.useProviderStructuredOutput());
         } catch (AnthropicException | ContentFilteredException | JacksonException exception) {

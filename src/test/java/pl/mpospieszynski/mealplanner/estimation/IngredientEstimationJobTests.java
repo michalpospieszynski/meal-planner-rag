@@ -1,6 +1,7 @@
 package pl.mpospieszynski.mealplanner.estimation;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
@@ -82,7 +83,7 @@ class IngredientEstimationJobTests {
         vector[0] = 1;
         given(embeddingModel.embed(anyString())).willReturn(vector);
         given(languageModel.model()).willReturn("model-testowy");
-        given(languageModel.answer(anyString(), eq("pasta tahini"), anyString())).willReturn(TAHINI);
+        given(languageModel.answer(any(), anyString(), eq("pasta tahini"), anyString())).willReturn(TAHINI);
     }
 
     @AfterEach
@@ -108,22 +109,22 @@ class IngredientEstimationJobTests {
         assertThat(nutritionService.calculate(List.of(recipeService.findById(null, recipe).orElseThrow())).get(recipe)
                 .missingIngredients()).isEmpty();
         runJob();
-        verify(languageModel, times(1)).answer(anyString(), anyString(), anyString());
+        verify(languageModel, times(1)).answer(any(), anyString(), anyString(), anyString());
     }
 
     @Test
     void failureDoesNotStopOthersAndIsRepeatedLater() {
         jdbcClient.sql("insert into ingredient (name) values ('awaria'), ('pasta tahini')").update();
-        given(languageModel.answer(anyString(), eq("awaria"), anyString())).willThrow(new NonTransientAiException("503"));
+        given(languageModel.answer(any(), anyString(), eq("awaria"), anyString())).willThrow(new NonTransientAiException("503"));
 
         runJob();
         runJob();
 
         assertThat(ingredientService.findNamesWithUnknownAllergens()).containsExactly("awaria");
-        verify(languageModel, times(1)).answer(anyString(), eq("awaria"), anyString());
+        verify(languageModel, times(1)).answer(any(), anyString(), eq("awaria"), anyString());
         jdbcClient.sql("update ingredient set estimate_after = now() where name = 'awaria'").update();
         runJob();
-        verify(languageModel, times(2)).answer(anyString(), eq("awaria"), anyString());
+        verify(languageModel, times(2)).answer(any(), anyString(), eq("awaria"), anyString());
         assertThat(jdbcClient.sql("""
                         select estimate_after between now() + interval '19 minutes' and now() + interval '21 minutes'
                         from ingredient where name = 'awaria'
@@ -166,7 +167,7 @@ class IngredientEstimationJobTests {
 
         runJob();
 
-        verify(languageModel, never()).answer(anyString(), anyString(), anyString());
+        verify(languageModel, never()).answer(any(), anyString(), anyString(), anyString());
     }
 
     private void runJob() {
