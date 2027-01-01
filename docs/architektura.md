@@ -329,5 +329,15 @@ Każde konto ma 50 zapytań do AI (odczyt przepisu, odczyt prośby, opis planu) 
 `ingestion`, `catalog`, `retrieval`, `interpretation`, `extraction`, `estimation`, `planning`, `description`, `text`, `evaluation`, `api`
 
 ## Obserwowalność
-Micrometer i OpenTelemetry: czas każdego etapu, tokeny, koszt, liczba ponowień.
-Dla każdego zapytania zapis kandydatów i ich pozycji przed rerankingiem i po nim.
+Tabela `model_call` ma wiersz na każde wywołanie modelu językowego: cel (`ModelTask`), model, czas, tokeny, szacowany koszt
+i powód niepowodzenia. Nie ma w niej użytkownika ani treści. Wiersze starsze niż 90 dni usuwa następny zapis.
+- Spring AI zgłasza początek i koniec wywołania przez Micrometer, a `ModelCallRecorder` je zapisuje. Cel jedzie w metadanych
+  wiadomości i nie trafia do dostawcy.
+- zapis ma osobną transakcję, a jego błąd trafia tylko do logów, więc nie przerywa odpowiedzi
+- koszt liczy się z cen w `mealplanner.model-prices` w chwili wywołania; zmiana ceny nie zmienia historii
+- nieudane to także odpowiedź ucięta i odmowa modelu; odpowiedź kompletna, którą odrzucił dopiero nasz kod, liczy się jako udana
+- ponowienia wewnątrz biblioteki dostawcy są jednym wywołaniem
+- wyszukiwanie (embeddingi) i reranker nie są zapisywane, bo działają lokalnie i nic nie kosztują
+
+Administrator widzi podsumowanie na ekranie „Zużycie AI” (`GET /api/admin/model-usage?days=7`). Alerty należą do etapu 10.
+Nie używamy Prometheusa z Grafaną ani OpenTelemetry, bo dla jednej aplikacji to dodatkowe usługi do utrzymania.

@@ -2,6 +2,19 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 9.4, zużycie AI
+
+### Ustalone z autorem
+- wywołania modeli w tabeli i na ekranie administratora, zamiast Prometheusa z Grafaną; bez zapisu kandydatów rerankera
+- bez użytkownika i treści, historia 90 dni
+
+### Zrobione
+- V25 `model_call`, ekran „Zużycie AI” w widoku Konta: koszt, czas i błędy z podziałem na cele za dziś, 7 i 30 dni
+- próba na prawdziwych modelach: odczyt tekstu, zdjęcia i prośby (Haiku), łączenie nazw (Opus) i zły klucz zapisały się
+
+### Następny krok
+Etap 10: kopie bazy poza serwerem, monitoring i alerty.
+
 ## 2027-01-01: krok 9.3, ukryte polecenia w przepisie
 
 ### Zrobione

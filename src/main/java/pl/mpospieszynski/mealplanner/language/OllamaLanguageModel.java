@@ -2,7 +2,6 @@ package pl.mpospieszynski.mealplanner.language;
 
 import java.util.List;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 
@@ -18,11 +17,11 @@ public class OllamaLanguageModel implements LanguageModel {
     }
 
     @Override
-    public String answer(String instructions, String text, String schema) {
+    public String answer(ModelTask task, String instructions, String text, String schema) {
         // Gotowa wiadomość zamiast szablonu: tekst może zawierać nawiasy klamrowe.
         return chatClient.prompt()
                 .system(instructions)
-                .messages(new UserMessage(text))
+                .messages(task.message(text))
                 .options(OllamaChatOptions.builder().outputSchema(schema))
                 .call()
                 .content();

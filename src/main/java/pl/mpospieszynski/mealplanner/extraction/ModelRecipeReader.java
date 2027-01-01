@@ -3,6 +3,7 @@ package pl.mpospieszynski.mealplanner.extraction;
 import org.springframework.ai.retry.NonTransientAiException;
 import org.springframework.stereotype.Component;
 import pl.mpospieszynski.mealplanner.language.LanguageModel;
+import pl.mpospieszynski.mealplanner.language.ModelTask;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -80,7 +81,7 @@ class ModelRecipeReader implements RecipeReader {
 
     @Override
     public Reading read(String text) {
-        String answer = languageModel.answer(INSTRUCTIONS, text, SCHEMA);
+        String answer = languageModel.answer(ModelTask.RECIPE, INSTRUCTIONS, text, SCHEMA);
         try {
             Reading reading = answer == null ? null : jsonMapper.readValue(answer, Reading.class);
             if (reading == null) {

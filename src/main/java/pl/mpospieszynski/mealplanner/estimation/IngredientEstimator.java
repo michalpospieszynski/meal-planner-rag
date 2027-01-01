@@ -15,6 +15,7 @@ import pl.mpospieszynski.mealplanner.catalog.FoodGroup;
 import pl.mpospieszynski.mealplanner.catalog.IngredientEstimate;
 import pl.mpospieszynski.mealplanner.catalog.NewNutrition;
 import pl.mpospieszynski.mealplanner.language.LanguageModel;
+import pl.mpospieszynski.mealplanner.language.ModelTask;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -87,7 +88,7 @@ public class IngredientEstimator {
 
     /** @throws RuntimeException gdy model nie odpowiada, nazwa nie jest jedzeniem albo odpowiedź jest niewiarygodna */
     public IngredientEstimate estimate(String name) {
-        String text = languageModel.answer(INSTRUCTIONS, name, SCHEMA);
+        String text = languageModel.answer(ModelTask.INGREDIENT_ESTIMATE, INSTRUCTIONS, name, SCHEMA);
         Answer answer;
         try {
             answer = text == null ? null : jsonMapper.readValue(text, Answer.class);

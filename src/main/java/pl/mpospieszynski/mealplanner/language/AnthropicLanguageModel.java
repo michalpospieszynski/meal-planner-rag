@@ -7,7 +7,6 @@ import java.util.List;
 import org.springframework.ai.anthropic.AnthropicChatModel;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.retry.NonTransientAiException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -31,13 +30,13 @@ class AnthropicLanguageModel implements LanguageModel {
     }
 
     @Override
-    public String answer(String instructions, String text, String schema) {
+    public String answer(ModelTask task, String instructions, String text, String schema) {
         JsonNode supported = jsonMapper.readTree(schema);
         adapt(supported);
         try {
             return chatClient.prompt()
                     .system(instructions)
-                    .messages(new UserMessage(text))
+                    .messages(task.message(text))
                     // Razem ze schematem, bo opcje żądania zastępują całe ustawienie, w którym jest też effort.
                     .options(AnthropicChatOptions.builder()
                             .effort(OutputConfig.Effort.MEDIUM)

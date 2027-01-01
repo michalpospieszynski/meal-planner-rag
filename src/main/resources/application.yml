@@ -41,6 +41,12 @@ mealplanner:
     provider: ollama
     anthropic-model: claude-haiku-5-5
     api-key: ${MEALPLANNER_ANTHROPIC_API_KEY:}
+  # Ceny w dolarach za milion tokenów z cennika Anthropic, stan na 2026-12-10. Służą tylko do ekranu „Zużycie AI”.
+  # Nazwa w nawiasach, bo inaczej Spring zgubiłby kropki i dwukropki. Lokalny model nic nie kosztuje.
+  model-prices:
+    "[claude-haiku-5-5]": {input: 0.1, output: 0.5}
+    "[claude-opus-5-6]": {input: 4, output: 20}
+    "[gemma4:e4b]": {input: 0, output: 0}
   # Konto z tym potwierdzonym adresem jest zatwierdzone od razu. Pusty: nikt.
   admin-email: ""
   # E-mail do administratora o nowym koncie, które czeka na zatwierdzenie. Bez klucza Resend nic nie wychodzi.

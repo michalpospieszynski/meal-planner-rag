@@ -14,7 +14,7 @@ public interface LanguageModel {
      *
      * @throws RuntimeException gdy model nie odpowiada; API zamienia ją na odpowiedź 503
      */
-    String answer(String instructions, String text, String schema);
+    String answer(ModelTask task, String instructions, String text, String schema);
 
     /**
      * Odpowiada zwykłym tekstem na podstawie zdjęć JPEG. Wynik też może być pusty albo ucięty.
@@ -28,9 +28,7 @@ public interface LanguageModel {
 
     /** Instrukcje są osobno, a same obrazy bez żadnego tekstu nie są dozwolone. */
     static UserMessage toMessage(List<byte[]> jpegs) {
-        return UserMessage.builder()
-                .text("Obrazy:")
-                .media(jpegs.stream().map(jpeg -> new Media(MimeTypeUtils.IMAGE_JPEG, new ByteArrayResource(jpeg))).toList())
-                .build();
+        return ModelTask.IMAGE.message("Obrazy:", jpegs.stream()
+                .map(jpeg -> new Media(MimeTypeUtils.IMAGE_JPEG, new ByteArrayResource(jpeg))).toArray(Media[]::new));
     }
 }
