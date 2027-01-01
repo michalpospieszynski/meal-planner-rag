@@ -5,7 +5,9 @@ recipe stored in the database, and shopping is matched to real packages from Lid
 
 The interface is in Polish. The application runs on a VPS; accounts are approved by hand.
 
-![Three-day plan for two people with a shopping list](docs/images/plan.png)
+![Demo: a sentence becomes a three-day plan with a shopping list, one meal is swapped, and a recipe is read from a photo](docs/images/demo.gif)
+
+*Recorded on sample data, with waiting times cut. Reading a request takes about a second, a recipe from a photo about eight.*
 
 ## What it does
 - **Plans from a sentence**, e.g. "Plan posiłków na 3 dni dla dwóch osób, 1700 i 2500 kcal, bez orzechów" (a three-day plan for
