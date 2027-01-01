@@ -180,7 +180,7 @@ class MealPlannerDataTests {
                 JsonNode ingredient = ingredients.get(node.get("ingredient").asString());
                 products.add(new Product(store, node.get("ingredient").asString(), node.get("name").asString(),
                         decimal(node.get("packageAmount")), Unit.valueOf(node.get("packageUnit").asString()),
-                        ingredient.has("gramsPerPiece") ? decimal(ingredient.get("gramsPerPiece")) : null,
+                        ingredient.has("gramsPerPiece") ? decimal(ingredient.get("gramsPerPiece")) : null, null,
                         node.get("durable").asBoolean(), ingredient.has("staple")));
             }
         }

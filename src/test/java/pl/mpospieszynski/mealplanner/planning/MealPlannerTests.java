@@ -62,8 +62,8 @@ class MealPlannerTests {
 
     @Test
     void convertsPiecesToGramsAndBack() {
-        Product onion = new Product(Store.LIDL, "cebula", "Cebula", new BigDecimal(1000), Unit.GRAM, new BigDecimal(100), false, true);
-        Product avocado = new Product(Store.LIDL, "awokado", "Awokado", BigDecimal.ONE, Unit.PIECE, new BigDecimal(200), false, false);
+        Product onion = new Product(Store.LIDL, "cebula", "Cebula", new BigDecimal(1000), Unit.GRAM, new BigDecimal(100), null, false, true);
+        Product avocado = new Product(Store.LIDL, "awokado", "Awokado", BigDecimal.ONE, Unit.PIECE, new BigDecimal(200), null, false, false);
         Recipe recipe = recipe(1, 1,
                 new RecipeIngredient("cebula", new BigDecimal(2), Unit.PIECE, null, null), grams("awokado", 100));
 
@@ -171,8 +171,8 @@ class MealPlannerTests {
 
         // Druga sieć ma tofu i fetę na sztuki, więc to nie są składniki spoza katalogu.
         List<Product> catalogue = List.of(perishable("feta", 200),
-                new Product(Store.BIEDRONKA, "tofu", "Tofu", new BigDecimal(200), Unit.GRAM, null, false, false),
-                new Product(Store.BIEDRONKA, "feta", "Feta", BigDecimal.ONE, Unit.PIECE, null, false, false));
+                new Product(Store.BIEDRONKA, "tofu", "Tofu", new BigDecimal(200), Unit.GRAM, null, null, false, false),
+                new Product(Store.BIEDRONKA, "feta", "Feta", BigDecimal.ONE, Unit.PIECE, null, null, false, false));
 
         MealPlan plan = planWithCatalogue(1, catalogue, List.of(), missing, notConvertible, withWater);
 
@@ -271,8 +271,8 @@ class MealPlannerTests {
 
     @Test
     void productsFromSecondStoreAreBoughtOnlyWhenNecessary() {
-        Product tofu = new Product(Store.BIEDRONKA, "tofu", "Tofu", new BigDecimal(100), Unit.GRAM, null, false, false);
-        Product rice = new Product(Store.BIEDRONKA, "ryż", "Ryż", new BigDecimal(1000), Unit.GRAM, null, true, false);
+        Product tofu = new Product(Store.BIEDRONKA, "tofu", "Tofu", new BigDecimal(100), Unit.GRAM, null, null, false, false);
+        Product rice = new Product(Store.BIEDRONKA, "ryż", "Ryż", new BigDecimal(1000), Unit.GRAM, null, null, true, false);
         Recipe perfectTofu = recipe(1, 2, grams("tofu", 100));
         Recipe perfectRice = recipe(2, 2, grams("ryż", 100));
         Recipe wasteful = recipe(3, 2, grams("feta", 20));
@@ -289,8 +289,8 @@ class MealPlannerTests {
     /** Drugi zakup w drugim sklepie kosztuje więcej niż ponowne użycie tego samego produktu. */
     @Test
     void reusesProductsAlreadyBoughtInSecondStore() {
-        Product rice = new Product(Store.BIEDRONKA, "ryż", "Ryż", new BigDecimal(1000), Unit.GRAM, null, true, false);
-        Product groats = new Product(Store.BIEDRONKA, "kasza", "Kasza", new BigDecimal(1000), Unit.GRAM, null, true, false);
+        Product rice = new Product(Store.BIEDRONKA, "ryż", "Ryż", new BigDecimal(1000), Unit.GRAM, null, null, true, false);
+        Product groats = new Product(Store.BIEDRONKA, "kasza", "Kasza", new BigDecimal(1000), Unit.GRAM, null, null, true, false);
 
         MealPlan plan = plan(2, 2, List.of(recipe(1, 2, grams("ryż", 100)), recipe(2, 2, grams("kasza", 100)),
                 recipe(3, 2, grams("ryż", 100))), rice, groats);
@@ -342,7 +342,7 @@ class MealPlannerTests {
 
     @Test
     void productAtHomeDoesNotCountAsBoughtInSecondStore() {
-        Product tofu = new Product(Store.BIEDRONKA, "tofu", "Tofu", new BigDecimal(200), Unit.GRAM, null, false, false);
+        Product tofu = new Product(Store.BIEDRONKA, "tofu", "Tofu", new BigDecimal(200), Unit.GRAM, null, null, false, false);
         PlanRequest request = new PlanRequest(1, 2,
                 Map.of(MealType.DINNER, certain(List.of(recipe(1, 2, grams("tofu", 200))))),
                 Store.LIDL, List.of(tofu), List.of(stock("tofu", "200")), List.of());
@@ -446,14 +446,14 @@ class MealPlannerTests {
     }
 
     private static Product perishable(String ingredient, int grams) {
-        return new Product(Store.LIDL, ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, false, false);
+        return new Product(Store.LIDL, ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, null, false, false);
     }
 
     private static Product staple(String ingredient, int grams) {
-        return new Product(Store.LIDL, ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, false, true);
+        return new Product(Store.LIDL, ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, null, false, true);
     }
 
     private static Product durable(String ingredient, int grams) {
-        return new Product(Store.LIDL, ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, true, false);
+        return new Product(Store.LIDL, ingredient, ingredient, new BigDecimal(grams), Unit.GRAM, null, null, true, false);
     }
 }

@@ -33,12 +33,16 @@ import pl.mpospieszynski.mealplanner.catalog.NewNutrition;
 import pl.mpospieszynski.mealplanner.catalog.NewRecipe;
 import pl.mpospieszynski.mealplanner.catalog.NewRecipeIngredient;
 import pl.mpospieszynski.mealplanner.catalog.NutritionService;
+import pl.mpospieszynski.mealplanner.catalog.NewProduct;
+import pl.mpospieszynski.mealplanner.catalog.ProductService;
 import pl.mpospieszynski.mealplanner.catalog.RecipeFilter;
 import pl.mpospieszynski.mealplanner.catalog.RecipeMatch;
 import pl.mpospieszynski.mealplanner.catalog.RecipeService;
+import pl.mpospieszynski.mealplanner.catalog.Store;
 import pl.mpospieszynski.mealplanner.catalog.Unit;
 import pl.mpospieszynski.mealplanner.ingestion.IngredientImporter;
 import pl.mpospieszynski.mealplanner.language.LanguageModel;
+import pl.mpospieszynski.mealplanner.language.ModelTask;
 
 /** Rundę uruchamia test, a nie zegar, bo w testach zadanie w tle jest wyłączone. */
 @Import(TestcontainersConfiguration.class)
@@ -55,6 +59,12 @@ class IngredientEstimationJobTests {
 
     @Autowired
     private IngredientEstimator estimator;
+
+    @Autowired
+    private PackageEstimator packageEstimator;
+
+    @Autowired
+    private ProductService productService;
 
     @Autowired
     private IngredientImporter ingredientImporter;
@@ -89,6 +99,7 @@ class IngredientEstimationJobTests {
     @AfterEach
     void deleteAll() {
         jdbcClient.sql("delete from recipe").update();
+        jdbcClient.sql("delete from product").update();
         jdbcClient.sql("delete from ingredient").update();
     }
 
@@ -170,8 +181,61 @@ class IngredientEstimationJobTests {
         verify(languageModel, never()).answer(any(), anyString(), anyString(), anyString());
     }
 
+    /** Import z każdego wdrożenia zastępuje produkty, więc szacunek musi go przetrwać, a prawdziwy produkt z pliku wygrać. */
+    @Test
+    void packageEstimateIsAvailableInBothStoresUntilFileHasProduct() {
+        jdbcClient.sql("insert into ingredient (name) values ('pasta tahini')").update();
+        givenPackage("{\"sold\": true, \"packageUnit\": \"GRAM\", \"packageAmount\": 300, \"durable\": true}");
+
+        job().estimatePackages();
+        assertThat(missingIn(Store.LIDL)).as("najpierw alergeny").containsExactly("pasta tahini");
+        runJob();
+        job().estimatePackages();
+        job().estimatePackages();
+        productService.replaceAll(List.of());
+
+        verify(languageModel, times(1)).answer(eq(ModelTask.INGREDIENT_PACKAGE), anyString(), anyString(), anyString());
+        for (Store store : Store.values()) {
+            assertThat(missingIn(store)).isEmpty();
+            assertThat(productService.findByStore(store)).singleElement().satisfies(product -> {
+                assertThat(product.name()).isEqualTo("pasta tahini");
+                assertThat(product.packageAmount()).isEqualByComparingTo("300");
+                assertThat(product.durable()).isTrue();
+                assertThat(product.gramsPerMillilitre()).isEqualByComparingTo("1.01");
+            });
+        }
+
+        productService.replaceAll(List.of(new NewProduct("pasta tahini", Store.LIDL, "Tahini", new BigDecimal(200),
+                Unit.GRAM, true, false, null, null)));
+
+        assertThat(productService.findByStore(Store.LIDL)).singleElement()
+                .satisfies(product -> assertThat(product.name()).isEqualTo("Tahini"));
+        assertThat(missingIn(Store.BIEDRONKA)).containsExactly("pasta tahini");
+    }
+
+    @Test
+    void productNotSoldInSupermarketIsNotAskedAgain() {
+        jdbcClient.sql("insert into ingredient (name, allergens) values ('pasta tahini', '{SESAME}')").update();
+        givenPackage("{\"sold\": false, \"packageUnit\": \"GRAM\", \"packageAmount\": 0, \"durable\": false}");
+
+        job().estimatePackages();
+        job().estimatePackages();
+
+        verify(languageModel, times(1)).answer(eq(ModelTask.INGREDIENT_PACKAGE), anyString(), anyString(), anyString());
+        assertThat(missingIn(Store.LIDL)).containsExactly("pasta tahini");
+    }
+
+    private void givenPackage(String answer) {
+        given(languageModel.answer(eq(ModelTask.INGREDIENT_PACKAGE), anyString(), eq("pasta tahini"), anyString()))
+                .willReturn(answer);
+    }
+
+    private List<String> missingIn(Store store) {
+        return productService.findIngredientsMissingIn(store);
+    }
+
     private void runJob() {
-        new IngredientEstimationJob(ingredientService, estimator).estimateNew();
+        job().estimateNew();
     }
 
     private String allergens() {
@@ -187,5 +251,9 @@ class IngredientEstimationJobTests {
     private List<RecipeMatch> searchWithout(Allergen allergen) {
         return recipeService.search(null, "hummus",
                 new RecipeFilter(Set.of(allergen), null, null, null, null, null, false), 5);
+    }
+
+    private IngredientEstimationJob job() {
+        return new IngredientEstimationJob(ingredientService, productService, estimator, packageEstimator);
     }
 }

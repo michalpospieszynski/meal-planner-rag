@@ -351,6 +351,24 @@ Model dostaje samą nazwę każdego ze 178 składników, a wynik porównujemy z 
 - to popularne składniki; rzadszych było 16 w próbie na żywo, bez pliku do porównania
 - uruchomienie (płatne, najwyżej 0,5 USD): `./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate-estimator`
 
+## Szacowanie opakowań (krok 13.2, 2027-01-01)
+Haiku 5.5 dostaje samą nazwę każdego ze 173 składników z `data/products.json`. Prawdziwe produkty mają 42 z nich,
+pozostałe opakowania w pliku to wcześniejsze szacunki Claude.
+
+| Miara | Prawdziwe produkty | Cały katalog |
+|---|---|---|
+| Uznane za dostępne w supermarkecie | 42/42 | 173/173 |
+| Ta sama jednostka | 40/42 | 159/173 |
+| Wielkość bliska (najwyżej 1,5 raza większa lub mniejsza) | 30/42 | 135/173 |
+| Ta sama trwałość | 41/42 | 166/173 |
+
+- to ostatni z czterech pomiarów, każdy za około 0,02 USD; między nimi poprawialiśmy reguły jednostek i trwałości na tym
+  samym zbiorze. Bliska wielkość prawdziwych produktów wahała się od 28 do 32 z 42
+- część różnic to inne opakowanie, które też jest w sklepach, np. 500 g kuskusu zamiast 300 g
+- plany dla 44 zapytań na 70 przepisach, na 3 i na 7 dni: identyczne przed zmianą i po niej, 0 naruszeń ograniczeń
+- pełna lista różnic: `evaluation/reports/packages-claude-haiku-5-5.md`
+- uruchomienie (płatne, najwyżej 0,5 USD): `./mvnw spring-boot:run -Dspring-boot.run.profiles=evaluate-packages`
+
 ## Większy słownik składników (krok 8.3, 2026-12-31)
 Słownik urósł z 85 do 178 składników. Model: `gemma4:e4b` lokalnie, te same teksty i prośby.
 

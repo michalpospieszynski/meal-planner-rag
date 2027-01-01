@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class IngredientService {
 
     /** Tyle składników naraz pyta się model, żeby jedna runda nie trwała zbyt długo. */
-    private static final int ESTIMATED_AT_ONCE = 10;
+    static final int ESTIMATED_AT_ONCE = 10;
 
     private final IngredientRepository ingredientRepository;
     private final NutritionRepository nutritionRepository;

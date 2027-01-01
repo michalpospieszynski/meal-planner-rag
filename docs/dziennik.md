@@ -2,6 +2,23 @@
 
 Pamięć między sesjami: co ustalono, gdzie jesteśmy, co dalej. Najnowszy wpis na górze.
 
+## 2027-01-01: krok 13.2, opakowania nowych składników
+
+### Ustalone z autorem
+- opakowania składników spoza katalogu szacuje model na serwerze, a nie ręcznie pisana lista
+- po tym kroku: kopie zapasowe bazy
+
+### Zrobione
+- zadanie w tle pyta Haiku o typowe opakowanie, trwałość i to, czy supermarket to sprzedaje (uzupełnienie ADR 0012)
+- ilości w mililitrach przeliczają się na gramy i sztuki, gdy znana jest waga mililitra
+- pomiar w `ewaluacja.md`; plany na zbiorze testowym bez zmian
+
+### Otwarte
+- listy zakupów są dłuższe, bo obejmują przyprawy, które zwykle są w domu
+
+### Następny krok
+Kopie bazy poza serwerem i próbne odtworzenie (z etapu 10), najpierw propozycja.
+
 ## 2027-01-01: wdrożenie wspólnych przepisów, log bez nazw
 
 ### Ustalone z autorem
